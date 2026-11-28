@@ -1,0 +1,33 @@
+{
+  "stage": 36,
+  "name": "seven_benchmark_multiconvex_suite_v1",
+  "seed": 20261127,
+  "new_domains": ["collisioncf", "pickandplace"],
+  "all_domains": ["cophy", "ballscf", "collisioncf", "causalworld", "stacking2", "pickandplace", "pusht"],
+  "branches": 4,
+  "cophy_clock": [1, 2, 3, 4, 5, 6, 9, 12, 18, 24, 30],
+  "splits": {
+    "train":    {"collisioncf": 1024, "pickandplace": 1024, "base": 200000},
+    "val":      {"collisioncf": 160,  "pickandplace": 160,  "base": 210000},
+    "test":     {"collisioncf": 256,  "pickandplace": 256,  "base": 220000},
+    "transfer": {"collisioncf": 256,  "pickandplace": 256,  "base": 230000}
+  },
+  "collisioncf": {
+    "source": "CoPhy CollisionCF (Baradel et al., ICLR 2020, arXiv:1909.12000, work/stage7/upstream/cophy/dataloaders/dataset_collision.py)",
+    "train_objects": [3, 4],
+    "transfer_objects": [5, 6],
+    "masses": [1.0, 2.0, 5.0],
+    "frictions": [0.1, 0.5, 1.0],
+    "restitutions": [0.1, 0.5, 1.0],
+    "shapes": {
+      "sphere": {"radius": 0.30, "bbox": [-0.30, -0.30, -0.30, 0.30, 0.30, 0.30]},
+      "cylinder_up": {"radius": 0.25, "height": 0.80, "bbox": [-0.25, -0.25, -0.40, 0.25, 0.25, 0.40]},
+      "box_flat": {"half_extents": [0.40, 0.22, 0.22], "bbox": [-0.40, -0.22, -0.22, 0.40, 0.22, 0.22]}
+    }
+  },
+  "pickandplace": {
+    "source": "CausalWorld PICK_AND_PLACE_BENCHMARK (Ahmed et al., ICLR 2021, arXiv:2010.04296); P1/P4/P10 (space_a) -> P2/P11 (space_b, unseen mass, floor friction, obstacle height, and pose), avoiding upstream CausalWorld P7/P8 goal_block inverted angle-bound bug.",
+    "train_protocols": ["P1", "P4", "P10"],
+    "transfer_protocols": ["P2", "P11"]
+  }
+}
