@@ -1,0 +1,28 @@
+{
+  "stage": 37,
+  "name": "liecontact_se3_substep_world_model",
+  "date": "2026-11-29",
+  "base_commit": "5ddd3bc21c931236971feba59165b09e67386471",
+  "motivation_measured_on_stage36": {
+    "so3_manifold_drift": "cophy ||e1||=0.763 (rot_rmse=0.476), collisioncf ||e1||=0.798, pusht max ||e1||=3.137 (rot_rmse=0.423)",
+    "macro_step_tunneling": "pusht window-3 pusher jumps up to 206.5 px (T-block up to 433.5 px), 93.2% of worst 10% errors involve wall contact; cophy nw has dt=3.0 and dt=6.0 macro-steps",
+    "layout_horizon_blindness": "2-layer LayoutGNN cannot span 5-block tower floor->top chain (obj[0]=0.186 vs obj[4]=2.574)",
+    "linear_interp_exo_bias": "piecewise-constant velocity interpolation across cophy dt=6.0 window injects artificial acceleration residual a(3-t)",
+    "dimensionless_rotation_loss_bug": "dividing unit-norm SO(3) rotation loss by domain_scale^2 crushed cophy/pusht rotation gradients by 5x-15x relative to causalworld"
+  },
+  "universal_upgrades": [
+    "Exact closed-form SO(3) Rodrigues exponential map + true 3D angular velocity state omega (||e1||=||e2||=1.0000 guaranteed)",
+    "dt-adaptive symplectic substepping (2 substeps for dt<=4, 3 substeps for dt>4) with 2 hops/substep",
+    "Newton-Euler contact-point relative velocity v_contact=(v_i+w_i x r_i)-(v_j+w_j x r_j), normal closing speed v_n, tangential Coulomb slip v_t, and friction torque r_j x v_t_hat",
+    "4-layer residual equivariant SupportLayoutGNN at t=0 (covers 5-6 block towers with 0.00e+00 edge-mask leak)",
+    "Quadratic-exact cubic Hermite spline factual velocity + SO(3) log angular velocity for Pearl exogenous abduction",
+    "Dimensionally consistent loss: unit-norm SO(3) rotation outside 1/domain_scale^2, scale-relative Huber beta = 4.5 * domain_scale"
+  ],
+  "invariants": {
+    "zero_task_specialization": true,
+    "zero_edge_leakage_target": 0.0,
+    "so2_equivariance_tolerance": 2e-5,
+    "so3_orthonormality_tolerance": 1e-5,
+    "baselines": "Unmodified Stage 35/36 fair MC + original 9D baselines (identical data & protocol)"
+  }
+}
