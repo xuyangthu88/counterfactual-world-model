@@ -1,0 +1,19 @@
+{
+  "stage": 38,
+  "name": "neural_scm",
+  "date": "2026-12-01",
+  "principle": "100% Pure-Neural Domain-Agnostic Causal Counterfactual World Model: ZERO hardcoded rigid-body mechanics (no SAT, no SE(3)/Rodrigues, no Newton-Euler/Coulomb, no PBD, no 2-waypoint PD controller) and ZERO benchmark-specific tricks (no z_enc, no XY-only centering, no role physics branches, no d['same'] flag).",
+  "core_components": [
+    "Domain-agnostic symlog & relative-difference pairwise neural relational encoder over arbitrary (state_dim, attr_dim, action_dim, goal_dim)",
+    "Closed-loop pure-neural Pearl Step-1 abduction over 16 learnable neural mechanism bases m_i, Gaussian exogenous latents u_i, and explicit factual graph revision G_fact",
+    "Label-free Action-Invariant Round-Trip abduction consistency loss",
+    "Action-generated sparse object-factor dynamic causal graph with coupled Neural DeltaGraph difference propagation (exact 0.00e+00 zero-edge isolation)",
+    "Pure-neural test-time Pearl MAP latent abduction strictly over generic (alpha in R^16, u in R^U) with frozen weights theta",
+    "Unsupervised causal graph discovery mode (ZERO d['edge'], ZERO d['fe'], ZERO simulator native_off labels) vs supervised upper bound",
+    "Matched-capacity pure-neural internal ablations (Dense Relational Transformer, Marginal Causal World Model, No-Abduction)",
+    "Cross-paradigm non-rigid-body verification on NRI/ACD interacting spring-charged dynamical systems with continuous interventions"
+  ],
+  "seed": 20261127,
+  "seed2": 20270101,
+  "primary_metric": "Endpoint counterfactual action-difference RMSE reduction (%) vs better of unmodified original CoPhyNet and PETS (dual-reported vs fair MC and original 9D), plus Contact/Causal Graph AP & BER, Round-Trip invariance, and Individual Probability-of-Harm calibration."
+}
