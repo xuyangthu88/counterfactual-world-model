@@ -1,0 +1,31 @@
+{
+  "stage": 39,
+  "name": "suite9",
+  "date": "2026-12-01",
+  "new_benchmarks": {
+    "picking": {
+      "source": "CausalWorld official PICKING_BENCHMARK (Ahmed et al., ICLR 2021)",
+      "simulator": "PyBullet / TriFinger",
+      "train_protocols": ["P1", "P7"],
+      "transfer_protocols": ["P2", "P8"],
+      "unit_mm": 65.0
+    },
+    "multipush2d": {
+      "source": "PyMunk multi-body non-convex planar pushing & cascade (extends Push-T PyMunk 2D engine to 3-4 -> 5 interacting bodies with M=2 L-block + unobserved masses {1,2,5} + damping shift 0.15/0.20 -> 0.25)",
+      "simulator": "PyMunk 2D",
+      "train_bodies": [3, 4],
+      "transfer_bodies": [5],
+      "train_damping": [0.15, 0.20],
+      "transfer_damping": [0.25],
+      "masses": [1.0, 2.0, 5.0],
+      "unit_px": 100.0
+    }
+  },
+  "branches": 4,
+  "splits": {
+    "train": {"picking": 180, "multipush2d": 180, "base": 300000},
+    "val": {"picking": 48, "multipush2d": 48, "base": 350000},
+    "test": {"picking": 64, "multipush2d": 64, "base": 360000},
+    "transfer": {"picking": 64, "multipush2d": 64, "base": 370000}
+  }
+}

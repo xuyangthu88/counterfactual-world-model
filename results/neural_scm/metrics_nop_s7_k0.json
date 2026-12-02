@@ -1,0 +1,1762 @@
+{
+  "cophy": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 0.8346567056988777,
+        "delta_rmse": 1.0833762172623034,
+        "pose_rmse_by_window": [
+          0.5306298619419392,
+          0.7839081746671398,
+          0.8136449962320752,
+          0.8223516278810985,
+          0.8346567056988777
+        ],
+        "delta_rmse_by_window": [
+          0.71066450809374,
+          1.0439997802456444,
+          1.075382614798735,
+          1.07791688541331,
+          1.0833762172623034
+        ],
+        "orientation_rmse": 0.7982266127054213,
+        "remote_delta_rmse": 1.2906595220867219,
+        "remote_action_pairs": 635,
+        "largest_effect_rmse": 2.6405139425726216,
+        "largest_effect_error_share": 0.29724282026290894,
+        "largest_effect_true_magnitude": 4.419262409210205,
+        "largest_effect_predicted_magnitude": 3.004157543182373,
+        "largest_effect_direction_cosine": 0.8187100291252136,
+        "largest_effect_pairs": 269,
+        "contact_disagreement_delta_rmse": 1.1097116631101138,
+        "contact_disagreement_action_pairs": 4410,
+        "delta_crps": 0.2585819959640503,
+        "delta_crps_independent": 0.26228296756744385,
+        "graph": {
+          "contact": {
+            "ap": 0.9028201346727289,
+            "ber": 0.11742201231530466,
+            "cut": 0.19335494935512543,
+            "positives": 12778,
+            "count": 46080
+          },
+          "new_contact": {
+            "ap": 0.012406258586137621,
+            "ber": 0.26443706164636394,
+            "cut": 0.07992586493492126,
+            "positives": 126,
+            "count": 25926
+          },
+          "lost_contact": {
+            "ap": 0.569404010712893,
+            "ber": 0.24655876922313907,
+            "cut": 0.5458548069000244,
+            "positives": 2884,
+            "count": 10938
+          },
+          "remote_contact_disagreement": {
+            "count": 16,
+            "layouts": 13,
+            "order": 0.6875,
+            "hard": 0.0
+          },
+          "directed": {
+            "ap": 0.6154903202551895,
+            "ber": 0.30963023133440776,
+            "cut": 0.04312313720583916,
+            "positives": 3361,
+            "count": 9216
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.7798,
+          "round_trip_l2": 0.1804
+        },
+        "edit": {
+          "edited_trajectory_rmse": 0.7326741508888981,
+          "paired_edit_rmse": 0.9213932524319549,
+          "affected_trajectory_rmse": 1.221355050526552,
+          "downstream_trajectory_rmse": 1.3180598618106867,
+          "downstream_effect_recall": 0.771700382232666,
+          "downstream_direction_cosine": 0.31135451793670654,
+          "affected": 26664,
+          "downstream": 10092
+        }
+      }
+    },
+    "cumulativetransfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 1.2949640833907454,
+        "delta_rmse": 1.696332000909303,
+        "pose_rmse_by_window": [
+          0.7518199455925736,
+          1.177547408362415,
+          1.270123950811778,
+          1.2828960080211278,
+          1.2949640833907454
+        ],
+        "delta_rmse_by_window": [
+          0.9464772197785121,
+          1.5725482568174278,
+          1.6772716092718947,
+          1.6905700872109204,
+          1.696332000909303
+        ],
+        "orientation_rmse": 0.9910580070794551,
+        "remote_delta_rmse": 1.8976416783972823,
+        "remote_action_pairs": 1844,
+        "largest_effect_rmse": 4.024628398161268,
+        "largest_effect_error_share": 0.2814491093158722,
+        "largest_effect_true_magnitude": 5.7567138671875,
+        "largest_effect_predicted_magnitude": 3.331833600997925,
+        "largest_effect_direction_cosine": 0.7414262890815735,
+        "largest_effect_pairs": 384,
+        "contact_disagreement_delta_rmse": 1.7250591654927907,
+        "contact_disagreement_action_pairs": 6461,
+        "delta_crps": 0.4374300539493561,
+        "delta_crps_independent": 0.43867945671081543,
+        "graph": {
+          "contact": {
+            "ap": 0.8526549682736279,
+            "ber": 0.13099446302733558,
+            "cut": 0.19335494935512543,
+            "positives": 20490,
+            "count": 102400
+          },
+          "new_contact": {
+            "ap": 0.027584591353756616,
+            "ber": 0.26881520928494473,
+            "cut": 0.07992586493492126,
+            "positives": 556,
+            "count": 63818
+          },
+          "lost_contact": {
+            "ap": 0.5821489320847755,
+            "ber": 0.2772401893886312,
+            "cut": 0.5458548069000244,
+            "positives": 6164,
+            "count": 18102
+          },
+          "remote_contact_disagreement": {
+            "count": 136,
+            "layouts": 70,
+            "order": 0.5808823704719543,
+            "hard": 0.036764707416296005
+          },
+          "directed": {
+            "ap": 0.6177206820834987,
+            "ber": 0.3418384100422068,
+            "cut": 0.04312313720583916,
+            "positives": 8779,
+            "count": 20480
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.7957,
+          "round_trip_l2": 0.1999
+        },
+        "edit": {
+          "edited_trajectory_rmse": 0.89077767519124,
+          "paired_edit_rmse": 1.1795670908936255,
+          "affected_trajectory_rmse": 1.4060261442241686,
+          "downstream_trajectory_rmse": 1.46886516687671,
+          "downstream_effect_recall": 0.6714990139007568,
+          "downstream_direction_cosine": 0.15022674202919006,
+          "affected": 95954,
+          "downstream": 53735
+        },
+        "native": {
+          "native_increment_diff_rmse": 0.46890628116840183,
+          "native_delta_rmse": [
+            0.10900289812221611,
+            0.3513386755630034,
+            0.457995530474189,
+            0.6156447964114002,
+            0.7891688133607997,
+            0.9464772827537655,
+            1.3256589996136001,
+            1.5725482568174278,
+            1.6772716092718947,
+            1.6905700166966642,
+            1.696332000909303
+          ],
+          "native_contact_ap": 0.8608087939803514,
+          "native_new_contact_ap": 0.25009239780717013
+        }
+      }
+    }
+  },
+  "ballscf": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 0.3556347344177435,
+        "delta_rmse": 0.43871397799780854,
+        "pose_rmse_by_window": [
+          0.12463746172867367,
+          0.14286585737581187,
+          0.2086184140600645,
+          0.2811922305434786,
+          0.3556347344177435
+        ],
+        "delta_rmse_by_window": [
+          0.08385794571343858,
+          0.17119232521310979,
+          0.25773076004309964,
+          0.3485642587488437,
+          0.43871397799780854
+        ],
+        "orientation_rmse": 0.6337542414100065,
+        "remote_delta_rmse": 0.3249125124478326,
+        "remote_action_pairs": 662,
+        "largest_effect_rmse": 1.3021857666414212,
+        "largest_effect_error_share": 0.4408348798751831,
+        "largest_effect_true_magnitude": 2.782918691635132,
+        "largest_effect_predicted_magnitude": 2.2099978923797607,
+        "largest_effect_direction_cosine": 0.9469154477119446,
+        "largest_effect_pairs": 269,
+        "contact_disagreement_delta_rmse": 0.5238618980631633,
+        "contact_disagreement_action_pairs": 3428,
+        "delta_crps": 0.08461764454841614,
+        "delta_crps_independent": 0.0843166932463646,
+        "graph": {
+          "contact": {
+            "ap": 0.5972472938472155,
+            "ber": 0.10509712244758337,
+            "cut": 0.07840726524591446,
+            "positives": 3578,
+            "count": 46080
+          },
+          "new_contact": {
+            "ap": 0.8053760973519226,
+            "ber": 0.09383977309202024,
+            "cut": 0.0784391313791275,
+            "positives": 2014,
+            "count": 33670
+          },
+          "lost_contact": {
+            "ap": 0.7567177057504155,
+            "ber": 0.42803474312265694,
+            "cut": 0.8712553977966309,
+            "positives": 2124,
+            "count": 3194
+          },
+          "remote_contact_disagreement": {
+            "count": 197,
+            "layouts": 94,
+            "order": 0.9796954393386841,
+            "hard": 0.1878172606229782
+          },
+          "directed": {
+            "ap": 0.6167332668468644,
+            "ber": 0.18846829957156916,
+            "cut": 0.0110465744510293,
+            "positives": 1981,
+            "count": 9216
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.795,
+          "round_trip_l2": 0.1928
+        },
+        "edit": {
+          "edited_trajectory_rmse": 0.19673875756964904,
+          "paired_edit_rmse": 0.21955935579986482,
+          "affected_trajectory_rmse": 0.5382370364518997,
+          "downstream_trajectory_rmse": 0.49315960570483847,
+          "downstream_effect_recall": 0.6202405095100403,
+          "downstream_direction_cosine": 0.42724987864494324,
+          "affected": 8115,
+          "downstream": 998
+        },
+        "native": {
+          "native_increment_diff_rmse": 0.07854899152936082,
+          "native_delta_rmse": [
+            0.009050086070253746,
+            0.021634198538127227,
+            0.03575858882424296,
+            0.05068180544129339,
+            0.06615575358700546,
+            0.08385794571343858,
+            0.13182076260863976,
+            0.1711923306533219,
+            0.25773074558890563,
+            0.34856423737378694,
+            0.4387139610150336
+          ],
+          "native_contact_ap": 0.4364344504633286,
+          "native_new_contact_ap": 0.5110716441428031
+        }
+      }
+    },
+    "transfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 0.3112582809235221,
+        "delta_rmse": 0.3952317769858184,
+        "pose_rmse_by_window": [
+          0.10496279545549679,
+          0.1190312031602855,
+          0.17529885539847037,
+          0.24117989282406835,
+          0.3112582809235221
+        ],
+        "delta_rmse_by_window": [
+          0.06581447742417673,
+          0.1342431042106039,
+          0.217261023735038,
+          0.3055565007994702,
+          0.3952317769858184
+        ],
+        "orientation_rmse": 0.5192271611843657,
+        "remote_delta_rmse": 0.3319546555079593,
+        "remote_action_pairs": 2680,
+        "largest_effect_rmse": 1.2720667945160695,
+        "largest_effect_error_share": 0.5186837315559387,
+        "largest_effect_true_magnitude": 2.2882981300354004,
+        "largest_effect_predicted_magnitude": 1.4337828159332275,
+        "largest_effect_direction_cosine": 0.9362139105796814,
+        "largest_effect_pairs": 423,
+        "contact_disagreement_delta_rmse": 0.502346433926023,
+        "contact_disagreement_action_pairs": 5062,
+        "delta_crps": 0.07347206771373749,
+        "delta_crps_independent": 0.07355616986751556,
+        "graph": {
+          "contact": {
+            "ap": 0.5553984189736665,
+            "ber": 0.09556487352935988,
+            "cut": 0.07840726524591446,
+            "positives": 5696,
+            "count": 128000
+          },
+          "new_contact": {
+            "ap": 0.7392683073284613,
+            "ber": 0.09029593396494856,
+            "cut": 0.0784391313791275,
+            "positives": 3656,
+            "count": 97444
+          },
+          "lost_contact": {
+            "ap": 0.7173667955018768,
+            "ber": 0.4980714285714286,
+            "cut": 0.8712553977966309,
+            "positives": 3500,
+            "count": 4956
+          },
+          "remote_contact_disagreement": {
+            "count": 1017,
+            "layouts": 187,
+            "order": 0.9528024196624756,
+            "hard": 0.16519173979759216
+          },
+          "directed": {
+            "ap": 0.6282664559298796,
+            "ber": 0.13224769587768537,
+            "cut": 0.0110465744510293,
+            "positives": 3198,
+            "count": 25600
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8539,
+          "round_trip_l2": 0.1565
+        },
+        "edit": {
+          "edited_trajectory_rmse": 0.11220378489234537,
+          "paired_edit_rmse": 0.12670050208598932,
+          "affected_trajectory_rmse": 0.5092170657715008,
+          "downstream_trajectory_rmse": 0.44866313574435074,
+          "downstream_effect_recall": 0.4673629105091095,
+          "downstream_direction_cosine": 0.4290049970149994,
+          "affected": 13964,
+          "downstream": 3064
+        },
+        "native": {
+          "native_increment_diff_rmse": 0.07172598266284093,
+          "native_delta_rmse": [
+            0.007342021386296593,
+            0.017889182975386525,
+            0.028853807287511527,
+            0.040019033237149323,
+            0.05275833503919671,
+            0.06581448449953888,
+            0.10200620435125053,
+            0.13424311808576767,
+            0.21726103230834343,
+            0.3055565007994702,
+            0.3952317769858184
+          ],
+          "native_contact_ap": 0.4134046231034615,
+          "native_new_contact_ap": 0.49839999715148087
+        }
+      }
+    }
+  },
+  "collisioncf": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 0.46461959050200424,
+        "delta_rmse": 0.5629241986292013,
+        "pose_rmse_by_window": [
+          0.13556511396224397,
+          0.16710421502063855,
+          0.2586902069720662,
+          0.3570894039547566,
+          0.46461959050200424
+        ],
+        "delta_rmse_by_window": [
+          0.09455105656814443,
+          0.1980430561276836,
+          0.3090337803015982,
+          0.4330061462122508,
+          0.5629241986292013
+        ],
+        "orientation_rmse": 0.6681140050170713,
+        "remote_delta_rmse": 0.5041515729026694,
+        "remote_action_pairs": 653,
+        "largest_effect_rmse": 1.6561639871395506,
+        "largest_effect_error_share": 0.43311163783073425,
+        "largest_effect_true_magnitude": 3.483271360397339,
+        "largest_effect_predicted_magnitude": 2.405132293701172,
+        "largest_effect_direction_cosine": 0.9603952169418335,
+        "largest_effect_pairs": 269,
+        "contact_disagreement_delta_rmse": 0.6460034289992416,
+        "contact_disagreement_action_pairs": 3712,
+        "delta_crps": 0.120234414935112,
+        "delta_crps_independent": 0.12064369767904282,
+        "graph": {
+          "contact": {
+            "ap": 0.6005759655138635,
+            "ber": 0.12344182965095736,
+            "cut": 0.09771373867988586,
+            "positives": 4074,
+            "count": 46080
+          },
+          "new_contact": {
+            "ap": 0.7507721736532277,
+            "ber": 0.10738226149836422,
+            "cut": 0.10263730585575104,
+            "positives": 2020,
+            "count": 33216
+          },
+          "lost_contact": {
+            "ap": 0.7010749820770779,
+            "ber": 0.4312729080671084,
+            "cut": 0.7946269512176514,
+            "positives": 2286,
+            "count": 3648
+          },
+          "remote_contact_disagreement": {
+            "count": 207,
+            "layouts": 102,
+            "order": 0.9371980428695679,
+            "hard": 0.1835748702287674
+          },
+          "directed": {
+            "ap": 0.6635611016075262,
+            "ber": 0.17537073915155993,
+            "cut": 0.02106352336704731,
+            "positives": 2181,
+            "count": 9216
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.7631,
+          "round_trip_l2": 0.2135
+        },
+        "edit": {
+          "edited_trajectory_rmse": 0.2529022467025463,
+          "paired_edit_rmse": 0.256973287893738,
+          "affected_trajectory_rmse": 0.6569310242256868,
+          "downstream_trajectory_rmse": 0.5885039517181654,
+          "downstream_effect_recall": 0.5989159941673279,
+          "downstream_direction_cosine": 0.4141246974468231,
+          "affected": 9090,
+          "downstream": 1107
+        },
+        "native": {
+          "native_increment_diff_rmse": 0.10078983104014501,
+          "native_delta_rmse": [
+            0.009939747320763154,
+            0.02397877434603926,
+            0.039715330417142966,
+            0.05716342779617618,
+            0.0755186899335929,
+            0.0945510614931161,
+            0.14910432712549318,
+            0.19804307493818973,
+            0.3090337803015982,
+            0.43300618062552815,
+            0.5629241986292013
+          ],
+          "native_contact_ap": 0.4722329672281069,
+          "native_new_contact_ap": 0.5192717580698055
+        }
+      }
+    },
+    "transfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 0.34589730752063563,
+        "delta_rmse": 0.4232979548056346,
+        "pose_rmse_by_window": [
+          0.11209863750861625,
+          0.12851116294419462,
+          0.19722784265959123,
+          0.2699711016360353,
+          0.34589730752063563
+        ],
+        "delta_rmse_by_window": [
+          0.07261217315971791,
+          0.1455766911662766,
+          0.2344349466590073,
+          0.32771846018764106,
+          0.4232979548056346
+        ],
+        "orientation_rmse": 0.5716432956676443,
+        "remote_delta_rmse": 0.35270661575400897,
+        "remote_action_pairs": 2668,
+        "largest_effect_rmse": 1.2895362676968671,
+        "largest_effect_error_share": 0.4646877944469452,
+        "largest_effect_true_magnitude": 2.5106635093688965,
+        "largest_effect_predicted_magnitude": 1.659175992012024,
+        "largest_effect_direction_cosine": 0.9304925799369812,
+        "largest_effect_pairs": 423,
+        "contact_disagreement_delta_rmse": 0.5225573584453401,
+        "contact_disagreement_action_pairs": 5335,
+        "delta_crps": 0.08499066531658173,
+        "delta_crps_independent": 0.08639073371887207,
+        "graph": {
+          "contact": {
+            "ap": 0.5969991056001497,
+            "ber": 0.12342416984332542,
+            "cut": 0.09771373867988586,
+            "positives": 8106,
+            "count": 128000
+          },
+          "new_contact": {
+            "ap": 0.6947878688224827,
+            "ber": 0.1154142426005511,
+            "cut": 0.10263730585575104,
+            "positives": 3672,
+            "count": 95406
+          },
+          "lost_contact": {
+            "ap": 0.5570262863323363,
+            "ber": 0.46062187034294266,
+            "cut": 0.7946269512176514,
+            "positives": 3572,
+            "count": 6994
+          },
+          "remote_contact_disagreement": {
+            "count": 946,
+            "layouts": 192,
+            "order": 0.9365750551223755,
+            "hard": 0.13742071390151978
+          },
+          "directed": {
+            "ap": 0.630405931210746,
+            "ber": 0.13230034446051192,
+            "cut": 0.02106352336704731,
+            "positives": 3431,
+            "count": 25600
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8345,
+          "round_trip_l2": 0.1686
+        },
+        "edit": {
+          "edited_trajectory_rmse": 0.13012779049487624,
+          "paired_edit_rmse": 0.14215715524683348,
+          "affected_trajectory_rmse": 0.5471428623869987,
+          "downstream_trajectory_rmse": 0.4902515484358919,
+          "downstream_effect_recall": 0.42742857336997986,
+          "downstream_direction_cosine": 0.3467745780944824,
+          "affected": 15556,
+          "downstream": 3500
+        },
+        "native": {
+          "native_increment_diff_rmse": 0.077926042657959,
+          "native_delta_rmse": [
+            0.007844475321241003,
+            0.019020261889900542,
+            0.03207251366682633,
+            0.045738234850043594,
+            0.059000962574454224,
+            0.07261217315971791,
+            0.1097044665780653,
+            0.1455766911662766,
+            0.2344349466590073,
+            0.32771846018764106,
+            0.4232979548056346
+          ],
+          "native_contact_ap": 0.47082968010478465,
+          "native_new_contact_ap": 0.4741499884558026
+        }
+      }
+    }
+  },
+  "causalworld": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 13.5153451653546,
+        "delta_rmse": 13.789254820727939,
+        "pose_rmse_by_window": [
+          1.7842147573114326,
+          3.696364524202033,
+          7.535667828724262,
+          10.817600880499992,
+          13.5153451653546
+        ],
+        "delta_rmse_by_window": [
+          0.7521052673974694,
+          2.0360338513764304,
+          5.874734908385506,
+          9.767605914431261,
+          13.789254820727939
+        ],
+        "orientation_rmse": 0.4007872501095181,
+        "largest_effect_rmse": 24.175943052348604,
+        "largest_effect_error_share": 0.15369340777397156,
+        "largest_effect_true_magnitude": 84.97728765010834,
+        "largest_effect_predicted_magnitude": 72.90893793106079,
+        "largest_effect_direction_cosine": 0.9834941029548645,
+        "largest_effect_pairs": 96,
+        "contact_disagreement_delta_rmse": 14.698334803931623,
+        "contact_disagreement_action_pairs": 1533,
+        "reward_rmse": 0.08396192640066147,
+        "reward_delta_rmse": 0.09907691925764084,
+        "delta_crps": 3.7992489337921143,
+        "reward_delta_crps": 0.061892855912446976,
+        "delta_crps_independent": 3.969919439405203,
+        "reward_delta_crps_independent": 0.06347900629043579,
+        "graph": {
+          "contact": {
+            "ap": 0.9781965247491862,
+            "ber": 0.0651910584796493,
+            "cut": 0.2638953924179077,
+            "positives": 17770,
+            "count": 51200
+          },
+          "new_contact": {
+            "ap": 0.6125265961812876,
+            "ber": 0.09936829313608814,
+            "cut": 0.08898384124040604,
+            "positives": 1526,
+            "count": 27104
+          },
+          "lost_contact": {
+            "ap": 0.437100061422909,
+            "ber": 0.11425797327817296,
+            "cut": 0.22038525342941284,
+            "positives": 876,
+            "count": 13856
+          },
+          "remote_contact_disagreement": {
+            "count": 93,
+            "layouts": 54,
+            "order": 0.9032257795333862,
+            "hard": 0.2795698940753937
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8593,
+          "round_trip_l2": 0.1233,
+          "harm_auroc_coupled": 0.6647,
+          "harm_auroc_marginal": 0.6691,
+          "harm_brier_coupled": 0.2324,
+          "harm_brier_marginal": 0.2287,
+          "safe_switch_rate": 0.1385,
+          "safe_switch_nonharm_pct": 71.05,
+          "outcome_rho_true": 0.5081,
+          "outcome_rho_pred": 0.6323,
+          "var_reduction_factor": 0.3677
+        }
+      }
+    },
+    "cumulativetransfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 14.895776392726729,
+        "delta_rmse": 15.266515881152705,
+        "pose_rmse_by_window": [
+          1.5007673626476994,
+          3.459306306076724,
+          8.270229604165266,
+          12.305028494393952,
+          14.895776392726729
+        ],
+        "delta_rmse_by_window": [
+          0.7264734233392554,
+          2.300899058195404,
+          7.231950062915948,
+          11.848104996834365,
+          15.266515881152705
+        ],
+        "orientation_rmse": 0.38742751858772545,
+        "largest_effect_rmse": 19.942285647229582,
+        "largest_effect_error_share": 0.08531787246465683,
+        "largest_effect_true_magnitude": 68.39350879192352,
+        "largest_effect_predicted_magnitude": 71.65197491645813,
+        "largest_effect_direction_cosine": 0.984274685382843,
+        "largest_effect_pairs": 96,
+        "contact_disagreement_delta_rmse": 15.731785937195035,
+        "contact_disagreement_action_pairs": 1570,
+        "reward_rmse": 0.07614985853433609,
+        "reward_delta_rmse": 0.08205440640449524,
+        "delta_crps": 4.097650572657585,
+        "reward_delta_crps": 0.053759973496198654,
+        "delta_crps_independent": 4.2674268409609795,
+        "reward_delta_crps_independent": 0.0557183176279068,
+        "graph": {
+          "contact": {
+            "ap": 0.9841003108723457,
+            "ber": 0.05686886198068307,
+            "cut": 0.2638953924179077,
+            "positives": 18648,
+            "count": 51200
+          },
+          "new_contact": {
+            "ap": 0.6587646858097824,
+            "ber": 0.08588330058358026,
+            "cut": 0.08898384124040604,
+            "positives": 1384,
+            "count": 26400
+          },
+          "lost_contact": {
+            "ap": 0.3967959459532134,
+            "ber": 0.11425047974882369,
+            "cut": 0.22038525342941284,
+            "positives": 668,
+            "count": 14560
+          },
+          "remote_contact_disagreement": {
+            "count": 41,
+            "layouts": 32,
+            "order": 0.9268292188644409,
+            "hard": 0.31707316637039185
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8806,
+          "round_trip_l2": 0.1146,
+          "harm_auroc_coupled": 0.6281,
+          "harm_auroc_marginal": 0.6325,
+          "harm_brier_coupled": 0.2477,
+          "harm_brier_marginal": 0.2361,
+          "safe_switch_rate": 0.1318,
+          "safe_switch_nonharm_pct": 64.03,
+          "outcome_rho_true": 0.5845,
+          "outcome_rho_pred": 0.516,
+          "var_reduction_factor": 0.484
+        },
+        "edit": {
+          "edit_rmse": 7.821884513588487,
+          "paired_edit_rmse": 7.768384260553615,
+          "active_edit_rmse": 12.991873993563418,
+          "active_edits": 1807,
+          "active_pairs": 3551,
+          "active_edit_cosine": 0.7801042795181274
+        },
+        "native": {
+          "native_increment_diff_rmse": 2.6244151685387616,
+          "native_delta_rmse": [
+            0.7264733387087052,
+            2.300898630662715,
+            4.6049883280369395,
+            7.231950062915948,
+            9.718382245991387,
+            11.848104996834365,
+            13.6526687355545,
+            15.266516396638732
+          ],
+          "native_contact_ap": 0.983156255217417,
+          "native_new_contact_ap": 0.4854988773543557
+        }
+      }
+    }
+  },
+  "stacking2": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 12.62119928449867,
+        "delta_rmse": 12.608836144180188,
+        "pose_rmse_by_window": [
+          1.8362563381412715,
+          3.580157236821366,
+          6.932297561941188,
+          9.947936083666923,
+          12.62119928449867
+        ],
+        "delta_rmse_by_window": [
+          0.6439463211528001,
+          1.8641916341835252,
+          5.37142885311518,
+          9.104560296449264,
+          12.608836144180188
+        ],
+        "orientation_rmse": 0.3500815139092289,
+        "largest_effect_rmse": 26.050242026178537,
+        "largest_effect_error_share": 0.21397992968559265,
+        "largest_effect_true_magnitude": 82.16520309448242,
+        "largest_effect_predicted_magnitude": 72.27607846260071,
+        "largest_effect_direction_cosine": 0.9756735563278198,
+        "largest_effect_pairs": 154,
+        "contact_disagreement_delta_rmse": 14.960694395112053,
+        "contact_disagreement_action_pairs": 1997,
+        "reward_rmse": 0.03761434182524681,
+        "reward_delta_rmse": 0.04061127081513405,
+        "delta_crps": 3.2497511245310307,
+        "reward_delta_crps": 0.03051997534930706,
+        "delta_crps_independent": 3.4393943287432194,
+        "reward_delta_crps_independent": 0.033126503229141235,
+        "graph": {
+          "contact": {
+            "ap": 0.976950295389457,
+            "ber": 0.05266065601282988,
+            "cut": 0.22277678549289703,
+            "positives": 25764,
+            "count": 92160
+          },
+          "new_contact": {
+            "ap": 0.46399703470865367,
+            "ber": 0.08877923776659988,
+            "cut": 0.051743920892477036,
+            "positives": 1832,
+            "count": 53398
+          },
+          "lost_contact": {
+            "ap": 0.4334975787369594,
+            "ber": 0.12527403234470147,
+            "cut": 0.26508474349975586,
+            "positives": 1238,
+            "count": 20330
+          },
+          "remote_contact_disagreement": {
+            "count": 324,
+            "layouts": 92,
+            "order": 0.8425925970077515,
+            "hard": 0.25
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8501,
+          "round_trip_l2": 0.1247,
+          "harm_auroc_coupled": 0.812,
+          "harm_auroc_marginal": 0.8065,
+          "harm_brier_coupled": 0.1784,
+          "harm_brier_marginal": 0.1992,
+          "safe_switch_rate": 0.1562,
+          "safe_switch_nonharm_pct": 92.5,
+          "outcome_rho_true": 0.4429,
+          "outcome_rho_pred": 0.659,
+          "var_reduction_factor": 0.341
+        },
+        "edit": {
+          "edit_rmse": 5.05507911139068,
+          "paired_edit_rmse": 4.827108929117608,
+          "active_edit_rmse": 12.002480815774488,
+          "active_edits": 1363,
+          "active_pairs": 2621,
+          "active_edit_cosine": 0.7084383964538574
+        },
+        "native": {
+          "native_increment_diff_rmse": 2.3329034588250686,
+          "native_delta_rmse": [
+            0.6439462972836355,
+            1.8641917001443842,
+            3.480802148232542,
+            5.371429219389951,
+            7.306425326473306,
+            9.104560728632439,
+            10.820998807428907,
+            12.608836144180188
+          ],
+          "native_contact_ap": 0.9766749424591132,
+          "native_new_contact_ap": 0.31846068163195834
+        }
+      }
+    },
+    "transfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 12.959569786291036,
+        "delta_rmse": 12.995924539929243,
+        "pose_rmse_by_window": [
+          1.3877104436186536,
+          2.966721343142526,
+          6.7387447785154455,
+          10.29360509982814,
+          12.959569786291036
+        ],
+        "delta_rmse_by_window": [
+          0.5348194266169931,
+          1.6028105915203401,
+          5.515838233732167,
+          9.808132311651837,
+          12.995924539929243
+        ],
+        "orientation_rmse": 0.2722098174290938,
+        "largest_effect_rmse": 21.387930478645558,
+        "largest_effect_error_share": 0.13577589392662048,
+        "largest_effect_true_magnitude": 58.075684905052185,
+        "largest_effect_predicted_magnitude": 67.36598193645477,
+        "largest_effect_direction_cosine": 0.9866505265235901,
+        "largest_effect_pairs": 154,
+        "contact_disagreement_delta_rmse": 15.506559202395241,
+        "contact_disagreement_action_pairs": 1907,
+        "reward_rmse": 0.034508027136325836,
+        "reward_delta_rmse": 0.03850666433572769,
+        "delta_crps": 3.159845042973757,
+        "reward_delta_crps": 0.02825557254254818,
+        "delta_crps_independent": 3.3770178258419037,
+        "reward_delta_crps_independent": 0.030943473801016808,
+        "graph": {
+          "contact": {
+            "ap": 0.9814663268048086,
+            "ber": 0.04416027560130463,
+            "cut": 0.22277678549289703,
+            "positives": 26016,
+            "count": 92160
+          },
+          "new_contact": {
+            "ap": 0.4962030849272816,
+            "ber": 0.08223629262014237,
+            "cut": 0.051743920892477036,
+            "positives": 1608,
+            "count": 53312
+          },
+          "lost_contact": {
+            "ap": 0.39111974795169735,
+            "ber": 0.13635231236128098,
+            "cut": 0.26508474349975586,
+            "positives": 792,
+            "count": 20416
+          },
+          "remote_contact_disagreement": {
+            "count": 184,
+            "layouts": 59,
+            "order": 0.8913043737411499,
+            "hard": 0.30978262424468994
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8713,
+          "round_trip_l2": 0.1153,
+          "harm_auroc_coupled": 0.7967,
+          "harm_auroc_marginal": 0.7999,
+          "harm_brier_coupled": 0.1847,
+          "harm_brier_marginal": 0.2012,
+          "safe_switch_rate": 0.1471,
+          "safe_switch_nonharm_pct": 89.82,
+          "outcome_rho_true": 0.3424,
+          "outcome_rho_pred": 0.7017,
+          "var_reduction_factor": 0.2983
+        },
+        "edit": {
+          "edit_rmse": 5.422317737850105,
+          "paired_edit_rmse": 4.857163840286235,
+          "active_edit_rmse": 12.889616670330216,
+          "active_edits": 1343,
+          "active_pairs": 2519,
+          "active_edit_cosine": 0.7711860537528992
+        },
+        "native": {
+          "native_increment_diff_rmse": 2.212591246549208,
+          "native_delta_rmse": [
+            0.5348193978774596,
+            1.6028105915203401,
+            3.3207931950713454,
+            5.515838233732167,
+            7.793262901586657,
+            9.808131910470673,
+            11.526993958379778,
+            12.995924539929243
+          ],
+          "native_contact_ap": 0.9810180732633482,
+          "native_new_contact_ap": 0.36346125367994186
+        }
+      }
+    }
+  },
+  "pickandplace": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 14.055377447879094,
+        "delta_rmse": 14.400818873631396,
+        "pose_rmse_by_window": [
+          2.1678265164355515,
+          4.3603692356084665,
+          8.566733848258526,
+          11.572777527540833,
+          14.055377447879094
+        ],
+        "delta_rmse_by_window": [
+          0.9858608821052434,
+          2.799574108382848,
+          7.554422473252945,
+          11.324583338526336,
+          14.400818873631396
+        ],
+        "orientation_rmse": 0.4427228887820528,
+        "largest_effect_rmse": 21.01517495130784,
+        "largest_effect_error_share": 0.10675571858882904,
+        "largest_effect_true_magnitude": 73.70778799057007,
+        "largest_effect_predicted_magnitude": 61.131664514541626,
+        "largest_effect_direction_cosine": 0.9867584705352783,
+        "largest_effect_pairs": 77,
+        "contact_disagreement_delta_rmse": 15.676709599504857,
+        "contact_disagreement_action_pairs": 1168,
+        "reward_rmse": 0.032191745936870575,
+        "reward_delta_rmse": 0.03053097240626812,
+        "delta_crps": 4.121864959597588,
+        "reward_delta_crps": 0.02291046641767025,
+        "delta_crps_independent": 4.294824935495853,
+        "reward_delta_crps_independent": 0.025083571672439575,
+        "graph": {
+          "contact": {
+            "ap": 0.9696203007558436,
+            "ber": 0.06864792020383309,
+            "cut": 0.27723100781440735,
+            "positives": 15568,
+            "count": 51200
+          },
+          "new_contact": {
+            "ap": 0.5206415571482121,
+            "ber": 0.11640873785891623,
+            "cut": 0.07285942137241364,
+            "positives": 1370,
+            "count": 28830
+          },
+          "lost_contact": {
+            "ap": 0.35374095118366083,
+            "ber": 0.1445566286215979,
+            "cut": 0.18882805109024048,
+            "positives": 740,
+            "count": 12130
+          },
+          "remote_contact_disagreement": {
+            "count": 249,
+            "layouts": 81,
+            "order": 0.8152610063552856,
+            "hard": 0.293172687292099
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8901,
+          "round_trip_l2": 0.1035,
+          "harm_auroc_coupled": 0.7257,
+          "harm_auroc_marginal": 0.7206,
+          "harm_brier_coupled": 0.2107,
+          "harm_brier_marginal": 0.2166,
+          "safe_switch_rate": 0.0742,
+          "safe_switch_nonharm_pct": 85.96,
+          "outcome_rho_true": 0.6837,
+          "outcome_rho_pred": 0.7151,
+          "var_reduction_factor": 0.2849
+        },
+        "edit": {
+          "edit_rmse": 8.393551461428322,
+          "paired_edit_rmse": 8.738931017933862,
+          "active_edit_rmse": 12.806073247335327,
+          "active_edits": 1660,
+          "active_pairs": 3119,
+          "active_edit_cosine": 0.7494796514511108
+        },
+        "native": {
+          "native_increment_diff_rmse": 2.984993399224392,
+          "native_delta_rmse": [
+            0.9858609756506512,
+            2.7995740205382824,
+            5.123837286007142,
+            7.554422473252945,
+            9.648415885449342,
+            11.324582991066492,
+            12.753866014519355,
+            14.400818873631396
+          ],
+          "native_contact_ap": 0.9677263402124289,
+          "native_new_contact_ap": 0.37125519317011646
+        }
+      }
+    },
+    "transfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 16.02454493590844,
+        "delta_rmse": 16.47125447410198,
+        "pose_rmse_by_window": [
+          1.6649248475183758,
+          3.8211459500581273,
+          9.06710589350129,
+          13.439570651367227,
+          16.02454493590844
+        ],
+        "delta_rmse_by_window": [
+          0.8289354842632757,
+          2.5736442855493613,
+          7.9435384994323694,
+          12.872499698845242,
+          16.47125447410198
+        ],
+        "orientation_rmse": 0.3663088654873317,
+        "largest_effect_rmse": 21.557609877795734,
+        "largest_effect_error_share": 0.08587116748094559,
+        "largest_effect_true_magnitude": 56.68048679828644,
+        "largest_effect_predicted_magnitude": 67.8126734495163,
+        "largest_effect_direction_cosine": 0.9787209033966064,
+        "largest_effect_pairs": 77,
+        "contact_disagreement_delta_rmse": 16.612327165517232,
+        "contact_disagreement_action_pairs": 1316,
+        "reward_rmse": 0.02095681242644787,
+        "reward_delta_rmse": 0.024057967588305473,
+        "delta_crps": 4.6729834377765656,
+        "reward_delta_crps": 0.01925286278128624,
+        "delta_crps_independent": 4.752797447144985,
+        "reward_delta_crps_independent": 0.02243579924106598,
+        "graph": {
+          "contact": {
+            "ap": 0.9638411849430291,
+            "ber": 0.1069183881193589,
+            "cut": 0.27723100781440735,
+            "positives": 18394,
+            "count": 51200
+          },
+          "new_contact": {
+            "ap": 0.5539734563405984,
+            "ber": 0.11395860470628022,
+            "cut": 0.07285942137241364,
+            "positives": 1352,
+            "count": 26618
+          },
+          "lost_contact": {
+            "ap": 0.24171338828701117,
+            "ber": 0.1997848659847632,
+            "cut": 0.18882805109024048,
+            "positives": 720,
+            "count": 14342
+          },
+          "remote_contact_disagreement": {
+            "count": 191,
+            "layouts": 75,
+            "order": 0.8324607610702515,
+            "hard": 0.18324607610702515
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.9073,
+          "round_trip_l2": 0.0975,
+          "harm_auroc_coupled": 0.826,
+          "harm_auroc_marginal": 0.8264,
+          "harm_brier_coupled": 0.1771,
+          "harm_brier_marginal": 0.1953,
+          "safe_switch_rate": 0.1204,
+          "safe_switch_nonharm_pct": 92.43,
+          "outcome_rho_true": 0.4813,
+          "outcome_rho_pred": 0.5204,
+          "var_reduction_factor": 0.4796
+        },
+        "edit": {
+          "edit_rmse": 7.848491865954597,
+          "paired_edit_rmse": 7.952631402659471,
+          "active_edit_rmse": 13.646247632408304,
+          "active_edits": 1292,
+          "active_pairs": 2562,
+          "active_edit_cosine": 0.7254171967506409
+        },
+        "native": {
+          "native_increment_diff_rmse": 2.9117560619663023,
+          "native_delta_rmse": [
+            0.8289354100936379,
+            2.5736442855493613,
+            5.123820007159946,
+            7.9435384994323694,
+            10.602806909401098,
+            12.872500310200904,
+            14.779394969284446,
+            16.47125447410198
+          ],
+          "native_contact_ap": 0.9622217105648955,
+          "native_new_contact_ap": 0.40247479784827805
+        }
+      }
+    }
+  },
+  "pusht": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 77.83560750635392,
+        "delta_rmse": 94.33057307753208,
+        "pose_rmse_by_window": [
+          7.48076540406048,
+          15.360871300328169,
+          39.22452131870352,
+          60.12994760947179,
+          77.83560750635392
+        ],
+        "delta_rmse_by_window": [
+          3.3862880050072626,
+          10.72564585409454,
+          43.679887927050444,
+          70.27609412455375,
+          94.33057307753208
+        ],
+        "orientation_rmse": 0.7870478830857596,
+        "largest_effect_rmse": 307.35313878266425,
+        "largest_effect_error_share": 0.5308115482330322,
+        "largest_effect_true_magnitude": 336.48929595947266,
+        "largest_effect_predicted_magnitude": 95.14322280883789,
+        "largest_effect_direction_cosine": 0.4649367332458496,
+        "largest_effect_pairs": 96,
+        "contact_disagreement_delta_rmse": 103.05716277414689,
+        "contact_disagreement_action_pairs": 1575,
+        "reward_rmse": 0.0731704980134964,
+        "reward_delta_rmse": 0.041622597724199295,
+        "delta_crps": 20.41741907596588,
+        "reward_delta_crps": 0.02092331275343895,
+        "delta_crps_independent": 20.222477614879608,
+        "reward_delta_crps_independent": 0.023213045671582222,
+        "graph": {
+          "contact": {
+            "ap": 0.6971292368745449,
+            "ber": 0.12449363161273892,
+            "cut": 0.07402967661619186,
+            "positives": 7960,
+            "count": 64000
+          },
+          "new_contact": {
+            "ap": 0.5388351095598171,
+            "ber": 0.1326115556936783,
+            "cut": 0.04601643979549408,
+            "positives": 2562,
+            "count": 44762
+          },
+          "lost_contact": {
+            "ap": 0.5071558015682801,
+            "ber": 0.35679052363652186,
+            "cut": 0.5725488066673279,
+            "positives": 2138,
+            "count": 6438
+          },
+          "remote_contact_disagreement": {
+            "count": 1108,
+            "layouts": 219,
+            "order": 0.868682324886322,
+            "hard": 0.15794223546981812
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8244,
+          "round_trip_l2": 0.1305,
+          "harm_auroc_coupled": 0.5451,
+          "harm_auroc_marginal": 0.535,
+          "harm_brier_coupled": 0.2502,
+          "harm_brier_marginal": 0.251,
+          "safe_switch_rate": 0.0,
+          "safe_switch_nonharm_pct": null,
+          "outcome_rho_true": 0.9068,
+          "outcome_rho_pred": 0.908,
+          "var_reduction_factor": 0.092
+        }
+      }
+    },
+    "cumulativetransfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 98.60993374911176,
+        "delta_rmse": 106.75113527288391,
+        "pose_rmse_by_window": [
+          13.78471673452341,
+          25.977094544433193,
+          52.777714757156666,
+          80.48228177855418,
+          98.60993374911176
+        ],
+        "delta_rmse_by_window": [
+          3.206837729587074,
+          10.514592727254204,
+          44.024133143644946,
+          83.13609902419277,
+          106.75113527288391
+        ],
+        "orientation_rmse": 1.018230324408742,
+        "largest_effect_rmse": 314.83336022132715,
+        "largest_effect_error_share": 0.4348970651626587,
+        "largest_effect_true_magnitude": 362.2035264968872,
+        "largest_effect_predicted_magnitude": 89.86496925354004,
+        "largest_effect_direction_cosine": 0.5560839772224426,
+        "largest_effect_pairs": 96,
+        "contact_disagreement_delta_rmse": 121.133337625585,
+        "contact_disagreement_action_pairs": 1447,
+        "reward_rmse": 0.057742178440093994,
+        "reward_delta_rmse": 0.03684850037097931,
+        "delta_crps": 23.264820873737335,
+        "reward_delta_crps": 0.019618643447756767,
+        "delta_crps_independent": 23.17693531513214,
+        "reward_delta_crps_independent": 0.022031130269169807,
+        "graph": {
+          "contact": {
+            "ap": 0.5893687786359604,
+            "ber": 0.14494495404503677,
+            "cut": 0.07402967661619186,
+            "positives": 6940,
+            "count": 64000
+          },
+          "new_contact": {
+            "ap": 0.47803901416872424,
+            "ber": 0.15420419319612588,
+            "cut": 0.04601643979549408,
+            "positives": 2972,
+            "count": 45636
+          },
+          "lost_contact": {
+            "ap": 0.5748337711846556,
+            "ber": 0.395582327212034,
+            "cut": 0.5725488066673279,
+            "positives": 2452,
+            "count": 5564
+          },
+          "remote_contact_disagreement": {
+            "count": 1229,
+            "layouts": 213,
+            "order": 0.8608624935150146,
+            "hard": 0.13913750648498535
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8143,
+          "round_trip_l2": 0.1382,
+          "harm_auroc_coupled": 0.6078,
+          "harm_auroc_marginal": 0.5947,
+          "harm_brier_coupled": 0.2438,
+          "harm_brier_marginal": 0.2452,
+          "safe_switch_rate": 0.0005,
+          "safe_switch_nonharm_pct": 0.0,
+          "outcome_rho_true": 0.894,
+          "outcome_rho_pred": 0.9154,
+          "var_reduction_factor": 0.0846
+        },
+        "edit": {
+          "edit_rmse": 62.84285917177112,
+          "paired_edit_rmse": 75.7988152350986,
+          "active_edit_rmse": 135.83081323045025,
+          "active_edits": 1349,
+          "active_pairs": 2957,
+          "active_edit_cosine": 0.5585223436355591
+        },
+        "native": {
+          "native_increment_diff_rmse": 25.616924071637115,
+          "native_delta_rmse": [
+            3.2068380926092312,
+            10.514592727254204,
+            24.333725548603223,
+            44.02413483603044,
+            63.34911286847663,
+            83.13609902419277,
+            96.84030157537036,
+            106.75113527288391
+          ],
+          "native_contact_ap": 0.5089385545642777,
+          "native_new_contact_ap": 0.28613602004748273
+        }
+      }
+    }
+  },
+  "picking": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 17.475102591938246,
+        "delta_rmse": 16.53396063374448,
+        "pose_rmse_by_window": [
+          1.8554920070376457,
+          4.159430775829992,
+          9.41305811310293,
+          13.95621392891468,
+          17.475102591938246
+        ],
+        "delta_rmse_by_window": [
+          0.7602040061456763,
+          2.216287310285459,
+          7.359744097948619,
+          12.270044006070643,
+          16.53396063374448
+        ],
+        "orientation_rmse": 0.44790952883806906,
+        "largest_effect_rmse": 30.459315905734297,
+        "largest_effect_error_share": 0.17676052451133728,
+        "largest_effect_true_magnitude": 82.18170762062073,
+        "largest_effect_predicted_magnitude": 68.90521109104156,
+        "largest_effect_direction_cosine": 0.9511087536811829,
+        "largest_effect_pairs": 20,
+        "contact_disagreement_delta_rmse": 17.08083190912271,
+        "contact_disagreement_action_pairs": 310,
+        "reward_rmse": 0.06174343079328537,
+        "reward_delta_rmse": 0.03311076760292053,
+        "delta_crps": 4.670088849961758,
+        "reward_delta_crps": 0.026248633861541748,
+        "delta_crps_independent": 4.72455620765686,
+        "reward_delta_crps_independent": 0.041634030640125275,
+        "graph": {
+          "contact": {
+            "ap": 0.9781920017099109,
+            "ber": 0.06641193922502922,
+            "cut": 0.29732629656791687,
+            "positives": 3430,
+            "count": 10240
+          },
+          "new_contact": {
+            "ap": 0.5447031999470207,
+            "ber": 0.11794175973280452,
+            "cut": 0.08046876639127731,
+            "positives": 286,
+            "count": 5512
+          },
+          "lost_contact": {
+            "ap": 0.3425179542070923,
+            "ber": 0.09135682574916759,
+            "cut": 0.20229417085647583,
+            "positives": 136,
+            "count": 2680
+          },
+          "remote_contact_disagreement": {
+            "count": 11,
+            "layouts": 7,
+            "order": 1.0,
+            "hard": 0.3636363744735718
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8748,
+          "round_trip_l2": 0.1167,
+          "harm_auroc_coupled": 0.7246,
+          "harm_auroc_marginal": 0.7148,
+          "harm_brier_coupled": 0.205,
+          "harm_brier_marginal": 0.2223,
+          "safe_switch_rate": 0.1589,
+          "safe_switch_nonharm_pct": 95.08,
+          "outcome_rho_true": 0.5654,
+          "outcome_rho_pred": 0.6717,
+          "var_reduction_factor": 0.3283
+        },
+        "edit": {
+          "edit_rmse": 9.53031327674842,
+          "paired_edit_rmse": 8.694951901344805,
+          "active_edit_rmse": 15.69005154499289,
+          "active_edits": 351,
+          "active_pairs": 689,
+          "active_edit_cosine": 0.6776511073112488
+        },
+        "native": {
+          "native_increment_diff_rmse": 3.0059352813119236,
+          "native_delta_rmse": [
+            0.7602038848324901,
+            2.2162871993217887,
+            4.566807064824544,
+            7.359744899913527,
+            9.94882166534002,
+            12.270044647443694,
+            14.29338955670257,
+            16.53396158568524
+          ],
+          "native_contact_ap": 0.9770761333781989,
+          "native_new_contact_ap": 0.3972280787673787
+        }
+      }
+    },
+    "transfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 19.525608044171555,
+        "delta_rmse": 19.26874337537276,
+        "pose_rmse_by_window": [
+          2.0577132016947033,
+          4.6533369379757294,
+          10.70871792842197,
+          16.146364171905148,
+          19.525608044171555
+        ],
+        "delta_rmse_by_window": [
+          0.837479002588385,
+          2.541295827708129,
+          8.62026477260404,
+          14.73818616232288,
+          19.26874337537276
+        ],
+        "orientation_rmse": 0.3251050302546377,
+        "largest_effect_rmse": 18.796120361906407,
+        "largest_effect_error_share": 0.04955967515707016,
+        "largest_effect_true_magnitude": 55.648477375507355,
+        "largest_effect_predicted_magnitude": 57.129254937171936,
+        "largest_effect_direction_cosine": 0.9752010107040405,
+        "largest_effect_pairs": 20,
+        "contact_disagreement_delta_rmse": 20.38864306522676,
+        "contact_disagreement_action_pairs": 321,
+        "reward_rmse": 0.07538282871246338,
+        "reward_delta_rmse": 0.027292700484395027,
+        "delta_crps": 5.420193895697594,
+        "reward_delta_crps": 0.022142693400382996,
+        "delta_crps_independent": 5.446700416505337,
+        "reward_delta_crps_independent": 0.039913859218358994,
+        "graph": {
+          "contact": {
+            "ap": 0.978987058105794,
+            "ber": 0.06204750725184852,
+            "cut": 0.29732629656791687,
+            "positives": 3656,
+            "count": 10240
+          },
+          "new_contact": {
+            "ap": 0.5958313067031146,
+            "ber": 0.08822203628521427,
+            "cut": 0.08046876639127731,
+            "positives": 268,
+            "count": 5334
+          },
+          "lost_contact": {
+            "ap": 0.39488373659263565,
+            "ber": 0.12420041491982539,
+            "cut": 0.20229417085647583,
+            "positives": 136,
+            "count": 2858
+          },
+          "remote_contact_disagreement": {
+            "count": 7,
+            "layouts": 5,
+            "order": 1.0,
+            "hard": 0.2857142984867096
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.8925,
+          "round_trip_l2": 0.1085,
+          "harm_auroc_coupled": 0.7363,
+          "harm_auroc_marginal": 0.7183,
+          "harm_brier_coupled": 0.2024,
+          "harm_brier_marginal": 0.2246,
+          "safe_switch_rate": 0.1016,
+          "safe_switch_nonharm_pct": 92.31,
+          "outcome_rho_true": 0.5961,
+          "outcome_rho_pred": 0.6651,
+          "var_reduction_factor": 0.3349
+        },
+        "edit": {
+          "edit_rmse": 9.611656956976725,
+          "paired_edit_rmse": 9.649292663271517,
+          "active_edit_rmse": 13.61311338449801,
+          "active_edits": 321,
+          "active_pairs": 613,
+          "active_edit_cosine": 0.6728395819664001
+        },
+        "native": {
+          "native_increment_diff_rmse": 3.0838952151658967,
+          "native_delta_rmse": [
+            0.8374788924688852,
+            2.5412954406183874,
+            5.276915052629434,
+            8.620264316140336,
+            11.817305885306029,
+            14.73818562835786,
+            17.215614186266393,
+            19.268741741706062
+          ],
+          "native_contact_ap": 0.9791771730094935,
+          "native_new_contact_ap": 0.42451957102437315
+        }
+      }
+    }
+  },
+  "multipush2d": {
+    "test": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 64.2933593567552,
+        "delta_rmse": 71.84551712391607,
+        "pose_rmse_by_window": [
+          5.099138696558507,
+          10.436509772829249,
+          24.104749879949814,
+          44.54981266425462,
+          64.2933593567552
+        ],
+        "delta_rmse_by_window": [
+          2.7813794619587795,
+          6.633118987444191,
+          21.1483011583063,
+          45.904438356990525,
+          71.84551712391607
+        ],
+        "orientation_rmse": 1.0843274372674232,
+        "largest_effect_rmse": 217.9386678740418,
+        "largest_effect_error_share": 0.46556347608566284,
+        "largest_effect_true_magnitude": 229.42936420440674,
+        "largest_effect_predicted_magnitude": 62.19472289085388,
+        "largest_effect_direction_cosine": 0.5195972323417664,
+        "largest_effect_pairs": 68,
+        "contact_disagreement_delta_rmse": 98.25476078700255,
+        "contact_disagreement_action_pairs": 688,
+        "reward_rmse": 0.48533210158348083,
+        "reward_delta_rmse": 0.05516255274415016,
+        "delta_crps": 15.983051061630249,
+        "reward_delta_crps": 0.03242260962724686,
+        "delta_crps_independent": 16.157397627830505,
+        "reward_delta_crps_independent": 0.032828669995069504,
+        "graph": {
+          "contact": {
+            "ap": 0.3598494932581789,
+            "ber": 0.1450943293158331,
+            "cut": 0.006309336982667446,
+            "positives": 1302,
+            "count": 20480
+          },
+          "new_contact": {
+            "ap": 0.25965489763151234,
+            "ber": 0.16273585680876554,
+            "cut": 0.006309336982667446,
+            "positives": 664,
+            "count": 15326
+          },
+          "lost_contact": {
+            "ap": 0.5806030278159278,
+            "ber": 0.4754784175748734,
+            "cut": 0.37859416007995605,
+            "positives": 542,
+            "count": 1058
+          },
+          "remote_contact_disagreement": {
+            "count": 118,
+            "layouts": 25,
+            "order": 0.6228813529014587,
+            "hard": 0.04237288236618042
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.5737,
+          "round_trip_l2": 0.2584,
+          "harm_auroc_coupled": 0.442,
+          "harm_auroc_marginal": 0.4357,
+          "harm_brier_coupled": 0.2843,
+          "harm_brier_marginal": 0.2763,
+          "safe_switch_rate": 0.026,
+          "safe_switch_nonharm_pct": 30.0,
+          "outcome_rho_true": 0.9677,
+          "outcome_rho_pred": 0.8185,
+          "var_reduction_factor": 0.1815
+        },
+        "edit": {
+          "edit_rmse": 18.18056587389022,
+          "paired_edit_rmse": 21.902168806617986,
+          "active_edit_rmse": 62.39547811119422,
+          "active_edits": 336,
+          "active_pairs": 796,
+          "active_edit_cosine": 0.6110873222351074
+        },
+        "native": {
+          "native_increment_diff_rmse": 14.714167941670533,
+          "native_delta_rmse": [
+            2.7813793573206627,
+            6.633119338456493,
+            12.524231134160718,
+            21.1483011583063,
+            33.8048997047628,
+            45.904438356990525,
+            59.79560399355619,
+            71.84551712391607
+          ],
+          "native_contact_ap": 0.28257939079637057,
+          "native_new_contact_ap": 0.15124741950573142
+        }
+      }
+    },
+    "transfer": {
+      "nop_shared7_s1-calibrated": {
+        "position_rmse": 70.0443495176665,
+        "delta_rmse": 67.24624948430926,
+        "pose_rmse_by_window": [
+          7.810628189918982,
+          16.32352419651539,
+          35.27327663177949,
+          53.91414971448906,
+          70.0443495176665
+        ],
+        "delta_rmse_by_window": [
+          4.338901935835775,
+          11.025633120847631,
+          30.359364050658527,
+          50.131148952890705,
+          67.24624948430926
+        ],
+        "orientation_rmse": 1.2122249527269244,
+        "largest_effect_rmse": 218.55452386681208,
+        "largest_effect_error_share": 0.5281453728675842,
+        "largest_effect_true_magnitude": 225.7045030593872,
+        "largest_effect_predicted_magnitude": 44.724902510643005,
+        "largest_effect_direction_cosine": 0.5846235156059265,
+        "largest_effect_pairs": 96,
+        "contact_disagreement_delta_rmse": 94.9486682894879,
+        "contact_disagreement_action_pairs": 943,
+        "reward_rmse": 0.4760468006134033,
+        "reward_delta_rmse": 0.053789202123880386,
+        "delta_crps": 14.505331218242645,
+        "reward_delta_crps": 0.03019373118877411,
+        "delta_crps_independent": 14.88460898399353,
+        "reward_delta_crps_independent": 0.030784446746110916,
+        "graph": {
+          "contact": {
+            "ap": 0.33419277960849886,
+            "ber": 0.13135159091955612,
+            "cut": 0.006309336982667446,
+            "positives": 1824,
+            "count": 38400
+          },
+          "new_contact": {
+            "ap": 0.2073787004702802,
+            "ber": 0.1651728187839682,
+            "cut": 0.006309336982667446,
+            "positives": 890,
+            "count": 29246
+          },
+          "lost_contact": {
+            "ap": 0.6108174999457727,
+            "ber": 0.4294624371487726,
+            "cut": 0.37859416007995605,
+            "positives": 784,
+            "count": 1474
+          },
+          "remote_contact_disagreement": {
+            "count": 250,
+            "layouts": 42,
+            "order": 0.7200000286102295,
+            "hard": 0.04400000348687172
+          }
+        },
+        "rt_harm": {
+          "round_trip_cos": 0.5911,
+          "round_trip_l2": 0.2649,
+          "harm_auroc_coupled": 0.4284,
+          "harm_auroc_marginal": 0.4389,
+          "harm_brier_coupled": 0.26,
+          "harm_brier_marginal": 0.2555,
+          "safe_switch_rate": 0.0026,
+          "safe_switch_nonharm_pct": 100.0,
+          "outcome_rho_true": 0.9735,
+          "outcome_rho_pred": 0.9442,
+          "var_reduction_factor": 0.0558
+        },
+        "edit": {
+          "edit_rmse": 17.71456536323485,
+          "paired_edit_rmse": 20.669252648829602,
+          "active_edit_rmse": 76.94615366384254,
+          "active_edits": 313,
+          "active_pairs": 769,
+          "active_edit_cosine": 0.4403083026409149
+        },
+        "native": {
+          "native_increment_diff_rmse": 11.945537125301124,
+          "native_delta_rmse": [
+            4.338901935835775,
+            11.025633120847631,
+            19.78366537398628,
+            30.35936650478776,
+            40.67708857589603,
+            50.131145980455,
+            59.05723871280907,
+            67.2462472683996
+          ],
+          "native_contact_ap": 0.2625823111718622,
+          "native_new_contact_ap": 0.11773795039619364
+        }
+      }
+    }
+  }
+}
