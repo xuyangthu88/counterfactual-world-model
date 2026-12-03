@@ -1,0 +1,2126 @@
+{
+  "dirspring_undir": {
+    "seeds": [
+      20261127,
+      20270101,
+      20270515
+    ],
+    "stats": {
+      "test": {
+        "delta_rmse": {
+          "mean": 0.1944,
+          "std": 0.0116,
+          "vals": [
+            0.2076,
+            0.1862,
+            0.1893
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.165,
+          "std": 0.0108,
+          "vals": [
+            0.1774,
+            0.1574,
+            0.1602
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.4322,
+          "std": 0.0313,
+          "vals": [
+            0.396,
+            0.4511,
+            0.4494
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.6236,
+          "std": 0.0429,
+          "vals": [
+            0.5741,
+            0.647,
+            0.6496
+          ]
+        },
+        "orientation_acc": {
+          "mean": 50.0,
+          "std": 0.0,
+          "vals": [
+            50.0,
+            50.0,
+            50.0
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "transfer": {
+        "delta_rmse": {
+          "mean": 0.268,
+          "std": 0.0094,
+          "vals": [
+            0.278,
+            0.2593,
+            0.2666
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.3224,
+          "std": 0.0195,
+          "vals": [
+            0.3448,
+            0.3134,
+            0.309
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.4269,
+          "std": 0.0332,
+          "vals": [
+            0.3887,
+            0.4479,
+            0.4442
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.6347,
+          "std": 0.028,
+          "vals": [
+            0.6025,
+            0.648,
+            0.6536
+          ]
+        },
+        "orientation_acc": {
+          "mean": 50.0,
+          "std": 0.0,
+          "vals": [
+            50.0,
+            50.0,
+            50.0
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "test_map5": {
+        "delta_rmse": {
+          "mean": 0.1891,
+          "std": 0.0121,
+          "vals": [
+            0.2028,
+            0.1799,
+            0.1846
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1548,
+          "std": 0.0118,
+          "vals": [
+            0.1682,
+            0.1462,
+            0.1499
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.4344,
+          "std": 0.0309,
+          "vals": [
+            0.3987,
+            0.4525,
+            0.452
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.6253,
+          "std": 0.0422,
+          "vals": [
+            0.5766,
+            0.6485,
+            0.6507
+          ]
+        },
+        "orientation_acc": {
+          "mean": 50.0,
+          "std": 0.0,
+          "vals": [
+            50.0,
+            50.0,
+            50.0
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "transfer_map5": {
+        "delta_rmse": {
+          "mean": 0.2634,
+          "std": 0.0102,
+          "vals": [
+            0.2746,
+            0.2547,
+            0.2609
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2989,
+          "std": 0.0249,
+          "vals": [
+            0.3275,
+            0.2818,
+            0.2873
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.4274,
+          "std": 0.0315,
+          "vals": [
+            0.3911,
+            0.4468,
+            0.4444
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.6375,
+          "std": 0.027,
+          "vals": [
+            0.6064,
+            0.6505,
+            0.6555
+          ]
+        },
+        "orientation_acc": {
+          "mean": 50.0,
+          "std": 0.0,
+          "vals": [
+            50.0,
+            50.0,
+            50.0
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "raw": [
+      {
+        "params": 887802,
+        "zero_edge_leak": 0.0,
+        "test": {
+          "delta_rmse": 0.2076,
+          "traj_rmse": 0.1774,
+          "graph_ap": 0.396,
+          "graph_auroc": 0.5741,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0,
+          "rt_harm": {
+            "round_trip_cos": 0.8475,
+            "round_trip_l2": 0.1921,
+            "harm_auroc_coupled": 0.9442,
+            "harm_auroc_marginal": 0.9405,
+            "harm_brier_coupled": 0.0925,
+            "harm_brier_marginal": 0.2043,
+            "safe_switch_rate": 0.401,
+            "safe_switch_nonharm_pct": 91.34,
+            "outcome_rho_true": 0.9872,
+            "outcome_rho_pred": 0.8988,
+            "var_reduction_factor": 0.1012
+          }
+        },
+        "test_map5": {
+          "delta_rmse": 0.2028,
+          "traj_rmse": 0.1682,
+          "graph_ap": 0.3987,
+          "graph_auroc": 0.5766,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "transfer": {
+          "delta_rmse": 0.278,
+          "traj_rmse": 0.3448,
+          "graph_ap": 0.3887,
+          "graph_auroc": 0.6025,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0,
+          "rt_harm": {
+            "round_trip_cos": 0.8765,
+            "round_trip_l2": 0.2232,
+            "harm_auroc_coupled": 0.9434,
+            "harm_auroc_marginal": 0.939,
+            "harm_brier_coupled": 0.0934,
+            "harm_brier_marginal": 0.2117,
+            "safe_switch_rate": 0.3915,
+            "safe_switch_nonharm_pct": 94.9,
+            "outcome_rho_true": 0.9834,
+            "outcome_rho_pred": 0.9431,
+            "var_reduction_factor": 0.0569
+          }
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2746,
+          "traj_rmse": 0.3275,
+          "graph_ap": 0.3911,
+          "graph_auroc": 0.6064,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "seed": 20261127
+      },
+      {
+        "seed": 20270101,
+        "zero_edge_leak": 0.0,
+        "sec": 1323.0,
+        "test": {
+          "delta_rmse": 0.1862,
+          "traj_rmse": 0.1574,
+          "graph_ap": 0.4511,
+          "graph_auroc": 0.647,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "test_map5": {
+          "delta_rmse": 0.1799,
+          "traj_rmse": 0.1462,
+          "graph_ap": 0.4525,
+          "graph_auroc": 0.6485,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "transfer": {
+          "delta_rmse": 0.2593,
+          "traj_rmse": 0.3134,
+          "graph_ap": 0.4479,
+          "graph_auroc": 0.648,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2547,
+          "traj_rmse": 0.2818,
+          "graph_ap": 0.4468,
+          "graph_auroc": 0.6505,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        }
+      },
+      {
+        "seed": 20270515,
+        "zero_edge_leak": 0.0,
+        "sec": 1840.6,
+        "test": {
+          "delta_rmse": 0.1893,
+          "traj_rmse": 0.1602,
+          "graph_ap": 0.4494,
+          "graph_auroc": 0.6496,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "test_map5": {
+          "delta_rmse": 0.1846,
+          "traj_rmse": 0.1499,
+          "graph_ap": 0.452,
+          "graph_auroc": 0.6507,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "transfer": {
+          "delta_rmse": 0.2666,
+          "traj_rmse": 0.309,
+          "graph_ap": 0.4442,
+          "graph_auroc": 0.6536,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2609,
+          "traj_rmse": 0.2873,
+          "graph_ap": 0.4444,
+          "graph_auroc": 0.6555,
+          "orientation_acc": 50.0,
+          "edge_asymmetry": 0.0
+        }
+      }
+    ]
+  },
+  "dirspring_dir_asym025": {
+    "seeds": [
+      20261127,
+      20270101,
+      20270515
+    ],
+    "stats": {
+      "test": {
+        "delta_rmse": {
+          "mean": 0.1675,
+          "std": 0.0067,
+          "vals": [
+            0.1654,
+            0.1621,
+            0.175
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1371,
+          "std": 0.0089,
+          "vals": [
+            0.1352,
+            0.1292,
+            0.1468
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.6762,
+          "std": 0.0153,
+          "vals": [
+            0.6865,
+            0.6835,
+            0.6586
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8197,
+          "std": 0.0197,
+          "vals": [
+            0.8282,
+            0.8337,
+            0.7971
+          ]
+        },
+        "orientation_acc": {
+          "mean": 84.46,
+          "std": 1.3066,
+          "vals": [
+            84.79,
+            85.57,
+            83.02
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5711,
+          "std": 0.051,
+          "vals": [
+            0.5723,
+            0.6215,
+            0.5196
+          ]
+        }
+      },
+      "transfer": {
+        "delta_rmse": {
+          "mean": 0.2464,
+          "std": 0.0028,
+          "vals": [
+            0.2432,
+            0.2482,
+            0.2478
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2952,
+          "std": 0.0122,
+          "vals": [
+            0.2893,
+            0.2871,
+            0.3092
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.5735,
+          "std": 0.0188,
+          "vals": [
+            0.5942,
+            0.5574,
+            0.5689
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.792,
+          "std": 0.0087,
+          "vals": [
+            0.802,
+            0.7866,
+            0.7873
+          ]
+        },
+        "orientation_acc": {
+          "mean": 80.51,
+          "std": 1.2683,
+          "vals": [
+            81.34,
+            79.05,
+            81.14
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5399,
+          "std": 0.0224,
+          "vals": [
+            0.5342,
+            0.5646,
+            0.521
+          ]
+        }
+      },
+      "test_map5": {
+        "delta_rmse": {
+          "mean": 0.1619,
+          "std": 0.0055,
+          "vals": [
+            0.1608,
+            0.157,
+            0.1678
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.126,
+          "std": 0.0081,
+          "vals": [
+            0.1244,
+            0.1188,
+            0.1347
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.6853,
+          "std": 0.0179,
+          "vals": [
+            0.6957,
+            0.6956,
+            0.6647
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8251,
+          "std": 0.0215,
+          "vals": [
+            0.8341,
+            0.8407,
+            0.8006
+          ]
+        },
+        "orientation_acc": {
+          "mean": 85.1133,
+          "std": 1.4307,
+          "vals": [
+            85.57,
+            86.26,
+            83.51
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.572,
+          "std": 0.0531,
+          "vals": [
+            0.5728,
+            0.6247,
+            0.5186
+          ]
+        }
+      },
+      "transfer_map5": {
+        "delta_rmse": {
+          "mean": 0.2405,
+          "std": 0.0016,
+          "vals": [
+            0.2386,
+            0.2417,
+            0.2411
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2692,
+          "std": 0.0147,
+          "vals": [
+            0.2582,
+            0.2634,
+            0.2859
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.5861,
+          "std": 0.0209,
+          "vals": [
+            0.6092,
+            0.5686,
+            0.5805
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.7991,
+          "std": 0.0098,
+          "vals": [
+            0.8104,
+            0.7942,
+            0.7926
+          ]
+        },
+        "orientation_acc": {
+          "mean": 81.1633,
+          "std": 1.3735,
+          "vals": [
+            82.44,
+            79.71,
+            81.34
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5419,
+          "std": 0.0231,
+          "vals": [
+            0.5345,
+            0.5677,
+            0.5234
+          ]
+        }
+      }
+    },
+    "raw": [
+      {
+        "params": 894147,
+        "zero_edge_leak": 0.0,
+        "test": {
+          "delta_rmse": 0.1654,
+          "traj_rmse": 0.1352,
+          "graph_ap": 0.6865,
+          "graph_auroc": 0.8282,
+          "orientation_acc": 84.79,
+          "edge_asymmetry": 0.5723,
+          "rt_harm": {
+            "round_trip_cos": 0.7961,
+            "round_trip_l2": 0.1821,
+            "harm_auroc_coupled": 0.9427,
+            "harm_auroc_marginal": 0.9407,
+            "harm_brier_coupled": 0.095,
+            "harm_brier_marginal": 0.1981,
+            "safe_switch_rate": 0.4071,
+            "safe_switch_nonharm_pct": 90.41,
+            "outcome_rho_true": 0.9872,
+            "outcome_rho_pred": 0.9574,
+            "var_reduction_factor": 0.0426
+          }
+        },
+        "test_map5": {
+          "delta_rmse": 0.1608,
+          "traj_rmse": 0.1244,
+          "graph_ap": 0.6957,
+          "graph_auroc": 0.8341,
+          "orientation_acc": 85.57,
+          "edge_asymmetry": 0.5728
+        },
+        "transfer": {
+          "delta_rmse": 0.2432,
+          "traj_rmse": 0.2893,
+          "graph_ap": 0.5942,
+          "graph_auroc": 0.802,
+          "orientation_acc": 81.34,
+          "edge_asymmetry": 0.5342,
+          "rt_harm": {
+            "round_trip_cos": 0.8819,
+            "round_trip_l2": 0.1821,
+            "harm_auroc_coupled": 0.8904,
+            "harm_auroc_marginal": 0.8835,
+            "harm_brier_coupled": 0.1362,
+            "harm_brier_marginal": 0.2124,
+            "safe_switch_rate": 0.3802,
+            "safe_switch_nonharm_pct": 89.27,
+            "outcome_rho_true": 0.9834,
+            "outcome_rho_pred": 0.9677,
+            "var_reduction_factor": 0.0323
+          }
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2386,
+          "traj_rmse": 0.2582,
+          "graph_ap": 0.6092,
+          "graph_auroc": 0.8104,
+          "orientation_acc": 82.44,
+          "edge_asymmetry": 0.5345
+        },
+        "seed": 20261127
+      },
+      {
+        "seed": 20270101,
+        "zero_edge_leak": 0.0,
+        "sec": 1384.1,
+        "test": {
+          "delta_rmse": 0.1621,
+          "traj_rmse": 0.1292,
+          "graph_ap": 0.6835,
+          "graph_auroc": 0.8337,
+          "orientation_acc": 85.57,
+          "edge_asymmetry": 0.6215
+        },
+        "test_map5": {
+          "delta_rmse": 0.157,
+          "traj_rmse": 0.1188,
+          "graph_ap": 0.6956,
+          "graph_auroc": 0.8407,
+          "orientation_acc": 86.26,
+          "edge_asymmetry": 0.6247
+        },
+        "transfer": {
+          "delta_rmse": 0.2482,
+          "traj_rmse": 0.2871,
+          "graph_ap": 0.5574,
+          "graph_auroc": 0.7866,
+          "orientation_acc": 79.05,
+          "edge_asymmetry": 0.5646
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2417,
+          "traj_rmse": 0.2634,
+          "graph_ap": 0.5686,
+          "graph_auroc": 0.7942,
+          "orientation_acc": 79.71,
+          "edge_asymmetry": 0.5677
+        }
+      },
+      {
+        "seed": 20270515,
+        "zero_edge_leak": 0.0,
+        "sec": 2095.7,
+        "test": {
+          "delta_rmse": 0.175,
+          "traj_rmse": 0.1468,
+          "graph_ap": 0.6586,
+          "graph_auroc": 0.7971,
+          "orientation_acc": 83.02,
+          "edge_asymmetry": 0.5196
+        },
+        "test_map5": {
+          "delta_rmse": 0.1678,
+          "traj_rmse": 0.1347,
+          "graph_ap": 0.6647,
+          "graph_auroc": 0.8006,
+          "orientation_acc": 83.51,
+          "edge_asymmetry": 0.5186
+        },
+        "transfer": {
+          "delta_rmse": 0.2478,
+          "traj_rmse": 0.3092,
+          "graph_ap": 0.5689,
+          "graph_auroc": 0.7873,
+          "orientation_acc": 81.14,
+          "edge_asymmetry": 0.521
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2411,
+          "traj_rmse": 0.2859,
+          "graph_ap": 0.5805,
+          "graph_auroc": 0.7926,
+          "orientation_acc": 81.34,
+          "edge_asymmetry": 0.5234
+        }
+      }
+    ]
+  },
+  "dirspring_dir_asym0": {
+    "seeds": [
+      20261127,
+      20270101,
+      20270515
+    ],
+    "stats": {
+      "test": {
+        "delta_rmse": {
+          "mean": 0.1676,
+          "std": 0.0018,
+          "vals": [
+            0.1696,
+            0.167,
+            0.1662
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1324,
+          "std": 0.0043,
+          "vals": [
+            0.1315,
+            0.1286,
+            0.1371
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.6646,
+          "std": 0.0315,
+          "vals": [
+            0.6282,
+            0.6836,
+            0.6819
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8109,
+          "std": 0.0229,
+          "vals": [
+            0.7895,
+            0.8351,
+            0.8082
+          ]
+        },
+        "orientation_acc": {
+          "mean": 84.4933,
+          "std": 3.1309,
+          "vals": [
+            80.91,
+            86.7,
+            85.87
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5426,
+          "std": 0.0449,
+          "vals": [
+            0.531,
+            0.5922,
+            0.5047
+          ]
+        }
+      },
+      "transfer": {
+        "delta_rmse": {
+          "mean": 0.2466,
+          "std": 0.0028,
+          "vals": [
+            0.2499,
+            0.2452,
+            0.2448
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2879,
+          "std": 0.0069,
+          "vals": [
+            0.2868,
+            0.2953,
+            0.2816
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.5796,
+          "std": 0.0246,
+          "vals": [
+            0.5958,
+            0.5513,
+            0.5917
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.7943,
+          "std": 0.0102,
+          "vals": [
+            0.8039,
+            0.7836,
+            0.7953
+          ]
+        },
+        "orientation_acc": {
+          "mean": 81.3267,
+          "std": 1.8721,
+          "vals": [
+            82.8,
+            79.22,
+            81.96
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5098,
+          "std": 0.0142,
+          "vals": [
+            0.5044,
+            0.526,
+            0.4991
+          ]
+        }
+      },
+      "test_map5": {
+        "delta_rmse": {
+          "mean": 0.1613,
+          "std": 0.0026,
+          "vals": [
+            0.164,
+            0.1589,
+            0.161
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1225,
+          "std": 0.0044,
+          "vals": [
+            0.1229,
+            0.1179,
+            0.1267
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.6713,
+          "std": 0.033,
+          "vals": [
+            0.6334,
+            0.6941,
+            0.6863
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8146,
+          "std": 0.0248,
+          "vals": [
+            0.7922,
+            0.8413,
+            0.8103
+          ]
+        },
+        "orientation_acc": {
+          "mean": 84.5933,
+          "std": 3.497,
+          "vals": [
+            80.77,
+            87.63,
+            85.38
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5426,
+          "std": 0.0454,
+          "vals": [
+            0.5316,
+            0.5924,
+            0.5037
+          ]
+        }
+      },
+      "transfer_map5": {
+        "delta_rmse": {
+          "mean": 0.2413,
+          "std": 0.0042,
+          "vals": [
+            0.2461,
+            0.2394,
+            0.2385
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2659,
+          "std": 0.0068,
+          "vals": [
+            0.2668,
+            0.2722,
+            0.2586
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.5877,
+          "std": 0.0235,
+          "vals": [
+            0.6013,
+            0.5606,
+            0.6013
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.7994,
+          "std": 0.0081,
+          "vals": [
+            0.8071,
+            0.7909,
+            0.8001
+          ]
+        },
+        "orientation_acc": {
+          "mean": 81.9933,
+          "std": 1.5606,
+          "vals": [
+            83.26,
+            80.25,
+            82.47
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.5111,
+          "std": 0.0139,
+          "vals": [
+            0.5068,
+            0.5267,
+            0.4999
+          ]
+        }
+      }
+    },
+    "raw": [
+      {
+        "params": 894147,
+        "zero_edge_leak": 0.0,
+        "test": {
+          "delta_rmse": 0.1696,
+          "traj_rmse": 0.1315,
+          "graph_ap": 0.6282,
+          "graph_auroc": 0.7895,
+          "orientation_acc": 80.91,
+          "edge_asymmetry": 0.531,
+          "rt_harm": {
+            "round_trip_cos": 0.8063,
+            "round_trip_l2": 0.1556,
+            "harm_auroc_coupled": 0.9417,
+            "harm_auroc_marginal": 0.934,
+            "harm_brier_coupled": 0.0931,
+            "harm_brier_marginal": 0.1951,
+            "safe_switch_rate": 0.388,
+            "safe_switch_nonharm_pct": 92.62,
+            "outcome_rho_true": 0.9872,
+            "outcome_rho_pred": 0.9551,
+            "var_reduction_factor": 0.0449
+          }
+        },
+        "test_map5": {
+          "delta_rmse": 0.164,
+          "traj_rmse": 0.1229,
+          "graph_ap": 0.6334,
+          "graph_auroc": 0.7922,
+          "orientation_acc": 80.77,
+          "edge_asymmetry": 0.5316
+        },
+        "transfer": {
+          "delta_rmse": 0.2499,
+          "traj_rmse": 0.2868,
+          "graph_ap": 0.5958,
+          "graph_auroc": 0.8039,
+          "orientation_acc": 82.8,
+          "edge_asymmetry": 0.5044,
+          "rt_harm": {
+            "round_trip_cos": 0.843,
+            "round_trip_l2": 0.22,
+            "harm_auroc_coupled": 0.9082,
+            "harm_auroc_marginal": 0.902,
+            "harm_brier_coupled": 0.1226,
+            "harm_brier_marginal": 0.209,
+            "safe_switch_rate": 0.3516,
+            "safe_switch_nonharm_pct": 90.37,
+            "outcome_rho_true": 0.9834,
+            "outcome_rho_pred": 0.975,
+            "var_reduction_factor": 0.025
+          }
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2461,
+          "traj_rmse": 0.2668,
+          "graph_ap": 0.6013,
+          "graph_auroc": 0.8071,
+          "orientation_acc": 83.26,
+          "edge_asymmetry": 0.5068
+        },
+        "seed": 20261127
+      },
+      {
+        "seed": 20270101,
+        "zero_edge_leak": 0.0,
+        "sec": 1416.0,
+        "test": {
+          "delta_rmse": 0.167,
+          "traj_rmse": 0.1286,
+          "graph_ap": 0.6836,
+          "graph_auroc": 0.8351,
+          "orientation_acc": 86.7,
+          "edge_asymmetry": 0.5922
+        },
+        "test_map5": {
+          "delta_rmse": 0.1589,
+          "traj_rmse": 0.1179,
+          "graph_ap": 0.6941,
+          "graph_auroc": 0.8413,
+          "orientation_acc": 87.63,
+          "edge_asymmetry": 0.5924
+        },
+        "transfer": {
+          "delta_rmse": 0.2452,
+          "traj_rmse": 0.2953,
+          "graph_ap": 0.5513,
+          "graph_auroc": 0.7836,
+          "orientation_acc": 79.22,
+          "edge_asymmetry": 0.526
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2394,
+          "traj_rmse": 0.2722,
+          "graph_ap": 0.5606,
+          "graph_auroc": 0.7909,
+          "orientation_acc": 80.25,
+          "edge_asymmetry": 0.5267
+        }
+      },
+      {
+        "seed": 20270515,
+        "zero_edge_leak": 0.0,
+        "sec": 2610.9,
+        "test": {
+          "delta_rmse": 0.1662,
+          "traj_rmse": 0.1371,
+          "graph_ap": 0.6819,
+          "graph_auroc": 0.8082,
+          "orientation_acc": 85.87,
+          "edge_asymmetry": 0.5047
+        },
+        "test_map5": {
+          "delta_rmse": 0.161,
+          "traj_rmse": 0.1267,
+          "graph_ap": 0.6863,
+          "graph_auroc": 0.8103,
+          "orientation_acc": 85.38,
+          "edge_asymmetry": 0.5037
+        },
+        "transfer": {
+          "delta_rmse": 0.2448,
+          "traj_rmse": 0.2816,
+          "graph_ap": 0.5917,
+          "graph_auroc": 0.7953,
+          "orientation_acc": 81.96,
+          "edge_asymmetry": 0.4991
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.2385,
+          "traj_rmse": 0.2586,
+          "graph_ap": 0.6013,
+          "graph_auroc": 0.8001,
+          "orientation_acc": 82.47,
+          "edge_asymmetry": 0.4999
+        }
+      }
+    ]
+  },
+  "symspring_undir": {
+    "seeds": [
+      20261127,
+      20270101,
+      20270515
+    ],
+    "stats": {
+      "test": {
+        "delta_rmse": {
+          "mean": 0.076,
+          "std": 0.0027,
+          "vals": [
+            0.0743,
+            0.0791,
+            0.0746
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.116,
+          "std": 0.0033,
+          "vals": [
+            0.1134,
+            0.1197,
+            0.1149
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.929,
+          "std": 0.0041,
+          "vals": [
+            0.9279,
+            0.9256,
+            0.9335
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.959,
+          "std": 0.0031,
+          "vals": [
+            0.9583,
+            0.9563,
+            0.9624
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "transfer": {
+        "delta_rmse": {
+          "mean": 0.1482,
+          "std": 0.001,
+          "vals": [
+            0.1472,
+            0.1492,
+            0.1483
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.3138,
+          "std": 0.0095,
+          "vals": [
+            0.3031,
+            0.3169,
+            0.3213
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.8153,
+          "std": 0.0115,
+          "vals": [
+            0.8054,
+            0.8279,
+            0.8126
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8973,
+          "std": 0.002,
+          "vals": [
+            0.8987,
+            0.8981,
+            0.895
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "test_map5": {
+        "delta_rmse": {
+          "mean": 0.0704,
+          "std": 0.0035,
+          "vals": [
+            0.0672,
+            0.0742,
+            0.0697
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1121,
+          "std": 0.0035,
+          "vals": [
+            0.1083,
+            0.1151,
+            0.1129
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.9337,
+          "std": 0.0042,
+          "vals": [
+            0.9342,
+            0.9293,
+            0.9376
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.9618,
+          "std": 0.0034,
+          "vals": [
+            0.9623,
+            0.9582,
+            0.9649
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "transfer_map5": {
+        "delta_rmse": {
+          "mean": 0.146,
+          "std": 0.003,
+          "vals": [
+            0.1426,
+            0.1481,
+            0.1474
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2997,
+          "std": 0.0133,
+          "vals": [
+            0.2846,
+            0.3049,
+            0.3096
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.8216,
+          "std": 0.0093,
+          "vals": [
+            0.8164,
+            0.8323,
+            0.8161
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8997,
+          "std": 0.0031,
+          "vals": [
+            0.9023,
+            0.9005,
+            0.8962
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0,
+          "std": 0.0,
+          "vals": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "raw": [
+      {
+        "params": 887802,
+        "zero_edge_leak": 0.0,
+        "test": {
+          "delta_rmse": 0.0743,
+          "traj_rmse": 0.1134,
+          "graph_ap": 0.9279,
+          "graph_auroc": 0.9583,
+          "rt_harm": {
+            "round_trip_cos": 0.7776,
+            "round_trip_l2": 0.1612,
+            "harm_auroc_coupled": 0.8529,
+            "harm_auroc_marginal": 0.8614,
+            "harm_brier_coupled": 0.1829,
+            "harm_brier_marginal": 0.2294,
+            "safe_switch_rate": 0.0408,
+            "safe_switch_nonharm_pct": 97.87,
+            "outcome_rho_true": 0.9412,
+            "outcome_rho_pred": 0.9576,
+            "var_reduction_factor": 0.0424
+          },
+          "edge_asymmetry": 0.0,
+          "orientation_acc": null
+        },
+        "test_map5": {
+          "delta_rmse": 0.0672,
+          "traj_rmse": 0.1083,
+          "graph_ap": 0.9342,
+          "graph_auroc": 0.9623,
+          "edge_asymmetry": 0.0,
+          "orientation_acc": null
+        },
+        "transfer": {
+          "delta_rmse": 0.1472,
+          "traj_rmse": 0.3031,
+          "graph_ap": 0.8054,
+          "graph_auroc": 0.8987,
+          "rt_harm": {
+            "round_trip_cos": 0.8511,
+            "round_trip_l2": 0.1731,
+            "harm_auroc_coupled": 0.8771,
+            "harm_auroc_marginal": 0.8883,
+            "harm_brier_coupled": 0.1858,
+            "harm_brier_marginal": 0.2298,
+            "safe_switch_rate": 0.0217,
+            "safe_switch_nonharm_pct": 92.0,
+            "outcome_rho_true": 0.9577,
+            "outcome_rho_pred": 0.9744,
+            "var_reduction_factor": 0.0256
+          },
+          "edge_asymmetry": 0.0,
+          "orientation_acc": null
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1426,
+          "traj_rmse": 0.2846,
+          "graph_ap": 0.8164,
+          "graph_auroc": 0.9023,
+          "edge_asymmetry": 0.0,
+          "orientation_acc": null
+        },
+        "seed": 20261127
+      },
+      {
+        "seed": 20270101,
+        "zero_edge_leak": 0.0,
+        "sec": 1534.0,
+        "test": {
+          "delta_rmse": 0.0791,
+          "traj_rmse": 0.1197,
+          "graph_ap": 0.9256,
+          "graph_auroc": 0.9563,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        },
+        "test_map5": {
+          "delta_rmse": 0.0742,
+          "traj_rmse": 0.1151,
+          "graph_ap": 0.9293,
+          "graph_auroc": 0.9582,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        },
+        "transfer": {
+          "delta_rmse": 0.1492,
+          "traj_rmse": 0.3169,
+          "graph_ap": 0.8279,
+          "graph_auroc": 0.8981,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1481,
+          "traj_rmse": 0.3049,
+          "graph_ap": 0.8323,
+          "graph_auroc": 0.9005,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        }
+      },
+      {
+        "seed": 20270515,
+        "zero_edge_leak": 0.0,
+        "sec": 2264.8,
+        "test": {
+          "delta_rmse": 0.0746,
+          "traj_rmse": 0.1149,
+          "graph_ap": 0.9335,
+          "graph_auroc": 0.9624,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        },
+        "test_map5": {
+          "delta_rmse": 0.0697,
+          "traj_rmse": 0.1129,
+          "graph_ap": 0.9376,
+          "graph_auroc": 0.9649,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        },
+        "transfer": {
+          "delta_rmse": 0.1483,
+          "traj_rmse": 0.3213,
+          "graph_ap": 0.8126,
+          "graph_auroc": 0.895,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1474,
+          "traj_rmse": 0.3096,
+          "graph_ap": 0.8161,
+          "graph_auroc": 0.8962,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0
+        }
+      }
+    ]
+  },
+  "symspring_dir_asym025": {
+    "seeds": [
+      20261127,
+      20270101,
+      20270515
+    ],
+    "stats": {
+      "test": {
+        "delta_rmse": {
+          "mean": 0.0775,
+          "std": 0.0009,
+          "vals": [
+            0.0782,
+            0.0764,
+            0.0778
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1151,
+          "std": 0.0031,
+          "vals": [
+            0.1166,
+            0.1115,
+            0.1172
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.9258,
+          "std": 0.0139,
+          "vals": [
+            0.9098,
+            0.9354,
+            0.9322
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.9608,
+          "std": 0.0048,
+          "vals": [
+            0.9556,
+            0.9616,
+            0.9652
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0962,
+          "std": 0.0185,
+          "vals": [
+            0.075,
+            0.1084,
+            0.1053
+          ]
+        }
+      },
+      "transfer": {
+        "delta_rmse": {
+          "mean": 0.1529,
+          "std": 0.0085,
+          "vals": [
+            0.1626,
+            0.1469,
+            0.1492
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.3025,
+          "std": 0.004,
+          "vals": [
+            0.3046,
+            0.305,
+            0.2979
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.7859,
+          "std": 0.0214,
+          "vals": [
+            0.7614,
+            0.7956,
+            0.8007
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8835,
+          "std": 0.0089,
+          "vals": [
+            0.8741,
+            0.8845,
+            0.8919
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0907,
+          "std": 0.0066,
+          "vals": [
+            0.0973,
+            0.0906,
+            0.0841
+          ]
+        }
+      },
+      "test_map5": {
+        "delta_rmse": {
+          "mean": 0.0708,
+          "std": 0.0014,
+          "vals": [
+            0.0694,
+            0.0722,
+            0.0709
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1095,
+          "std": 0.0005,
+          "vals": [
+            0.1099,
+            0.1089,
+            0.1096
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.9308,
+          "std": 0.0133,
+          "vals": [
+            0.9155,
+            0.9378,
+            0.9391
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.9638,
+          "std": 0.0047,
+          "vals": [
+            0.9597,
+            0.9629,
+            0.9689
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.1008,
+          "std": 0.02,
+          "vals": [
+            0.0777,
+            0.1115,
+            0.1131
+          ]
+        }
+      },
+      "transfer_map5": {
+        "delta_rmse": {
+          "mean": 0.1474,
+          "std": 0.0034,
+          "vals": [
+            0.1512,
+            0.1466,
+            0.1445
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2888,
+          "std": 0.0052,
+          "vals": [
+            0.291,
+            0.2925,
+            0.2828
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.8018,
+          "std": 0.0247,
+          "vals": [
+            0.777,
+            0.8021,
+            0.8264
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8904,
+          "std": 0.0093,
+          "vals": [
+            0.8832,
+            0.887,
+            0.9009
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0905,
+          "std": 0.0057,
+          "vals": [
+            0.0965,
+            0.0898,
+            0.0852
+          ]
+        }
+      }
+    },
+    "raw": [
+      {
+        "params": 894147,
+        "zero_edge_leak": 0.0,
+        "test": {
+          "delta_rmse": 0.0782,
+          "traj_rmse": 0.1166,
+          "graph_ap": 0.9098,
+          "graph_auroc": 0.9556,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.075,
+          "rt_harm": {
+            "round_trip_cos": 0.8258,
+            "round_trip_l2": 0.1376,
+            "harm_auroc_coupled": 0.8314,
+            "harm_auroc_marginal": 0.8373,
+            "harm_brier_coupled": 0.1865,
+            "harm_brier_marginal": 0.2302,
+            "safe_switch_rate": 0.0382,
+            "safe_switch_nonharm_pct": 93.18,
+            "outcome_rho_true": 0.9412,
+            "outcome_rho_pred": 0.9615,
+            "var_reduction_factor": 0.0385
+          }
+        },
+        "test_map5": {
+          "delta_rmse": 0.0694,
+          "traj_rmse": 0.1099,
+          "graph_ap": 0.9155,
+          "graph_auroc": 0.9597,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0777
+        },
+        "transfer": {
+          "delta_rmse": 0.1626,
+          "traj_rmse": 0.3046,
+          "graph_ap": 0.7614,
+          "graph_auroc": 0.8741,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0973,
+          "rt_harm": {
+            "round_trip_cos": 0.8524,
+            "round_trip_l2": 0.1461,
+            "harm_auroc_coupled": 0.8289,
+            "harm_auroc_marginal": 0.8312,
+            "harm_brier_coupled": 0.1995,
+            "harm_brier_marginal": 0.2361,
+            "safe_switch_rate": 0.0365,
+            "safe_switch_nonharm_pct": 95.24,
+            "outcome_rho_true": 0.9577,
+            "outcome_rho_pred": 0.9732,
+            "var_reduction_factor": 0.0268
+          }
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1512,
+          "traj_rmse": 0.291,
+          "graph_ap": 0.777,
+          "graph_auroc": 0.8832,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0965
+        },
+        "seed": 20261127
+      },
+      {
+        "seed": 20270101,
+        "zero_edge_leak": 0.0,
+        "sec": 1675.7,
+        "test": {
+          "delta_rmse": 0.0764,
+          "traj_rmse": 0.1115,
+          "graph_ap": 0.9354,
+          "graph_auroc": 0.9616,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.1084
+        },
+        "test_map5": {
+          "delta_rmse": 0.0722,
+          "traj_rmse": 0.1089,
+          "graph_ap": 0.9378,
+          "graph_auroc": 0.9629,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.1115
+        },
+        "transfer": {
+          "delta_rmse": 0.1469,
+          "traj_rmse": 0.305,
+          "graph_ap": 0.7956,
+          "graph_auroc": 0.8845,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0906
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1466,
+          "traj_rmse": 0.2925,
+          "graph_ap": 0.8021,
+          "graph_auroc": 0.887,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0898
+        }
+      },
+      {
+        "seed": 20270515,
+        "zero_edge_leak": 0.0,
+        "sec": 2690.8,
+        "test": {
+          "delta_rmse": 0.0778,
+          "traj_rmse": 0.1172,
+          "graph_ap": 0.9322,
+          "graph_auroc": 0.9652,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.1053
+        },
+        "test_map5": {
+          "delta_rmse": 0.0709,
+          "traj_rmse": 0.1096,
+          "graph_ap": 0.9391,
+          "graph_auroc": 0.9689,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.1131
+        },
+        "transfer": {
+          "delta_rmse": 0.1492,
+          "traj_rmse": 0.2979,
+          "graph_ap": 0.8007,
+          "graph_auroc": 0.8919,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0841
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1445,
+          "traj_rmse": 0.2828,
+          "graph_ap": 0.8264,
+          "graph_auroc": 0.9009,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0852
+        }
+      }
+    ]
+  },
+  "symspring_dir_asym0": {
+    "seeds": [
+      20261127,
+      20270101,
+      20270515
+    ],
+    "stats": {
+      "test": {
+        "delta_rmse": {
+          "mean": 0.076,
+          "std": 0.0011,
+          "vals": [
+            0.0753,
+            0.0754,
+            0.0773
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1119,
+          "std": 0.0045,
+          "vals": [
+            0.1141,
+            0.1067,
+            0.1148
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.923,
+          "std": 0.0049,
+          "vals": [
+            0.9174,
+            0.9262,
+            0.9255
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.959,
+          "std": 0.0024,
+          "vals": [
+            0.9578,
+            0.9574,
+            0.9618
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.1015,
+          "std": 0.0031,
+          "vals": [
+            0.0982,
+            0.102,
+            0.1043
+          ]
+        }
+      },
+      "transfer": {
+        "delta_rmse": {
+          "mean": 0.1512,
+          "std": 0.0042,
+          "vals": [
+            0.156,
+            0.1483,
+            0.1493
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.3057,
+          "std": 0.0047,
+          "vals": [
+            0.308,
+            0.3088,
+            0.3003
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.783,
+          "std": 0.0234,
+          "vals": [
+            0.756,
+            0.7985,
+            0.7944
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8827,
+          "std": 0.0103,
+          "vals": [
+            0.8709,
+            0.8874,
+            0.8899
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0832,
+          "std": 0.0026,
+          "vals": [
+            0.082,
+            0.0862,
+            0.0814
+          ]
+        }
+      },
+      "test_map5": {
+        "delta_rmse": {
+          "mean": 0.0704,
+          "std": 0.001,
+          "vals": [
+            0.0692,
+            0.0709,
+            0.071
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.1066,
+          "std": 0.0038,
+          "vals": [
+            0.1075,
+            0.1024,
+            0.1099
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.9286,
+          "std": 0.0055,
+          "vals": [
+            0.9227,
+            0.9294,
+            0.9336
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.9621,
+          "std": 0.0032,
+          "vals": [
+            0.9618,
+            0.9591,
+            0.9655
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0992,
+          "std": 0.0069,
+          "vals": [
+            0.0922,
+            0.0994,
+            0.106
+          ]
+        }
+      },
+      "transfer_map5": {
+        "delta_rmse": {
+          "mean": 0.1477,
+          "std": 0.005,
+          "vals": [
+            0.1531,
+            0.1469,
+            0.1431
+          ]
+        },
+        "traj_rmse": {
+          "mean": 0.2935,
+          "std": 0.0086,
+          "vals": [
+            0.2998,
+            0.297,
+            0.2837
+          ]
+        },
+        "graph_ap": {
+          "mean": 0.7952,
+          "std": 0.0309,
+          "vals": [
+            0.7605,
+            0.8053,
+            0.8198
+          ]
+        },
+        "graph_auroc": {
+          "mean": 0.8878,
+          "std": 0.0133,
+          "vals": [
+            0.8737,
+            0.8898,
+            0.9
+          ]
+        },
+        "edge_asymmetry": {
+          "mean": 0.0845,
+          "std": 0.002,
+          "vals": [
+            0.0832,
+            0.0868,
+            0.0836
+          ]
+        }
+      }
+    },
+    "raw": [
+      {
+        "params": 894147,
+        "zero_edge_leak": 0.0,
+        "test": {
+          "delta_rmse": 0.0753,
+          "traj_rmse": 0.1141,
+          "graph_ap": 0.9174,
+          "graph_auroc": 0.9578,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0982,
+          "rt_harm": {
+            "round_trip_cos": 0.8153,
+            "round_trip_l2": 0.1419,
+            "harm_auroc_coupled": 0.8321,
+            "harm_auroc_marginal": 0.8369,
+            "harm_brier_coupled": 0.2023,
+            "harm_brier_marginal": 0.2393,
+            "safe_switch_rate": 0.0113,
+            "safe_switch_nonharm_pct": 92.31,
+            "outcome_rho_true": 0.9412,
+            "outcome_rho_pred": 0.9666,
+            "var_reduction_factor": 0.0334
+          }
+        },
+        "test_map5": {
+          "delta_rmse": 0.0692,
+          "traj_rmse": 0.1075,
+          "graph_ap": 0.9227,
+          "graph_auroc": 0.9618,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0922
+        },
+        "transfer": {
+          "delta_rmse": 0.156,
+          "traj_rmse": 0.308,
+          "graph_ap": 0.756,
+          "graph_auroc": 0.8709,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.082,
+          "rt_harm": {
+            "round_trip_cos": 0.8316,
+            "round_trip_l2": 0.1502,
+            "harm_auroc_coupled": 0.8323,
+            "harm_auroc_marginal": 0.834,
+            "harm_brier_coupled": 0.2113,
+            "harm_brier_marginal": 0.2426,
+            "safe_switch_rate": 0.0113,
+            "safe_switch_nonharm_pct": 100.0,
+            "outcome_rho_true": 0.9577,
+            "outcome_rho_pred": 0.9856,
+            "var_reduction_factor": 0.0144
+          }
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1531,
+          "traj_rmse": 0.2998,
+          "graph_ap": 0.7605,
+          "graph_auroc": 0.8737,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0832
+        },
+        "seed": 20261127
+      },
+      {
+        "seed": 20270101,
+        "zero_edge_leak": 0.0,
+        "sec": 1926.4,
+        "test": {
+          "delta_rmse": 0.0754,
+          "traj_rmse": 0.1067,
+          "graph_ap": 0.9262,
+          "graph_auroc": 0.9574,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.102
+        },
+        "test_map5": {
+          "delta_rmse": 0.0709,
+          "traj_rmse": 0.1024,
+          "graph_ap": 0.9294,
+          "graph_auroc": 0.9591,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0994
+        },
+        "transfer": {
+          "delta_rmse": 0.1483,
+          "traj_rmse": 0.3088,
+          "graph_ap": 0.7985,
+          "graph_auroc": 0.8874,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0862
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1469,
+          "traj_rmse": 0.297,
+          "graph_ap": 0.8053,
+          "graph_auroc": 0.8898,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0868
+        }
+      },
+      {
+        "seed": 20270515,
+        "zero_edge_leak": 0.0,
+        "sec": 1882.2,
+        "test": {
+          "delta_rmse": 0.0773,
+          "traj_rmse": 0.1148,
+          "graph_ap": 0.9255,
+          "graph_auroc": 0.9618,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.1043
+        },
+        "test_map5": {
+          "delta_rmse": 0.071,
+          "traj_rmse": 0.1099,
+          "graph_ap": 0.9336,
+          "graph_auroc": 0.9655,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.106
+        },
+        "transfer": {
+          "delta_rmse": 0.1493,
+          "traj_rmse": 0.3003,
+          "graph_ap": 0.7944,
+          "graph_auroc": 0.8899,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0814
+        },
+        "transfer_map5": {
+          "delta_rmse": 0.1431,
+          "traj_rmse": 0.2837,
+          "graph_ap": 0.8198,
+          "graph_auroc": 0.9,
+          "orientation_acc": null,
+          "edge_asymmetry": 0.0836
+        }
+      }
+    ]
+  }
+}

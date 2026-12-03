@@ -25,8 +25,9 @@ from whatif.shortstep.evaluate import native_metrics, pushing_edits
 from whatif.suite6.data import ALL_DOMAINS_7
 from whatif.suite9.data import ALL_DOMAINS_9, SUITE9_NEW, UNIT_9, load_9, native_path_9, transfer_split_9
 from .fit import CONFIGS, OUT, build_model
+from .fit_dir import DIR_CONFIGS, build_dir_model
 from .fit_op import OP_CONFIGS, build_op_model
-from .model import extract_generic
+from .model import extract_generic, valid_pair_mask
 
 _eff_eval.UNIT.update(UNIT_9)
 _ss_eval.UNIT.update(UNIT_9)
@@ -42,12 +43,42 @@ def _detach_val(v):
 
 def restore_nscm(name, device):
     kind = name.removesuffix('-calibrated')
-    if kind in OP_CONFIGS:
+    if kind in DIR_CONFIGS:
+        model = build_dir_model(kind).to(device)
+    elif kind in OP_CONFIGS:
         model = build_op_model(kind).to(device)
     else:
         model = build_model(kind).to(device)
     model.load_state_dict(torch.load(OUT / f'{name}.pt', map_location=device)['model'])
     return model.eval()
+
+
+@torch.no_grad()
+def directed_graph_diagnostics(d, o):
+    """Quantify directed causal asymmetry & actuator-to-passive directional alignment."""
+    edge_key = 'dir_edge' if 'dir_edge' in o else 'edge'
+    p = o[edge_key].sigmoid()                                # (B, K, T, N, N)
+    p_rev = p.transpose(-1, -2)
+    valid = d['valid'] if 'valid' in d else (d['role'].sum(dim=-1) > 0.5).float()
+    pm = valid_pair_mask(valid)[:, None, None] > 0.5         # (B, 1, 1, N, N)
+    p_max = torch.maximum(p, p_rev)
+    active = pm & (p_max > 0.25)
+    asym = float(((p - p_rev).abs() / p_max.clamp_min(1e-4))[active].mean().item()) if active.any() else 0.0
+
+    # Actuator -> passive alignment: on active pairs (i acted, j unacted), fraction with p_{i->j} > p_{j->i}
+    acted = (d['a'].abs().sum(dim=-1) > 1e-6)                # (B, K, N)
+    act_to_pass = (acted[:, :, None, :, None] & (~acted[:, :, None, None, :])) & active
+    if act_to_pass.any():
+        gap = (p - p_rev)[act_to_pass]
+        align = float(((gap > 1e-4).float() + 0.5 * (gap.abs() <= 1e-4).float()).mean().item())
+        mean_gap = float(gap.mean().item())
+    else:
+        align, mean_gap = None, None
+    return dict(
+        edge_asymmetry=round(asym, 4),
+        acted_to_passive_align=round(align, 4) if align is not None else None,
+        acted_to_passive_gap=round(mean_gap, 4) if mean_gap is not None else None,
+    )
 
 
 @torch.no_grad()
@@ -201,7 +232,7 @@ def main():
                     else:
                         with torch.no_grad():
                             o = model(sub)
-                    keep = {k: _detach_val(v) for k, v in o.items() if k in KEEP_KEYS or k == 'm'}
+                    keep = {k: _detach_val(v) for k, v in o.items() if k in KEEP_KEYS or k in ('m', 'dir_edge')}
                     chunks.append(keep)
                 return combine(chunks)
 
@@ -214,6 +245,7 @@ def main():
                 o = infer(d)
                 row = prediction(d, o, domain, 'ours')
                 row['graph'] = contact_graph(d, o, cuts)
+                row['directed_diag'] = directed_graph_diagnostics(d, o)
                 if args.abduct_steps == 0:
                     row['rt_harm'] = round_trip_and_harm_diagnostics(model, d, o)
                     with torch.no_grad():
@@ -254,6 +286,10 @@ def main():
                     gain_over_s37_pct=round(100.0 * (s37_sub - dr) / s37_sub, 2) if s37_sub else None,
                     contact_ap=round(m['graph']['contact']['ap'], 4),
                     contact_ber=round(m['graph']['contact']['ber'], 4),
+                    directed_ap=round(m['graph']['directed']['ap'], 4) if 'directed' in m['graph'] and m['graph']['directed']['ap'] is not None else None,
+                    directed_ber=round(m['graph']['directed']['ber'], 4) if 'directed' in m['graph'] and m['graph']['directed']['ber'] is not None else None,
+                    edge_asymmetry=m.get('directed_diag', {}).get('edge_asymmetry'),
+                    acted_to_passive_align=m.get('directed_diag', {}).get('acted_to_passive_align'),
                     rt_cos=m.get('rt_harm', {}).get('round_trip_cos'),
                     harm_auroc=m.get('rt_harm', {}).get('harm_auroc_coupled'),
                 )
