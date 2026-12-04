@@ -1,309 +1,386 @@
-# WhatIf 原生有向因果图无监督方法：向量化核心公式与端到端训练协议
+# WhatIf 有向图无监督方法：核心公式与训练方法
 
-> **对应实现**：[`whatif/neural_scm/directed_model.py`](../whatif/neural_scm/directed_model.py)（`DirectedNeuralOpWhatIf`，100% 纯神经、零硬编码物理公式、零图标签） · [`whatif/neural_scm/fit_dir.py`](../whatif/neural_scm/fit_dir.py)（`dnop_shared9_unsup` / `dnop_shared7_unsup`） · [`whatif/neural_scm/directed_bench.py`](../whatif/neural_scm/directed_bench.py)（4D 跨物理范式无监督基准）  
-> **配套实验报告**：[`reports/stages/40-native-directed-causal-graph.md`](stages/40-native-directed-causal-graph.md)
+前半部分保留核心方法的直观表述，后半部分是 AGY 报告的精简补充。激活函数、固定缩放和输出范围约束均包含在对应网络中，不在核心公式外展开。这里调整公式表述，模型实现与训练配置保持不变。
+
+**“无监督”指不使用接触边或有向边标签；训练仍使用同一场景下不同动作的真实轨迹。** 对应检查点为 `dnop_shared9_unsup` / `dnop_shared7_unsup`。
+
+[模型实现](../whatif/neural_scm/directed_model.py) · [训练实现](../whatif/neural_scm/fit_dir.py) · [实验报告](stages/40-native-directed-causal-graph.md)
+
+## 第一部分：核心方法
+
+### 1. 整体方法：从事实反推情境，再比较不同动作
+
+事实轨迹记为 $\tau^F=(\mathbf X^F_{0:T},\mathbf A^F)$。模型从中推断三个跨动作共享的量：
+
+$$
+\boldsymbol\xi=(\mathbf M,\mathbf U,\mathbf G^F).
+$$
+
+其中，$\mathbf M$ 是对象物理机制表示，$\mathbf U$ 是外生扰动，$\mathbf G^F$ 是修正后的事实有向图。图在模型内部以边存在性的对数几率表示。
+
+所有候选动作使用**同一份反推情境**：
+
+$$
+\widehat{\mathbf X}^{(k)}_{1:T}
+=\Phi_\theta(\mathbf X_0,\mathbf C,\boldsymbol\xi,\mathbf A^{(k)}).
+$$
+
+| 符号 | 含义 |
+| --- | --- |
+| $N,T,B$ | 对象数、预测时间窗数、候选动作数 |
+| $t=0,\ldots,T$；$i,j=1,\ldots,N$ | 时间索引；源对象和目标对象索引 |
+| $k=0,\ldots,B$ | 动作分支索引；$k=0$ 是零动作参考分支，$\mathbf A^{(0)}=\mathbf0$ |
+| $\mathbf X_t\in\mathbb R^{N\times d_x}$ | 对象状态矩阵；$d_x$ 是状态维度，$\mathbf X_{0:T}$ 表示整段轨迹 |
+| $\mathbf A^{(k)}\in\mathbb R^{N\times d_a}$ | 分支 $k$ 的动作矩阵；$d_a$ 是每个对象的动作编码维度 |
+| $\mathbf C\in\mathbb R^{N\times d_c}$ | 对象属性矩阵；$d_c$ 是属性维度 |
+| $\mathbf M\in\mathbb R^{N\times d_m},\mathbf U\in\mathbb R^{N\times d_u}$ | 对象机制与外生扰动表示；$d_m,d_u$ 为相应维度 |
+| $\mathbf G^F\in\mathbb R^{N\times N}$ | 事实图对数几率；元素 $(i,j)$ 对应 $i\to j$ |
+| 上标 $F$、符号 $\widehat{\cdot}$ | 事实观测；模型预测 |
+| $\Phi_\theta,\theta$ | 世界模型前向预测函数；其可学习参数 |
+
+**作用：**让分支之间的差异主要对应“换动作造成什么变化”，而不是分别猜测不同的质量、摩擦和扰动。
+
+### 2. 事实反推：同时更新物理、扰动与事实图
+
+物理机制采用 $K=16$ 个可学习原型的组合：
+
+$$
+\boldsymbol\pi=\operatorname{softmax}(\boldsymbol\alpha),
+\qquad \mathbf M=\boldsymbol\pi\mathbf B_{\mathrm{mech}},
+\qquad \mathbf U=\boldsymbol\mu_U+\boldsymbol\sigma_U\odot\boldsymbol\epsilon.
+$$
+
+$\mathbf B_{\mathrm{mech}}\in\mathbb R^{K\times d_m}$ 是共享机制原型；$\boldsymbol\alpha\in\mathbb R^{N\times K}$ 是对象的组合对数权重；$\boldsymbol\pi$ 是沿原型维归一化的混合权重。$\boldsymbol\mu_U,\boldsymbol\sigma_U\in\mathbb R^{N\times d_u}$ 是扰动后验均值、标准差；训练时 $\boldsymbol\epsilon\sim\mathcal N(\mathbf0,\mathbf I)$，推理默认取零。$\odot$ 为逐元素乘积，$\mathcal N$ 为高斯分布，$\mathbf I$ 为与噪声维度匹配的单位阵。
+
+编码器先从事实轨迹得到初始机制、扰动与图，再显式修订图：
+
+$$
+\mathbf G^{(1)}=\mathbf G^{(0)}+
+f_{\mathrm{rev}}\left(
+\mathbf H^{\mathrm{hist}},\mathbf M^{(0)},\boldsymbol\mu_U^{(0)},
+\overline{\boldsymbol\nu},\mathbf G^{(0)},(\mathbf G^{(0)})^\top
+\right).
+$$
+
+$\mathbf H^{\mathrm{hist}}\in\mathbb R^{N\times d_h}$ 是历史轨迹表示，$d_h$ 是隐藏维度；$\overline{\boldsymbol\nu}\in\mathbb R^{N\times d_x}$ 是汇总的初步动力学预测残差；$f_{\mathrm{rev}}$ 输出图修正量；$(\cdot)^\top$ 为转置。上标 $(0)$ 表示初始估计，$(1)$ 表示第一次修订后的估计。
+
+随后，模型用当前情境**重演事实动作**，将真实轨迹与重演轨迹的偏差编码成 $\mathbf H^{\mathrm{cl}}$，再次修正后验和事实图：
+
+$$
+\begin{aligned}
+\boldsymbol\Theta_{\mathrm{post}}^*
+&=\boldsymbol\Theta_{\mathrm{post}}^{(1)}+
+f_{\mathrm{cl}}(\mathbf H^{\mathrm{cl}},\mathbf M^{(1)},\boldsymbol\mu_U^{(1)},\mathbf C),\\
+\mathbf G^F
+&=\mathbf G^{(1)}+
+f_{\mathrm{cl},G}(\mathbf H^{\mathrm{cl}},\mathbf M,\boldsymbol\mu_U,
+\mathbf G^{(1)},(\mathbf G^{(1)})^\top).
+\end{aligned}
+$$
+
+$\boldsymbol\Theta_{\mathrm{post}}=[\boldsymbol\alpha,\boldsymbol\mu_U,\log\boldsymbol\sigma_U]$ 包含机制组合系数和扰动分布参数；$*$ 表示闭环修正结果。$\mathbf H^{\mathrm{cl}}\in\mathbb R^{N\times d_h}$ 编码事实重演的位置、速度残差；$f_{\mathrm{cl}}$ 和 $f_{\mathrm{cl},G}$ 分别输出后验修正和图修正。更新后由 $\boldsymbol\alpha^*$ 得到 $\mathbf M$，由扰动后验得到 $\mathbf U$。各网络已包含内部激活与幅度约束。
+
+**作用：**反推不止是一次轨迹编码，还检查“这些潜变量能否解释已发生的事实”，再用解释误差修正物理情境与图。
+
+### 3. 动作条件有向建图：换动作可以改变边
+
+在每个预测时间窗、每一跳传播中，模型根据当前预测状态、动作、物理机制、事实图和传播前沿构造关系特征 $\mathbf R$，然后生成有向边：
+
+$$
+\begin{aligned}
+\boldsymbol\psi&=f_\psi(\mathbf Q,\mathbf b,\mathbf q),\\
+\mathbf L^{\mathrm{dir}}&=f_{\mathrm{edge}}(\mathbf R)+
+f_{\mathrm{ord}}(\boldsymbol\psi\mathbf1^\top-\mathbf1\boldsymbol\psi^\top),\\
+\mathbf P^{\mathrm{dir}}&=\sigma(\mathbf L^{\mathrm{dir}}).
+\end{aligned}
+$$
+
+| 符号 | 含义 |
+| --- | --- |
+| $\mathbf Q\in\mathbb R^{N\times d_h}$ | 对象当前状态的查询表示 |
+| $\mathbf b\in\{0,1\}^N$ | 受控对象掩码；分支 $k$ 中 $b_i^{(k)}=\mathbb I[\|\mathbf A_i^{(k)}\|_1>0]$ |
+| $\mathbf q\in[0,1]^N$ | 动作影响已经传播到哪些对象，称为传播前沿 |
+| $\mathbf R\in\mathbb R^{N\times N\times d_r}$ | 有序对象对关系特征；$d_r$ 是关系编码维度 |
+| $\boldsymbol\psi\in\mathbb R^N,\mathbf1\in\mathbb R^N$ | 学习得到的节点排序势；全一向量 |
+| $\mathbf L^{\mathrm{dir}},\mathbf P^{\mathrm{dir}}\in\mathbb R^{N\times N}$ | 有向边对数几率、边存在概率；$P^{\mathrm{dir}}_{ij}$ 对应 $i\to j$ |
+| $f_\psi,f_{\mathrm{edge}},f_{\mathrm{ord}}$ | 节点排序势网络、边预测网络、排序势差映射；排序偏置的激活和缩放并入 $f_{\mathrm{ord}}$ |
+| $\sigma,\mathbb I[\cdot],\|\cdot\|_1$ | Sigmoid 概率映射、指示函数、元素绝对值之和 |
+
+为便于阅读，本节省略时间 $t$、分支 $k$、传播跳数 $l$；这些量在每个时间窗、每个分支、每一跳都重新计算。
+
+**作用：**候选动作改变预测状态和传播前沿，因此会重新生成图，而不是始终沿事实图传播。模型允许 $P_{ij}\ne P_{ji}$，也允许双向边同时存在，**没有强制 DAG 约束**。
+
+边经过稀疏门控和对象—因子路由，成为实际传播权重：
+
+$$
+\mathbf W_{ij}=E_{ij}\,
+\mathcal G_\tau(P^{\mathrm{dir}}_{ij})\,D_{ij}\,S_{ij}\,\boldsymbol\Gamma_{ij}.
+$$
+
+$\mathbf E\in\{0,1\}^{N\times N}$ 是有效边掩码；$\mathcal G_\tau$ 是由软到硬退火的稀疏门控，$\tau=0.08$ 是硬截断阈值。$D_{ij}$ 是传导率，$S_{ij}$ 是有效强度，$\boldsymbol\Gamma_{ij}\in\mathbb R^{F\times F}$ 是因子路由矩阵，均由关系特征网络输出；强度和路由的内部激活已并入对应网络。$F=3$ 是每个对象的因子数，$\mathbf W_{ij}\in\mathbb R^{F\times F}$ 为源因素到目标因素的权重。
+
+**作用：**区分“边是否开启”“传递多强”“从哪个因素传到哪个因素”。
+
+### 4. 反事实差分传播：分别学习状态变化和拓扑变化
+
+对候选动作 $k$，计算它相对参考动作的差：
+
+$$
+\delta\mathbf X^{(k)}=\mathbf X^{(k)}-\mathbf X^{(0)},\qquad
+\delta\mathbf Z^{(k)}=\mathbf Z^{(k)}-\mathbf Z^{(0)},\qquad
+\delta\mathbf W^{(k)}=\mathbf W^{(k)}-\mathbf W^{(0)}.
+$$
+
+$\mathbf Z\in\mathbb R^{N\times F\times d_z}$ 是对象—因子隐状态，$d_z$ 是因子隐藏维度；$\delta$ 为相对零动作参考分支的差。目标对象 $j$ 接收到的消息分成三部分：
+
+$$
+\begin{aligned}
+\widetilde{\mathbf M}^{(k)}_j
+={}&\underbrace{\sum_i\mathbf W^{(k)}_{ij}\mathbf M^{\mathrm{fac}}_{ij}}_{\text{基础交互}}\\
+&+\underbrace{\sum_i\mathbf W^{(k)}_{ij}\eta_i^{(k)}\delta\mathbf M^{(k)}_{ij}}_{\text{已有边上的运动差传播}}\\
+&+\underbrace{\sum_i\delta\mathbf W^{(k)}_{ij}\mathbf M^{\mathrm{sw}}_{ij}}_{\text{新增或消失的边带来的变化}}.
+\end{aligned}
+$$
+
+$\mathbf M^{\mathrm{fac}}_{ij}$ 是基础边消息，$\delta\mathbf M^{(k)}_{ij}$ 是运动差消息，$\mathbf M^{\mathrm{sw}}_{ij}$ 是拓扑切换消息；三个消息都是 $F\times d_z$ 的网络输出，**与物理机制矩阵 $\mathbf M$ 是不同的量**。$\eta_i^{(k)}\in[0,1]$ 衡量源对象相对参考分支发生了多少变化，由分歧门控计算；$\widetilde{\mathbf M}^{(k)}_j\in\mathbb R^{F\times d_z}$ 是目标对象的汇总消息；$\sum_i$ 对所有源对象求和。速度更新采用同样的三项结构。
+
+**作用：**明确拆开两个问题：接触关系不变，但换动作让物体运动不同；以及换动作改变了接触或作用关系，从而产生新的下游影响。
+
+当前动力学还保留事实外生残差，并根据对象在两个分支中的分歧程度衰减该残差：未明显改变的对象更多沿用事实信息，发生分歧的对象更多依靠反事实动力学预测。简洁表达见第二部分。
+
+### 5. 输出动作效果差的分布
+
+设 $\mathbf y^{(k)}\in\mathbb R^{d_y}$ 是动作 $k$ 的未来位置或回报，$d_y$ 是输出维度，$\widehat{\mathbf y}^{(k)}$ 是确定性预测。模型预测共享混合权重 $w_c$，以及各分支的偏移 $\boldsymbol\mu_{k,c}$、独立标准差 $\boldsymbol\sigma_{k,c}$ 和共享情境载荷 $\boldsymbol\lambda_{k,c}$。
+
+两个动作的效果差分布为：
+
+$$
+p(\mathbf y^{(k)}-\mathbf y^{(k')}\mid\tau^F)
+=\sum_{c=1}^{C_{\mathrm{mix}}}w_c\,
+\mathcal N(\boldsymbol\mu^\Delta_{k,k',c},\operatorname{diag}\mathbf v^\Delta_{k,k',c}),
+$$
+
+$$
+\begin{aligned}
+\boldsymbol\mu^\Delta_{k,k',c}
+&=\widehat{\mathbf y}^{(k)}-\widehat{\mathbf y}^{(k')}
++\boldsymbol\mu_{k,c}-\boldsymbol\mu_{k',c},\\
+\mathbf v^\Delta_{k,k',c}
+&=\boldsymbol\sigma_{k,c}^2+\boldsymbol\sigma_{k',c}^2
++(\boldsymbol\lambda_{k,c}-\boldsymbol\lambda_{k',c})^2.
+\end{aligned}
+$$
+
+$k,k'$ 为被比较的动作；$c$ 是混合分量索引，$C_{\mathrm{mix}}=4$ 是分量数，与属性矩阵 $\mathbf C$ 区分。$w_c\ge0$ 且 $\sum_cw_c=1$；$\boldsymbol\mu_{k,c},\boldsymbol\sigma_{k,c},\boldsymbol\lambda_{k,c}\in\mathbb R^{d_y}$。$\boldsymbol\mu^\Delta,\mathbf v^\Delta$ 是该动作差分量的均值、逐坐标方差；$\operatorname{diag}$ 把方差向量变成对角协方差矩阵，平方逐元素计算。位置、奖励分别使用分布头。
+
+当前使用四个高斯混合分量，**分布族和分量数固定，权重、均值、方差与跨动作共享载荷通过学习得到**。
+
+**作用：**直接表达“同一物理情境下，换动作带来多大变化及其不确定性”。共享载荷使两个分支共有的不确定性能够在相减时抵消，而不是把两个独立预测的方差简单相加。
+
+### 6. 如何训练：无图标签的两阶段训练
+
+#### 第一阶段：联合学习反推、图与动力学
+
+训练样本包含同一物理场景的事实轨迹和多个候选动作轨迹，不使用接触图或有向边标签。总目标为：
+
+$$
+\mathcal L=\mathcal L_{\mathrm{dyn}}+
+\mathcal L_{\mathrm{native}}+\mathcal L_{\mathrm{reward}}+
+\mathcal L_{\mathrm{fact}}+\lambda_{\mathrm{rt}}\mathcal L_{\mathrm{rt}}+
+\mathcal L_{\mathrm{abduct}}+r(s)\mathcal L_{\mathrm{graph}}.
+$$
+
+| 损失或系数 | 约束什么 |
+| --- | --- |
+| $\mathcal L_{\mathrm{dyn}}$ | 候选轨迹、全时域动作效果差和终点动作效果差 |
+| $\mathcal L_{\mathrm{native}}$ | 更细粒度时间步的预测 |
+| $\mathcal L_{\mathrm{reward}}$ | 奖励预测 |
+| $\mathcal L_{\mathrm{fact}}$ | 已观测事实轨迹的重构 |
+| $\mathcal L_{\mathrm{rt}},\lambda_{\mathrm{rt}}=0.08$ | 往返机制一致性及其权重 |
+| $\mathcal L_{\mathrm{abduct}}$ | 预测残差、扰动后验与机制原型使用的正则 |
+| $\mathcal L_{\mathrm{graph}}$ | 无图标签的图结构正则 |
+| $s,r(s)$ | 训练步数；图正则从零逐渐增大的预热系数 |
+
+**最重要的是配对动作差损失：**
+
+$$
+\mathcal L_\Delta=\mathbb E_{k<k'}
+\left[\rho\left(
+\underbrace{\widehat{\mathbf X}^{(k)}-\widehat{\mathbf X}^{(k')}}_{\text{预测动作效果差}}
+-\underbrace{(\mathbf X^{(k)}-\mathbf X^{(k')})}_{\text{真实动作效果差}}
+\right)\right].
+$$
+
+$\mathcal L_\Delta$ 是 $\mathcal L_{\mathrm{dyn}}$ 中的动作差部分；$\rho$ 为逐元素鲁棒误差函数；$\mathbb E_{k<k'}$ 表示对样本、有效对象和全部无序候选动作对取平均。实现对全轨迹动作差、终点动作差分别使用较高权重 **2.0、2.8**，各域按训练数据的动作差尺度归一化。
+
+**作用：**图没有标准答案，但错误的边会导致动作效果差预测出错，因此通过预测误差反向训练边生成网络。
+
+**往返机制一致性：**
+
+$$
+\mathcal L_{\mathrm{rt}}
+=\|\mathbf M^{\mathrm{rt}}-\operatorname{sg}(\mathbf M)\|_F^2
++0.25\operatorname{KL}(\operatorname{sg}(\boldsymbol\pi)\|\boldsymbol\pi^{\mathrm{rt}}).
+$$
+
+把预测的另一动作轨迹重新送入反推编码器，得到 $\mathbf M^{\mathrm{rt}},\boldsymbol\pi^{\mathrm{rt}}$；上标 $\mathrm{rt}$ 表示重新反推。$\operatorname{sg}$ 为停止梯度，$\|\cdot\|_F$ 为 Frobenius 范数，$\operatorname{KL}$ 是分布间的 KL 散度；公式省略了有效对象和样本平均。
+
+**作用：**约束“同一物理场景换动作后，反推出来的物理机制应保持一致”，减少动作信息混入物理表示。
+
+图正则包含边稀疏性、低熵、时间平滑和可选双向二元环惩罚。当前九场景无图标签版本采用 $\lambda_{\mathrm{sp}}=0.07$、$\lambda_{\mathrm{asym}}=0.020$，分别控制前三项的整体权重和双向二元环惩罚权重。
+
+训练使用 AdamW，学习率 $8\times10^{-4}$，权重衰减 $0.015$，预热 150 步；九场景训练 **3300 步**，七场景训练 **3000 步**。前期使用软门控，随后退火为稀疏门控。
+
+#### 第二阶段：冻结主干，校准概率分布
+
+冻结反推、图生成和动力学，只训练分布头：
+
+$$
+\mathcal L_{\mathrm{cal}}
+=\mathcal L_{\mathrm{NLL,pos}}^{\mathrm{marg}}
++\mathcal L_{\mathrm{NLL,pos}}^{\mathrm{pair}}
++0.5(\mathcal L_{\mathrm{NLL,reward}}^{\mathrm{marg}}
++\mathcal L_{\mathrm{NLL,reward}}^{\mathrm{pair}}).
+$$
+
+$\mathrm{NLL}$ 表示负对数似然；$\mathrm{pos},\mathrm{reward}$ 分别指位置和奖励；$\mathrm{marg}$ 指单动作边际分布，$\mathrm{pair}$ 指配对动作差分布；$\mathcal L_{\mathrm{cal}}$ 是它们的加权和。
+
+**作用：**同时拟合单个动作的结果分布和两个动作之间的差分布，避免分布方差的训练干扰已经学好的图与均值动力学。
+
+校准训练 **1200 步**，学习率从 $2\times10^{-3}$ 衰减至 $2\times10^{-4}$。推理时还可冻结网络，仅利用事实轨迹对物理组合系数与扰动执行 **5 步 MAP 精修**，再进行反事实预测。
 
 ---
 
-## 一、方法核心直觉与整体流程
+## 第二部分：AGY 报告精简补充
 
-传统因果图发现方法（如 NRI、NCII）依赖被动观测轨迹推断静态或对称交互边，无法回答“**在同一未知物理情境下更换动作，哪些有向因果边被新建、切断或重定向，以及运动差沿哪条有向链传播**”。
+本部分补充核心方法与实现的对应关系，网络内部的激活、固定缩放、投影和门控细节均包含在命名模块中。
 
-本文提出的 **WhatIf 原生有向无监督因果世界模型** 完全摒弃任何人工物理方程与图结构真值标注（**0 接触标签、0 有向边标签**），其核心机制可概括为一句话：
+### A. 事实编码与源/汇注意力
 
-> **先从事实轨迹闭环反推出跨动作共享的物理情境，再将每个候选动作与零动作参考分支同步送入一个可微、精确零泄漏的原生有向动态因果图；由于网络必须用极稀疏的有向通道精准预测“换动作引发的相对运动差”，反向动力学梯度会自发沿着真实的物理因果流向 $i \to j$ 打开有向边，并在牛顿第三定律对称物理下自动塌缩为双向对称边。**
-
-```mermaid
-flowchart LR
-    F["事实轨迹 tau^F = (X_{0:T}^F, A^F)"] --> A1["1. 闭环有向神经反推\n源/汇时序注意力 + 事实重演校正"]
-    A1 --> Xi["共享潜物理情境\nxi = (M, U, G^fact)"]
-    Xi --> R["2. 并行分支展开\n候选动作 A^(1..B) + 零动作参考 A^(0)"]
-    R --> G["3. 原生有向动态因果图生成器\n因果序势能 psi + 动作前沿 q + 稀疏 STE 门控"]
-    G --> P["4. 低秩双线性算子 + 耦合差分传播\n基准流 + 状态差流 + 拓扑切换流"]
-    P --> E["5. 分歧门控外生残差保持\n锚定未受波及物体的事实外生噪声"]
-    E --> D["6. 共享情景载荷耦合混合分布头\n闭式配对动作差分布 & 个体伤害概率"]
-    D --> L["无监督联合训练（0 图标签）\n反事实动作差 + 往返不变性 + 有向简约正则"]
-```
-
----
-
-## 二、统一符号与张量维度总览
-
-为支持任意可变物体数量 $N$ 与任意连续状态维度 $d_x$（如 9D 多引擎刚体或 4D 连续长程场力粒子），所有计算均以统一矩阵/张量形式定义：
-
-| 符号 | 维度 / 定义 | 物理与模型含义 |
-| :--- | :--- | :--- |
-| $N, \mathbf{v}, \mathbf{E}$ | $\mathbf{v}\in\{0,1\}^N,\; \mathbf{E}=(\mathbf{v}\mathbf{v}^\top)\odot(\mathbf{1}\mathbf{1}^\top-\mathbf{I}_N)\in\{0,1\}^{N\times N}$ | 物体数、有效节点掩码、去自环有效有向边掩码（$\odot$ 为逐元素乘积） |
-| $\mathbf{O}, \widetilde{\mathbf{E}}$ | $\mathbf{O}\in\{0,1\}^{N\times N},\; \widetilde{\mathbf{E}}=\mathbf{E}\odot\mathbf{O}$ | 干预删边掩码（默认全 1；单向切边 $\mathrm{do}(\text{cut } i\to j)$ 仅置 $O_{ij}=0$ 而保持 $O_{ji}=1$） |
-| $\mathbf{X}_t, \mathbf{V}_t, \mathbf{C}$ | $\mathbf{X}_t,\mathbf{V}_t\in\mathbb{R}^{N\times d_x},\; \mathbf{C}\in\mathbb{R}^{N\times d_c}$ | 第 $t$ 窗状态、速度（前 $d_p$ 维为空间位置）与时不变通用节点属性 |
-| $\mathbf{A}^{(k)}, \mathbf{b}^{(k)}$ | $k\in\{0,1,\dots,B\},\; \mathbf{A}^{(0)}=\mathbf{0},\; b_i^{(k)}=\mathbb{I}[\lVert\mathbf{A}_i^{(k)}\rVert_1>0]$ | 第 $k$ 个分支动作（$k=0$ 为零动作参考分支）与受控执行器掩码 |
-| $\boldsymbol{\xi}=(\mathbf{M},\mathbf{U},\mathbf{G}^{\mathrm{fact}})$ | $\mathbf{M}\in\mathbb{R}^{N\times d_m},\; \mathbf{U}\in\mathbb{R}^{N\times d_u},\; \mathbf{G}^{\mathrm{fact}}\in\mathbb{R}^{N\times N}$ | 跨动作共享的反推情境：节点物理机理、外生潜变量与原生非对称事实图对数几率 |
-| $\mathbf{Z}_t^{(k)}$ | $\mathbf{Z}_t^{(k)}\in\mathbb{R}^{N\times F\times d_z}$（$F=3$） | 节点的多因子语义隐态张量 |
-| $\operatorname{symlog}(\cdot)$ | $\operatorname{symlog}(\mathbf{y})=\operatorname{sign}(\mathbf{y})\odot\log(1+\lvert\mathbf{y}\rvert)$ | 跨量纲平滑对数压缩，无需任务特化归一化 |
-| $\mathcal{B}_R(\boldsymbol{\Theta};\mathbf{y})$ | $\mathcal{B}_R((\mathbf{U}_{\mathrm{op}},\mathbf{V}_{\mathrm{op}});\mathbf{y})=\tanh(\mathbf{U}_{\mathrm{op}})\tanh(\mathbf{V}_{\mathrm{op}})^\top\mathbf{y}$ | 秩为 $R=4$ 的条件低秩双线性算子（$\mathbf{U}_{\mathrm{op}}\in\mathbb{R}^{d_{\mathrm{out}}\times R},\,\mathbf{V}_{\mathrm{op}}\in\mathbb{R}^{d_{\mathrm{in}}\times R}$） |
-
----
-
-## 三、核心向量化公式与审稿人级解析
-
-### 3.1 闭环有向神经反推（Closed-Loop Directed Neural Abduction）
-
-反推模块的目标是从单段事实轨迹 $\boldsymbol{\tau}^F=(\mathbf{X}_{0:T}^F,\mathbf{A}^F)$ 联合推断共享物理情境 $\boldsymbol{\xi}=(\mathbf{M},\mathbf{U},\mathbf{G}^{\mathrm{fact}})$，并**全程杜绝 $\frac{1}{2}(\mathbf{G}+\mathbf{G}^\top)$ 对称化**，以完整保留事实交互中的时序领先–滞后因果方向线索。
-
-#### (1) 步级有向先验交互与一步预测新息
-
-在每个事实时间窗 $t\in\{1,\dots,T\}$，由有限差分速度 $\mathbf{V}_t^F=(\mathbf{X}_t^F-\mathbf{X}_{t-1}^F)/\Delta t_t$、加速度与动作编码出步级节点特征 $\mathbf{H}_t^{\mathrm{loc}}\in\mathbb{R}^{N\times d_h}$，进而预测非对称步级先验对数几率 $\mathbf{L}_t^{\mathrm{prior}}\in\mathbb{R}^{N\times N}$ 并计算一步预测新息（innovation）：
+从事实状态得到差分速度，计算一步位移预测残差，再沿时间汇总事实图：
 
 $$
-\mathbf{P}_t^{\mathrm{prior}} = \sigma(\mathbf{L}_t^{\mathrm{prior}}) \odot \mathbf{E}, \qquad \overline{\mathbf{M}}_t = \mathbf{D}_{\mathrm{in},t}^{-1}\,(\mathbf{P}_t^{\mathrm{prior}})^\top \mathbf{H}_t^{\mathrm{loc}}, \qquad \boldsymbol{\nu}_t = \mathbf{X}_t^F - \mathbf{X}_{t-1}^F - f_{\mathrm{dyn}}\!\left(\mathbf{H}_t^{\mathrm{loc}},\, \overline{\mathbf{M}}_t,\, \operatorname{symlog}(\mathbf{V}_t^F)\right)
-$$
-
-其中 $\mathbf{D}_{\mathrm{in},t}=\operatorname{diag}(\max(\mathbf{1},\,(\mathbf{P}_t^{\mathrm{prior}})^\top\mathbf{1}))$ 为入度归一化对角阵。
-
-- **公式作用**：用轻量邻域动力学预测下一帧位移，其残差 $\boldsymbol{\nu}_t$ 捕获了“仅凭可见几何无法解释的隐藏物理信号”（例如异常沉重的质量、突发摩擦阻力或隐藏弹簧力），为后续物理机理辨识提供直接证据。
-
-#### (2) 源/汇解耦时序注意力池化与显式出/入度刻画
-
-将步级编码 $\mathbf{H}_t^{\mathrm{enc}}=f_{\mathrm{enc}}(\mathbf{H}_t^{\mathrm{loc}},\mathbf{V}_t^F,\hat{\Delta}\mathbf{X}_t,\boldsymbol{\nu}_t)$ 送入 GRU 得到节点历史表征 $\mathbf{H}^{\mathrm{hist}}\in\mathbb{R}^{N\times d_h}$。为区分“先动施力的原因节点”与“后动响应的结果节点”，模型学习两套独立的时序注意力权重——**源节点发射权重 $\mathbf{w}_t^{\mathrm{src}}\in[0,1]^N$** 与 **汇节点接收权重 $\mathbf{w}_t^{\mathrm{dst}}\in[0,1]^N$**（沿时间维 $\sum_t w_{t,i}=1$），聚合原生非对称初始图 $\mathbf{G}^{(0)}$ 并显式提取归一化出度与入度：
-
-$$
-\mathbf{G}^{(0)} = \sum_{t=1}^{T} \mathbf{L}_t^{\mathrm{prior}} \odot \tfrac{1}{2}\!\left(\mathbf{w}_t^{\mathrm{src}}\mathbf{1}^\top + \mathbf{1}(\mathbf{w}_t^{\mathrm{dst}})^\top\right), \qquad \mathbf{d}^{\mathrm{dir}}(\mathbf{G}) = \left[\, \frac{(\sigma(\mathbf{G})\odot\mathbf{E})\,\mathbf{1}}{\max(\mathbf{1},\,\mathbf{E}\mathbf{1})},\;\; \frac{(\sigma(\mathbf{G})\odot\mathbf{E})^\top\mathbf{1}}{\max(\mathbf{1},\,\mathbf{E}^\top\mathbf{1})} \,\right] \in \mathbb{R}^{N\times 2}
-$$
-
-- **公式作用**：打破传统时序平均与对称池化的方向盲区。矩阵 $\mathbf{w}_t^{\mathrm{src}}\mathbf{1}^\top + \mathbf{1}(\mathbf{w}_t^{\mathrm{dst}})^\top$ 在 $i$ 发射时刻与 $j$ 接收时刻重点聚焦有向对 $(i\to j)$；而 $\mathbf{d}^{\mathrm{dir}}(\mathbf{G})$ 将每个节点作为**因果驱动者（高出度）**与**因果受影响者（高入度）**的结构角色显式送入潜变量后验网络。
-
-#### (3) 正反向竞争图修订与物理机理原型混合
-
-由 $\mathbf{H}^{\mathrm{hist}}$ 与 $\mathbf{d}^{\mathrm{dir}}(\mathbf{G}^{(0)})$ 预测初版后验参数 $\boldsymbol{\Theta}_{\mathrm{post}}^{(0)}=[\boldsymbol{\alpha}^{(0)},\boldsymbol{\mu}_U^{(0)},\log\boldsymbol{\sigma}_U^{(0)}]$，节点物理机理表示为 $K=16$ 个跨任务共享原型 $\mathbf{B}_{\mathrm{mech}}\in\mathbb{R}^{K\times d_m}$ 的凸组合 $\mathbf{M}^{(0)}=\operatorname{softmax}(\boldsymbol{\alpha}^{(0)})\,\mathbf{B}_{\mathrm{mech}}$。随后，图修订网络**同时读取正向 $\mathbf{G}^{(0)}$ 与反向 $(\mathbf{G}^{(0)})^\top$** 执行竞争校正，再结合修订前后的出/入度精修开环后验：
-
-$$
-\mathbf{G}^{(1)} = \mathbf{G}^{(0)} + f_{\mathrm{rev}}\!\left(\mathbf{H}^{\mathrm{hist}},\, \mathbf{M}^{(0)},\, \boldsymbol{\mu}_U^{(0)},\, \bar{\boldsymbol{\nu}},\, \mathbf{G}^{(0)},\, (\mathbf{G}^{(0)})^\top\right), \qquad \boldsymbol{\Theta}_{\mathrm{post}}^{(1)} = \boldsymbol{\Theta}_{\mathrm{post}}^{(0)} + f_{\mathrm{ref}}\!\left(\mathbf{H}^{\mathrm{hist}},\, \mathbf{d}^{\mathrm{dir}}(\mathbf{G}^{(0)}),\, \mathbf{d}^{\mathrm{dir}}(\mathbf{G}^{(1)})\right)
-$$
-
-其中 $\bar{\boldsymbol{\nu}}=\sum_t \mathbf{w}_t^{\mathrm{dst}}\odot\boldsymbol{\nu}_t$ 为接收时刻加权新息。
-
-- **公式作用**：让 $(i\to j)$ 与 $(j\to i)$ 在共享节点机理与新息证据下显式竞争——若只有 $j$ 出现异常加速度新息而 $i$ 按动作平稳运动，修订头即可抑制虚假反向边 $j\to i$。
-
-#### (4) 闭环事实重演与有界残差校正
-
-以开环情境 $\boldsymbol{\xi}^{(1)}=(\mathbf{M}^{(1)},\boldsymbol{\mu}_U^{(1)},\mathbf{G}^{(1)})$ 驱动前向世界模型 $\Phi_\theta$ 重演事实动作 $\mathbf{A}^F$（截断重演梯度），得到重演轨迹 $\widehat{\mathbf{X}}_{1:T}^{F,(0)}=\Phi_\theta(\mathbf{X}_0^F,\mathbf{C},\boldsymbol{\xi}^{(1)},\mathbf{A}^F)$ 与位置/速度重演残差 $(\boldsymbol{\varepsilon}_x,\boldsymbol{\varepsilon}_v)$，经闭环 GRU+注意力聚合为 $\mathbf{H}^{\mathrm{cl}}\in\mathbb{R}^{N\times d_h}$ 后执行有界校正：
-
-$$
-\boldsymbol{\Theta}_{\mathrm{post}}^* = \boldsymbol{\Theta}_{\mathrm{post}}^{(1)} + 1.5\tanh\!\left(f_{\mathrm{cl}}(\mathbf{H}^{\mathrm{cl}}, \mathbf{M}^{(1)}, \boldsymbol{\mu}_U^{(1)}, \mathbf{C})\right), \qquad \mathbf{G}^{\mathrm{fact}} = \mathbf{G}^{(1)} + f_{\mathrm{cl},G}\!\left(\mathbf{H}^{\mathrm{cl}}, \mathbf{M}, \boldsymbol{\mu}_U, \mathbf{G}^{(1)}, (\mathbf{G}^{(1)})^\top\right)
+\mathbf V_t^F=\frac{\mathbf X_t^F-\mathbf X_{t-1}^F}{\Delta t_t},
+\qquad
+\boldsymbol\nu_t=\mathbf X_t^F-\mathbf X_{t-1}^F-
+f_{\mathrm{dyn}}(\mathbf H_t^{\mathrm{loc}},\overline{\mathbf J}_t,\mathbf V_t^F),
 $$
 
 $$
-\boldsymbol{\pi} = \operatorname{softmax}(\boldsymbol{\alpha}^*), \qquad \mathbf{M} = \boldsymbol{\pi}\,\mathbf{B}_{\mathrm{mech}}, \qquad \mathbf{U} = \boldsymbol{\mu}_U^* + \boldsymbol{\sigma}_U^* \odot \boldsymbol{\epsilon} \quad (\text{训练期 }\boldsymbol{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I}),\;\text{推理期 }\boldsymbol{\epsilon}=\mathbf{0})
+\mathbf G^{(0)}=\sum_{t=1}^{T}\mathbf L_t^{\mathrm{prior}}\odot
+\frac{\mathbf w_t^{\mathrm{src}}\mathbf1^\top+
+\mathbf1(\mathbf w_t^{\mathrm{dst}})^\top}{2}.
 $$
 
-- **公式作用**：将反推编码器从“开环猜测”升级为“闭环自洽求解器”——通过检查前向模型实际重演事实轨迹时的偏差来修正潜物理与初始有向图，确保 $(\mathbf{M},\mathbf{U},\mathbf{G}^{\mathrm{fact}})$ 与下游前向算子严格对齐。
+$\Delta t_t>0$ 是时间窗长度；$\mathbf V_t^F\in\mathbb R^{N\times d_x}$ 是差分速度；$\boldsymbol\nu_t$ 是位移预测残差；$\mathbf H_t^{\mathrm{loc}}\in\mathbb R^{N\times d_h}$ 是局部节点编码，$\overline{\mathbf J}_t\in\mathbb R^{N\times d_h}$ 是按步级有向图汇总的邻居信息；$f_{\mathrm{dyn}}$ 输出一步位移，输入压缩与归一化包含在网络中。
 
----
+$\mathbf L_t^{\mathrm{prior}}\in\mathbb R^{N\times N}$ 是逐窗边先验对数几率；$\mathbf w_t^{\mathrm{src}},\mathbf w_t^{\mathrm{dst}}\in[0,1]^N$ 是源、汇时间注意力，对每个对象沿时间求和为 1。这里平均的是两种时间权重，并非将 $i\to j$ 和 $j\to i$ 对称化。循环编码器产生第一部分的 $\mathbf H^{\mathrm{hist}}$，残差按汇时间注意力汇总成 $\overline{\boldsymbol\nu}$；后续依次进行显式图修订、事实重演和闭环校正。
 
-### 3.2 局部自演化与动作条件原生有向动态因果图生成器
+### B. 低秩局部动力学与有向传播前沿
 
-在得到共享初始上下文 $\mathbf{H}_{\mathrm{ctx}}=\operatorname{ContextGAT}(\mathbf{X}_0,\mathbf{C},\mathbf{v},\widetilde{\mathbf{E}})$ 与多因子初始隐态 $\mathbf{Z}_0^{(k)}\in\mathbb{R}^{N\times F\times d_z}$ 后，模型对所有候选分支 $k=1,\dots,B$ 与零动作参考分支 $k=0$ 执行**完全同步的时间窗滚动**。
-
-#### (5) 局部动作注入与低秩双线性自演化
-
-在每个时间窗 $t$ 开始时，动作严格经受控掩码 $\mathbf{b}^{(k)}$ 局部注入对应执行器隐态 $\mathbf{Z}_t^{(k)}$，随后用指数速度保持率 $\boldsymbol{\kappa}_t=\sigma(f_{\mathrm{ret}}(\cdot))^{\Delta t_t}$ 与三组低秩双线性算子生成无交互提议速度与位姿：
+局部动力学通过条件低秩算子学习动作、位移和速度的响应：
 
 $$
-\tilde{\mathbf{V}}_t^{(k),(0)} = \boldsymbol{\kappa}_t \odot \mathbf{V}_{t-1}^{(k)} + \Delta t_t \Big(\mathbf{a}_{\mathrm{bias}} + \gamma_a\,\mathbf{b}^{(k)}\odot\mathcal{B}_R(\boldsymbol{\Theta}_a;\mathbf{A}^{(k)}) + \gamma_x\,\mathcal{B}_R(\boldsymbol{\Theta}_x;\Delta\mathbf{X}_{0,t}^{(k)}) + \gamma_v\,\mathcal{B}_R(\boldsymbol{\Theta}_v;\mathbf{V}_{t-1}^{(k)})\Big), \qquad \tilde{\mathbf{X}}_t^{(k),(0)} = \mathbf{X}_{t-1}^{(k)} + \Delta t_t\,\tilde{\mathbf{V}}_t^{(k),(0)}
+\mathcal B_R(\boldsymbol\Theta_{\mathrm{op}};\mathbf y)
+=\mathbf U_{\mathrm{op}}\mathbf V_{\mathrm{op}}^\top\mathbf y.
 $$
 
-其中 $\Delta\mathbf{X}_{0,t}^{(k)}=\mathbf{X}_{t-1}^{(k)}-\mathbf{X}_0^{(k)}$，$\gamma_a,\gamma_x,\gamma_v$ 为可学习尺度。
+$\mathbf y\in\mathbb R^{d_{\mathrm{in}}}$ 为算子输入；$\boldsymbol\Theta_{\mathrm{op}}=(\mathbf U_{\mathrm{op}},\mathbf V_{\mathrm{op}})$ 为当前节点或边特征预测的有效算子因子；$\mathbf U_{\mathrm{op}}\in\mathbb R^{d_{\mathrm{out}}\times R},\mathbf V_{\mathrm{op}}\in\mathbb R^{d_{\mathrm{in}}\times R}$；$d_{\mathrm{in}},d_{\mathrm{out}}$ 是输入、输出维度，秩 $R=4$。两个因子的内部激活与约束已包含在预测网络中；$\mathbf U_{\mathrm{op}}$ 与外生变量 $\mathbf U$ 不同。
 
-- **公式作用**：无需硬编码牛顿运动方程或线性控制器，却通过条件低秩算子 $\mathbf{U}_{\mathrm{op}}\mathbf{V}_{\mathrm{op}}^\top \mathbf{y}$ 提供任意状态空间 $\mathbb{R}^{d_x}$ 下的二阶线性/双线性动力学归纳偏置（如各向异性阻尼、质量缩放加速度或外力响应），同时从源头保证非受控节点的初始提议跨分支完全一致。
+每个时间窗执行 $L=3$ 跳建图—传播，$l=1,\ldots,L$ 是跳数。关系编码器读取有序对象对、相对位置与速度、动作、机制、扰动、正反向事实图和前沿，得到第一部分的 $\mathbf R$。
 
-#### (6) 可学习标量因果排序势能 $\boldsymbol{\psi}$ 与原生有向边生成
-
-在每个时间窗内执行 $L=3$ 跳（hop）“重构有向图 → 传播交互”迭代（下式为简洁省略分支上标 $k$）。第 $l$ 跳前，节点查询网络结合当前提议状态 $(\tilde{\mathbf{X}}_t^{(l-1)},\tilde{\mathbf{V}}_t^{(l-1)})$、因子隐态、潜物理与上下文计算查询矩阵 $\mathbf{Q}_t^{(l)}\in\mathbb{R}^{N\times d_h}$，并由轻量势能网络预测每个节点的**标量因果序势能 $\boldsymbol{\psi}_t^{(l)}\in\mathbb{R}^N$**：
+前沿初始化到受控对象，再沿有向关系更新：
 
 $$
-\boldsymbol{\psi}_t^{(l)} = f_\psi\!\left(\mathbf{Q}_t^{(l)},\, \mathbf{b},\, \mathbf{q}_t^{(l-1)}\right) \in \mathbb{R}^N, \qquad \mathbf{L}_t^{\mathrm{dir},(l)} = f_{\mathrm{edge}}\!\left(\mathbf{R}_t^{(l)}\right) + \beta_\psi \tanh\!\left(\tfrac{1}{2}\big(\boldsymbol{\psi}_t^{(l)}\mathbf{1}^\top - \mathbf{1}(\boldsymbol{\psi}_t^{(l)})^\top\big)\right), \qquad \mathbf{P}_t^{\mathrm{dir},(l)} = \sigma\!\left(\mathbf{L}_t^{\mathrm{dir},(l)}\right)
+\mathbf q^{(k,0)}=\mathbf b^{(k)},\qquad
+q_j^{(k,l)}=\max\left(q_j^{(k,l-1)},
+\max_i E_{ij}P_{ij}^{\mathrm{dir},(k,l)}D_{ij}^{(k,l)}q_i^{(k,l-1)}\right).
 $$
 
-其中有序对关系特征张量 $\mathbf{R}_{ij,t}^{(l)}$ 拼接了有序查询对 $(\mathbf{Q}_i,\mathbf{Q}_j)$、有符号相对位置 $\Delta\mathbf{x}_{ij}=\tilde{\mathbf{x}}_j-\tilde{\mathbf{x}}_i$、相对速度 $\Delta\mathbf{v}_{ij}=\tilde{\mathbf{v}}_j-\tilde{\mathbf{v}}_i$ 及欧氏内积 $\operatorname{symlog}(\langle\Delta\mathbf{x}_{ij},\Delta\mathbf{v}_{ij}\rangle)$、有序属性与潜物理、正反向事实先验 $(\tanh(G_{ij}^{\mathrm{fact}}/3),\tanh(G_{ji}^{\mathrm{fact}}/3))$ 以及因果前沿特征 $(q_i,q_j,q_i-q_j)$。
+$q_j$ 是对象 $j$ 的前沿强度，$P_{ij}^{\mathrm{dir}}$ 是边概率，$D_{ij}$ 是传导率；$\max_i$ 对源对象取最大值。前沿采用软概率，实际进入动力学消息的边采用第一部分的稀疏权重 $\mathbf W$。
 
-- **公式作用**：反对称势能差矩阵 $\boldsymbol{\psi}\mathbf{1}^\top-\mathbf{1}\boldsymbol{\psi}^\top$ 为有向图提供了**可微、柔和的拓扑序偏置**（例如表达“执行器 $\to$ 被推物体 $\to$ 级联物体”或“下层支撑 $\to$ 上层倒塌”）。关键在于它**不是硬性 DAG 约束**：当真实物理满足牛顿第三定律双向互易（如弹性对撞或对称弹簧）时，网络可自由学到 $\psi_i\approx\psi_j$ 从而无损退化为对称双向耦合，实现**自适应对称涌现与零对称税**。
-
-#### (7) 退火直通稀疏门控、有向因子边权与动作种子因果前沿
-
-在每跳中，门控头并行输出有向边概率 $\mathbf{P}_t^{\mathrm{dir},(l)}$、传导率 $\mathbf{D}_t^{(l)}=\sigma(\mathbf{C}_l+1.5)$、边强度 $\mathbf{S}_t^{(l)}=\operatorname{softplus}(\tilde{\mathbf{S}}_l)$、持久率 $\boldsymbol{\rho}_t^{(l)}$ 以及 $F\times F$ 因子路由矩阵 $\boldsymbol{\Gamma}_t^{(l)}=\sigma(\mathbf{O}_l)\odot\tanh(\mathbf{V}_l)$。采用阈值 $\tau=0.08$ 的精确零截断直通门控 $\mathcal{G}_{\tau,\alpha_{\mathrm{soft}}}$ 构造有效有向对象–因子边权张量，并严格沿活跃有向边更新**动作种子因果前沿 $\mathbf{q}_t^{(l)}\in[0,1]^N$**：
+为了与无向接触指标对齐，可将两个方向的概率作 Noisy-OR 投影：
 
 $$
-\mathcal{G}_{\tau,\alpha_{\mathrm{soft}}}(p) = \alpha_{\mathrm{soft}}\,p + (1-\alpha_{\mathrm{soft}})\Big(p\,\mathbb{I}[p\ge\tau] + 0.5\,(p-\operatorname{sg}(p))\,\mathbb{I}[p<\tau]\Big)
+\mathbf P^{\mathrm{sym}}=
+\mathbf1\mathbf1^\top-
+(\mathbf1\mathbf1^\top-\mathbf P^{\mathrm{dir}})
+\odot(\mathbf1\mathbf1^\top-(\mathbf P^{\mathrm{dir}})^\top).
 $$
 
-$$
-\mathbf{W}_{ij,t}^{(l)} = \widetilde{E}_{ij}\,\mathcal{G}_{\tau,\alpha_{\mathrm{soft}}}\!\left(P_{ij,t}^{\mathrm{dir},(l)}\right)\,D_{ij,t}^{(l)}\,\big(1+\tanh(S_{ij,t}^{(l)})\big)\,\boldsymbol{\Gamma}_{ij,t}^{(l)} \in \mathbb{R}^{F\times F}
-$$
+$\mathbf P^{\mathrm{sym}}\in[0,1]^{N\times N}$ 是无向接触概率；任一方向开启即可形成交互概率。当前无图标签训练不对此输出计算接触监督损失。
+
+### C. 事实外生残差的保留
+
+同起点查询中，事实轨迹插值得到的参考速度与零动作分支提议速度之差记为外生残差。候选分支按分歧程度保留它：
 
 $$
-q_{j,t}^{(l)} = \max\!\left(q_{j,t}^{(l-1)},\;\; \max_{i\in\mathcal{V}}\!\Big(\widetilde{E}_{ij}\,P_{ij,t}^{\mathrm{dir},(l)}\,D_{ij,t}^{(l)}\,q_{i,t}^{(l-1)}\Big)\right), \qquad \mathbf{q}_0^{(0)} = \tilde{\mathbf{b}}^{(k)}
+\begin{aligned}
+\mathbf e_t^{\mathrm{exo}}
+&=\mathbf V_t^F-\operatorname{sg}(\widetilde{\mathbf V}_t^{(0)}),\\
+\mathbf V_t^{(k)}
+&=\widetilde{\mathbf V}_t^{(k)}+
+f_{\mathrm{keep}}(\mathbf d_t^{\mathrm{div}},\mathbf M,\mathbf U)
+\odot\mathbf m_t^{(k)}\odot\mathbf e_t^{\mathrm{exo}},\\
+\mathbf X_t^{(k)}
+&=\mathbf X_{t-1}^{(k)}+\Delta t_t\mathbf V_t^{(k)}.
+\end{aligned}
 $$
 
-窗口结束时取各跳最大值聚合窗口有向对数几率 $\mathbf{L}_t^{\mathrm{dir}}=\max_l\mathbf{L}_t^{\mathrm{dir},(l)}$，维护跨窗**累积有向因果持久图** $\mathbf{C}_t=\max(\mathbf{C}_{t-1}\odot(\boldsymbol{\rho}_t)^{\Delta t_t},\,\widetilde{\mathbf{E}}\odot\sigma(\mathbf{L}_t^{\mathrm{dir}})\odot\mathbf{D}_t)$；在需要与无向接触基准评测对齐时，经精确概率 **Noisy-OR 投影**输出无向接触概率（不强迫反向边开启）：
+$\widetilde{\mathbf V}_t^{(k)}$ 是未加入事实残差的动力学提议速度；$\mathbf V_t^{(k)}$ 是修正后的速度；$\mathbf d_t^{\mathrm{div}}\in\mathbb R^N$ 汇总两个分支在状态、速度、边和局部响应上的分歧；$f_{\mathrm{keep}}$ 封装学习门、分歧衰减及其内部运算；$\mathbf m_t^{(k)}$ 是由同起点、候选分支和对象有效性条件构成的保留掩码，乘法按坐标广播。该式保留当前实现利用事实轨迹残差的方式。
+
+### D. 图正则与后验正则
+
+用 $\mathbf P=\mathbf P^{\mathrm{dir}}$ 简记全部候选分支、时间窗上的动态图概率，用 $\mathbf P^F=\sigma(\mathbf G^F)$ 表示事实图概率：
 
 $$
-\mathbf{P}_t^{\mathrm{sym}} = \mathbf{1} - \big(\mathbf{1} - \sigma(\mathbf{L}_t^{\mathrm{dir}})\big) \odot \big(\mathbf{1} - \sigma(\mathbf{L}_t^{\mathrm{dir}})^\top\big)
+\begin{aligned}
+\mathcal L_{\mathrm{graph}}={}&\lambda_{\mathrm{sp}}\left(
+\langle\mathbf P\rangle_E+0.5\langle\mathbf P^F\rangle_E
++0.15\langle H_b(\mathbf P)\rangle_E
++0.20\langle(\mathbf P_t-\mathbf P_{t-1})^2\rangle_E\right)\\
+&+\lambda_{\mathrm{asym}}\left(
+\langle\mathbf P\odot\mathbf P^\top\rangle_E
++0.5\langle\mathbf P^F\odot(\mathbf P^F)^\top\rangle_E\right).
+\end{aligned}
 $$
 
-- **公式作用**：(i) $\mathcal{G}_{\tau,\alpha_{\mathrm{soft}}}$ 在训练初期以软门控 $\alpha_{\mathrm{soft}}\to 0$ 平滑引导梯度，退火后低于阈值 $\tau$ 的边精确归零，从结构上阻断无关物体串扰；(ii) 动作前沿 $\mathbf{q}$ 显式追踪“干预效应已经传播到哪些节点”，既为下游边判断提供方向线索，又保证当 $\widetilde{\mathbf{E}}=\mathbf{0}$ 时非受控节点前沿严格保持为 0。
+$\langle\cdot\rangle_E$ 为有效边、样本及已有分支和时间维上的平均；时间差项只在相邻时间窗上计算；转置只交换最后两个对象轴。$H_b(p)=-p\log p-(1-p)\log(1-p)$ 是二元熵，按元素作用于概率；$p$ 是标量边概率。两项权重见第一部分。二元环惩罚不等于严格无环约束。
 
----
+图正则预热系数为 $r(s)=\operatorname{clip}((s-s_{\mathrm{warm}})/400,0,1)$：$s_{\mathrm{warm}}=150$ 是预热步数，$\operatorname{clip}(x,0,1)$ 把标量 $x$ 截断到 $[0,1]$。
 
-### 3.3 有向因果图上的耦合差分传播与分歧门控外生保持
+反推正则惩罚一步预测残差和扰动后验相对标准高斯的 KL 散度，并鼓励机制原型使用多样性；当前权重分别为 $0.04,0.002,0.004$。完整损失见[训练实现](../whatif/neural_scm/fit_dir.py)。
 
-#### (8) 基准交互流 + 状态差流 + 拓扑切换流三项分解
+### E. 训练顺序与测试时精修
 
-这是本文专门针对“**换动作后，哪一部分效果变了**”的核心动力学传播设计。对每个候选动作分支 $k\ge 1$，实时计算相对零动作参考分支 $k=0$ 的隐态差 $\delta\mathbf{Z}^{(k)}=\mathbf{Z}^{(k)}-\mathbf{Z}^{(0)}$、位姿差 $\delta\mathbf{X}^{(k)}=\tilde{\mathbf{X}}^{(k)}-\tilde{\mathbf{X}}^{(0)}$、速度差 $\delta\mathbf{V}^{(k)}=\tilde{\mathbf{V}}^{(k)}-\tilde{\mathbf{V}}^{(0)}$ 以及**有向边权改变量** $\delta\mathbf{W}^{(k)}=(\mathbf{W}^{(k)}-\mathbf{W}^{(0)})\odot\mathbf{O}$。定义源节点平滑分歧门控：
+1. 读取同一场景的事实轨迹和多个动作的未来轨迹。
+2. 反推共享情境；并行展开零动作参考和候选分支；逐窗建图、传播并预测。
+3. 计算事实重构、轨迹、配对动作差、奖励和图正则。每两步将一条预测分支重新编码，计算往返机制一致性。
+4. 对训练域分别按动作差尺度归一化后平均损失，更新主干并依据验证表现保存检查点。
+5. 固定主干，训练位置、奖励分布头，联合校准单动作边际分布和动作差分布。
 
-$$
-s_i^{(k)} = \|\delta\mathbf{X}_i^{(k)}\|_2 + \|\delta\mathbf{V}_i^{(k)}\|_2 + 0.2\,\|\delta\mathbf{Z}_i^{(k)}\|_F, \qquad \eta_i^{(k)} = \frac{s_i^{(k)}}{0.1 + s_i^{(k)}} \in [0, 1)
-$$
+| 配置 | 九场景无图标签版本 | 七场景无图标签版本 |
+| --- | --- | --- |
+| 主干步数 | 3300 | 3000 |
+| AdamW 学习率、权重衰减 | $8\times10^{-4}$、$0.015$ | 相同 |
+| 学习率预热、软门控退火长度 | 150 步、600 步 | 相同 |
+| $\lambda_{\mathrm{sp}},\lambda_{\mathrm{asym}},\lambda_{\mathrm{rt}}$ | $0.07,0.020,0.08$ | 相同 |
+| 主干梯度裁剪阈值 | 1.5 | 相同 |
+| 分布校准 | 1200 步，学习率 $2\times10^{-3}$ 至 $2\times10^{-4}$ | 相同 |
 
-节点 $j$ 在第 $l$ 跳接收到的总因子消息 $\widetilde{\mathbf{M}}_{j}^{(k),(l)}\in\mathbb{R}^{F\times d_z}$ 与边速度增量 $\Delta\mathbf{V}_{j,\mathrm{edge}}^{(k),(l)}\in\mathbb{R}^{d_x}$ 严格分解为三项：
+训练还使用平面旋转、位置微扰和参数指数移动平均；批量、采样和增强配置见[训练实现](../whatif/neural_scm/fit_dir.py)。
 
-$$
-\widetilde{\mathbf{M}}_{j}^{(k),(l)} = \underbrace{\sum_{i\in\mathcal{V}} \mathbf{W}_{ij}^{(k)}\,\mathbf{M}_{ij}^{\mathrm{fac}}}_{\text{① 基准有向交互流}} \;+\; \underbrace{\sum_{i\in\mathcal{V}} \big(\mathbf{W}_{ij}^{(k)}\,\eta_i^{(k)}\big)\,\delta\mathbf{M}_{ij}^{(k)}}_{\text{② 沿既有有向边传播的运动差流}} \;+\; \underbrace{\sum_{i\in\mathcal{V}} \delta\mathbf{W}_{ij}^{(k)}\,\mathbf{M}_{ij}^{\mathrm{sw}}}_{\text{③ 新建/切断有向边引发的拓扑切换流}}
-$$
-
-$$
-\Delta\mathbf{V}_{j,\mathrm{edge}}^{(k),(l)} = \sum_{i\in\mathcal{V}} \bar{W}_{ij}^{(k)}\,\mathbf{v}_{ij}^{\mathrm{op}} \;+\; \sum_{i\in\mathcal{V}} \big(\bar{W}_{ij}^{(k)}\,\eta_i^{(k)}\big)\,\delta\mathbf{v}_{ij}^{\mathrm{op},(k)} \;+\; \sum_{i\in\mathcal{V}} \delta\bar{W}_{ij}^{(k)}\,\mathbf{v}_{ij}^{\mathrm{sw,op}}
-$$
-
-其中 $\bar{W}_{ij}=\frac{1}{F^2}\sum_{f,g} W_{ijfg}$，每项边速度消息均由低秩双线性边算子给出（例如 $\mathbf{v}_{ij}^{\mathrm{op}} = \mathbf{b}_{ij}^v + \gamma_{ex}\mathcal{B}_R(\boldsymbol{\Theta}_{ex};\Delta\mathbf{x}_{ij}) + \gamma_{ev}\mathcal{B}_R(\boldsymbol{\Theta}_{ev};\Delta\mathbf{v}_{ij})$，而 $\delta\mathbf{v}_{ij}^{\mathrm{op}}$ 作用于相对位移差 $\delta\Delta\mathbf{x}_{ij}$ 与源速度差 $\delta\mathbf{v}_i$）。因子状态经残差 GRU + Pre-LN FFN 更新，速度叠加**零归位响应项** $\Delta\mathbf{V}_{\mathrm{resp}} = f_{\mathrm{resp}}(\mathbf{Z},\widetilde{\mathbf{M}}) - f_{\mathrm{resp}}(\mathbf{Z},\mathbf{0})$ 后推进提议状态：$\tilde{\mathbf{V}}_t^{(l)} = \tilde{\mathbf{V}}_t^{(l-1)} + \frac{1}{L}(\Delta\mathbf{V}_{\mathrm{edge}}^{(l)} + \Delta\mathbf{V}_{\mathrm{resp}}^{(l)})$，$\tilde{\mathbf{X}}_t^{(l)} = \mathbf{X}_{t-1} + \Delta t_t\,\tilde{\mathbf{V}}_t^{(l)}$。
-
-- **公式作用**：
-  1. **显式归因换动作差异**：项②专门学习“源节点动了多少，沿当前有向边向目标传递多少运动差”，项③专门学习“换动作新建或断开了一条边 $\delta\mathbf{W}_{ij}\neq 0$ 会造成多大额外冲击”；
-  2. **结构保证精确零泄漏因果局部性**：若节点 $j$ 在联合有向图上不可达任何受控节点，则所有活跃入边满足 $\eta_i=0$ 且 $\delta\mathbf{W}_{ij}=\mathbf{0}$，叠加零归位响应头，其跨动作预测差**严格恒等于 $0.000\times 10^0$**。
-
-#### (9) 分歧门控外生残差保持
-
-当反事实查询与事实轨迹共享同一初始状态（同起点回溯设定，$m_{\mathrm{same}}=1$）时，将事实轨迹按时间窗线性插值得到事实参考速率 $\mathbf{V}_t^F$，并定义零动作参考分支下的外生残差 $\mathbf{e}_t^{\mathrm{exo}}=\mathbf{V}_t^F-\operatorname{sg}(\tilde{\mathbf{V}}_t^{(0),(L)})$。依据每个节点相对参考分支的综合分歧度 $d_j^{\mathrm{div}}=\|\delta\mathbf{X}_j\|_2+0.5\|\delta\mathbf{V}_j\|_2+0.5\|\delta\mathbf{W}_{\cdot j}\|_1+2\|\mathbf{R}_j\|_2+3h_j^{\mathrm{omit}}$ 自适应保留外生扰动：
+测试时固定全部网络参数，精修当前场景的机制组合系数与扰动：
 
 $$
-\mathbf{V}_t^{(k)} = \tilde{\mathbf{V}}_t^{(k),(L)} + \sigma\!\left(f_{\mathrm{exo}}(\mathbf{d}^{\mathrm{div}}, \mathbf{M}, \mathbf{U})\right) \odot \exp\!\left(-\operatorname{softplus}(\omega_{\mathrm{exo}})\,\mathbf{d}^{\mathrm{div}}\right) \odot \mathbf{m}_{\mathrm{gate}} \odot \mathbf{e}_t^{\mathrm{exo}}, \qquad \mathbf{X}_t^{(k)} = \mathbf{X}_{t-1}^{(k)} + \Delta t_t\,\mathbf{V}_t^{(k)}
+\begin{aligned}
+(\boldsymbol\alpha^*,\mathbf U^*)=\arg\min_{\boldsymbol\alpha,\mathbf U}\;&
+\frac{1}{\widehat s_F^2}
+\|\Phi_\theta(\mathbf X_0^F,\mathbf C,
+\boldsymbol\xi(\boldsymbol\alpha,\mathbf U),\mathbf A^F)-\mathbf X_{1:T}^F\|_{F,v}^2\\
+&+\frac{\lambda_\alpha}{2}\|\boldsymbol\alpha-\boldsymbol\alpha_0\|_F^2
++\frac{\lambda_u}{2}\|\mathbf U-\mathbf U_0\|_F^2.
+\end{aligned}
 $$
 
-其中 $\mathbf{m}_{\mathrm{gate}}=m_{\mathrm{same}}\cdot\mathbb{I}[k\neq 0]\cdot(1-\mathbf{h}^{\mathrm{omit}})$。
-
-- **公式作用**：对于未被替代动作波及的物体（$d_j^{\mathrm{div}}=0$），平滑锚定事实中观测到的不可观测外生扰动（如微弱环境滑移或背景惯性）；一旦该物体因动作或有向拓扑变化发生分歧（$d_j^{\mathrm{div}}>0$），指数门控平滑释放外生锚定，交由反事实有向动力学接管。
-
----
-
-### 3.4 共享情景载荷耦合混合分布与测试时 Pearl MAP 反推
-
-#### (10) 闭式共享载荷耦合混合分布
-
-分布头基于全分支共享的汇总表征预测 $C=4$ 个情景体制权重 $\mathbf{w}=\operatorname{softmax}(f_{\mathrm{reg}}(\bar{\mathbf{R}}))\in\Delta^{C-1}$，以及各分支各体制下（空间位置或奖励）的零均值偏移 $\boldsymbol{\mu}_{k,c}$、独立标准差 $\boldsymbol{\sigma}_{k,c}$ 与**跨分支共享情景载荷 $\boldsymbol{\lambda}_{k,c}$**。令同一体制下各分支共享标准正态隐因子 $z_c\sim\mathcal{N}(0,1)$，则任意候选动作对 $(k,k')$ 的耦合动作差具有闭式高斯混合分布：
-
-$$
-p\!\left(\mathbf{y}^{(k)} - \mathbf{y}^{(k')} \mid \boldsymbol{\tau}^F\right) = \sum_{c=1}^{C} w_c\,\mathcal{N}\!\Big(\underbrace{(\hat{\mathbf{y}}^{(k)} - \hat{\mathbf{y}}^{(k')}) + (\boldsymbol{\mu}_{k,c} - \boldsymbol{\mu}_{k',c})}_{\boldsymbol{\mu}^{\Delta}_{k,k',c}},\;\; \underbrace{\boldsymbol{\sigma}_{k,c}^2 + \boldsymbol{\sigma}_{k',c}^2 + (\boldsymbol{\lambda}_{k,c} - \boldsymbol{\lambda}_{k',c})^2}_{(\boldsymbol{\sigma}^{\Delta}_{k,k',c})^2}\Big)
-$$
-
-- **公式作用**：单分支边际分布无法刻画跨分支相关性，而共享载荷项 $(\boldsymbol{\lambda}_{k,c}-\boldsymbol{\lambda}_{k',c})^2$ 自动抵消由未知质量/摩擦引起的共模不确定性，既显著降低耦合 CRPS，又可直接解析给出切换动作导致回报变差的个体伤害概率 $\pi_{\mathrm{harm}}(k;k')=\sum_c w_c\,\Phi((-\delta-\mu^\Delta_{k,k',c})/\sigma^\Delta_{k,k',c})$。
-
-#### (11) 测试时冻结权重 Pearl MAP 反推精修（$K_{\mathrm{map}}=5$）
-
-在推理阶段遭遇分布外物理参数或未见物理引擎时，冻结全部神经网络权重 $\theta$，仅以摊销反推输出的 $(\boldsymbol{\alpha}_0,\mathbf{U}_0)$ 为初值，对单场景潜变量执行 $K_{\mathrm{map}}=5$ 步梯度精修（`Adam`, `lr=0.04`, 梯度裁剪 `2.0`）：
-
-$$
-(\boldsymbol{\alpha}^*, \mathbf{U}^*) = \arg\min_{\boldsymbol{\alpha},\,\mathbf{U}}\; \frac{1}{\hat{s}_F^2}\Big\|\Phi_\theta\!\left(\mathbf{X}_0^F, \mathbf{C}, \boldsymbol{\xi}(\boldsymbol{\alpha},\mathbf{U}), \mathbf{A}^F\right) - \mathbf{X}_{1:T}^F\Big\|_{2,\mathbf{v}}^2 + \frac{\lambda_\alpha}{2}\|\boldsymbol{\alpha}-\boldsymbol{\alpha}_0\|_2^2 + \frac{\lambda_u}{2}\|\mathbf{U}-\mathbf{U}_0\|_2^2
-$$
-
-其中 $\hat{s}_F=\max(0.15,\operatorname{RMS}_{\mathbf{v}}(\mathbf{X}_{1:T}^F-\mathbf{X}_0^F))$，$\lambda_\alpha=0.25,\,\lambda_u=0.35$。
-
-- **公式作用**：无需任何微调数据或反事实标签，仅利用测试时刻观察到的一段事实轨迹进一步校准隐物理后验，显著提升未见刚度与跨物理引擎外推精度。
-
----
-
-## 四、100% 无监督原生有向因果图训练方法
-
-### 4.1 核心机制：零图标签下，准确的有向因果图是如何涌现的？
-
-在完全不提供任何接触标签与有向边标签的设定下（`use_graph_sup = False`），有向因果图由**三重协同压力**自发塑造：
-1. **配对反事实运动差监督（$\mathcal{L}_{\Delta\text{-cf}}$）提供天然干预信号**：模型同时看到同一物理世界在 $B=4$ 种不同动作下的真实演化差异。若真实物理中 $i$ 驱动 $j$，打开有向边 $i\to j$ 能直接降低 $j$ 的反事实运动差误差；反之若错误打开 $j\to i$，则会把目标噪声回灌到源节点 $i$ 导致误差升高。
-2. **精确零稀疏门控 + 简约正则（$\mathcal{L}_{\text{unsup-dir}}$）迫使每条边“自证价值”**：每条打开的有向边都需支付稀疏与低熵代价，凡是对预测动作差无实质贡献的冗余边与虚假反向边均在退火后被压至阈值 $\tau=0.08$ 以下并精确截断为零。
-3. **往返动作不变性（$\mathcal{L}_{\text{rt}}$）堵死潜变量捷径**：防止模型把动作信息偷偷编码进潜物理 $\mathbf{M}$ 来绕过因果图，强制所有动作诱发的跨物体影响必须忠实经由有向因果图传播。
-
-### 4.2 第一阶段：端到端无监督动力学与有向因果图联合训练
-
-#### (12) 跨物理域归一化总损失函数
-
-在多域混合训练中，不同基准的物理量纲差异极大（如 3D 机械臂毫米级位移 vs 2D 平面推块像素级位移）。我们预先统计各域 $m\in\mathcal{D}$ 训练集上配对终点动作差的均方根尺度 $s_m$（并以几何均值归一化至约 $1.0$），同时采用 Huber 平方鲁棒误差 $\rho_\beta(e)=2\beta\,\operatorname{SmoothL1}_\beta(e,0)$（$\beta_m=\max(2.5, 4.5s_m)$）抑制高速穿模离群值。每步梯度更新对所有训练域求平均：
-
-$$
-\mathcal{L}_{\mathrm{total}}^{\mathrm{unsup}}(s) = \frac{1}{|\mathcal{D}|}\sum_{m\in\mathcal{D}} \Big(\mathcal{L}_{\mathrm{dyn}}^{(m)} + \mathcal{L}_{\mathrm{nat}}^{(m)} + \mathcal{L}_{\mathrm{rew}}^{(m)} + \mathcal{L}_{\mathrm{fact}}^{(m)} + \lambda_{\mathrm{rt}}\mathcal{L}_{\mathrm{rt}}^{(m)} + \mathcal{L}_{\mathrm{abduct}}^{(m)} + r(s)\,\mathcal{L}_{\mathrm{unsup\text{-}dir}}^{(m)}\Big)
-$$
-
-其中各项向量化定义与作用如下：
-
-- **① 反事实轨迹与配对动作差主导项（$\mathcal{L}_{\mathrm{dyn}}^{(m)}$）**：设所有无序候选动作对集合为 $\mathcal{P}=\{(i,j):1\le i<j\le B\}$，可动体加权掩码 $w_n=2.5\,m_n^{\mathrm{mov}}+0.5\,v_n$，定义轨迹误差 $\mathbf{e}^{(k)}=\widehat{\mathbf{X}}^{(k)}-\mathbf{X}^{(k)}$ 与配对动作差误差 $\delta\mathbf{e}^{(i,j)}=(\widehat{\mathbf{X}}^{(i)}-\widehat{\mathbf{X}}^{(j)})-(\mathbf{X}^{(i)}-\mathbf{X}^{(j)})$：
-
-$$
-\mathcal{L}_{\mathrm{dyn}}^{(m)} = \frac{1}{s_m^2}\Big(1.0\,\mathbb{E}_w[\rho_{\beta_m}(\mathbf{e}_{\mathrm{pos}})] + 2.0\,\mathbb{E}_w[\rho_{\beta_m}(\delta\mathbf{e}_{\mathrm{pos}})] + 2.8\,\mathbb{E}_w[\rho_{\beta_m}(\delta\mathbf{e}_{\mathrm{pos},T})]\Big) + \frac{0.05}{s_m}\,\mathbb{E}_w\!\left[|\delta\mathbf{e}_{\mathrm{pos},T}|\right] + 0.60\,\Big(\mathbb{E}_w[\mathbf{e}_{\mathrm{rest}}^2] + 1.2\,\mathbb{E}_w[\delta\mathbf{e}_{\mathrm{rest}}^2]\Big)
-$$
-
-  - *作用*：以 **2.0 + 2.8 倍高权重**聚焦“全时域及终点反事实动作差”，逼迫模型精准回答“换动作后物体最终位移变了多少”。辅助细粒度原生子步损失 $\mathcal{L}_{\mathrm{nat}}^{(m)} = s_m^{-2}(0.75\mathcal{L}_{\mathrm{npos}}+1.25\mathcal{L}_{\Delta\mathrm{npos}})+0.35\mathcal{L}_{\mathrm{nrest}}$、奖励预测损失 $\mathcal{L}_{\mathrm{rew}}^{(m)}=0.35\mathcal{L}_r+0.25\mathcal{L}_{r,\mathrm{nat}}$ 与闭环事实重构损失 $\mathcal{L}_{\mathrm{fact}}^{(m)}=0.35 s_m^{-2}\mathbb{E}_w[\rho_{\beta_m}(\mathbf{e}_{\mathrm{pos}}^F)]+0.15\mathbb{E}_w[(\mathbf{e}_{\mathrm{rest}}^F)^2]$ 共同保证时序过程与事实反推的忠实度。
-
-- **② 往返动作不变性损失与反推正则（$\mathcal{L}_{\mathrm{rt}}^{(m)}, \mathcal{L}_{\mathrm{abduct}}^{(m)}$）**：每 2 步随机抽取一个候选分支 $b$，截断预测反事实轨迹 $\widehat{\boldsymbol{\tau}}^{(b)}$ 的梯度并重新送入反推机理编码器，得到重反推机理 $(\boldsymbol{\pi}^{\mathrm{rt}},\mathbf{M}^{\mathrm{rt}})$：
-
-$$
-\mathcal{L}_{\mathrm{rt}}^{(m)} = \mathbb{E}_{\mathbf{v}}\!\left[\|\mathbf{M}^{\mathrm{rt}} - \operatorname{sg}(\mathbf{M})\|_2^2\right] + 0.25\,\mathbb{E}_{\mathbf{v}}\!\left[\operatorname{KL}\!\big(\operatorname{sg}(\boldsymbol{\pi})\,\|\,\boldsymbol{\pi}^{\mathrm{rt}}\big)\right]
-$$
-
-$$
-\mathcal{L}_{\mathrm{abduct}}^{(m)} = 0.04\,\mathbb{E}_{\mathbf{v}}\!\left[\|\boldsymbol{\nu}\|_2^2\right] + 0.002\,\mathbb{E}_{\mathbf{v}}\!\left[\operatorname{KL}\!\big(q(\mathbf{U})\,\|\,\mathcal{N}(\mathbf{0},\mathbf{I})\big)\right] - 0.004\,\mathcal{H}(\bar{\boldsymbol{\pi}})
-$$
-
-  - *作用*：$\mathcal{L}_{\mathrm{rt}}$（$\lambda_{\mathrm{rt}}=0.08$）确保“同一物理世界换了动作后反推出来的物体物理属性不变”，彻底解耦物理机理与动作；$\mathcal{L}_{\mathrm{abduct}}$ 防止外生潜变量后验坍塌或机理原型坍缩为单一模式。
-
-- **③ 100% 无监督有向图简约正则（$\mathcal{L}_{\mathrm{unsup\text{-}dir}}^{(m)}$，完全零图标签！）**：令原生有向边概率矩阵为 $\mathbf{P}^{\mathrm{dir}}=\sigma(\mathbf{L}^{\mathrm{dir}})\in(0,1)^{B\times T\times N\times N}$、事实图概率矩阵为 $\mathbf{P}^{\mathrm{fact}}=\sigma(\mathbf{G}^{\mathrm{fact}})\in(0,1)^{N\times N}$，配以预热后 400 步线性爬坡系数 $r(s)=\operatorname{clip}((s-s_{\mathrm{warm}})/400,\,0,\,1)$：
-
-$$
-\mathcal{L}_{\mathrm{unsup\text{-}dir}}^{(m)} = \lambda_{\mathrm{sp}}\Big(\underbrace{\mathbb{E}_{\mathbf{E}}[\mathbf{P}^{\mathrm{dir}}] + 0.5\,\mathbb{E}_{\mathbf{E}}[\mathbf{P}^{\mathrm{fact}}]}_{\text{有向稀疏性}} + \underbrace{0.15\,\mathbb{E}_{\mathbf{E}}\!\big[\mathcal{H}_b(\mathbf{P}^{\mathrm{dir}})\big]}_{\text{二值锐化低熵}} + \underbrace{0.20\,\mathbb{E}_{\mathbf{E}}\!\big[(\mathbf{P}_{t}^{\mathrm{dir}} - \mathbf{P}_{t-1}^{\mathrm{dir}})^2\big]}_{\text{时序拓扑平滑}}\Big) + \lambda_{\mathrm{asym}}\underbrace{\Big(\mathbb{E}_{\mathbf{E}}\!\big[\mathbf{P}^{\mathrm{dir}}\odot(\mathbf{P}^{\mathrm{dir}})^\top\big] + 0.5\,\mathbb{E}_{\mathbf{E}}\!\big[\mathbf{P}^{\mathrm{fact}}\odot(\mathbf{P}^{\mathrm{fact}})^\top\big]\Big)}_{\text{可选软 2-环反互易（实证可设 }\lambda_{\mathrm{asym}}=0\text{）}}
-$$
-
-  其中 $\mathcal{H}_b(p)=-p\log p-(1-p)\log(1-p)$ 为二元熵。
-  - *关键实践发现*：在 9 域无监督设置（`dnop_shared9_unsup`）中采用 $\lambda_{\mathrm{sp}}=0.07,\lambda_{\mathrm{asym}}=0.020$；同时我们在 4D 跨物理范式 3 种子消融与 9 域自由版（`dnop_shared9_free`）中系统证实：**即便完全设 $\lambda_{\mathrm{asym}}=0$，原生有向架构自身即可涌现 `82%–100%` 准确方向性，并在多体互推与对称场中避免过度压制真实双向反作用 2-环。**
-
-### 4.3 第二阶段：冻结主干的耦合概率分布校准
-
-第一阶段收敛并选出验证最优模型后，**冻结全部反推、有向图与动力学参数**，仅解冻分布头（`position_dist`, `reward_dist`, `regime`）训练 `1,200` 步，联合最小化单分支边际负对数似然与配对动作差耦合负对数似然：
-
-$$
-\mathcal{L}_{\mathrm{cal}} = \mathbb{E}\Big[\mathcal{L}_{\mathrm{NLL}}^{\mathrm{marg}}(\mathbf{X}_{\mathrm{pos}}) + \mathcal{L}_{\mathrm{NLL}}^{\mathrm{pair}}(\mathbf{X}_{\mathrm{pos}}^{(i)}-\mathbf{X}_{\mathrm{pos}}^{(j)})\Big] + 0.5\,\mathbb{E}\Big[\mathcal{L}_{\mathrm{NLL}}^{\mathrm{marg}}(r) + \mathcal{L}_{\mathrm{NLL}}^{\mathrm{pair}}(r^{(i)}-r^{(j)})\Big]
-$$
-
-- **作用**：两阶段解耦避免概率方差梯度干扰稀疏有向图与均值动力学收敛，同时让共享情景载荷 $\boldsymbol{\lambda}_{k,c}$ 专注拟合真实的跨分支相关性（实测 9 域 OOD 预测相关性 $\hat{\rho}=0.633$ 紧密匹配真实值 $\rho=0.645$）。
-
-### 4.4 训练算法流程与关键超参数配置
-
-| 训练要素 | 9 域 / 7 域 100% 无监督（`dnop_shared9/7_unsup`） | 4D 连续场力无监督（`DirectedSpringCF / SpringChargeCF`） | 设计目的 |
-| :--- | :--- | :--- | :--- |
-| **优化器与学习率** | `AdamW`（`lr=8e-4`, `wd=0.015`, 150 步线性预热 + 余弦衰减至 `0.1×`） | `AdamW`（`lr=1e-3`, `wd=0.01`, 余弦衰减至 `1e-4`） | 稳定多域异构梯度并平滑收敛 |
-| **训练总步数与批次** | 9 域 `3,300` 步（7 域 `3,000` 步）；每步遍历全部域（单域 batch `8–13`） | `1,600` 步（batch `32`） | 确保单份共享权重在所有物理引擎上均衡更新 |
-| **软→硬门控退火** | $\alpha_{\mathrm{soft}}(s)=\max(0,\,0.85(1-(s-1)/600))$ | 同左（`soft_steps=400`） | 早期软门控畅通梯度、600 步后切入精确零截断稀疏图 |
-| **图正则爬坡** | 前 `150` 步 `ramp=0`，第 `150→550` 步线性爬坡至 `1.0` | 同左（前 `100` 步预热） | 先学会基础物理动力学，再施稀疏雕刻有向拓扑 |
-| **数据增强与稳定化** | 随机 `SO(2)` 平面旋转（概率 `0.25`）+ 位姿微扰（`std=0.003`）；梯度裁剪 `1.5`；自适应 EMA $\gamma(s)=\min(0.995,(1+s)/(10+s))$ | 梯度裁剪 `1.5`；自适应 EMA | 提升旋转泛化、防穿模梯度爆炸并择优保存 Raw/EMA 检查点 |
-| **二阶段分布校准** | 冻结主干，`AdamW` `lr=2e-3→2e-4` 余弦衰减 `1,200` 步，梯度裁剪 `3.0` | —（点预测/MAP-5 直接评测） | 获得高精度耦合 CRPS 与校准的个体伤害概率 |
-
----
-
-## 五、100% 无监督原生有向方法核心实证摘要
-
-完整逐域表与高清可视化配图见 [`reports/stages/40-native-directed-causal-graph.md`](stages/40-native-directed-causal-graph.md)（[图 1](stages/assets/40-directed-vs-undirected-9dom.png) · [图 2](stages/assets/40-directed-cross-paradigm-and-interventions.png)）：
-
-| 评测维度（全部 **0 图标签 / 0 有向标注**） | 硬对称无向无监督对照 | **原生有向无监督（本文）** | 核心优势 |
-| :--- | :---: | :---: | :--- |
-| **全 9 基准 Test / OOD `ΔRMSE` 降幅** | +38.37% / +27.80% | **+38.85% / +28.09%**（核心 7 域 OOD **+30.31%**） | **0 图标签突破 30% OOD**，4 项聚合指标全胜无向 |
-| **全 9 基准无监督接触 AP / 新生边 AP / 远端分歧** | 0.450 / 0.430 / 0.820 | **0.468 / 0.447 (9.6× NCII) / 0.829** | 动作诱发图边演化全面领先，安全切换无害率 **81.1%** |
-| **`CoPhy` 静态重力支撑 `lower→upper` 自发定向** | 50.0%（对称锁死） | **92.6% ID / 89.5% OOD**（7 域版 **93.6% / 86.9%**） | 单向切边选择比 **16.55×**（无向仅 3.64×） |
-| **主动推动/操纵单向切边选择比（OOD）** | 7.78× / 3.26× / 6.52× | **23.38× (`MP2D`) / 9.35× (`Push-T`) / 11.17× (`CW`)** | 100% 正向占优，较无向锐化 **1.7×–3.0×** |
-| **弹性碰撞自动对称塌缩（`BallsCF / CollisionCF`）** | 强制 0.000 | **自发收缩 4.5× 至 0.22–0.24**（切边 2.4×） | 单份权重同时兼容非对称驱动与牛顿第三定律 |
-| **7→9 未见任务零样本（`Picking / MultiPush2D` OOD）** | +13.43% / +9.42% | **+20.06% (+6.63 pp) / +11.17% (+2.07 pp)** | 零样本未见 `Picking` 甚至反超 9 域有监督无向旗舰 |
-| **4D 非对称 `DirectedSpringCF`（3 种子均值，`λ_asym=0`）** | 0.1891 / 0.2634，Dir AP 0.427 | **0.1613 (-14.7%) / 0.2413 (-8.4%)，Dir AP 0.588** | 定向 **84.6% / 82.0%**，单向切边 2.50× / 2.05× |
-| **4D 对称 `SpringChargeCF`（3 种子均值，`λ_asym=0`）** | 0.0704±0.0035（Traj 0.1121） | **0.0704±0.0010（精确零对称税！Traj 0.1066）** | 非对称度自动塌缩 **6.1×** 至 0.085，切边校准 **1.01×** |
+$\boldsymbol\alpha_0,\mathbf U_0$ 是初始反推结果；$\boldsymbol\xi(\boldsymbol\alpha,\mathbf U)$ 使用更新后的机制组合与扰动，并保持反推事实图不变。$\|\cdot\|_{F,v}$ 为只在有效对象上计算的 Frobenius 范数；$v_i\in\{0,1\}$ 指示对象 $i$ 是否有效。$\widehat s_F$ 是事实运动幅度尺度，取有效对象位移均方根与 $0.15$ 的较大值；$\lambda_\alpha=0.25,\lambda_u=0.35$ 惩罚偏离初始后验。实现执行 5 步 Adam，学习率 $0.04$，梯度裁剪阈值 $2.0$。
