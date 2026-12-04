@@ -657,13 +657,14 @@ class DirectedNeuralOpWhatIf(nn.Module):
             goal_t = tile(symlog(g['goal']), m_br)
             rew_feat = self.reward_head(torch.cat([summary, pool_x, goal_t], dim=-1))
             rew = self.reward_mean(rew_feat)[..., 0]
-            outputs.append((pose, sym_logit, dir_logit, causal, magnitude, rew, state, rew_feat))
+            outputs.append((pose, sym_logit, dir_logit, causal, magnitude, rew, state, rew_feat, frontier))
 
-        poses, sym_logits, dir_logits, causals, strengths, rewards, states, rew_feats = [
+        poses, sym_logits, dir_logits, causals, strengths, rewards, states, rew_feats, frontiers = [
             torch.stack(item, dim=1).unflatten(0, (b, m_br)) for item in zip(*outputs)
         ]
         return dict(pose=poses, edge=sym_logits, dir_edge=dir_logits, causal=causals,
-                    strength=strengths, reward=rewards, state=states, reward_feature=rew_feats)
+                    strength=strengths, reward=rewards, state=states, reward_feature=rew_feats,
+                    frontier=frontiers)
 
     def forward(self, d, removed=None, soft=0.0, native=False, detach_dist=False,
                 return_fact_rollout=False, return_round_trip=False, latent_override=None,
@@ -730,6 +731,7 @@ class DirectedNeuralOpWhatIf(nn.Module):
             reward=(base['reward'][:, :, None] * weight).sum(-1),
             state=base['state'][:, :, end_idx],
             reward_feature=(base['reward_feature'][:, :, None] * weight[..., None]).sum(-2),
+            frontier=base['frontier'][:, :, end_idx],
         )
         if 'edge_effect' in base:
             coarse['edge_effect'] = base['edge_effect'][:, :, :, end_idx]
