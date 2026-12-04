@@ -513,6 +513,7 @@ def cf_cappo_select_rerank(
     m_policy=28, m_wide=32, m_ref=36, grad_steps=6,
     lambda_topo=0.30, alpha_tgt=0.25, alpha_coll=0.12,
     lambda_harm=0.30, harm_eps=0.50, beta_lcb=0.60, gamma=0.92,
+    use_indep_marginal=False,
 ):
     """Scheme 1 Joint 2-Step Differentiable Graph-First Counterfactual Selection:
       - Consistent action-support regularization across ALL search & verification rounds
@@ -550,13 +551,16 @@ def cf_cappo_select_rerank(
         u = ((c_acts[..., 1:7] / sc) * dm * am).sum(dim=2)
         return u.square().sum(dim=-1)
 
+    sd_key = 'indep_sd' if use_indep_marginal else 'coupled_sd'
+    hp_key = 'indep_harm_prob' if use_indep_marginal else 'harm_prob'
+
     def score_1step(o_b, c_acts, diff=False, b_lcb=beta_lcb):
         res = wm_adapter.evaluate_candidates_diff(o_b, c_acts) if diff else wm_adapter.evaluate_candidates(o_b, c_acts)
         phi_dir = _directed_frontier_score(o_b, res, alpha_tgt=alpha_tgt, alpha_coll=alpha_coll, training=False)
-        harm_pen = (res['harm_prob'] - harm_eps).clamp_min(0.0)
+        harm_pen = (res[hp_key] - harm_eps).clamp_min(0.0)
         is_nz = (c_acts[..., 0].sum(dim=-1) > 0.5).to(res['util'].dtype)
         u_sq = _u_sq_from_acts(o_b, c_acts)
-        sc = res['util'] - b_lcb * res['coupled_sd'] * is_nz + lambda_topo * phi_dir - lambda_harm * harm_pen * is_nz - 0.03 * u_sq * is_nz
+        sc = res['util'] - b_lcb * res[sd_key] * is_nz + lambda_topo * phi_dir - lambda_harm * harm_pen * is_nz - 0.03 * u_sq * is_nz
         return sc, res
 
     def eval_2step_seq(c1, n2, u2, diff=False):

@@ -118,14 +118,23 @@ class NeuralSCMAdapter:
             sd_proj = var_proj.sqrt()
             harm_prob = (w[:, None, :] * _normal_cdf(-mu_proj / sd_proj)).sum(dim=-1).clamp(0.0, 1.0)
             coupled_sd = (w[:, None, :] * sd_proj).sum(dim=-1)
+            # Independent-marginal contrast (zero shared-loading cancellation: l_k^2 + l_0^2 instead of (l_k - l_0)^2!)
+            var_ind_xyz = s_t[:, :k].square() + s_t[:, k:k + 1].square() + l_t[:, :k].square() + l_t[:, k:k + 1].square()
+            var_ind_proj = (var_ind_xyz * (g_unit.square()[:, None, :, None])).sum(dim=2).clamp_min(1e-6)
+            sd_ind_proj = var_ind_proj.sqrt()
+            indep_harm_prob = (w[:, None, :] * _normal_cdf(-mu_proj / sd_ind_proj)).sum(dim=-1).clamp(0.0, 1.0)
+            indep_sd = (w[:, None, :] * sd_ind_proj).sum(dim=-1)
         else:
             harm_prob = (util < util_zero[:, None]).to(util)
             coupled_sd = util.new_zeros((b, k))
+            indep_harm_prob = harm_prob
+            indep_sd = coupled_sd
 
         return dict(
             util=util, util_zero=util_zero, d_next=d_next,
             frontier_tgt=q_tgt, frontier_coll=q_coll,
             harm_prob=harm_prob, coupled_sd=coupled_sd,
+            indep_harm_prob=indep_harm_prob, indep_sd=indep_sd,
             pose_end=pose_end, pose_seq=o['pose'][:, :k],
         )
 

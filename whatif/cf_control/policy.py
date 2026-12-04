@@ -20,19 +20,22 @@ class ObjectCentricActorCritic(nn.Module):
       2. Continuous 6D offset u = act_scale * tanh(u_tilde), u_tilde ~ N(mu(h_{i*}), sigma^2)
     """
 
-    def __init__(self, hidden=128, use_abducted_ctx=True, ctx_dim=18, dropout=0.0):
+    def __init__(self, hidden=128, use_abducted_ctx=True, ctx_dim=18, dropout=0.0, rich_policy=False):
         super().__init__()
         self.hidden = hidden
         self.use_abducted_ctx = bool(use_abducted_ctx)
         self.ctx_dim = ctx_dim
+        self.rich_policy = bool(rich_policy)
 
         if not self.use_abducted_ctx:
-            # Matched-capacity temporal encoder over factual trajectory (for model-free PPO / MBPO-PPO)
+            # Matched-capacity temporal encoder over factual trajectory (for model-free PPO / SAC / MBPO-PPO)
             self.fact_step = mlp(9 + 9 + 7, hidden // 2, hidden // 2, dropout)
             self.fact_gru = nn.GRU(hidden // 2, ctx_dim, batch_first=True)
 
-        # Per-node input: symlog(x)[9] + symlog(x - goal)[9] + symlog(v_fact)[9] + attr[17] + target_bit[1] + ctrl_bit[1] + coll_bit[1] + ctx[18]
-        node_in = 9 + 9 + 9 + 17 + 3 + ctx_dim
+        # Per-node input: symlog(ref_x)[9] + symlog(ref_x - goal)[9] + symlog(v_fact)[9] + attr[17] + masks[3] + ctx[18]
+        # When rich_policy=True, also includes symlog(x0)[9] + symlog(fact[-1] - x0)[9] so retro tasks see both t=0 & t=T!
+        extra_in = 18 if self.rich_policy else 0
+        node_in = 9 + 9 + 9 + 17 + 3 + ctx_dim + extra_in
         self.node_enc = mlp(node_in, hidden, hidden, dropout)
 
         # 2-layer relational self-attention over present objects
@@ -46,11 +49,17 @@ class ObjectCentricActorCritic(nn.Module):
 
         # Factorized policy heads
         self.node_logits = mlp(hidden, 1, hidden // 2, dropout)
-        # Continuous action head also reads generic relative geometry (target - node, goal - target)
-        self.act_mean = mlp(hidden * 2 + 6, 6, hidden, dropout)
+        # Continuous action head reads node embedding + global target context + generic relative geometry
+        act_in = hidden * 2 + (12 if self.rich_policy else 6)
+        self.act_mean = mlp(act_in, 6, hidden, dropout)
         nn.init.normal_(self.act_mean[-1].weight, std=0.05)
         nn.init.zeros_(self.act_mean[-1].bias)
-        self.log_std = nn.Parameter(torch.full((6,), -0.15))
+        if self.rich_policy:
+            self.act_log_std = mlp(act_in, 6, hidden // 2, dropout)
+            nn.init.normal_(self.act_log_std[-1].weight, std=0.02)
+            nn.init.constant_(self.act_log_std[-1].bias, -0.35)
+        else:
+            self.log_std = nn.Parameter(torch.full((6,), -0.15))
 
         # Value head (state value V(s, xi))
         self.value_head = mlp(hidden * 2, 1, hidden, dropout)
@@ -86,14 +95,17 @@ class ObjectCentricActorCritic(nn.Module):
             _, h_last = self.fact_gru(f_in.transpose(1, 2).reshape(b * n, 5, -1))
             ctx = h_last.squeeze(0).reshape(b, n, self.ctx_dim)
 
-        feat = torch.cat([
+        feats_list = [
             symlog(ref_x),
             symlog(ref_x - goal[:, None]),
             symlog(v_fact),
             attr,
             tgt_bit, ctrl_bit, coll_bit,
             ctx,
-        ], dim=-1)
+        ]
+        if self.rich_policy:
+            feats_list.extend([symlog(x), symlog(fact[:, -1] - x)])
+        feat = torch.cat(feats_list, dim=-1)
         h = self.node_enc(feat) * valid[..., None]
 
         # Pairwise relative position features (B, N, N, 4)
@@ -129,17 +141,27 @@ class ObjectCentricActorCritic(nn.Module):
         ctrl = obs_batch['ctrl_mask']                       # (B, N)
         n_logits = self.node_logits(h)[..., 0].masked_fill(ctrl < 0.5, -1e9)
 
-        # Per-node continuous Gaussian mean conditioned on node embedding + global target context + generic relative vectors
+        # Per-node continuous Gaussian mean (and optional state-dependent std)
         ref_x = obs_batch['fact'][:, -1] if obs_batch['is_retro'] else obs_batch['x']
         row = torch.arange(b, device=h.device)
         tgt_pos = ref_x[row, obs_batch['target_idx'], :3]            # (B, 3)
         rel_to_tgt = symlog(tgt_pos[:, None] - ref_x[..., :3])       # (B, N, 3)
         rel_tgt_goal = symlog(obs_batch['goal'][:, :3] - tgt_pos)[:, None].expand(-1, n, -1)  # (B, N, 3)
         h_tgt_exp = g_ctx[:, self.hidden:][:, None].expand(-1, n, -1)
-        mean_all = self.act_mean(torch.cat([h, h_tgt_exp, rel_to_tgt, rel_tgt_goal], dim=-1))  # (B, N, 6)
-        std = self.log_std.clamp(-2.5, 0.5).exp()                    # (6,)
+        if self.rich_policy:
+            x0_pos = obs_batch['x'][..., :3]
+            x0_tgt = x0_pos[row, obs_batch['target_idx']]
+            rel0_to_tgt = symlog(x0_tgt[:, None] - x0_pos)
+            rel0_goal = symlog(obs_batch['goal'][:, None, :3] - x0_pos)
+            a_feat = torch.cat([h, h_tgt_exp, rel_to_tgt, rel_tgt_goal, rel0_to_tgt, rel0_goal], dim=-1)
+            mean_all = self.act_mean(a_feat)                         # (B, N, 6)
+            std_all = self.act_log_std(a_feat).clamp(-2.2, 0.25).exp()  # (B, N, 6)
+        else:
+            a_feat = torch.cat([h, h_tgt_exp, rel_to_tgt, rel_tgt_goal], dim=-1)
+            mean_all = self.act_mean(a_feat)                         # (B, N, 6)
+            std_all = self.log_std.clamp(-2.5, 0.5).exp()[None, None].expand_as(mean_all)
         value = self.value_head(g_ctx)[..., 0]                       # (B,)
-        return n_logits, mean_all, std, value
+        return n_logits, mean_all, std_all, value
 
     def sample(self, obs_batch, abducted_ctx=None, deterministic=False, num_samples=1):
         """Sample num_samples actions per batch item.
@@ -150,7 +172,7 @@ class ObjectCentricActorCritic(nn.Module):
           log_prob:  (B, K) exact joint log-prob
           value:     (B,)
         """
-        n_logits, mean_all, std, value = self._dist_params(obs_batch, abducted_ctx)
+        n_logits, mean_all, std_all, value = self._dist_params(obs_batch, abducted_ctx)
         b, n = n_logits.shape
         k = int(num_samples)
         cat = Categorical(logits=n_logits)
@@ -161,7 +183,7 @@ class ObjectCentricActorCritic(nn.Module):
 
         row = torch.arange(b, device=n_logits.device)[:, None].expand(b, k)
         mu = mean_all[row, node_idx]                                 # (B, K, 6)
-        sd = std[None, None].expand_as(mu)
+        sd = std_all[row, node_idx]                                  # (B, K, 6)
         norm = Normal(mu, sd)
         if deterministic:
             u_raw = mu
@@ -189,12 +211,12 @@ class ObjectCentricActorCritic(nn.Module):
         """Evaluate log_prob, entropy, and state value for PPO update.
         node_idx: (B, K), u_raw: (B, K, 6) -> returns log_prob (B, K), entropy (B, K), value (B,).
         """
-        n_logits, mean_all, std, value = self._dist_params(obs_batch, abducted_ctx)
+        n_logits, mean_all, std_all, value = self._dist_params(obs_batch, abducted_ctx)
         b, k = node_idx.shape
         cat = Categorical(logits=n_logits)
         row = torch.arange(b, device=n_logits.device)[:, None].expand(b, k)
         mu = mean_all[row, node_idx]
-        sd = std[None, None].expand_as(mu)
+        sd = std_all[row, node_idx]
         norm = Normal(mu, sd)
         u_tanh = torch.tanh(u_raw)
 
@@ -227,3 +249,24 @@ def build_action_tensor(node_idx, u_scaled, n_nodes, is_retro=False):
     actions[b_idx, k_idx, node_idx, 0] = 1.0
     actions[b_idx, k_idx, node_idx, 1:7] = u
     return actions
+
+
+class ObjectCentricTwinCritic(nn.Module):
+    """Permutation-equivariant Twin Q-Critic Q_1(s, a), Q_2(s, a) for off-policy SAC baseline."""
+
+    def __init__(self, hidden=128, ctx_dim=18):
+        super().__init__()
+        self.enc1 = ObjectCentricActorCritic(hidden=hidden, use_abducted_ctx=False, ctx_dim=ctx_dim, rich_policy=True)
+        self.enc2 = ObjectCentricActorCritic(hidden=hidden, use_abducted_ctx=False, ctx_dim=ctx_dim, rich_policy=True)
+        self.q1_head = mlp(hidden * 3 + 6, 1, hidden, 0.0)
+        self.q2_head = mlp(hidden * 3 + 6, 1, hidden, 0.0)
+
+    def forward(self, obs_batch, node_idx, u_tanh):
+        """Return (q1, q2) each of shape (B,) for executed (node_idx: (B,), u_tanh: (B, 6))."""
+        b = obs_batch['x'].size(0)
+        row = torch.arange(b, device=obs_batch['x'].device)
+        h1, g1, _ = self.enc1._encode_nodes(obs_batch)
+        h2, g2, _ = self.enc2._encode_nodes(obs_batch)
+        f1 = torch.cat([h1[row, node_idx], g1, u_tanh], dim=-1)
+        f2 = torch.cat([h2[row, node_idx], g2, u_tanh], dim=-1)
+        return self.q1_head(f1)[..., 0], self.q2_head(f2)[..., 0]
