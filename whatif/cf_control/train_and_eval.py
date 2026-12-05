@@ -135,7 +135,7 @@ def cem_plan(adapter, obs_batch, iters=3, pop=24, elite=6, seed=0):
 # 2. Universal Closed-Loop OOD Evaluator (Exact Same Protocol for ALL Methods!)
 # =============================================================================
 @torch.no_grad()
-def evaluate_controller(domain, venv, select_fn, dev, n_eval=32, split='transfer'):
+def evaluate_controller(domain, venv, select_fn, dev, n_eval=32, split='transfer', eval_seed_base=EVAL_SEED_BASE):
     """Evaluate any controller `select_fn(obs_batch, step_idx) -> action (B, N, 7)` on n_eval OOD episodes."""
     bs = venv.num_envs
     n_batches = math.ceil(n_eval / bs)
@@ -144,7 +144,7 @@ def evaluate_controller(domain, venv, select_fn, dev, n_eval=32, split='transfer
     for bi in range(n_batches):
         lo = bi * bs
         hi = min(n_eval, lo + bs)
-        seeds = [EVAL_SEED_BASE + s for s in range(lo, hi)]
+        seeds = [eval_seed_base + s for s in range(lo, hi)]
         obs_list = venv.reset_batch(domain, split, seeds)
         ep_ret = np.zeros(len(seeds), dtype=np.float64)
         ep_coll = np.zeros(len(seeds), dtype=np.float64)
@@ -513,9 +513,11 @@ def cf_cappo_select_rerank(
     m_policy=28, m_wide=32, m_ref=36, grad_steps=6,
     lambda_topo=0.30, alpha_tgt=0.25, alpha_coll=0.12,
     lambda_harm=0.30, harm_eps=0.50, beta_lcb=0.60, gamma=0.92,
-    use_indep_marginal=False,
+    use_indep_marginal=False, map_steps=0, map_lr=0.05, inv_2step=False,
 ):
     """Scheme 1 Joint 2-Step Differentiable Graph-First Counterfactual Selection:
+      - Optional closed-loop test-time Pearl MAP-K Abduction (`map_steps > 0`, Eq. 7) +
+        Pearl Structural-Invariant 2-Step Latent Persistence (`inv_2step=True`)!
       - Consistent action-support regularization across ALL search & verification rounds
       - Single-step horizons (H=1 or final step t=H-1):
           Round 1: CF-CAPPO Policy Prior (28) + Wide Coupled Coverage (32) + Zero Safety Fallback
@@ -531,7 +533,13 @@ def cf_cappo_select_rerank(
     """
     b, n = obs_batch['x'].shape[:2]
     dev = obs_batch['x'].device
-    ctx = wm_adapter.abduct_context(obs_batch)
+    if map_steps > 0 or inv_2step:
+        lat_ov, ctx = wm_adapter.abduct_map_latent(obs_batch, map_steps=map_steps, lr=map_lr)
+        lat1 = lat_ov if map_steps > 0 else None
+    else:
+        lat_ov = None
+        lat1 = None
+        ctx = wm_adapter.abduct_context(obs_batch)
     h = HORIZON[obs_batch['domain']]
     row = torch.arange(b, device=dev)
     ctrl = obs_batch['ctrl_mask']
@@ -539,6 +547,15 @@ def cf_cappo_select_rerank(
     is_retro = obs_batch['is_retro']
     a_zero = obs_batch['x'].new_zeros((b, 1, n, 7))
     do_2 = (h > 1 and step_idx + 1 < h)
+
+    def _expand_lat(lat, m_rep):
+        if lat is None:
+            return None
+        al, uu = lat
+        return (
+            al[:, None].expand(b, m_rep, *al.shape[1:]).reshape(b * m_rep, *al.shape[1:]),
+            uu[:, None].expand(b, m_rep, *uu.shape[1:]).reshape(b * m_rep, *uu.shape[1:]),
+        )
 
     def _u_sq_from_acts(o_b, c_acts):
         a_sc = o_b['act_scale']
@@ -554,8 +571,11 @@ def cf_cappo_select_rerank(
     sd_key = 'indep_sd' if use_indep_marginal else 'coupled_sd'
     hp_key = 'indep_harm_prob' if use_indep_marginal else 'harm_prob'
 
-    def score_1step(o_b, c_acts, diff=False, b_lcb=beta_lcb):
-        res = wm_adapter.evaluate_candidates_diff(o_b, c_acts) if diff else wm_adapter.evaluate_candidates(o_b, c_acts)
+    def score_1step(o_b, c_acts, diff=False, b_lcb=beta_lcb, lat=None):
+        res = (
+            wm_adapter.evaluate_candidates_diff(o_b, c_acts, latent_override=lat)
+            if diff else wm_adapter.evaluate_candidates(o_b, c_acts, latent_override=lat)
+        )
         phi_dir = _directed_frontier_score(o_b, res, alpha_tgt=alpha_tgt, alpha_coll=alpha_coll, training=False)
         harm_pen = (res[hp_key] - harm_eps).clamp_min(0.0)
         is_nz = (c_acts[..., 0].sum(dim=-1) > 0.5).to(res['util'].dtype)
@@ -566,11 +586,12 @@ def cf_cappo_select_rerank(
     def eval_2step_seq(c1, n2, u2, diff=False):
         """Bit-exact 2-step coupled horizon evaluation using FREE res2['util_zero'] stop reference!"""
         m = c1.size(1)
-        s1, r1 = score_1step(obs_batch, c1, diff=diff)
+        s1, r1 = score_1step(obs_batch, c1, diff=diff, lat=lat1)
         nxt = _clone_obs_with_next_traj(obs_batch, r1['pose_seq'], c1)
         u2_t = torch.tanh(u2)
         c2 = build_action_tensor(n2.reshape(b * m, 1), (u2_t * act_scale[:, None]).reshape(b * m, 1, 6), n, is_retro)
-        s2, r2 = score_1step(nxt, c2, diff=diff, b_lcb=beta_lcb * 1.15)
+        lat2 = _expand_lat(lat_ov, m) if inv_2step else None
+        s2, r2 = score_1step(nxt, c2, diff=diff, b_lcb=beta_lcb * 1.15, lat=lat2)
         s2_best = torch.maximum(s2[:, 0], r2['util_zero']).view(b, m)
         return s1 + gamma * s2_best, s1, r1
 
@@ -588,7 +609,7 @@ def cf_cappo_select_rerank(
         u1_all = torch.cat([u1_d, u1_s, u1_w], dim=1)
 
         if not do_2:
-            sc1_v, _ = score_1step(obs_batch, c1, diff=False)
+            sc1_v, _ = score_1step(obs_batch, c1, diff=False, lat=lat1)
             _, e_idx = sc1_v[:, :m_nz].topk(10, dim=-1)
             eu1 = u1_all[row[:, None], e_idx]
             en1 = n1_all[row[:, None], e_idx]
@@ -601,7 +622,7 @@ def cf_cappo_select_rerank(
             n1_r = torch.multinomial(np2, m_ref, replacement=True)
             n1_r[:, :6] = en1[:, :6]
             c1_r = build_action_tensor(n1_r, torch.tanh(u1_r) * act_scale[:, None], n, is_retro)
-            sc2_v, _ = score_1step(obs_batch, c1_r, diff=False)
+            sc2_v, _ = score_1step(obs_batch, c1_r, diff=False, lat=lat1)
             all_u1 = torch.cat([eu1, u1_r], dim=1)
             all_n1 = torch.cat([en1, n1_r], dim=1)
             all_s1 = torch.cat([sc1_v[row[:, None], e_idx], sc2_v], dim=1)
@@ -610,7 +631,7 @@ def cf_cappo_select_rerank(
             gn1 = all_n1[row[:, None], top6].clone()
         else:
             # Round 1: Joint 2-step evaluation with TRIPLE step-2 probes (det, sto, wide) + free zero-stop!
-            s1_r1, r1_r1 = score_1step(obs_batch, c1, diff=False)
+            s1_r1, r1_r1 = score_1step(obs_batch, c1, diff=False, lat=lat1)
             m_tot = m_nz + 1
             nxt1 = _clone_obs_with_next_traj(obs_batch, r1_r1['pose_seq'], c1)
             ctx_e = ctx[:, None].expand(b, m_tot, *ctx.shape[1:]).reshape(b * m_tot, *ctx.shape[1:])
@@ -622,7 +643,8 @@ def cf_cappo_select_rerank(
             n2_tri = torch.cat([n2_d, n2_s, n2_w], dim=1)
             u2_tri = torch.cat([u2_d, u2_s, u2_w], dim=1)
             c2_tri = build_action_tensor(n2_tri, torch.tanh(u2_tri) * nxt1['act_scale'][:, None], n, is_retro)
-            s2_tri, r2_tri = score_1step(nxt1, c2_tri, diff=False, b_lcb=beta_lcb * 1.15)
+            lat2_r1 = _expand_lat(lat_ov, m_tot) if inv_2step else None
+            s2_tri, r2_tri = score_1step(nxt1, c2_tri, diff=False, b_lcb=beta_lcb * 1.15, lat=lat2_r1)
             s2_max, s2_idx = s2_tri.max(dim=-1)
             bm_row = torch.arange(b * m_tot, device=dev)
             n2_win = n2_tri[bm_row, s2_idx].view(b, m_tot)
@@ -663,7 +685,7 @@ def cf_cappo_select_rerank(
                 for _ in range(grad_steps):
                     opt_g.zero_grad()
                     cg = build_action_tensor(gn1, torch.tanh(uo1) * act_scale[:, None], n, is_retro)
-                    sg, _ = score_1step(obs_batch, cg, diff=True)
+                    sg, _ = score_1step(obs_batch, cg, diff=True, lat=lat1)
                     loss_g = -(sg - 0.15 * (uo1 - ua1).square().sum(dim=-1)).sum()
                     if torch.isfinite(loss_g):
                         loss_g.backward()
@@ -675,7 +697,7 @@ def cf_cappo_select_rerank(
         with torch.no_grad():
             c_el = build_action_tensor(gn1[:, :2], torch.tanh(gu1[:, :2]) * act_scale[:, None], n, is_retro)
             pool = torch.cat([cg_f, c_el, a1_d, a_zero], dim=1)
-            sf, _ = score_1step(obs_batch, pool, diff=False)
+            sf, _ = score_1step(obs_batch, pool, diff=False, lat=lat1)
             return pool[row, sf.argmax(dim=-1)]
     else:
         if grad_steps > 0:
@@ -704,7 +726,7 @@ def cf_cappo_select_rerank(
             c_el = build_action_tensor(gn1[:, :2], torch.tanh(gu1[:, :2]) * act_scale[:, None], n, is_retro)
             pool1 = torch.cat([cg1_f, c_el, a1_d, a_zero], dim=1)    # (B, 10, N, 7)
             m_f = pool1.size(1)
-            s1_f, r1_f = score_1step(obs_batch, pool1, diff=False)
+            s1_f, r1_f = score_1step(obs_batch, pool1, diff=False, lat=lat1)
             nxt_f = _clone_obs_with_next_traj(obs_batch, r1_f['pose_seq'], pool1)
             ctx_ef = ctx[:, None].expand(b, m_f, *ctx.shape[1:]).reshape(b * m_f, *ctx.shape[1:])
             n2_ref = torch.cat([gn2, gn2[:, :2], n2_win[:, :1], n2_win[:, -1:]], dim=1).reshape(b * m_f, 1)
@@ -714,7 +736,8 @@ def cf_cappo_select_rerank(
             n2_p4 = torch.cat([n2_ref, n2_fd, n2_fs], dim=1)
             u2_p4 = torch.cat([u2_ref, u2_fd, u2_fs], dim=1)
             c2_p4 = build_action_tensor(n2_p4, torch.tanh(u2_p4) * nxt_f['act_scale'][:, None], n, is_retro)
-            s2_p4, r2_p4 = score_1step(nxt_f, c2_p4, diff=False, b_lcb=beta_lcb * 1.15)
+            lat2_f = _expand_lat(lat_ov, m_f) if inv_2step else None
+            s2_p4, r2_p4 = score_1step(nxt_f, c2_p4, diff=False, b_lcb=beta_lcb * 1.15, lat=lat2_f)
             s2_best = torch.maximum(s2_p4.max(dim=-1).values, r2_p4['util_zero']).view(b, m_f)
             jf = s1_f + gamma * s2_best
             return pool1[row, jf.argmax(dim=-1)]
