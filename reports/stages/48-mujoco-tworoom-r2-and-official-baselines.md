@@ -1,5 +1,14 @@
 # Stage 48：13 基准反事实 R² 全面超越 CF-JEPA / Fork-JEPA，极简去三项版在新旧两套基准横扫 2024–2026 官方基线
 
+> **【Stage 49 严格审计勘误说明（2026-12-09 补充，请务必以 Stage 49 报告为准）】**
+> 经逐行代码与原始 JSON 复核，本报告（Stage 48）存在以下 **6 处实现、评测或表述夸大/不严谨问题**，已在 [Stage 49 报告](49-unified13-pure-neural-and-official-audit.md) 中全部逐项修正并重跑验证：
+> 1. **非“4/4 独占第 1”**：Stage 48 表 4.2 中我方 `Fast-2S + MAP` 在 `FetchPush` 为 `+0.757`，实际略低于同表 `Official EGNN + 2S` 的 `+0.762`，原报告“4/4 独占全表第 1”表述失实，特此更正。
+> 2. **`FastTD3` 并非完整官方训练流程**：Stage 48 仅导入了官方 `Actor`/`Critic` 网络，而回放池与更新循环为另写实现；Stage 49 已切换为 `younggyoseo/FastTD3` (`commit 229ed59`) 完整官方算法流程（`SimpleReplayBuffer`、`EmpiricalNormalization`、`Actor.explore`、C51 `projection()`、`use_cdq=True`、`CosineAnnealingLR`、延迟策略更新与 `_foreach_mul_` 软更新），并在 `256`、`2,000` 及 `5,000` 局（Suite-9 为 `256` 与 `1,000` 局）多档预算下完整复测。
+> 3. **初态/目标未严格比特级锁定**：Stage 48 虽然共享种子编号，但 `OGBench` 内部读取全局 `np.random`，导致各方法在 `ogbench_cube` 上的初始距离均值漂移（`0.7633–0.8809`）；Stage 49 已改用比特级状态/目标/隐物理快照回放清单（`manifest_val.pt` 与独立盲测 `manifest_test.pt`），所有方法初始距离漂移严格为 `0.000000`。
+> 4. **`Sim(3)` 模块并非“100% 纯神经无规则”**：Stage 48 的 `Sim3OpWhatIf` 使用了显式罗德里格斯 `SO(3)` 旋转指数映射（`_so3_exp`）、显式速度保持/冲量增益通道及余弦方向误差阈值（`rot_th = 0.04`）门控 MAP，不符合严格无机制规则的纯神经要求。Stage 49 新增 100% 纯神经超网络版 `PureNeuralHyperOpWhatIfV2`（零 `SO(3)`、零显式物理标量、零角度阈值）并与 `Sim(3)` 版本做干净对照。
+> 5. **新 4 域与旧 9 域为分别训练，且新 4 域存在短板**：Stage 48 的 13 域 `R²` 汇总（`+82.44% vs +74.26%`）是由旧 9 域与新 4 域两套独立权重拼接而成，并非同一份 13 域共享权重；且在新 4 域上 `Out R²` 仅领先 `Fork-JEPA Dense` `+6.8%`，动态物体 `Dyn R² (+41.57%)` 低于 `Fork-JEPA Dense (+47.35%)`，串扰 `CT (0.0814)` 高于 `Fork-JEPA Dense (0.0729)`。Stage 49 已改为 **全部架构统一单份 13 域共享权重** 并新增 `512 场景/域` 独立盲测 `R²` 集。
+> 6. **场景与 JEPA 边界声明补正**：`TwoRoom` 隐藏区域切换为自建状态版扩展场景（非第三方官方 benchmark）；`CF-JEPA` 与 `Fork-JEPA` 为按用户允许的状态版核心公式适配实现（未接入大型视觉编码器，不宣称复现原论文视觉基准分数）；Stage 48 控制 `0.7747 vs 0.6050 (+28%)` 仅为单次探索协议下结果，且未将自定义通用效用与官方原生指标、离线世界模型预训练与在线交互预算分开报告，以上全部问题已在 Stage 49 彻底厘清并重测。
+
 ![Stage 48 全 13 基准反事实 R² 与 2024–2026 官方基线闭环控制总览](assets/48-mujoco-tworoom-r2-and-official-baselines.png)
 
 ---

@@ -176,7 +176,8 @@ class Sim3OpWhatIf(DirectedNeuralOpWhatIf):
         do_exo = self.use_exo and (not is_factual_pass)
         if do_exo:
             v_fact_steps = interpolate_linear_rates(g['fact'], d['widths'], widths)
-            same_tile = tile(g['same_start'], m_br)[:, None]
+            ref_matches_fact = (g['fa'].abs().sum(dim=(-1, -2)) < 1e-6).to(g['same_start'].dtype)
+            same_tile = tile(g['same_start'] * ref_matches_fact, m_br)[:, None]
             reset_norm = reset_flat.norm(dim=-1)
             is_non_ref = torch.ones((b, m_br), device=x_base.device, dtype=x_base.dtype)
             is_non_ref[:, ref_slot] = 0.0
