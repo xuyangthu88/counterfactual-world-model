@@ -1,0 +1,87 @@
+{
+  "policy": {
+    "val": {
+      "n_eval": 32,
+      "manifest_full_sha256": "e64ab63cdd62416c8e8960f9",
+      "mean_init_dist": 0.852809,
+      "mean_final_dist": 0.771155,
+      "mean_return": 0.7895,
+      "std_return": 0.2529,
+      "agg_gdr_pct": 9.57,
+      "mean_collateral": 0.0627,
+      "harm_rate_pct": 34.38,
+      "native_dense_ret": -0.92,
+      "final_neg_dist_phys": -0.1542,
+      "goal_thresh_success_pct": 0.0,
+      "ogbench_all_cubes_keep_pct": 0.0,
+      "api_final_sparse_reward": -1.0938,
+      "metric_source": "ogbench_api_compute_successes_cube0_0.04m_macro6_ood",
+      "thresh_phys": 0.04,
+      "is_official_env": true,
+      "plan_ms_per_step": 5.848
+    }
+  },
+  "fast_2step": {
+    "val": {
+      "n_eval": 32,
+      "manifest_full_sha256": "e64ab63cdd62416c8e8960f9",
+      "mean_init_dist": 0.852809,
+      "mean_final_dist": 0.615771,
+      "mean_return": 1.0301,
+      "std_return": 0.4136,
+      "agg_gdr_pct": 27.79,
+      "mean_collateral": 0.1022,
+      "harm_rate_pct": 15.62,
+      "native_dense_ret": -0.7894,
+      "final_neg_dist_phys": -0.1232,
+      "goal_thresh_success_pct": 9.38,
+      "ogbench_all_cubes_keep_pct": 6.25,
+      "api_final_sparse_reward": -1.0625,
+      "metric_source": "ogbench_api_compute_successes_cube0_0.04m_macro6_ood",
+      "thresh_phys": 0.04,
+      "is_official_env": true,
+      "plan_ms_per_step": 21.798
+    }
+  },
+  "full": {
+    "val": {
+      "n_eval": 32,
+      "manifest_full_sha256": "e64ab63cdd62416c8e8960f9",
+      "mean_init_dist": 0.852809,
+      "mean_final_dist": 0.470645,
+      "mean_return": 1.2138,
+      "std_return": 0.5347,
+      "agg_gdr_pct": 44.81,
+      "mean_collateral": 0.2466,
+      "harm_rate_pct": 9.38,
+      "native_dense_ret": -0.7397,
+      "final_neg_dist_phys": -0.0941,
+      "goal_thresh_success_pct": 21.88,
+      "ogbench_all_cubes_keep_pct": 15.62,
+      "api_final_sparse_reward": -1.0938,
+      "metric_source": "ogbench_api_compute_successes_cube0_0.04m_macro6_ood",
+      "thresh_phys": 0.04,
+      "is_official_env": true,
+      "plan_ms_per_step": 81.943
+    }
+  },
+  "config": {
+    "wm_kind": "whatif_v4_mem",
+    "energy_w": 0.25,
+    "beta_v": 0.65,
+    "s2_topk1": 0,
+    "s2_topk2": 0,
+    "use_mem": true,
+    "baseline_ema": 0.0,
+    "use_cache": true,
+    "use_bf16": false,
+    "alpha_pi": 0.0,
+    "grad_steps": 0,
+    "online_episodes": 256,
+    "online_macro_steps": 1536,
+    "splits": [
+      "val"
+    ]
+  },
+  "train_sec": 287.8
+}

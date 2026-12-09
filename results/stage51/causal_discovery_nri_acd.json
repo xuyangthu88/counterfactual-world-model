@@ -1,0 +1,451 @@
+{
+  "springcf": {
+    "nri_unsup": {
+      "test": {
+        "graph_auroc": 0.8969,
+        "graph_ap": 0.8638,
+        "best_f1": 0.7622,
+        "pos_rate": 0.3807,
+        "dir_auroc": 0.8846,
+        "dir_ap": 0.8357,
+        "delta_rmse": 0.161
+      },
+      "transfer": {
+        "graph_auroc": 0.8326,
+        "graph_ap": 0.7037,
+        "best_f1": 0.6985,
+        "pos_rate": 0.3532,
+        "dir_auroc": 0.778,
+        "dir_ap": 0.5941,
+        "delta_rmse": 0.2231
+      }
+    },
+    "acd_unsup": {
+      "test": {
+        "graph_auroc": 0.8664,
+        "graph_ap": 0.8022,
+        "best_f1": 0.7259,
+        "pos_rate": 0.3807,
+        "dir_auroc": 0.8433,
+        "dir_ap": 0.7446,
+        "delta_rmse": 0.1795
+      },
+      "transfer": {
+        "graph_auroc": 0.7492,
+        "graph_ap": 0.5507,
+        "best_f1": 0.6334,
+        "pos_rate": 0.3532,
+        "dir_auroc": 0.6928,
+        "dir_ap": 0.4817,
+        "delta_rmse": 0.285
+      }
+    },
+    "ncii_unsup": {
+      "test": {
+        "graph_auroc": 0.6457,
+        "graph_ap": 0.4894,
+        "best_f1": 0.5879,
+        "pos_rate": 0.3807
+      },
+      "transfer": {
+        "graph_auroc": 0.6419,
+        "graph_ap": 0.4709,
+        "best_f1": 0.5524,
+        "pos_rate": 0.3532
+      }
+    },
+    "whatif_unsup": {
+      "test": {
+        "graph_auroc": 0.9583,
+        "graph_ap": 0.9279,
+        "delta_rmse": 0.0743
+      },
+      "transfer": {
+        "graph_auroc": 0.8987,
+        "graph_ap": 0.8054,
+        "delta_rmse": 0.1472
+      }
+    }
+  },
+  "suite9_contact_ood": {
+    "nri_unsup": {
+      "per_domain": {
+        "cophy": {
+          "graph_auroc": 0.5073,
+          "graph_ap": 0.4207,
+          "best_f1": 0.5871,
+          "pos_rate": 0.4155
+        },
+        "ballscf": {
+          "graph_auroc": 0.5084,
+          "graph_ap": 0.1753,
+          "best_f1": 0.2782,
+          "pos_rate": 0.1616
+        },
+        "collisioncf": {
+          "graph_auroc": 0.4933,
+          "graph_ap": 0.1741,
+          "best_f1": 0.2983,
+          "pos_rate": 0.1753
+        },
+        "causalworld": {
+          "graph_auroc": 0.5,
+          "graph_ap": 0.1791,
+          "best_f1": 0.3037,
+          "pos_rate": 0.1791
+        },
+        "stacking2": {
+          "graph_auroc": 0.5,
+          "graph_ap": 0.202,
+          "best_f1": 0.3361,
+          "pos_rate": 0.202
+        },
+        "pickandplace": {
+          "graph_auroc": 0.5,
+          "graph_ap": 0.1477,
+          "best_f1": 0.2573,
+          "pos_rate": 0.1477
+        },
+        "pusht": {
+          "graph_auroc": 0.5,
+          "graph_ap": 0.0913,
+          "best_f1": 0.1673,
+          "pos_rate": 0.0913
+        },
+        "picking": {
+          "graph_auroc": 0.5,
+          "graph_ap": 0.1762,
+          "best_f1": 0.2996,
+          "pos_rate": 0.1762
+        },
+        "multipush2d": {
+          "graph_auroc": 0.4893,
+          "graph_ap": 0.1412,
+          "best_f1": 0.249,
+          "pos_rate": 0.1422
+        }
+      },
+      "mean": {
+        "graph_auroc": 0.4998,
+        "graph_ap": 0.1897,
+        "best_f1": 0.3085
+      }
+    },
+    "acd_unsup": {
+      "per_domain": {
+        "cophy": {
+          "graph_auroc": 0.4585,
+          "graph_ap": 0.3925,
+          "best_f1": 0.5871,
+          "pos_rate": 0.4155
+        },
+        "ballscf": {
+          "graph_auroc": 0.4435,
+          "graph_ap": 0.1468,
+          "best_f1": 0.2782,
+          "pos_rate": 0.1616
+        },
+        "collisioncf": {
+          "graph_auroc": 0.463,
+          "graph_ap": 0.1594,
+          "best_f1": 0.2985,
+          "pos_rate": 0.1753
+        },
+        "causalworld": {
+          "graph_auroc": 0.3682,
+          "graph_ap": 0.1659,
+          "best_f1": 0.3038,
+          "pos_rate": 0.1791
+        },
+        "stacking2": {
+          "graph_auroc": 0.511,
+          "graph_ap": 0.2084,
+          "best_f1": 0.3362,
+          "pos_rate": 0.202
+        },
+        "pickandplace": {
+          "graph_auroc": 0.2634,
+          "graph_ap": 0.0939,
+          "best_f1": 0.2573,
+          "pos_rate": 0.1477
+        },
+        "pusht": {
+          "graph_auroc": 0.4343,
+          "graph_ap": 0.123,
+          "best_f1": 0.1764,
+          "pos_rate": 0.0913
+        },
+        "picking": {
+          "graph_auroc": 0.4566,
+          "graph_ap": 0.2046,
+          "best_f1": 0.2998,
+          "pos_rate": 0.1762
+        },
+        "multipush2d": {
+          "graph_auroc": 0.4411,
+          "graph_ap": 0.132,
+          "best_f1": 0.249,
+          "pos_rate": 0.1422
+        }
+      },
+      "mean": {
+        "graph_auroc": 0.4266,
+        "graph_ap": 0.1807,
+        "best_f1": 0.3096
+      }
+    },
+    "whatif_v3_dualrung_unsup": {
+      "per_domain": {
+        "cophy": {
+          "graph_auroc": 0.6184,
+          "graph_ap": 0.6069,
+          "best_f1": 0.6009,
+          "pos_rate": 0.4155
+        },
+        "ballscf": {
+          "graph_auroc": 0.9184,
+          "graph_ap": 0.7482,
+          "best_f1": 0.6874,
+          "pos_rate": 0.1616
+        },
+        "collisioncf": {
+          "graph_auroc": 0.9113,
+          "graph_ap": 0.7543,
+          "best_f1": 0.6867,
+          "pos_rate": 0.1753
+        },
+        "causalworld": {
+          "graph_auroc": 0.6665,
+          "graph_ap": 0.3753,
+          "best_f1": 0.4571,
+          "pos_rate": 0.1791
+        },
+        "stacking2": {
+          "graph_auroc": 0.5303,
+          "graph_ap": 0.3488,
+          "best_f1": 0.3944,
+          "pos_rate": 0.202
+        },
+        "pickandplace": {
+          "graph_auroc": 0.6131,
+          "graph_ap": 0.1925,
+          "best_f1": 0.3393,
+          "pos_rate": 0.1477
+        },
+        "pusht": {
+          "graph_auroc": 0.9492,
+          "graph_ap": 0.6234,
+          "best_f1": 0.6203,
+          "pos_rate": 0.0913
+        },
+        "picking": {
+          "graph_auroc": 0.6661,
+          "graph_ap": 0.3677,
+          "best_f1": 0.4603,
+          "pos_rate": 0.1762
+        },
+        "multipush2d": {
+          "graph_auroc": 0.9416,
+          "graph_ap": 0.7576,
+          "best_f1": 0.7437,
+          "pos_rate": 0.1422
+        }
+      },
+      "mean": {
+        "graph_auroc": 0.7572,
+        "graph_ap": 0.5305,
+        "best_f1": 0.5545
+      }
+    },
+    "whatif_v3_unconstr_unsup": {
+      "per_domain": {
+        "cophy": {
+          "graph_auroc": 0.7643,
+          "graph_ap": 0.743,
+          "best_f1": 0.645,
+          "pos_rate": 0.4155
+        },
+        "ballscf": {
+          "graph_auroc": 0.9205,
+          "graph_ap": 0.7775,
+          "best_f1": 0.6926,
+          "pos_rate": 0.1616
+        },
+        "collisioncf": {
+          "graph_auroc": 0.9158,
+          "graph_ap": 0.7902,
+          "best_f1": 0.7039,
+          "pos_rate": 0.1753
+        },
+        "causalworld": {
+          "graph_auroc": 0.6361,
+          "graph_ap": 0.482,
+          "best_f1": 0.5157,
+          "pos_rate": 0.1791
+        },
+        "stacking2": {
+          "graph_auroc": 0.5163,
+          "graph_ap": 0.3872,
+          "best_f1": 0.4077,
+          "pos_rate": 0.202
+        },
+        "pickandplace": {
+          "graph_auroc": 0.6139,
+          "graph_ap": 0.3089,
+          "best_f1": 0.4764,
+          "pos_rate": 0.1477
+        },
+        "pusht": {
+          "graph_auroc": 0.9276,
+          "graph_ap": 0.5904,
+          "best_f1": 0.5802,
+          "pos_rate": 0.0913
+        },
+        "picking": {
+          "graph_auroc": 0.6643,
+          "graph_ap": 0.4684,
+          "best_f1": 0.5154,
+          "pos_rate": 0.1762
+        },
+        "multipush2d": {
+          "graph_auroc": 0.9619,
+          "graph_ap": 0.8236,
+          "best_f1": 0.7733,
+          "pos_rate": 0.1422
+        }
+      },
+      "mean": {
+        "graph_auroc": 0.769,
+        "graph_ap": 0.5968,
+        "best_f1": 0.59
+      }
+    },
+    "whatif_v4_mem_unsup": {
+      "mean": {
+        "graph_auroc": 0.722,
+        "graph_ap": 0.4733,
+        "best_f1": 0.4964
+      },
+      "per_domain": {
+        "cophy": {
+          "graph_auroc": 0.7225,
+          "graph_ap": 0.6745,
+          "best_f1": 0.6348,
+          "pos_rate": 0.4183
+        },
+        "ballscf": {
+          "graph_auroc": 0.782,
+          "graph_ap": 0.4967,
+          "best_f1": 0.4441,
+          "pos_rate": 0.1616
+        },
+        "collisioncf": {
+          "graph_auroc": 0.8266,
+          "graph_ap": 0.5768,
+          "best_f1": 0.5273,
+          "pos_rate": 0.1753
+        },
+        "causalworld": {
+          "graph_auroc": 0.563,
+          "graph_ap": 0.2361,
+          "best_f1": 0.3667,
+          "pos_rate": 0.18
+        },
+        "stacking2": {
+          "graph_auroc": 0.4948,
+          "graph_ap": 0.3842,
+          "best_f1": 0.3973,
+          "pos_rate": 0.202
+        },
+        "pickandplace": {
+          "graph_auroc": 0.655,
+          "graph_ap": 0.4356,
+          "best_f1": 0.4689,
+          "pos_rate": 0.1477
+        },
+        "pusht": {
+          "graph_auroc": 0.897,
+          "graph_ap": 0.3782,
+          "best_f1": 0.4527,
+          "pos_rate": 0.0932
+        },
+        "picking": {
+          "graph_auroc": 0.6349,
+          "graph_ap": 0.4731,
+          "best_f1": 0.5144,
+          "pos_rate": 0.1762
+        },
+        "multipush2d": {
+          "graph_auroc": 0.922,
+          "graph_ap": 0.6047,
+          "best_f1": 0.6612,
+          "pos_rate": 0.1422
+        }
+      }
+    },
+    "whatif_v4_no_exo_unsup": {
+      "mean": {
+        "graph_auroc": 0.6448,
+        "graph_ap": 0.4497,
+        "best_f1": 0.4864
+      },
+      "per_domain": {
+        "cophy": {
+          "graph_auroc": 0.5899,
+          "graph_ap": 0.5835,
+          "best_f1": 0.5898,
+          "pos_rate": 0.4183
+        },
+        "ballscf": {
+          "graph_auroc": 0.8592,
+          "graph_ap": 0.6149,
+          "best_f1": 0.5341,
+          "pos_rate": 0.1616
+        },
+        "collisioncf": {
+          "graph_auroc": 0.8917,
+          "graph_ap": 0.7213,
+          "best_f1": 0.6527,
+          "pos_rate": 0.1753
+        },
+        "causalworld": {
+          "graph_auroc": 0.3744,
+          "graph_ap": 0.1506,
+          "best_f1": 0.3051,
+          "pos_rate": 0.18
+        },
+        "stacking2": {
+          "graph_auroc": 0.3725,
+          "graph_ap": 0.2993,
+          "best_f1": 0.3404,
+          "pos_rate": 0.202
+        },
+        "pickandplace": {
+          "graph_auroc": 0.5183,
+          "graph_ap": 0.1798,
+          "best_f1": 0.3324,
+          "pos_rate": 0.1477
+        },
+        "pusht": {
+          "graph_auroc": 0.7734,
+          "graph_ap": 0.3866,
+          "best_f1": 0.4765,
+          "pos_rate": 0.0932
+        },
+        "picking": {
+          "graph_auroc": 0.4682,
+          "graph_ap": 0.2992,
+          "best_f1": 0.3808,
+          "pos_rate": 0.1762
+        },
+        "multipush2d": {
+          "graph_auroc": 0.9552,
+          "graph_ap": 0.8117,
+          "best_f1": 0.7659,
+          "pos_rate": 0.1422
+        }
+      }
+    }
+  },
+  "elapsed_sec": 218.4
+}

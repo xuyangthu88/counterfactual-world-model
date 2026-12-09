@@ -492,13 +492,14 @@ class UnifiedSimInstance:
             action = np.zeros_like(action)
             c_idx = int(np.flatnonzero(self.role[:, 1] > 0.5)[0])
             action[c_idx, 0] = 1.0
-        ticks = []
+        ticks, tick_rews = [], []
         if self.domain in ('causalworld', 'pusht'):
-            self.sim.execute(action, landmarks=True, on_tick=lambda y, e, r: ticks.append(y.copy()))
+            self.sim.execute(action, landmarks=True, on_tick=lambda y, e, r: (ticks.append(y.copy()), tick_rews.append(float(r))))
         else:
-            self.sim.execute(action, on_tick=lambda y, e, r: ticks.append(y.copy()))
+            self.sim.execute(action, on_tick=lambda y, e, r: (ticks.append(y.copy()), tick_rews.append(float(r))))
         if self.domain == 'pusht':
             ticks = [_enrich_pusht_walls(y) for y in ticks]
+        self._last_tick_rews = tick_rews
         return np.stack([ticks[end - 1] for end in PUSH_WINDOWS]).astype(np.float32)
 
     def _pack_obs(self):
@@ -545,10 +546,28 @@ class UnifiedSimInstance:
         )
         self.step_idx += 1
         done = (self.step_idx >= self.horizon)
+        tick_rews = getattr(self, '_last_tick_rews', [])
+        if self.domain == 'pusht':
+            # Official PushTEnv step reward is IoU coverage in [0, 1]; report final tick coverage & mean
+            off_rew = float(tick_rews[-1]) if tick_rews else 0.0
+            off_frac = float(getattr(self.sim, 'last_frac_success', off_rew))
+            off_succ = float(getattr(self.sim, 'last_official_success', off_frac >= 0.95))
+        elif self.domain in ('causalworld', 'stacking2', 'pickandplace', 'picking'):
+            # Official CausalWorld dense reward summed over the 8 official env.step ticks + fractional_success
+            off_rew = float(np.sum(tick_rews)) if tick_rews else 0.0
+            off_frac = float(getattr(self.sim, 'last_frac_success', 0.0))
+            off_succ = float(getattr(self.sim, 'last_official_success', off_frac > 0.9))
+        else:
+            off_rew = float(rew)
+            off_frac = 0.0
+            off_succ = 0.0
         info = dict(
             dist_prev=d_prev, dist_next=d_next, init_dist=self.init_dist,
             collateral=coll, gdr_pct=100.0 * (self.init_dist - d_next) / max(self.init_dist, 1e-4),
             harm=int(d_next > self.zero_dist + 1e-4),
+            official_reward=off_rew,
+            official_frac_success=off_frac,
+            official_success=off_succ,
         )
         return self._pack_obs(), rew, done, info
 

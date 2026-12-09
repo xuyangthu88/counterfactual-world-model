@@ -284,7 +284,9 @@ class _Stacking2Sim:
                 cmd = x0[2:5, :3].copy() * 0.065
                 cmd[node - 2] = planned * 0.065
                 cmd = np.clip(cmd.ravel(), self.env.action_space.low, self.env.action_space.high)
-                _, r, _, _ = self.env.step(cmd)
+                _, r, _, info = self.env.step(cmd)
+                self.last_frac_success = float(info.get('fractional_success', 0.0))
+                self.last_official_success = bool(self.last_frac_success > 0.9)
                 edge = np.zeros((N, N), np.float32)
                 for bi, bid in enumerate(self.bodies):
                     for cp in self.pb.getContactPoints(bodyA=bid, physicsClientId=self.client):

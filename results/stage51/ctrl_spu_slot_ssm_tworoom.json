@@ -1,0 +1,87 @@
+{
+  "policy": {
+    "val": {
+      "n_eval": 32,
+      "manifest_full_sha256": "0551ca5b51c625795d335a1c",
+      "mean_init_dist": 0.944814,
+      "mean_final_dist": 0.864017,
+      "mean_return": 0.5603,
+      "std_return": 0.5226,
+      "agg_gdr_pct": 8.55,
+      "mean_collateral": 2.35,
+      "harm_rate_pct": 31.25,
+      "native_dense_ret": -4.648,
+      "final_neg_dist_phys": -0.864,
+      "goal_thresh_success_pct": 3.12,
+      "ogbench_all_cubes_keep_pct": 3.12,
+      "api_final_sparse_reward": -0.9688,
+      "metric_source": "custom_tworoom_dist_thresh_0.25_units",
+      "thresh_phys": 0.25,
+      "is_official_env": false,
+      "plan_ms_per_step": 0.294
+    }
+  },
+  "fast_2step": {
+    "val": {
+      "n_eval": 32,
+      "manifest_full_sha256": "0551ca5b51c625795d335a1c",
+      "mean_init_dist": 0.944814,
+      "mean_final_dist": 0.732694,
+      "mean_return": 0.7072,
+      "std_return": 0.4884,
+      "agg_gdr_pct": 22.45,
+      "mean_collateral": 2.4088,
+      "harm_rate_pct": 21.88,
+      "native_dense_ret": -4.4034,
+      "final_neg_dist_phys": -0.7327,
+      "goal_thresh_success_pct": 6.25,
+      "ogbench_all_cubes_keep_pct": 6.25,
+      "api_final_sparse_reward": -0.9375,
+      "metric_source": "custom_tworoom_dist_thresh_0.25_units",
+      "thresh_phys": 0.25,
+      "is_official_env": false,
+      "plan_ms_per_step": 5.041
+    }
+  },
+  "full": {
+    "val": {
+      "n_eval": 32,
+      "manifest_full_sha256": "0551ca5b51c625795d335a1c",
+      "mean_init_dist": 0.944814,
+      "mean_final_dist": 0.771313,
+      "mean_return": 0.6839,
+      "std_return": 0.5659,
+      "agg_gdr_pct": 18.36,
+      "mean_collateral": 2.3368,
+      "harm_rate_pct": 31.25,
+      "native_dense_ret": -4.3864,
+      "final_neg_dist_phys": -0.7713,
+      "goal_thresh_success_pct": 3.12,
+      "ogbench_all_cubes_keep_pct": 3.12,
+      "api_final_sparse_reward": -0.9688,
+      "metric_source": "custom_tworoom_dist_thresh_0.25_units",
+      "thresh_phys": 0.25,
+      "is_official_env": false,
+      "plan_ms_per_step": 16.376
+    }
+  },
+  "config": {
+    "wm_kind": "slot_ssm",
+    "energy_w": 0.25,
+    "beta_v": 0.65,
+    "s2_topk1": 0,
+    "s2_topk2": 0,
+    "use_mem": true,
+    "baseline_ema": 0.0,
+    "use_cache": true,
+    "use_bf16": false,
+    "alpha_pi": 0.0,
+    "grad_steps": 0,
+    "online_episodes": 256,
+    "online_macro_steps": 1536,
+    "splits": [
+      "val"
+    ]
+  },
+  "train_sec": 48.9
+}

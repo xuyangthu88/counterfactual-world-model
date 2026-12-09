@@ -49,6 +49,8 @@ class Simulator:
     def __init__(self, domain, seed, split):
         self.domain = domain
         self.success = False
+        self.last_frac_success = 0.0
+        self.last_official_success = False
         self.edge = np.zeros((N, N), np.float32)
         if domain == 'causalworld':
             from whatif.crossbench.tasks import World
@@ -171,6 +173,8 @@ class Simulator:
                     score = float(r)
                     reached = done
                 self.success |= bool(reached)
+                self.last_frac_success = float(score)
+                self.last_official_success = bool(reached)
                 rewards.append(r)
                 scores.append(score)
                 if on_tick is not None:
