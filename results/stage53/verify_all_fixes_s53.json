@@ -1,0 +1,359 @@
+{
+  "check1_zero_dead_params": {
+    "PASS": true,
+    "v5_params": 2897691,
+    "models": {
+      "whatif_v6_no_exo": {
+        "n_params": 2721320,
+        "pruned_vs_v5": null,
+        "none_grad_count": 0,
+        "zero_grad_count": 0
+      },
+      "whatif_v6_mem": {
+        "n_params": 2747578,
+        "pruned_vs_v5": 150113,
+        "none_grad_count": 0,
+        "zero_grad_count": 0
+      }
+    }
+  },
+  "check2_live_diff_switch_ops": {
+    "PASS": true,
+    "before_stage52_ckpt": {
+      "delta_msg_op_max": 0.0,
+      "switch_msg_op_max": 0.0,
+      "delta_op_scale": [
+        0.2478986531496048,
+        0.2478986531496048
+      ]
+    },
+    "after_stage53": {
+      "whatif_v6_no_exo": {
+        "delta_op_grad_norm": 0.01589,
+        "switch_op_grad_norm": 0.005821,
+        "delta_op_weight_shift": 0.00297,
+        "switch_op_weight_shift": 0.002983,
+        "delta_op_scale_shift": 0.00276,
+        "switch_op_scale_shift": 0.00244
+      },
+      "whatif_v6_mem": {
+        "delta_op_grad_norm": 0.011628,
+        "switch_op_grad_norm": 0.005093,
+        "delta_op_weight_shift": 0.00291,
+        "switch_op_weight_shift": 0.002963,
+        "delta_op_scale_shift": 0.000877,
+        "switch_op_scale_shift": 0.002579
+      }
+    }
+  },
+  "check3_cache_and_memory_isolation": {
+    "PASS": true,
+    "models": {
+      "whatif_v6_no_exo": {
+        "cache_max_diff": 0.0,
+        "memory_iso_diff": 0.0,
+        "memory_update_delta": 0.00485
+      },
+      "whatif_v6_mem": {
+        "cache_max_diff": 0.0,
+        "memory_iso_diff": 0.0,
+        "memory_update_delta": 0.00417
+      }
+    }
+  },
+  "check4_controller_interface_parity": {
+    "PASS": true,
+    "models": {
+      "whatif_v6_no_exo": {
+        "n_params": 2721320,
+        "perm_eq_err": 4e-07,
+        "uniform_planner_shape": [
+          4,
+          3,
+          6,
+          9
+        ]
+      },
+      "fork_jepa_adaln": {
+        "n_params": 2985457,
+        "perm_eq_err": 0.0,
+        "uniform_planner_shape": [
+          4,
+          3,
+          6,
+          9
+        ]
+      },
+      "lewm_adaln_ar": {
+        "n_params": 2952970,
+        "perm_eq_err": 0.0,
+        "uniform_planner_shape": [
+          4,
+          3,
+          6,
+          9
+        ]
+      },
+      "dino_wm_state": {
+        "n_params": 2802953,
+        "perm_eq_err": 1e-06,
+        "uniform_planner_shape": [
+          4,
+          3,
+          6,
+          9
+        ]
+      },
+      "slot_ssm": {
+        "n_params": 2777105,
+        "perm_eq_err": 1.7e-06,
+        "uniform_planner_shape": [
+          4,
+          3,
+          6,
+          9
+        ]
+      },
+      "official_egnn_vel": {
+        "n_params": 2833505,
+        "perm_eq_err": 0.0,
+        "uniform_planner_shape": [
+          4,
+          3,
+          6,
+          9
+        ]
+      }
+    }
+  },
+  "check5_unified_eval_branches": {
+    "PASS": true,
+    "heldout23_eff_diff": 0.0,
+    "heldout23_tgteff_diff": 0.0,
+    "klog_leak_blocked": true
+  },
+  "check6_official_api_consistency": {
+    "PASS": true,
+    "no_invented_benchmarks": true,
+    "domains": {
+      "fetch_push": {
+        "upstream": "gymnasium_robotics==1.4.2 (FetchPushDense-v4)",
+        "obs_dim": 31,
+        "act_dim": 4,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": -0.2052
+      },
+      "fetch_slide": {
+        "upstream": "gymnasium_robotics==1.4.2 (FetchSlideDense-v4)",
+        "obs_dim": 31,
+        "act_dim": 4,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": -0.7361
+      },
+      "ogbench_single": {
+        "upstream": "ogbench (cube-single-play-v0, official task_id=1..5)",
+        "obs_dim": 56,
+        "act_dim": 5,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": 0.0
+      },
+      "ogbench_double": {
+        "upstream": "ogbench (cube-double-play-v0, official task_id=1..5)",
+        "obs_dim": 74,
+        "act_dim": 5,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": 0.0
+      },
+      "pusht": {
+        "upstream": "diffusion_policy (PushTEnv, frameskip=5 matching LeWM/Fork-JEPA)",
+        "obs_dim": 5,
+        "act_dim": 2,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": 0.0
+      },
+      "cw_pushing": {
+        "upstream": "causal_world (pushing, end_effector_positions, 9D 3-finger simultaneous)",
+        "obs_dim": 56,
+        "act_dim": 9,
+        "fork_det_err": 0.000431,
+        "rng_preserved": true,
+        "step_official_reward": 4.5429
+      },
+      "cw_picking": {
+        "upstream": "causal_world (picking, end_effector_positions, 9D 3-finger simultaneous)",
+        "obs_dim": 56,
+        "act_dim": 9,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": -2.1952
+      },
+      "cw_stacking2": {
+        "upstream": "causal_world (stacking2, end_effector_positions, 9D 3-finger simultaneous)",
+        "obs_dim": 84,
+        "act_dim": 9,
+        "fork_det_err": 0.0,
+        "rng_preserved": true,
+        "step_official_reward": -1.5604
+      }
+    }
+  },
+  "check7_multi_actuator_solvability": {
+    "PASS": true,
+    "domains": {
+      "fetch_push": {
+        "act_dim": 4,
+        "active_actuator_nodes": 1
+      },
+      "fetch_slide": {
+        "act_dim": 4,
+        "active_actuator_nodes": 1
+      },
+      "ogbench_single": {
+        "act_dim": 5,
+        "active_actuator_nodes": 1
+      },
+      "ogbench_double": {
+        "act_dim": 5,
+        "active_actuator_nodes": 1
+      },
+      "pusht": {
+        "act_dim": 2,
+        "active_actuator_nodes": 1
+      },
+      "cw_pushing": {
+        "act_dim": 9,
+        "active_actuator_nodes": 3,
+        "three_finger_disps": [
+          3.544,
+          4.119,
+          3.275
+        ]
+      },
+      "cw_picking": {
+        "act_dim": 9,
+        "active_actuator_nodes": 3,
+        "three_finger_disps": [
+          3.534,
+          4.054,
+          3.275
+        ]
+      },
+      "cw_stacking2": {
+        "act_dim": 9,
+        "active_actuator_nodes": 3,
+        "three_finger_disps": [
+          3.233,
+          4.054,
+          3.275
+        ]
+      }
+    }
+  },
+  "check8_goal_success_alignment": {
+    "PASS": true,
+    "checks": {
+      "pusht_angle_sensitivity": {
+        "aligned_score": -0.0,
+        "rot180_same_xy_score": -1.4078
+      },
+      "cw_stacking2_6d_and_2block": {
+        "exact": -0.0,
+        "rot45_blk0": -0.5412,
+        "shift_blk1": -1.0
+      },
+      "ogbench_double_all_cubes": {
+        "both_at_goal": 0.2805,
+        "cube1_off_goal": -0.0096
+      },
+      "fetch_push_official_corr": 1.0
+    }
+  },
+  "check9_fork_jepa_cem_oracle_solvability": {
+    "PASS": true,
+    "domains": {
+      "fetch_push": {
+        "mode": "OracleForkJEPACEM",
+        "steps": 25,
+        "score_start": 0.0455,
+        "score_end": 0.0937,
+        "score_gain": 0.0482,
+        "official_return": -0.456,
+        "max_official_frac": 1.0,
+        "official_success": 1.0
+      },
+      "pusht": {
+        "mode": "OracleForkJEPACEM",
+        "steps": 25,
+        "score_start": -2.3925,
+        "score_end": -0.0929,
+        "score_gain": 2.2996,
+        "official_return": 15.927,
+        "max_official_frac": 0.8218,
+        "official_success": 0.0
+      },
+      "cw_pushing": {
+        "mode": "OracleForkJEPACEM",
+        "steps": 20,
+        "score_start": -2.4615,
+        "score_end": -0.2101,
+        "score_gain": 2.2515,
+        "official_return": 114.21,
+        "max_official_frac": 0.8695,
+        "official_success": 0.0
+      },
+      "cw_picking_3finger_lift": {
+        "mode": "9DSimultaneous3FingerPinchLift",
+        "z_start": 0.5,
+        "z_max": 3.996,
+        "official_return": 1.708,
+        "max_official_frac": 0.8504
+      }
+    }
+  },
+  "check10_official_rl_wrapper": {
+    "PASS": true,
+    "domains": {
+      "fetch_push": {
+        "obs_shape": [
+          31
+        ],
+        "act_shape": [
+          4
+        ],
+        "truncated_at_limit": true
+      },
+      "ogbench_single": {
+        "obs_shape": [
+          56
+        ],
+        "act_shape": [
+          5
+        ],
+        "truncated_at_limit": true
+      },
+      "pusht": {
+        "obs_shape": [
+          5
+        ],
+        "act_shape": [
+          2
+        ],
+        "truncated_at_limit": true
+      },
+      "cw_picking": {
+        "obs_shape": [
+          56
+        ],
+        "act_shape": [
+          9
+        ],
+        "truncated_at_limit": true
+      }
+    }
+  }
+}

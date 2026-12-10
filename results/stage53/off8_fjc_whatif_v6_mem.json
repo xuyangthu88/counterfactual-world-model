@@ -1,0 +1,154 @@
+{
+  "fetch_push": {
+    "domain": "fetch_push",
+    "upstream": "gymnasium_robotics==1.4.2 (FetchPushDense-v4)",
+    "n_eval": 16,
+    "official_return_mean": -8.3809,
+    "official_return_std": 3.1769,
+    "official_sparse_return_mean": -23.3125,
+    "official_success_pct": 6.25,
+    "official_frac_success_pct": 6.25,
+    "plan_ms_bs1": 4201.9,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 290.9
+  },
+  "fetch_slide": {
+    "domain": "fetch_slide",
+    "upstream": "gymnasium_robotics==1.4.2 (FetchSlideDense-v4)",
+    "n_eval": 16,
+    "official_return_mean": -21.1588,
+    "official_return_std": 9.9931,
+    "official_sparse_return_mean": -24.9375,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 4181.35,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 289.8
+  },
+  "ogbench_single": {
+    "domain": "ogbench_single",
+    "upstream": "ogbench (cube-single-play-v0, official task_id=1..5)",
+    "n_eval": 16,
+    "official_return_mean": 0.5625,
+    "official_return_std": 1.3214,
+    "official_sparse_return_mean": 0.1875,
+    "official_success_pct": 18.75,
+    "official_frac_success_pct": 18.75,
+    "plan_ms_bs1": 4167.66,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 439.1
+  },
+  "ogbench_double": {
+    "domain": "ogbench_double",
+    "upstream": "ogbench (cube-double-play-v0, official task_id=1..5)",
+    "n_eval": 16,
+    "official_return_mean": 0.4375,
+    "official_return_std": 1.2732,
+    "official_sparse_return_mean": 0.125,
+    "official_success_pct": 12.5,
+    "official_frac_success_pct": 12.5,
+    "plan_ms_bs1": 4192.55,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 934.7
+  },
+  "pusht": {
+    "domain": "pusht",
+    "upstream": "diffusion_policy (PushTEnv, frameskip=5 matching LeWM/Fork-JEPA)",
+    "n_eval": 16,
+    "official_return_mean": 10.1372,
+    "official_return_std": 8.5548,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 36.74,
+    "plan_ms_bs1": 4210.67,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 598.5
+  },
+  "cw_pushing": {
+    "domain": "cw_pushing",
+    "upstream": "causal_world (pushing, end_effector_positions, 9D 3-finger simultaneous)",
+    "n_eval": 16,
+    "official_return_mean": -5.1688,
+    "official_return_std": 3.9786,
+    "official_sparse_return_mean": 0.125,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 4199.64,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 614.7
+  },
+  "cw_picking": {
+    "domain": "cw_picking",
+    "upstream": "causal_world (picking, end_effector_positions, 9D 3-finger simultaneous)",
+    "n_eval": 16,
+    "official_return_mean": -0.5434,
+    "official_return_std": 2.6803,
+    "official_sparse_return_mean": 0.0625,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 4203.28,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 615.8
+  },
+  "cw_stacking2": {
+    "domain": "cw_stacking2",
+    "upstream": "causal_world (stacking2, end_effector_positions, 9D 3-finger simultaneous)",
+    "n_eval": 16,
+    "official_return_mean": 0.3621,
+    "official_return_std": 3.5905,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 4187.32,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEM",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 984.7
+  }
+}
