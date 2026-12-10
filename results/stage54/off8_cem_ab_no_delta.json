@@ -1,0 +1,162 @@
+{
+  "fetch_push": {
+    "domain": "fetch_push",
+    "upstream": "gymnasium_robotics==1.4.2 (FetchPushDense-v4)",
+    "n_eval": 16,
+    "official_return_mean": -8.3049,
+    "official_return_std": 3.6152,
+    "official_sparse_return_mean": -46.875,
+    "official_success_pct": 6.25,
+    "official_frac_success_pct": 6.25,
+    "plan_ms_bs1": 1974.36,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 215.3
+  },
+  "fetch_slide": {
+    "domain": "fetch_slide",
+    "upstream": "gymnasium_robotics==1.4.2 (FetchSlideDense-v4)",
+    "n_eval": 16,
+    "official_return_mean": -23.8442,
+    "official_return_std": 7.2528,
+    "official_sparse_return_mean": -50.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 1978.92,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 300.5
+  },
+  "ogbench_single": {
+    "domain": "ogbench_single",
+    "upstream": "ogbench (cube-single-play-v0, official task_id=1..5)",
+    "n_eval": 16,
+    "official_return_mean": 0.0,
+    "official_return_std": 0.0,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 1995.3,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 251.0
+  },
+  "ogbench_double": {
+    "domain": "ogbench_double",
+    "upstream": "ogbench (cube-double-play-v0, official task_id=1..5)",
+    "n_eval": 16,
+    "official_return_mean": 0.0,
+    "official_return_std": 0.0,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 1979.23,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 492.0
+  },
+  "pusht": {
+    "domain": "pusht",
+    "upstream": "diffusion_policy (PushTEnv, frameskip=5 matching LeWM/Fork-JEPA)",
+    "n_eval": 16,
+    "official_return_mean": 5.2827,
+    "official_return_std": 8.7008,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 10.77,
+    "plan_ms_bs1": 2071.57,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 314.3
+  },
+  "cw_pushing": {
+    "domain": "cw_pushing",
+    "upstream": "causal_world (pushing, skip_frame=50, end_effector_positions, 9D 3-finger simultaneous)",
+    "n_eval": 16,
+    "official_return_mean": 13.9879,
+    "official_return_std": 22.4459,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.58,
+    "plan_ms_bs1": 2012.44,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 268.7
+  },
+  "cw_picking": {
+    "domain": "cw_picking",
+    "upstream": "causal_world (picking, skip_frame=50, end_effector_positions, 9D 3-finger simultaneous)",
+    "n_eval": 16,
+    "official_return_mean": 14.0866,
+    "official_return_std": 9.3822,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.0,
+    "plan_ms_bs1": 1170.04,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 277.5
+  },
+  "cw_stacking2": {
+    "domain": "cw_stacking2",
+    "upstream": "causal_world (stacking2, skip_frame=50, end_effector_positions, 9D 3-finger simultaneous)",
+    "n_eval": 16,
+    "official_return_mean": 15.9019,
+    "official_return_std": 15.6078,
+    "official_sparse_return_mean": 0.0,
+    "official_success_pct": 0.0,
+    "official_frac_success_pct": 0.31,
+    "plan_ms_bs1": 2039.45,
+    "planner": {
+      "type": "ForkJEPATrajectoryCEMS54",
+      "scoring": "official_simulator_reward (6 dense envs) / goal_conditioned_l2 (2 sparse OGBench envs)",
+      "horizon": 5,
+      "num_samples": 128,
+      "num_elites": 16,
+      "num_iters": 6
+    },
+    "eval_sec": 638.3
+  }
+}

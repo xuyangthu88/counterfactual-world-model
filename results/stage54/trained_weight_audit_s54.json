@@ -1,0 +1,56 @@
+{
+  "checkpoint": "results/stage54/wm_s54_whatif_v6_full.pt",
+  "steps": 1000,
+  "n_params": 2044261,
+  "n_buffer_elems": 1344,
+  "n_state_dict_elems": 2045605,
+  "delta_msg_op_max": 0.16834,
+  "delta_msg_op_rms": 0.02661,
+  "delta_op_scale": [
+    0.262,
+    0.27181
+  ],
+  "switch_msg_op_max": 0.13629,
+  "switch_msg_op_rms": 0.02628,
+  "switch_op_scale": [
+    0.30659,
+    0.31778
+  ],
+  "exo_gate_rms": 0.05953,
+  "exo_proj_rms": 0.03222,
+  "obs_enc_rms": 0.06023,
+  "obs_upd_rms": 0.04896,
+  "obs_dec_rms": 0.02488,
+  "jepa_latent_and_probe_audit": {
+    "fork_jepa_faithful": {
+      "n_params": 4591732,
+      "pusht_val_z_batch_std": 0.7735,
+      "val_probe_rec_mse_mean": 0.0761,
+      "val_probe_rec_mse_per_domain": {
+        "fetch_push": 0.0261,
+        "fetch_slide": 0.0223,
+        "ogbench_single": 0.1008,
+        "ogbench_double": 0.1207,
+        "pusht": 0.004,
+        "cw_pushing": 0.0991,
+        "cw_picking": 0.0946,
+        "cw_stacking2": 0.1414
+      }
+    },
+    "lewm_faithful": {
+      "n_params": 4400164,
+      "pusht_val_z_batch_std": 0.7572,
+      "val_probe_rec_mse_mean": 0.0773,
+      "val_probe_rec_mse_per_domain": {
+        "fetch_push": 0.0269,
+        "fetch_slide": 0.0226,
+        "ogbench_single": 0.1005,
+        "ogbench_double": 0.1213,
+        "pusht": 0.0041,
+        "cw_pushing": 0.1006,
+        "cw_picking": 0.1,
+        "cw_stacking2": 0.1426
+      }
+    }
+  }
+}

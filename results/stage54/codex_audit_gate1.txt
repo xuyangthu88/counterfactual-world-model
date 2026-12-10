@@ -1,0 +1,30 @@
+1. [RESOLVED] Fork-JEPA alignment
+
+- Monolithic scene latent; no slots/entity routing: [fork_jepa_faithful.py:138](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:138).
+- Causal `L=3` history and autoregressive prediction without future observations: [fork_jepa_faithful.py:243](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:243).
+- Behavior anchor and fork-difference losses: [fork_jepa_faithful.py:343](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:343), [fork_jepa_faithful.py:348](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:348).
+- Lookback predicts predecessor state from `(z_next, action)`, not action: [fork_jepa_faithful.py:235](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:235), [fork_jepa_faithful.py:366](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:366).
+
+2. [DEFECT] Exogenous residual ablation
+
+- `none`/`neural` isolation and conditional parameters are correct: [whatif_v6_s54.py:270](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/whatif_v6_s54.py:270).
+- Rung-3 prediction is evaluated only for `whatif_v6_exo_neural`; `whatif_v6_full` receives only prospective evaluation: [train_and_eval_s54.py:283](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/train_and_eval_s54.py:283). Thus the `none` versus `neural` Rung-3 ablation is absent.
+
+3. [RESOLVED] Six single-factor ablations
+
+- Registry changes exactly one requested factor per variant: [train_and_eval_s54.py:52](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/train_and_eval_s54.py:52).
+- Disabled memory, delta, switch, and inverse-action modules are not instantiated: [whatif_v6_s54.py:201](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/whatif_v6_s54.py:201), [whatif_v6_s54.py:236](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/whatif_v6_s54.py:236), [whatif_v6_s54.py:243](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/whatif_v6_s54.py:243), [whatif_v6_s54.py:280](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/whatif_v6_s54.py:280).
+- All six are included in prediction evaluation, and the unified CEM path accepts every registered variant: [train_and_eval_s54.py:270](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/train_and_eval_s54.py:270), [train_and_eval_s54.py:336](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/train_and_eval_s54.py:336).
+
+4. [DEFECT] Official simulator and control fixes
+
+- (a) [DEFECT] Fetch uses `frameskip=1`, but reset explicitly fabricates duplicated observation/entity histories with `np.repeat`: [official_envs_s54.py:711](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_envs_s54.py:711). The verifier checks only after ten steps, so it misses reset-time duplication: [verify_stage54.py:152](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/verify_stage54.py:152).
+- (b) [DEFECT] PushT “velocities” are position differences, despite real simulator velocities being available in `agent.velocity` and `block.velocity`: [official_py310_worker_s54.py:142](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_py310_worker_s54.py:142), [official_py310_worker_s54.py:247](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_py310_worker_s54.py:247). CausalWorld finger velocities are likewise unscaled macro-step displacements: [official_py310_worker_s54.py:104](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_py310_worker_s54.py:104). The verifier compares only dimensions `:9`, excluding velocities: [verify_stage54.py:156](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/verify_stage54.py:156).
+- (c) [RESOLVED] True hold-still actions are used in collection, CEM initialization/slot 1, and evaluation: [collect_official_s54.py:212](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/collect_official_s54.py:212), [fork_jepa_planner_s54.py:237](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_planner_s54.py:237), [train_and_eval_s54.py:354](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/train_and_eval_s54.py:354).
+- (d) [RESOLVED] Collection stratifies target states across early/mid/late episode bins: [collect_official_s54.py:183](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/collect_official_s54.py:183).
+- (e) [RESOLVED] Both models train through autoregressive `H=5` trajectories: [fork_jepa_faithful.py:264](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/fork_jepa_faithful.py:264), [whatif_v6_s54.py:503](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/whatif_v6_s54.py:503).
+- (f) [DEFECT] PushT scoring is a 448-point approximation, explicitly admitting nonzero mismatch, not the official exact polygon calculation: [official_envs_s54.py:403](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_envs_s54.py:403). CausalWorld macro rewards replace the sum of five intermediate overlap rewards with `5 × final_overlap`: [official_envs_s54.py:470](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_envs_s54.py:470), [official_envs_s54.py:487](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_envs_s54.py:487), [official_envs_s54.py:513](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage54/official_envs_s54.py:513).
+
+VERDICT: FIX_REQUIRED
+
+Concrete bugs: missing `exo_mode=none` Rung-3 evaluation; duplicated reset histories; non-authentic PushT/CausalWorld velocity fields; approximate/non-equivalent dense reward scoring for PushT and CausalWorld.
