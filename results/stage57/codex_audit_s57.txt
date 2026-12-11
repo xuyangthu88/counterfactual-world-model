@@ -1,0 +1,46 @@
+## Overall Verdict：FAIL
+
+核心实验产物与绝大多数数值真实存在，主要 R²、CEM、图代理及延迟数值均与 JSON 四舍五入一致；但仍有 4 项未真正闭环，不能在修正前提交。全程只读，未修改文件。
+
+### Codex 87 逐项复核
+
+| # | 项目 | 状态 | 结论 |
+|---:|---|---|---|
+| 1 | 当前提交 | 已修* | 文件已齐；git commit 按要求留待本审计后执行。HEAD 仍为 `6802c1c...`。 |
+| 2 | v8/v7 隔离 | 已修 | 无 `whatif_v7` 源码或 pyc；Stage56 JSON 已明确为历史参考。 |
+| 3 | 纯图与 STRUCT_MASK | 已修 | PROPRIO↔OBJ 硬屏蔽，最终权重 18D graph-off 差为 `0.0`。 |
+| 4 | 原生观测双射重构 | **未修** | 不存在报告声称的 `pure_graph_to_official_obs_torch`；Gate 1 仅重新计算 rot6 并比较旋转等价性，无法逆回原始 Euler/四元数。见[报告:35](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/57-pure-graph-proprio-ee-obj-and-forkjepa-cem.md:35)、[verify_stage57.py:88](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage57/verify_stage57.py:88)。 |
+| 5 | 训练后动作→物体图通路 | 已修 | 最终权重 graph-zero、Slot-6 消融、AUROC/AP 均已落盘。 |
+| 6 | 前检与训练后审计分离 | 已修 | 10 Gates 与 final-weight audit 已分离；但 Gate 1 名称/结论需修正。 |
+| 7 | H1/H5 最终结果 | 已修 | 权重及 decomposed JSON 齐全。 |
+| 8 | 学习阻碍与 v8.1 | 已修 | 独立 effect scale、CPA、位置重平衡及 v8.0/v8.1 对照存在。 |
+| 9 | full/no_exo 单因素 | 已修 | 仅差 16 个 `neural_exo_*`；seed=`5701`、batch_seed=`15701`、shared init/batch stream 差均为 `0.0`。 |
+| 10 | 图代理指标 | 已修 | H1 AUROC=`0.8343`、AP=`0.8338`，且正确标为运动衍生代理。 |
+| 11 | 统一 F=5、无 hold | 已修 | 八域均为 5 个独立原生动作，数据完整。 |
+| 12 | 256/256 隔离与 witness | 已修 | 0 seed overlap、0 trivial goal、256/256 replay 成功。 |
+| 13 | 目标难度硬约束 | **部分** | 当前数据全部达标，但采集器16次失败后仍只断言 `best_rec != None`，没有断言 `best_disp >= min_disp`；旧缺陷仍在[collect_official_s57.py:492](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage57/collect_official_s57.py:492)。 |
+| 14 | CEM/Fork 对齐 | **部分** | `(E,F)` latent-MSE、`mu[0]`、无 hold/momentum 已实现；但未内嵌或逐行核验上游源码，因此“exact stable-worldmodel”仍不可证。 |
+| 15 | 原生 reward/success | **部分** | 已独立记录，但 `official_env_any_success` 只汇总每个 block 的最后一个原生子步，不是真正 5 个原生子步上的 any-success。见[official_envs_s57.py:596](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage57/official_envs_s57.py:596)、[planner_s57.py:410](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage57/planner_s57.py:410)。 |
+| 16 | RidgeCV 与隔离 | 已修 | RidgeCV、held-out root split、train-fit frozen probe 均存在。 |
+| 17 | 基线公平性 | 已修 | 参数、batch、非视觉复现边界及正 M-ID 探针均如实披露。 |
+| 18 | 旧进程停止/保留 | 已修 | 外部停止记录包含8个 PID；历史 Stage48–56 未被本阶段代码改写。 |
+
+### 数值核对
+
+以下关键结果与 JSON 一致：
+
+- 8D H1：Full `PosEff=37.7%`、`PosDisp=43.6%`；No-Exo `37.9%/43.8%`。
+- 5D H1：Full `56.7%/62.5%`，确实超过均值目标 50%。
+- 图代理：`8.73×`、AUROC/AP=`0.834/0.834`。
+- CEM：Full `21.1%`、No-Exo `25.8%`；JEPA 系列 `1.2%–4.7%`。
+- 延迟：Full `1670.7±5.0 ms`，Fork-JEPA `184.4±0.6 ms`。
+- 未达标项已披露：8D `37.7%<50%`、CausalWorld 长块、PushT 角度及延迟问题。
+
+### 提交前必须修正
+
+1. 实现真正可逆的 Gate 1，或取消“双射/真逆映射/无损原生观测”结论；当前代码不能支持该声明。
+2. 在目标采集器加入硬 `best_disp >= min_disp` 断言。
+3. 修正原生 any-success：在5个原生子步内取最大值并更新 JSON，或将字段明确改名为“block-endpoint any-success”。
+4. 报告“5域全面突破50%”不实：OGB-Single/Double 均为 `45.4%`；只能说“5域均值突破50%”。见[报告:17](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/57-pure-graph-proprio-ee-obj-and-forkjepa-cem.md:17)。
+5. 报告 RMSE 公式写成向量欧氏 RMSE，但代码实际是所有坐标展平后的 component-wise RMSE；R²同样按展平标量计算。需按[train_and_eval_s57.py:212](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage57/train_and_eval_s57.py:212)改写定义。
+6. OGB JEPA 会用 live observation 覆盖 `o_goal` 的整个目标尾段，因此不能称“完全相同的原始 `o_goal`”；应披露该规范化处理，见[planner_s57.py:158](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage57/planner_s57.py:158)。

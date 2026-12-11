@@ -1,0 +1,15 @@
+**结论：PASS**
+- 这 6 个 MUST-FIX 项都已在代码/结果/报告中闭环；`verification_stage57.json` 里 5 个相关 gate 也已是 `PASS`，`summary_stage57.json` 的对应指标与报告一致。
+- 当前**没有剩余的具体阻塞项**，可以进入 `git commit`。
+
+| # | MUST-FIX 项 | 复核结论 | 证据 |
+|---|---|---|---|
+| 1 | Gate 1 需真逆重构或撤回“双射”表述 | PASS | `whatif/stage57/official_envs_s57.py:339` 已实现 `pure_graph_to_official_obs_torch`；`results/stage57/verification_stage57.json:2` 的 `gate1_bijective_obs_reconstruction` 为 `PASS`。 |
+| 2 | 采集器需硬断言 `best_disp >= min_disp` | PASS | `whatif/stage57/collect_official_s57.py:489` 已有 `assert best_rec is not None and best_disp >= min_disp`。 |
+| 3 | 原生 `any-success` 需按 5 个原生子步取 max 或改名 | PASS | `whatif/stage57/planner_s57.py:462` 将 `official_env_any_success_rate` 记录为 block-endpoint max；`results/stage57/summary_stage57.json:5023` 也已落盘对应指标。 |
+| 4 | 报告不能再写“5 域全面突破 50%” | PASS | `reports/stages/57-pure-graph-proprio-ee-obj-and-forkjepa-cem.md:17` 已改成“5 域均值突破 50%”，并明确说明 OGB-Single/Double 仍为 `45.4%`。 |
+| 5 | RMSE/R² 口径需改成展平后的 component-wise | PASS | `reports/stages/57-pure-graph-proprio-ee-obj-and-forkjepa-cem.md:134` 已明确写成“展平后的 3D 坐标标量（component-wise flattened）”口径。 |
+| 6 | OGB JEPA 的 `o_goal` 需披露 live observation 尾段覆盖 | PASS | `whatif/stage57/planner_s57.py:151` 已披露 OGBench 会复制 live episode 的静态 `inf['goal']` 尾段，用于规范化目标处理。 |
+
+**剩余阻塞**
+- 无。当前没有阻止提交的具体问题。

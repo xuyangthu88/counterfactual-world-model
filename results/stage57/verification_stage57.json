@@ -1,0 +1,332 @@
+{
+  "gate1_bijective_obs_reconstruction": {
+    "status": "PASS",
+    "per_domain": {
+      "fetch_push": {
+        "reconstructed_phys_dims": "25/25 dynamics + 3/3 achieved_goal (external desired_goal[28:31] excluded from dynamics)",
+        "max_linear_err": 9.685754776000977e-08,
+        "max_rot_so3_err": 1.4395220205187798e-05,
+        "max_err": 1.4395220205187798e-05,
+        "rotation_note": "Euler XYZ inverted via Rz@Ry@Rx inverse and verified via SO(3) matrix equivalence (branch-cut invariant)."
+      },
+      "fetch_slide": {
+        "reconstructed_phys_dims": "25/25 dynamics + 3/3 achieved_goal (external desired_goal[28:31] excluded from dynamics)",
+        "max_linear_err": 9.313225746154785e-08,
+        "max_rot_so3_err": 1.4901161193847656e-08,
+        "max_err": 9.313225746154785e-08,
+        "rotation_note": "Euler XYZ inverted via Rz@Ry@Rx inverse and verified via SO(3) matrix equivalence (branch-cut invariant)."
+      },
+      "ogbench_single": {
+        "reconstructed_phys_dims": "28/28 dynamics obs (external inf[goal] excluded from dynamics)",
+        "max_linear_err": 0.0,
+        "max_quat_pm_err": 5.960464477539063e-08,
+        "max_rot_so3_err": 3.5762786865234375e-07,
+        "max_err": 3.5762786865234375e-07,
+        "rotation_note": "Unit quat wxyz inverted via Shepperd method, verified up to SO(3) \u00b1q double cover."
+      },
+      "ogbench_double": {
+        "reconstructed_phys_dims": "37/37 dynamics obs (external inf[goal] excluded from dynamics)",
+        "max_linear_err": 0.0,
+        "max_quat_pm_err": 5.960464477539063e-08,
+        "max_rot_so3_err": 2.384185791015625e-07,
+        "max_err": 2.384185791015625e-07,
+        "rotation_note": "Unit quat wxyz inverted via Shepperd method, verified up to SO(3) \u00b1q double cover."
+      },
+      "pusht": {
+        "reconstructed_phys_dims": "5/5 complete PushT native obs",
+        "max_linear_err": 3.0517578125e-05,
+        "max_angle_rad_err": 3.019916050561733e-07,
+        "max_err": 3.0517578125e-05,
+        "rotation_note": "Planar angle theta inverted via atan2 and verified mod 2pi."
+      },
+      "cw_pushing": {
+        "reconstructed_phys_dims": "44/44 continuous dynamics obs (const block_type & external goal_block excluded)",
+        "max_linear_err": 1.4901161193847656e-08,
+        "max_quat_pm_err": 5.960464477539063e-08,
+        "max_rot_so3_err": 1.1920928955078125e-07,
+        "max_err": 1.1920928955078125e-07,
+        "rotation_note": "Unit quat xyzw inverted via Shepperd method, verified up to SO(3) \u00b1q double cover."
+      },
+      "cw_picking": {
+        "reconstructed_phys_dims": "44/44 continuous dynamics obs (const block_type & external goal_block excluded)",
+        "max_linear_err": 1.4901161193847656e-08,
+        "max_quat_pm_err": 5.960464477539063e-08,
+        "max_rot_so3_err": 4.76837158203125e-07,
+        "max_err": 4.76837158203125e-07,
+        "rotation_note": "Unit quat xyzw inverted via Shepperd method, verified up to SO(3) \u00b1q double cover."
+      },
+      "cw_stacking2": {
+        "reconstructed_phys_dims": "60/60 continuous dynamics obs (const block_type & external goal_block excluded)",
+        "max_linear_err": 2.9802322387695312e-08,
+        "max_quat_pm_err": 5.960464477539063e-08,
+        "max_rot_so3_err": 4.76837158203125e-07,
+        "max_err": 4.76837158203125e-07,
+        "rotation_note": "Unit quat xyzw inverted via Shepperd method, verified up to SO(3) \u00b1q double cover."
+      }
+    }
+  },
+  "gate2_struct_mask": {
+    "status": "PASS",
+    "max_ep_pro_to_obj": 0.0,
+    "max_ep_obj_to_pro": 0.0
+  },
+  "gate3_zero_shortcut_18d": {
+    "status": "PASS",
+    "no_graph_18d_diff": 0.0,
+    "full_graph_off_18d_diff": 0.0
+  },
+  "gate4_pretrain_structural_flow": {
+    "status": "PASS",
+    "scope": "pre_training_random_init_structural_flow_only",
+    "h1_passive_pos_diff": 0.009431518614292145,
+    "d_obj_h1_da_ee_max": 0.03847920894622803
+  },
+  "gate5_zero_dead_params": {
+    "status": "PASS",
+    "models": {
+      "whatif_v8_full": {
+        "n_params": 1525939,
+        "n_dead": 0,
+        "dead": []
+      },
+      "whatif_v8_no_exo": {
+        "n_params": 1464111,
+        "n_dead": 0,
+        "dead": []
+      },
+      "whatif_v8_no_graph": {
+        "n_params": 601091,
+        "n_dead": 0,
+        "dead": []
+      },
+      "ab_v8_no_delta": {
+        "n_params": 1363375,
+        "n_dead": 0,
+        "dead": []
+      },
+      "ab_v8_no_switch": {
+        "n_params": 1364399,
+        "n_dead": 0,
+        "dead": []
+      },
+      "lewm_s57": {
+        "n_params": 13057206,
+        "n_dead": 0,
+        "dead": []
+      },
+      "fork_jepa_s57_forks_only": {
+        "n_params": 13057206,
+        "n_dead": 0,
+        "dead": []
+      },
+      "fork_jepa_s57": {
+        "n_params": 13558646,
+        "n_dead": 0,
+        "dead": []
+      }
+    }
+  },
+  "gate6_exo_single_factor_exact": {
+    "status": "PASS",
+    "n_diff_keys": 16,
+    "all_neural_exo_only": true,
+    "shared_init_max_diff": 0.0,
+    "batch_stream_max_diff": 0.0,
+    "diff_keys": [
+      "neural_exo_enc.net.0.bias",
+      "neural_exo_enc.net.0.weight",
+      "neural_exo_enc.net.1.bias",
+      "neural_exo_enc.net.1.weight",
+      "neural_exo_enc.net.3.bias",
+      "neural_exo_enc.net.3.weight",
+      "neural_exo_head.bias",
+      "neural_exo_head.weight",
+      "neural_exo_pro_enc.net.0.bias",
+      "neural_exo_pro_enc.net.0.weight",
+      "neural_exo_pro_enc.net.1.bias",
+      "neural_exo_pro_enc.net.1.weight",
+      "neural_exo_pro_enc.net.3.bias",
+      "neural_exo_pro_enc.net.3.weight",
+      "neural_exo_pro_head.bias",
+      "neural_exo_pro_head.weight"
+    ]
+  },
+  "gate7_dataset_isotropy": {
+    "status": "PASS",
+    "per_domain": {
+      "fetch_push": {
+        "n_train": 1503,
+        "m_d": 20,
+        "iso": 0.7117429577161951,
+        "min_branch_rms": 0.48964494466781616
+      },
+      "fetch_slide": {
+        "n_train": 1472,
+        "m_d": 20,
+        "iso": 0.7326467058792551,
+        "min_branch_rms": 0.4882775843143463
+      },
+      "ogbench_single": {
+        "n_train": 1536,
+        "m_d": 25,
+        "iso": 0.7541375281685466,
+        "min_branch_rms": 0.4810487926006317
+      },
+      "ogbench_double": {
+        "n_train": 1536,
+        "m_d": 25,
+        "iso": 0.7683319883077584,
+        "min_branch_rms": 0.4833831489086151
+      },
+      "pusht": {
+        "n_train": 1536,
+        "m_d": 10,
+        "iso": 0.8174267065611304,
+        "min_branch_rms": 0.3871510922908783
+      },
+      "cw_pushing": {
+        "n_train": 1473,
+        "m_d": 45,
+        "iso": 0.5622047409520721,
+        "min_branch_rms": 0.29098811745643616
+      },
+      "cw_picking": {
+        "n_train": 1467,
+        "m_d": 45,
+        "iso": 0.587377384236241,
+        "min_branch_rms": 0.2937896251678467
+      },
+      "cw_stacking2": {
+        "n_train": 1536,
+        "m_d": 45,
+        "iso": 0.5699323930553252,
+        "min_branch_rms": 0.3422009348869324
+      }
+    }
+  },
+  "gate8_full_256_split_and_witness": {
+    "status": "PASS",
+    "per_domain": {
+      "fetch_push": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 0.2890295386314392,
+        "min_disp_threshold": 0.2,
+        "warmup_blocks": 0,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      },
+      "fetch_slide": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 0.7633647918701172,
+        "min_disp_threshold": 0.25,
+        "warmup_blocks": 0,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      },
+      "ogbench_single": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 0.6066221594810486,
+        "min_disp_threshold": 0.6,
+        "warmup_blocks": 3,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      },
+      "ogbench_double": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 0.7494499087333679,
+        "min_disp_threshold": 0.6,
+        "warmup_blocks": 3,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 4.262822347232825e-17,
+        "witness_success": 1.0
+      },
+      "pusht": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 1.0026146173477173,
+        "min_disp_threshold": 0.25,
+        "warmup_blocks": 0,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      },
+      "cw_pushing": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 0.9111647605895996,
+        "min_disp_threshold": 0.25,
+        "warmup_blocks": 0,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      },
+      "cw_picking": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 1.9537842273712158,
+        "min_disp_threshold": 0.25,
+        "warmup_blocks": 0,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      },
+      "cw_stacking2": {
+        "n_replayed": 32,
+        "seed_overlap": 0,
+        "trivial_init_goals": 0,
+        "min_target_obj_disp": 2.076930284500122,
+        "min_disp_threshold": 0.25,
+        "warmup_blocks": 0,
+        "max_dyn_obs_err": 0.0,
+        "max_x_err": 0.0,
+        "max_pro_err": 0.0,
+        "max_ogb_cube_goal_err": 0.0,
+        "witness_success": 1.0
+      }
+    }
+  },
+  "gate9_numerical_cem_verification": {
+    "status": "PASS",
+    "jepa_no_readout_attr": true,
+    "latent_mse_formula_max_diff": 1.3813376426696777e-05,
+    "returned_action_vs_elite_mean_mu0_diff": 0.0,
+    "returned_action_vs_outlier_best_single_diff": 0.1767348051071167,
+    "upstream_note": "Numerically verified against Fork-JEPA App. B.3 & stable-worldmodel CEM equations (not locally vendored)."
+  },
+  "gate10_unconfounded_3d_metrics": {
+    "status": "PASS",
+    "identity_H1_PosDisp_R2": -0.0016221178516346857,
+    "identity_H1_PosEff_R2": -0.00032724029975403357,
+    "identity_H1_Legacy_Abs12_R2": 0.7820406597052263,
+    "oracle_noact_H1_PosDisp_R2": 0.5362696053330522,
+    "oracle_noact_H5_PosDisp_R2": 0.45305197135379116
+  }
+}
