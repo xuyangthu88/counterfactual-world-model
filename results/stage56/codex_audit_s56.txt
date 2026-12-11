@@ -1,0 +1,61 @@
+# Stage 56 read-only audit
+
+Overall: **FAIL — 1/5 items pass.** No files were modified.
+
+1. **FAIL — Multi-Action-Block Interface**
+
+Core mechanics pass:
+
+- Full-rank `m=10/25` sampling: [collect_official_s56.py](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/collect_official_s56.py:102), JSON ranks `10/10`, `25/25`, `25/25`.
+- CEM samples `(P,H,m_d)`: [planner_s56.py](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/planner_s56.py:305).
+- Sequential execution: [official_envs_s56.py](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/official_envs_s56.py:221); JSON reports zero error versus five native steps.
+- F=1 lossless repacking: [collect_official_s56.py](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/collect_official_s56.py:192); JSON errors are `0.0`.
+
+But “zero benchmark-specific tricks” is false: collection explicitly uses PushT-specific curves and OGBench grasp/gripper heuristics at lines [64–73](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/collect_official_s56.py:64) and [93–97](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/collect_official_s56.py:93). The adapter also retains a single-action-repeat fallback at [159–160](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/official_envs_s56.py:159).
+
+2. **FAIL — Official Simulator & Reward Integrity**
+
+Official goals, observations, episode limits, and the 25-step-paper/full-episode distinction are documented correctly at [report lines 58–62](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:58). OGBench has no distance proxy: `verify_stage56.json → check4_rewards_and_sparse_ogb.ogbench_sparse_planner` gives `far_10cm_score=0.0` and `strictly_sparse_zero_proxy=true`.
+
+However, reward aggregation is not fully official for `frameskip=5` OGBench:
+
+- Environment execution sums five native rewards: [official_envs_s56.py:227–241](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/official_envs_s56.py:227).
+- CEM evaluates only one binary endpoint reward per block: [planner_s56.py:269–273](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/planner_s56.py:269).
+
+Thus the planner objective is not generally equal to the official five-step reward sum. The verifier tests synthetic endpoint sparsity, not this aggregation equivalence.
+
+3. **FAIL — Model Integrity & Isolation**
+
+The following pass:
+
+- Alg. S2 wrapper preserves the Stage-55 loss: [fork_jepa_s56.py:88–99](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/fork_jepa_s56.py:88).
+- Phase 2 freezes and asserts zero drift: [train_and_eval_s56.py:389–438](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/train_and_eval_s56.py:389); JSON drift is `0.0`.
+- `verify_stage56.json` reports `none_grad=zero_grad=0` for all five models.
+- The Full/No-Exo key difference is exactly 12 `neural_exo_*` tensors.
+
+But the latency optimization is not math-preserving:
+
+- Stage 56 changes integration from 8 to 5 substeps: [verify_stage56.py:321–322](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/verify_stage56.py:321).
+- It replaces independent factor MLPs with a differently parameterized grouped module and shared LayerNorm: [whatif_v6_s56.py:54–70](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/whatif_v6_s56.py:54).
+
+Therefore the report’s “无损数学等价” claim at [line 22](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:22) is unsupported.
+
+4. **PASS — Reporting Honesty & Numerical Consistency**
+
+Spot checks match the JSON artifacts:
+
+- Parameters/steps and zero drift match `trained_weight_audit_s56.json`.
+- Latencies match `latency_bs1_same_gpu_s56.json`.
+- PushT values match `summary_stage56.json`, including WhatIf `4.2481` versus LeWM `6.8934` and hold-still `5.4743`.
+- Binary success is transparently shown at [lines 268–276](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:268).
+- No cross-domain reward average or negative-baseline relative percentage is reported: [line 240](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:240).
+- Stage-54 ablations are clearly historical: [lines 186–199](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:186).
+- Local state-space reproduction boundary is explicit at [line 101](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:101).
+
+The false math-equivalence claim is charged under Item 3.
+
+5. **FAIL — Git Hygiene Not Verifiable**
+
+Filesystem freshness checks found no Stage 48–55 files newer than `.git/index`; only the Stage-56 report appeared. HEAD’s reflog ends at the Stage-55 commit.
+
+However, every Git status/diff invocation was blocked by the read-only sandbox’s `bwrap: loopback: Failed RTM_NEWADDR` error. Without a content-level `git diff`, “untouched” cannot receive a strict PASS. This is a verification failure, not evidence that older files were modified.

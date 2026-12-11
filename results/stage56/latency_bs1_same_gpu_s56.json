@@ -1,0 +1,46 @@
+{
+  "gpu": "NVIDIA L40S",
+  "protocol": "Same-GPU bs=1 CEM (P=300, E=30, H=5, 1 warmup + 3 timed runs)",
+  "models": {
+    "whatif_v6_full": {
+      "cw_pushing_I10_ms": 1200.03,
+      "ogbench_single_I10_ms": 1186.9,
+      "pusht_I30_ms": 3719.11
+    },
+    "ab_no_exo": {
+      "cw_pushing_I10_ms": 1164.86,
+      "ogbench_single_I10_ms": 1156.42,
+      "pusht_I30_ms": 3651.54
+    },
+    "lewm_s56": {
+      "cw_pushing_I10_ms": 204.84,
+      "ogbench_single_I10_ms": 191.7,
+      "pusht_I30_ms": 800.17
+    },
+    "fork_jepa_s56_forks_only": {
+      "cw_pushing_I10_ms": 204.68,
+      "ogbench_single_I10_ms": 196.91,
+      "pusht_I30_ms": 816.35
+    },
+    "fork_jepa_s56": {
+      "cw_pushing_I10_ms": 221.74,
+      "ogbench_single_I10_ms": 194.02,
+      "pusht_I30_ms": 808.17
+    },
+    "cf_jepa_s56": {
+      "cw_pushing_I10_ms": 219.3,
+      "ogbench_single_I10_ms": 202.03,
+      "pusht_I30_ms": 844.93
+    },
+    "whatif_v6_full_s54_baseline": {
+      "cw_pushing_I10_ms": 2167.87,
+      "ogbench_single_I10_ms": 2150.47,
+      "pusht_I30_ms": 6683.1
+    }
+  },
+  "whatif_speedup_vs_s54": {
+    "cw_pushing_I10_ms": 1.807,
+    "ogbench_single_I10_ms": 1.812,
+    "pusht_I30_ms": 1.797
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "spec_file": "results/stage56/action_block_spec_s56.json",
+  "check1_sequential_execution": {
+    "pusht": {
+      "frameskip": 5,
+      "native_act_dim": 2,
+      "block_act_dim": 10,
+      "max_obs_diff_vs_single_repeat": 231.353851,
+      "max_obs_err_vs_5x1_native_steps": 0.0,
+      "rew_err_vs_5x1": 0.0,
+      "pass_check": true,
+      "rejects_legacy_single_action": true
+    },
+    "ogbench_single": {
+      "frameskip": 5,
+      "native_act_dim": 5,
+      "block_act_dim": 25,
+      "max_obs_diff_vs_single_repeat": 2.326201,
+      "max_obs_err_vs_5x1_native_steps": 0.0,
+      "rew_err_vs_5x1": 0.0,
+      "pass_check": true,
+      "rejects_legacy_single_action": true
+    }
+  },
+  "check2_dataset_coverage": {
+    "fetch_push": {
+      "frameskip": 1,
+      "block_act_dim": 4,
+      "shape_ok": true,
+      "lossless_vs_s54_act_err": 0.0,
+      "lossless_vs_s54_obs_err": 0.0,
+      "pass_check": true
+    },
+    "fetch_slide": {
+      "frameskip": 1,
+      "block_act_dim": 4,
+      "shape_ok": true,
+      "lossless_vs_s54_act_err": 0.0,
+      "lossless_vs_s54_obs_err": 0.0,
+      "pass_check": true
+    },
+    "ogbench_single": {
+      "frameskip": 5,
+      "block_act_dim": 25,
+      "shape_ok": true,
+      "fork_delta_rank": 25,
+      "expected_full_rank": 25,
+      "fork_eig_min_over_mean_pct": 75.2,
+      "logged_within_block_std": 0.3289,
+      "pass_check": true
+    },
+    "ogbench_double": {
+      "frameskip": 5,
+      "block_act_dim": 25,
+      "shape_ok": true,
+      "fork_delta_rank": 25,
+      "expected_full_rank": 25,
+      "fork_eig_min_over_mean_pct": 77.04,
+      "logged_within_block_std": 0.3261,
+      "pass_check": true
+    },
+    "pusht": {
+      "frameskip": 5,
+      "block_act_dim": 10,
+      "shape_ok": true,
+      "fork_delta_rank": 10,
+      "expected_full_rank": 10,
+      "fork_eig_min_over_mean_pct": 83.49,
+      "logged_within_block_std": 0.1846,
+      "pass_check": true
+    },
+    "cw_pushing": {
+      "frameskip": 1,
+      "block_act_dim": 9,
+      "shape_ok": true,
+      "lossless_vs_s54_act_err": 0.0,
+      "lossless_vs_s54_obs_err": 0.0,
+      "pass_check": true
+    },
+    "cw_picking": {
+      "frameskip": 1,
+      "block_act_dim": 9,
+      "shape_ok": true,
+      "lossless_vs_s54_act_err": 0.0,
+      "lossless_vs_s54_obs_err": 0.0,
+      "pass_check": true
+    },
+    "cw_stacking2": {
+      "frameskip": 1,
+      "block_act_dim": 9,
+      "shape_ok": true,
+      "lossless_vs_s54_act_err": 0.0,
+      "lossless_vs_s54_obs_err": 0.0,
+      "pass_check": true
+    }
+  },
+  "check3_models_and_gradients": {
+    "grad_flow": {
+      "l_fork_grad_obs_fut_all": 0.0,
+      "l_fork_grad_obs_hist": 4.1558089947102417e-07,
+      "l_pred_grad_obs_fut": 0.00021113641560077667,
+      "l_look_grad_obs_hist": 0.00021522976749110967,
+      "l_look_grad_obs_fut_k1": 0.00031148415291681886,
+      "l_look_grad_obs_fut_k2": 0.0,
+      "zero_probe_params": true,
+      "pass_check": true
+    },
+    "zero_dead_params": {
+      "fork_jepa_s56": {
+        "n_params": 13558646,
+        "none_grad": 0,
+        "zero_grad": 0,
+        "pass_check": true
+      },
+      "fork_jepa_s56_forks_only": {
+        "n_params": 13057206,
+        "none_grad": 0,
+        "zero_grad": 0,
+        "pass_check": true
+      },
+      "lewm_s56": {
+        "n_params": 13057206,
+        "none_grad": 0,
+        "zero_grad": 0,
+        "pass_check": true
+      },
+      "whatif_v6_full": {
+        "n_params": 1973317,
+        "none_grad": 0,
+        "zero_grad": 0,
+        "pass_check": true
+      },
+      "ab_no_exo": {
+        "n_params": 1947785,
+        "none_grad": 0,
+        "zero_grad": 0,
+        "pass_check": true
+      }
+    },
+    "exo_single_factor": {
+      "only_in_full": [
+        "neural_exo_gate.0.bias",
+        "neural_exo_gate.0.weight",
+        "neural_exo_gate.2.bias",
+        "neural_exo_gate.2.weight",
+        "neural_exo_gate.4.bias",
+        "neural_exo_gate.4.weight",
+        "neural_exo_proj.0.bias",
+        "neural_exo_proj.0.weight",
+        "neural_exo_proj.2.bias",
+        "neural_exo_proj.2.weight",
+        "neural_exo_proj.4.bias",
+        "neural_exo_proj.4.weight"
+      ],
+      "only_in_no_exo": [],
+      "pass_check": true
+    },
+    "substep_sensitivity": {
+      "pusht": {
+        "frameskip": 5,
+        "substep3_pose_max_diff": 0.003751,
+        "pass_check": true
+      },
+      "fetch_push": {
+        "frameskip": 1,
+        "substep3_pose_max_diff": 0.0,
+        "pass_check": true
+      }
+    }
+  },
+  "check4_rewards_and_sparse_ogb": {
+    "dense_6dom_pointwise": {
+      "fetch_push": {
+        "mae": 0.0,
+        "max_abs_err": 0.0,
+        "pass_check": true
+      },
+      "fetch_slide": {
+        "mae": 0.0,
+        "max_abs_err": 0.0,
+        "pass_check": true
+      },
+      "pusht": {
+        "mae": 0.0,
+        "max_abs_err": 0.0,
+        "pass_check": true
+      },
+      "cw_pushing": {
+        "mae": 3e-06,
+        "max_abs_err": 2.3e-05,
+        "pass_check": true
+      },
+      "cw_picking": {
+        "mae": 3e-06,
+        "max_abs_err": 2.1e-05,
+        "pass_check": true
+      },
+      "cw_stacking2": {
+        "mae": 3e-06,
+        "max_abs_err": 2.4e-05,
+        "pass_check": true
+      }
+    },
+    "ogbench_sparse_planner": {
+      "far_10cm_score": 0.0,
+      "near_1cm_score": 4.900995,
+      "live_env_early_term_reward": 1.0,
+      "live_env_early_term_flag": true,
+      "aggregation_boundary": "Live OfficialEnvS56 breaks on first term=True substep (reward in {0,1}); block-level world models (WhatIf & JEPA) predict block-endpoint o_{t+5} and score exact official sparse endpoint {0,1} reward.",
+      "strictly_sparse_zero_proxy": true
+    }
+  },
+  "check5_cem_dims_and_latency": {
+    "cem_dims": {
+      "fetch_push": {
+        "frameskip": 1,
+        "native_act_dim": 4,
+        "block_act_dim": 4,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      },
+      "fetch_slide": {
+        "frameskip": 1,
+        "native_act_dim": 4,
+        "block_act_dim": 4,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      },
+      "ogbench_single": {
+        "frameskip": 5,
+        "native_act_dim": 5,
+        "block_act_dim": 25,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      },
+      "ogbench_double": {
+        "frameskip": 5,
+        "native_act_dim": 5,
+        "block_act_dim": 25,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      },
+      "pusht": {
+        "frameskip": 5,
+        "native_act_dim": 2,
+        "block_act_dim": 10,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 30,
+        "init_std": 1.0
+      },
+      "cw_pushing": {
+        "frameskip": 1,
+        "native_act_dim": 9,
+        "block_act_dim": 9,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      },
+      "cw_picking": {
+        "frameskip": 1,
+        "native_act_dim": 9,
+        "block_act_dim": 9,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      },
+      "cw_stacking2": {
+        "frameskip": 1,
+        "native_act_dim": 9,
+        "block_act_dim": 9,
+        "num_samples": 300,
+        "num_elites": 30,
+        "num_iters": 10,
+        "init_std": 1.0
+      }
+    },
+    "dims_ok": true,
+    "h1_edge_case_ok": true,
+    "latency_cw_I10_ms": {
+      "s56_whatif": 1304.68,
+      "s54_whatif": 2228.81,
+      "speedup_x": 1.708
+    },
+    "pass_check": true
+  },
+  "ALL_PASS": true
+}

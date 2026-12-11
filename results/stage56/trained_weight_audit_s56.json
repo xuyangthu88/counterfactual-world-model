@@ -1,0 +1,88 @@
+{
+  "checkpoints": {
+    "whatif_v6_full": {
+      "n_params": 1973317,
+      "steps": 1000,
+      "best_step": 1000,
+      "best_val_loss": 0.4823,
+      "train_sec": 1160.8,
+      "n_state_keys": 221,
+      "prev_blk_enc_norm": 5.8588,
+      "obs_upd_norm": 8.7647,
+      "factor_upd_w1_norm": 2.4804,
+      "has_exo_branch": true
+    },
+    "ab_no_exo": {
+      "n_params": 1947785,
+      "steps": 1000,
+      "best_step": 1000,
+      "best_val_loss": 0.4827,
+      "train_sec": 1293.5,
+      "n_state_keys": 209,
+      "prev_blk_enc_norm": 5.8446,
+      "obs_upd_norm": 8.74,
+      "factor_upd_w1_norm": 2.4701,
+      "has_exo_branch": false
+    },
+    "fork_jepa_s56": {
+      "jepa_n_params": 13558646,
+      "readout_n_params": 423252,
+      "steps": 3000,
+      "readout_steps": 1500,
+      "best_step": 3000,
+      "best_val_jepa": 0.4898,
+      "best_val_readout_mse": 0.3821,
+      "phase1_sec": 600.9,
+      "phase2_sec": 7.7,
+      "phase2_backbone_max_drift": 0.0,
+      "act_enc_in_dim": 77,
+      "has_lookback": true
+    },
+    "fork_jepa_s56_forks_only": {
+      "jepa_n_params": 13057206,
+      "readout_n_params": 423252,
+      "steps": 3000,
+      "readout_steps": 1500,
+      "best_step": 3000,
+      "best_val_jepa": 0.3164,
+      "best_val_readout_mse": 0.1686,
+      "phase1_sec": 536.2,
+      "phase2_sec": 7.8,
+      "phase2_backbone_max_drift": 0.0,
+      "act_enc_in_dim": 77,
+      "has_lookback": false
+    },
+    "lewm_s56": {
+      "jepa_n_params": 13057206,
+      "readout_n_params": 423252,
+      "steps": 3000,
+      "readout_steps": 1500,
+      "best_step": 3000,
+      "best_val_jepa": 0.3196,
+      "best_val_readout_mse": 0.1709,
+      "phase1_sec": 324.7,
+      "phase2_sec": 7.5,
+      "phase2_backbone_max_drift": 0.0,
+      "act_enc_in_dim": 77,
+      "has_lookback": false
+    }
+  },
+  "exo_single_factor_diff": {
+    "keys_only_in_full": [
+      "neural_exo_gate.0.bias",
+      "neural_exo_gate.0.weight",
+      "neural_exo_gate.2.bias",
+      "neural_exo_gate.2.weight",
+      "neural_exo_gate.4.bias",
+      "neural_exo_gate.4.weight",
+      "neural_exo_proj.0.bias",
+      "neural_exo_proj.0.weight",
+      "neural_exo_proj.2.bias",
+      "neural_exo_proj.2.weight",
+      "neural_exo_proj.4.bias",
+      "neural_exo_proj.4.weight"
+    ],
+    "keys_only_in_no_exo": [],
+    "strictly_exo_only": true
+  }
+}

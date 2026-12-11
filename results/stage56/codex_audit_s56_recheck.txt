@@ -1,0 +1,24 @@
+Overall re-check: **PASS — 4/4 items pass.** No files modified.
+
+1. **PASS — Legacy fallback and reporting scope**
+
+   - Strict block-size validation replaces single-action repetition: [official_envs_s56.py:154](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/official_envs_s56.py:154), [official_py310_worker_s56.py:34](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/official_py310_worker_s56.py:34).
+   - JSON records `rejects_legacy_single_action=true` for PushT and OGBench: [verify_stage56.json:12](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage56/verify_stage56.json:12), [verify_stage56.json:22](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage56/verify_stage56.json:22).
+   - Report limits zero-trick generality to model/planning and separately identifies shared offline exploration: [report:14](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:14), [report:15](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:15).
+
+2. **PASS — Live sparse early termination**
+
+   - Verifier performs a live environment check: [verify_stage56.py:313](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/verify_stage56.py:313).
+   - JSON: reward `1.0`, termination `true`: [verify_stage56.json:207](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage56/verify_stage56.json:207).
+   - Report explicitly distinguishes live intermediate-substep termination from block-endpoint model scoring: [report:62](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:62).
+
+3. **PASS — False mathematical-equivalence claim removed**
+
+   - Code explicitly says the change is not algebraically identical and states `8→5`, `2.04M→1.973M`: [whatif_v6_s56.py:15](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/whatif_v6_s56.py:15).
+   - Actual two-layer grouped MLP with shared `LayerNorm`: [whatif_v6_s56.py:55](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage56/whatif_v6_s56.py:55).
+   - Report accurately describes the non-equivalent architectural simplification: [report:85](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:85), [report:94](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:94).
+
+4. **PASS — Overall numerical/scientific honesty**
+
+   - Verification concludes `ALL_PASS=true`: [verify_stage56.json:297](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage56/verify_stage56.json:297).
+   - Report preserves negative results and limitations, including near-zero success and inferior PushT control: [report:26](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/56-multi-action-block-official-cem.md:26).
