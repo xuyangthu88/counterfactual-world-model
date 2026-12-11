@@ -1,0 +1,367 @@
+{
+  "checkpoint": "results/stage54/wm_s54_whatif_v6_full.pt",
+  "split": "test",
+  "zero_retraining": true,
+  "protocol": "Hold ent_hist bit-identical; replace ONLY robot-specific native channels in obs_hist with per-domain train mean (normalized 0.0) and measure entity & full-obs prediction delta + R^2 shift on held-out test split.",
+  "per_domain": {
+    "fetch_push": {
+      "channel_group": "vel_channels_14_25",
+      "n_channels": 11,
+      "channel_indices": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "ent_pos_max_abs_delta": 0.98372,
+      "ent_pos_rms_delta": 0.06634,
+      "obs_ch_max_abs_delta": 0.96105,
+      "robot_ch_pred_r2_h1_intact": -14.86,
+      "robot_ch_pred_r2_h1_ablated": 0.99,
+      "robot_ch_pred_r2_h5_intact": -86.45,
+      "robot_ch_pred_r2_h5_ablated": -1.72,
+      "ent_h1_out_r2_intact": 78.92,
+      "ent_h1_out_r2_ablated": 62.31,
+      "ent_h1_out_r2_drop": 16.61,
+      "ent_h5_out_r2_intact": 74.9,
+      "ent_h5_out_r2_ablated": 54.52,
+      "ent_h5_out_r2_drop": 20.38,
+      "subchannel_r2_breakdown": {
+        "grip_lin_vel_20_23": {
+          "h1_r2_pct": 17.93,
+          "h5_r2_pct": -8.44
+        },
+        "obj_lin_vel_14_17": {
+          "h1_r2_pct": 26.11,
+          "h5_r2_pct": -35.43
+        },
+        "obj_ang_vel_17_20": {
+          "h1_r2_pct": -16.14,
+          "h5_r2_pct": -89.29
+        },
+        "finger_vel_23_25": {
+          "h1_r2_pct": 0.79,
+          "h5_r2_pct": -87.74
+        }
+      }
+    },
+    "fetch_slide": {
+      "channel_group": "vel_channels_14_25",
+      "n_channels": 11,
+      "channel_indices": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "ent_pos_max_abs_delta": 1.01215,
+      "ent_pos_rms_delta": 0.06334,
+      "obs_ch_max_abs_delta": 0.58862,
+      "robot_ch_pred_r2_h1_intact": -16.18,
+      "robot_ch_pred_r2_h1_ablated": 1.09,
+      "robot_ch_pred_r2_h5_intact": -53.49,
+      "robot_ch_pred_r2_h5_ablated": -1.21,
+      "ent_h1_out_r2_intact": 82.1,
+      "ent_h1_out_r2_ablated": 60.97,
+      "ent_h1_out_r2_drop": 21.13,
+      "ent_h5_out_r2_intact": 76.56,
+      "ent_h5_out_r2_ablated": 55.5,
+      "ent_h5_out_r2_drop": 21.06,
+      "subchannel_r2_breakdown": {
+        "grip_lin_vel_20_23": {
+          "h1_r2_pct": 20.05,
+          "h5_r2_pct": 9.38
+        },
+        "obj_lin_vel_14_17": {
+          "h1_r2_pct": 31.04,
+          "h5_r2_pct": 3.42
+        },
+        "obj_ang_vel_17_20": {
+          "h1_r2_pct": -18.73,
+          "h5_r2_pct": -55.69
+        },
+        "finger_vel_23_25": {
+          "h1_r2_pct": 8.65,
+          "h5_r2_pct": -78.56
+        }
+      }
+    },
+    "ogbench_single": {
+      "channel_group": "joint_pos_vel_0_12_18",
+      "n_channels": 13,
+      "channel_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        18
+      ],
+      "ent_pos_max_abs_delta": 0.50276,
+      "ent_pos_rms_delta": 0.03399,
+      "obs_ch_max_abs_delta": 4.55765,
+      "robot_ch_pred_r2_h1_intact": 60.28,
+      "robot_ch_pred_r2_h1_ablated": 7.42,
+      "robot_ch_pred_r2_h5_intact": 62.37,
+      "robot_ch_pred_r2_h5_ablated": 5.31,
+      "ent_h1_out_r2_intact": 80.14,
+      "ent_h1_out_r2_ablated": 80.14,
+      "ent_h1_out_r2_drop": 0.0,
+      "ent_h5_out_r2_intact": 89.13,
+      "ent_h5_out_r2_ablated": 89.13,
+      "ent_h5_out_r2_drop": 0.0,
+      "subchannel_r2_breakdown": {
+        "joint_pos_0_6": {
+          "h1_r2_pct": 97.77,
+          "h5_r2_pct": 87.91
+        },
+        "joint_vel_6_12": {
+          "h1_r2_pct": -56.38,
+          "h5_r2_pct": -137.21
+        },
+        "gripper_vel_18": {
+          "h1_r2_pct": -28.51,
+          "h5_r2_pct": -119.75
+        }
+      }
+    },
+    "ogbench_double": {
+      "channel_group": "joint_pos_vel_0_12_18",
+      "n_channels": 13,
+      "channel_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        18
+      ],
+      "ent_pos_max_abs_delta": 0.36212,
+      "ent_pos_rms_delta": 0.02215,
+      "obs_ch_max_abs_delta": 6.00568,
+      "robot_ch_pred_r2_h1_intact": 60.74,
+      "robot_ch_pred_r2_h1_ablated": 6.9,
+      "robot_ch_pred_r2_h5_intact": 63.04,
+      "robot_ch_pred_r2_h5_ablated": 2.45,
+      "ent_h1_out_r2_intact": 83.43,
+      "ent_h1_out_r2_ablated": 83.41,
+      "ent_h1_out_r2_drop": 0.02,
+      "ent_h5_out_r2_intact": 89.9,
+      "ent_h5_out_r2_ablated": 89.93,
+      "ent_h5_out_r2_drop": -0.03,
+      "subchannel_r2_breakdown": {
+        "joint_pos_0_6": {
+          "h1_r2_pct": 98.02,
+          "h5_r2_pct": 88.38
+        },
+        "joint_vel_6_12": {
+          "h1_r2_pct": -59.93,
+          "h5_r2_pct": -147.84
+        },
+        "gripper_vel_18": {
+          "h1_r2_pct": -33.88,
+          "h5_r2_pct": -88.8
+        }
+      }
+    },
+    "pusht": {
+      "channel_group": "native_5d_obs_0_5",
+      "n_channels": 5,
+      "channel_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "ent_pos_max_abs_delta": 0.46955,
+      "ent_pos_rms_delta": 0.05093,
+      "obs_ch_max_abs_delta": 336.13647,
+      "robot_ch_pred_r2_h1_intact": 94.46,
+      "robot_ch_pred_r2_h1_ablated": 48.71,
+      "robot_ch_pred_r2_h5_intact": 87.73,
+      "robot_ch_pred_r2_h5_ablated": 25.44,
+      "ent_h1_out_r2_intact": 93.08,
+      "ent_h1_out_r2_ablated": 92.19,
+      "ent_h1_out_r2_drop": 0.89,
+      "ent_h5_out_r2_intact": 90.44,
+      "ent_h5_out_r2_ablated": 89.12,
+      "ent_h5_out_r2_drop": 1.32,
+      "subchannel_r2_breakdown": {
+        "native_5d_obs_0_5": {
+          "h1_r2_pct": 94.46,
+          "h5_r2_pct": 87.73
+        }
+      }
+    },
+    "cw_pushing": {
+      "channel_group": "trifinger_joints_1_19",
+      "n_channels": 18,
+      "channel_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ent_pos_max_abs_delta": 0.45884,
+      "ent_pos_rms_delta": 0.04683,
+      "obs_ch_max_abs_delta": 5.63843,
+      "robot_ch_pred_r2_h1_intact": -56.98,
+      "robot_ch_pred_r2_h1_ablated": 9.55,
+      "robot_ch_pred_r2_h5_intact": -40.22,
+      "robot_ch_pred_r2_h5_ablated": 3.75,
+      "ent_h1_out_r2_intact": 74.45,
+      "ent_h1_out_r2_ablated": 74.24,
+      "ent_h1_out_r2_drop": 0.21,
+      "ent_h5_out_r2_intact": 80.58,
+      "ent_h5_out_r2_ablated": 80.44,
+      "ent_h5_out_r2_drop": 0.14,
+      "subchannel_r2_breakdown": {
+        "joint_pos_1_10": {
+          "h1_r2_pct": 68.49,
+          "h5_r2_pct": 39.36
+        },
+        "joint_vel_10_19": {
+          "h1_r2_pct": -76.06,
+          "h5_r2_pct": -111.51
+        }
+      }
+    },
+    "cw_picking": {
+      "channel_group": "trifinger_joints_1_19",
+      "n_channels": 18,
+      "channel_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ent_pos_max_abs_delta": 0.88384,
+      "ent_pos_rms_delta": 0.04597,
+      "obs_ch_max_abs_delta": 5.84688,
+      "robot_ch_pred_r2_h1_intact": -83.98,
+      "robot_ch_pred_r2_h1_ablated": 9.24,
+      "robot_ch_pred_r2_h5_intact": -51.25,
+      "robot_ch_pred_r2_h5_ablated": 1.46,
+      "ent_h1_out_r2_intact": 73.84,
+      "ent_h1_out_r2_ablated": 73.83,
+      "ent_h1_out_r2_drop": 0.01,
+      "ent_h5_out_r2_intact": 79.87,
+      "ent_h5_out_r2_ablated": 79.8,
+      "ent_h5_out_r2_drop": 0.07,
+      "subchannel_r2_breakdown": {
+        "joint_pos_1_10": {
+          "h1_r2_pct": 67.54,
+          "h5_r2_pct": 35.35
+        },
+        "joint_vel_10_19": {
+          "h1_r2_pct": -109.35,
+          "h5_r2_pct": -122.66
+        }
+      }
+    },
+    "cw_stacking2": {
+      "channel_group": "trifinger_joints_1_19",
+      "n_channels": 18,
+      "channel_indices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "ent_pos_max_abs_delta": 0.48521,
+      "ent_pos_rms_delta": 0.03869,
+      "obs_ch_max_abs_delta": 6.35903,
+      "robot_ch_pred_r2_h1_intact": -59.22,
+      "robot_ch_pred_r2_h1_ablated": 10.02,
+      "robot_ch_pred_r2_h5_intact": -50.17,
+      "robot_ch_pred_r2_h5_ablated": 3.76,
+      "ent_h1_out_r2_intact": 72.97,
+      "ent_h1_out_r2_ablated": 73.01,
+      "ent_h1_out_r2_drop": -0.04,
+      "ent_h5_out_r2_intact": 79.48,
+      "ent_h5_out_r2_ablated": 79.4,
+      "ent_h5_out_r2_drop": 0.08,
+      "subchannel_r2_breakdown": {
+        "joint_pos_1_10": {
+          "h1_r2_pct": 66.03,
+          "h5_r2_pct": 37.48
+        },
+        "joint_vel_10_19": {
+          "h1_r2_pct": -74.69,
+          "h5_r2_pct": -138.03
+        }
+      }
+    }
+  }
+}

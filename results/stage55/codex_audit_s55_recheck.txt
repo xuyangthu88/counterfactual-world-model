@@ -1,0 +1,15 @@
+结论：PASS
+
+1. 本地复现表述：PASS  
+明确声明本地重实现、未导入上游视觉包；报告与规范一致，无“直接导入官方包”假称。[fork_jepa_s55.py:3](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:3) [fork_jepa_paper_spec_s55.json:67](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/fork_jepa_paper_spec_s55.json:67) [报告:11](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:11)
+
+2. Check 6 拆分：PASS  
+6a 覆盖六个稠密域共 30,720 条；6b 透明记录 OGBench `frameskip=5`、23 个瞬时差异及 `exact_pointwise_match=false`；Check 7 单独验证在线终止奖励精确匹配。[verify_stage55.py:225](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/verify_stage55.py:225) [verify_stage55.json:48](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/verify_stage55.json:48) [verify_stage55.json:89](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/verify_stage55.json:89) [verify_stage55.json:113](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/verify_stage55.json:113)
+
+3. 子通道生成链：PASS  
+`audit_trained_whatif_native_channels_s55` 内部直接定义分组、计算 H1/H5 R² 并写入 `subchannel_r2_breakdown`；键和值与落盘 JSON 对应。[train_and_eval_s55.py:645](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:645) [train_and_eval_s55.py:656](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:656) [train_and_eval_s55.py:683](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:683) [审计JSON:36](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/whatif_native_obs_audit_s55_test.json:36)
+
+4. 数值及文字一致性：PASS  
+六个梯度值一致；56 个控制均值±标准差单元格全部一致；8 域原生观测及所列子通道值一致。[报告:57](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:57) [verify_stage55.json:12](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/verify_stage55.json:12) [报告:126](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:126) [报告:175](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:175)
+
+CausalWorld 已准确改为“仅一个正值、其余 11 个为负”。[报告:158](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:158) Stage 48–54 文件未发现本轮改动迹象。

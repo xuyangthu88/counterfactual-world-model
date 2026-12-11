@@ -1,0 +1,36 @@
+总体结论：PARTIAL
+
+1. Fork-JEPA / LeWM 一手来源对齐：PARTIAL
+
+- 梯度实现正确：`L_pred`、`L_look` 均未 detach；`L_look` 只用行为轨 `k=1`；fork 仅 `(k=1,k=2)` 单步对，且只有 `dh` 位于 `no_grad` 中。[fork_jepa_s55.py:460](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:460)、[fork_jepa_s55.py:481](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:481)、[fork_jepa_s55.py:490](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:490)
+- 权重正确：`0.09 / 1.0 / 0.01`。[fork_jepa_s55.py:407](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:407)
+- 两阶段分离真实存在：阶段一优化器仅含 JEPA；阶段二先冻结全部参数，最后断言 drift 为 `0.0`。[train_and_eval_s55.py:167](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:167)、[train_and_eval_s55.py:250](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:250)、[train_and_eval_s55.py:307](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:307)
+- 状态空间边界披露诚实，明确不是官方像素仓库。[fork_jepa_paper_spec_s55.json:78](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/fork_jepa_paper_spec_s55.json:78)、[55-report.md:55](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:55)
+- 缺陷：所谓“直接复用官方模块”实际是 Stage 55 内重新定义的本地副本，并非从固定 commit 导入或附带上游源码快照；因此仅凭仓库无法独立证明“verbatim official”。[fork_jepa_s55.py:49](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:49)、[fork_jepa_s55.py:93](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/fork_jepa_s55.py:93)、[55-report.md:11](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:11)
+
+2. 官方奖励与 CEM：PARTIAL
+
+- OGBench 规划函数确为稀疏 `{0,1}`，未发现负 L2 代理。[official_rewards_s55.py:139](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/official_rewards_s55.py:139)、[planner_s55.py:269](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/planner_s55.py:269)
+- `cw_pushing` 使用原始四元数通道；frameskip 在终止时立即 break。[official_rewards_s55.py:75](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/official_rewards_s55.py:75)、[official_rewards_s55.py:151](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/official_rewards_s55.py:151)
+- CEM 预算正确：`H=5,P=300,E=30,std=1`，PushT 30 轮、其他域 10 轮。[planner_s55.py:36](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/planner_s55.py:36)、[planner_s55.py:229](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/planner_s55.py:229)
+- 缺陷：40,960 条检查并非全部逐点准确。`ogbench_single` 有 23/5120 个不一致、协议却只在出现假阳性时判失败，最终仍写 `passed:true`。[verify_stage55.py:236](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/verify_stage55.py:236)、[verify_stage55.json:63](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/verify_stage55.json:63)。报告正文披露了这 23 个差异，因此报告本身未隐瞒。[55-report.md:79](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:79)
+
+3. 最终 checkpoint 原生通道验收：PARTIAL
+
+- 审计函数确加载 `results/stage54/wm_s54_whatif_v6_full.pt`，没有训练步骤；JSON标记 `zero_retraining:true`。[train_and_eval_s55.py:552](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:552)、[train_and_eval_s55.py:564](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:564)、[whatif_native_obs_audit_s55_test.json:2](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/whatif_native_obs_audit_s55_test.json:2)
+- 正面结果及 joint-velocity 负 R² 局限均被披露。[55-report.md:184](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:184)
+- 缺陷：当前审计函数只生成整体通道 R²，并未生成 JSON 中的 `subchannel_r2_breakdown`，该部分缺少可追溯生成路径。[train_and_eval_s55.py:631](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:631)、[train_and_eval_s55.py:645](/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage55/train_and_eval_s55.py:645)、[whatif_native_obs_audit_s55_test.json:36](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/whatif_native_obs_audit_s55_test.json:36)
+
+4. 报告与 JSON 数值一致性：FAIL
+
+具体不一致：
+
+- 梯度报告写 `3.46e-4`，JSON 为 `0.001293`。[55-report.md:57](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:57)、[verify_stage55.json:17](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/verify_stage55.json:17)
+- 控制表均值基本一致，但第 126–131 行共有大量标准差抄错。例如 LeWM PushT 报告 `11.613`、JSON 为 `8.4968`；完整 Fork 的 `cw_pushing` 报告 `42.337`、JSON 为 `25.8773`。[55-report.md:126](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:126)、[off8_lewm.json:545](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/off8_cem_s55_lewm_s55.json:545)、[off8_fork.json:657](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/off8_cem_s55_fork_jepa_s55.json:657)
+- FetchSlide 子通道报告为 `31.02/-28.60`、`-17.44/-64.15`，JSON 实为 `31.04/3.42`、`-18.73/-55.69`。[55-report.md:176](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:176)、[whatif_native_obs_audit_s55_test.json:84](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/whatif_native_obs_audit_s55_test.json:84)
+- OGBench-double joint velocity 报告 `-46.51/-121.37`，JSON 为 `-59.93/-147.84`。[55-report.md:178](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:178)、[whatif_native_obs_audit_s55_test.json:180](/NFS/T5/kailais/others/WM/whatif-pushing/results/stage55/whatif_native_obs_audit_s55_test.json:180)
+- 文字称 CausalWorld JEPA“全部为负回报”，同句给出的范围却包含 `+3.5`，表中 Fork `cw_picking=+3.469`。[55-report.md:158](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:158)
+- 未发现跨域异量纲奖励均值、负基线百分比提升、100% 像素对齐或 ICML-Oral 保证；报告明确反对这些表述。[55-report.md:118](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:118)、[55-report.md:226](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:226)
+- Stage 48–54 文件时间均早于 Stage 54 Git index，未发现 Stage 55 期间修改迹象；报告也声明旧阶段未动。[55-report.md:7](/NFS/T5/kailais/others/WM/whatif-pushing/reports/stages/55-paper-aligned-forkjepa-official-cem.md:7)
+
+因此，核心代码修复大体真实，但验证判定过宽、原生子通道结果缺少生成链，且报告存在多处实质数值错误，不能判 PASS。

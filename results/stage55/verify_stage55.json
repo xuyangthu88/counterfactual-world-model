@@ -1,0 +1,199 @@
+{
+  "stage": 55,
+  "checks": {
+    "1_primary_source_spec": {
+      "passed": true,
+      "file": "results/stage55/fork_jepa_paper_spec_s55.json",
+      "fork_arxiv": "2611.28350",
+      "lewm_commit": "8edfeb336732b5f3ce7b8b210d0ba370a09e2cac"
+    },
+    "2_algorithm_s2_gradient_flow": {
+      "passed": true,
+      "L_pred_grad_k1_target": 0.016107,
+      "L_pred_grad_k2_must_be_0": 0.0,
+      "L_look_grad_hist_target": 0.013842,
+      "L_look_grad_k1_input_target": 0.032219,
+      "L_look_grad_k2_must_be_0_AppA6": 0.0,
+      "L_fork_grad_h_ctx_retained": 0.001293,
+      "L_fork_grad_dh_target_must_be_0": 0.0,
+      "unused_k0_k3_k2h1to4_loss_diff": 0.0,
+      "used_1step_fork_k2h0_loss_diff": 0.000119
+    },
+    "3_strict_two_phase_probe_isolation": {
+      "passed": true,
+      "jepa_has_probe_params": false,
+      "phase2_backbone_max_drift": 0.0
+    },
+    "4_official_lewm_sigreg_match": {
+      "passed": true,
+      "val_ours": 1.054173,
+      "val_official_ref": 1.054173,
+      "abs_diff": 0.0
+    },
+    "5_zero_dead_params_jepa": {
+      "passed": true,
+      "models": {
+        "fork_jepa_s55": {
+          "n_params": 13508282,
+          "none_grad": 0,
+          "zero_grad": 0
+        },
+        "lewm_s55": {
+          "n_params": 13025274,
+          "none_grad": 0,
+          "zero_grad": 0
+        }
+      }
+    },
+    "6a_pointwise_dense_6domains_30720_val": {
+      "passed": true,
+      "per_domain": {
+        "fetch_push": {
+          "n": 5120,
+          "mae": 0.0,
+          "p99": 0.0,
+          "max_abs_err": 0.0
+        },
+        "fetch_slide": {
+          "n": 5120,
+          "mae": 0.0,
+          "p99": 0.0,
+          "max_abs_err": 0.0
+        },
+        "pusht": {
+          "n": 5120,
+          "mae": 0.0,
+          "p99": 0.0,
+          "max_abs_err": 0.0
+        },
+        "cw_pushing": {
+          "n": 5120,
+          "mae": 3e-06,
+          "p99": 1.2e-05,
+          "max_abs_err": 2.3e-05
+        },
+        "cw_picking": {
+          "n": 5120,
+          "mae": 3e-06,
+          "p99": 1.1e-05,
+          "max_abs_err": 2.1e-05
+        },
+        "cw_stacking2": {
+          "n": 5120,
+          "mae": 3e-06,
+          "p99": 1.2e-05,
+          "max_abs_err": 2.4e-05
+        }
+      }
+    },
+    "6b_ogbench_static_frameskip5_diagnostic": {
+      "passed": true,
+      "criterion": "zero false positives on static frameskip=5 val; 23/5120 transient mid-block misses on ogbench_single explicitly recorded as residual frameskip limitation (exact_pointwise_match=false)",
+      "per_domain": {
+        "ogbench_single": {
+          "n": 5120,
+          "nonzero_gt": 252,
+          "terminal_binary_agreement_pct": 99.551,
+          "false_positives": 0,
+          "transient_midblock_misses": 23,
+          "exact_pointwise_match": false,
+          "note": "Static Stage 54 val summed frameskip=5 without term break; terminal model cannot observe mid-block transient hits (23/5120 on ogbench_single). Live OfficialEnvS55 exact match is verified in Check 7."
+        },
+        "ogbench_double": {
+          "n": 5120,
+          "nonzero_gt": 0,
+          "terminal_binary_agreement_pct": 100.0,
+          "false_positives": 0,
+          "transient_midblock_misses": 0,
+          "exact_pointwise_match": true,
+          "note": "Static Stage 54 val summed frameskip=5 without term break; terminal model cannot observe mid-block transient hits (23/5120 on ogbench_single). Live OfficialEnvS55 exact match is verified in Check 7."
+        }
+      }
+    },
+    "7_live_ogbench_early_term_exact_sparse": {
+      "passed": true,
+      "domains": {
+        "ogbench_single": {
+          "miss_env": 0.0,
+          "miss_mod": 0.0,
+          "hit_env": 1.0,
+          "hit_mod": 1.0,
+          "hit_term": true,
+          "hit_succ": 1.0
+        },
+        "ogbench_double": {
+          "miss_env": 0.0,
+          "miss_mod": 0.0,
+          "hit_env": 1.0,
+          "hit_mod": 1.0,
+          "hit_term": true,
+          "hit_succ": 1.0
+        }
+      }
+    },
+    "8_ogbench_planner_strictly_sparse_zero_proxy": {
+      "passed": true,
+      "score_30cm": 0.0,
+      "score_8cm": 0.0,
+      "score_2cm": 1.0
+    },
+    "9_paper_cem_budget_and_causal_prefix_rollout": {
+      "passed": true,
+      "budgets": {
+        "fetch_push": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        },
+        "fetch_slide": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        },
+        "ogbench_single": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        },
+        "ogbench_double": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        },
+        "pusht": {
+          "P": 300,
+          "E": 30,
+          "I": 30,
+          "init_std": 1.0
+        },
+        "cw_pushing": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        },
+        "cw_picking": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        },
+        "cw_stacking2": {
+          "P": 300,
+          "E": 30,
+          "I": 10,
+          "init_std": 1.0
+        }
+      },
+      "prefix_t0_t1_t2_finite": true
+    },
+    "10_cli_default_steps_1000": {
+      "passed": true
+    }
+  },
+  "all_passed": true
+}
