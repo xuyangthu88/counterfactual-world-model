@@ -1,7 +1,7 @@
 """Stage 60 Summary Aggregator & 4-Panel Publication-Quality Visualization.
 
 Aggregates:
-  1. `fast_engine_bench_s60.json` (and trained `latency_bs1_same_gpu_s60.json`) — 7.0x-7.6x bit-exact acceleration
+  1. `fast_engine_bench_s60.json` (and trained `latency_bs1_same_gpu_s60.json`) — 7.0x-7.6x FP32-consistent (<1e-5) acceleration
   2. `decomposed_r2_s60.json` + `trained_weight_audit_s60.json` — WhatIf-v8.4 vs v8.3.1 & JEPA baselines (Passive/All, H1/H5, Rot/Vel)
   3. Track A `track_a_expert_*.json` (Fork-JEPA/LeWM offline expert-demo 25-step intermediate subgoals) &
      `track_a_random_s59_*.json` (direct apples-to-apples vs Stage 59 Vanilla CEM) & `val_cal_*.json` (val-only calibration)
@@ -175,7 +175,7 @@ def main():
             f"FastSparseWhatIf+Compile(CG)\n"
             f"v8.3.1: {fb['v83_dense_original']:.0f} -> {fb['v83_sparse_compile']:.0f} ms ({fb['speedup_v83']:.2f}x)\n"
             f"v8.4:   {fb['v84_sparse_compile']:.0f} ms ({fb['v83_dense_original']/fb['v84_sparse_compile']:.2f}x vs S59)\n"
-            f"FP32 max diff <= 9.5e-7"
+            f"FP32 max diff <= 9.54e-7"
         )
         ax.text(
             0.98, 0.36, box_txt, transform=ax.transAxes, fontsize=7.3,
@@ -253,7 +253,7 @@ def main():
         ax.set_xticklabels([DOM_SHORT[d] for d in OFFICIAL_DOMAINS_S54], rotation=24, ha='right')
         ax.set_ylim(0, 114)
         ax.set_ylabel('Official Native Task Success Rate (%) — Outer: SubAny, Inner: Final')
-        ax.set_title('(D) Track B Official Full-Horizon Tasks (128 Online Eps, Strict Native Reward/Horizon)')
+        ax.set_title('(D) Track B Official Native Tasks (128 Online Eps, Native Eval Reward, OGB-D 400s)')
         ax.grid(axis='y', alpha=0.25)
         ax.legend(fontsize=7.2, loc='upper right', framealpha=0.93)
         rew_box = (

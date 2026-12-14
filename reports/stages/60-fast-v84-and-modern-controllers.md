@@ -1,8 +1,8 @@
 # Stage 60 报告：纯图世界模型 7× 推理加速（FastSparseWhatIf）、WhatIf-v8.4 架构升级、现代控制器修复（Colored-MPPI / Causal-TDMPC）、专家中间子目标基准与 CF-JEPA 深度对标
 
-> **本轮核心定位**：直接响应最新 5 项核心实验与方法研究需求——（1）对当前最优因果世界模型进行**FP32 数值近似等价（误差 `< 1e-6`）的推理加速**并继续优化预测精度（`WhatIf-v8.4`）；（2）系统诊断并修复**零阶白噪声终态 CEM 的五大致命硬伤**，在**所有基线共享同一升级版 `Colored-MPPI` 优化器与搜索预算**的前提下完成 256 幕中间子目标与 256 幕官方原生全视界控制评测；（3）构建与 Fork-JEPA / LeWM 对齐的**状态空间离线专家演示 25 步中间状态子目标基准**并统计**中间态早停成功率（Early-Stop Success）**；（4）给出通用、无 benchmark 专属技巧的**任务成功率进一步提升方案**；（5）基于论文原文（`arXiv:2611.24778v1`）第一手拆解 **CF-JEPA 的成功率定义与评测边界**，明确本方法在 ICML Oral 级别最能证明独特有效性的实验设定。
+> **本轮核心定位**：直接响应最新 5 项核心实验与方法研究需求——（1）对当前最优因果世界模型进行**FP32 数值近似等价（误差 `<= 9.54e-7 < 1e-5`）的推理加速**并继续优化预测精度（`WhatIf-v8.4`）；（2）系统诊断并修复**零阶白噪声终态 CEM 的五大致命硬伤**，在**所有基线共享同一升级版 `Colored-MPPI` 优化器与搜索预算**的前提下完成 256 幕中间子目标与 256 幕官方原生任务（其中 `OGB-Double` 沿用 Stage 59 400 步共享封装）控制评测；（3）构建与 Fork-JEPA / LeWM 对齐的**状态空间离线专家演示 25 步中间状态子目标基准**并统计**中间态早停成功率（Early-Stop Success）**；（4）给出通用、无 benchmark 专属技巧的**任务成功率进一步提升方案**；（5）基于论文原文（`arXiv:2611.24778v1`）第一手拆解 **CF-JEPA 的成功率定义与评测边界**，明确本方法在 ICML Oral 级别最能证明独特有效性的实验设定。
 >
-> **数据与评估卫生声明**：全程零修改任何 Stage 48–59 历史源码与历史报告；世界模型预测严格复用 Stage 59 无 Bug 官方数据集 `data/stage59/`（`train=12,288 / val=2,048 / test=2,048` 独立分叉根）；Track A 控制器超参仅在独立验证集 `data/stage60/val_subgoals_s60.pt`（64 幕，种子 `9400000..9400007`）锁定，**从未触碰测试集调参**；所有物理 RMSE 按物理单位（`cm` / `px`）逐域独立报告，**绝不跨量纲混合求均值**；中间子目标成功率与官方原生全视界成功率严格分轨报告，绝不混淆。
+> **数据与评估卫生声明**：全程零修改任何 Stage 48–59 历史源码与历史报告；世界模型预测严格复用 Stage 59 无 Bug 官方数据集 `data/stage59/`（`train=12,288 / val=2,048 / test=2,048` 独立分叉根）；Track A 控制器超参仅在独立验证集 `data/stage60/val_subgoals_s60.pt`（64 幕，种子 `9400000..9400007`）锁定，**从未触碰测试集调参**；所有物理 RMSE 按物理单位（`cm` / `px`）逐域独立报告，**绝不跨量纲混合求均值**；中间子目标成功率与官方原生任务成功率严格分轨报告，绝不混淆。
 
 ![Stage 60 综合结果四联图](assets/60-fast-v84-and-modern-controllers.png)
 
@@ -17,7 +17,7 @@
 | **2. 修复白噪声终态 CEM 五大硬伤** | Track A `whatif/stage60/causal_mppi_diff_s60.py`（`Colored-MPPI`）+ Track B `whatif/stage60/causal_tdmpc_s60.py`（`Causal-TDMPC`） | **Track A（Stage 59 原 256 幕对比）**：`v8.4 Full` 达 **`53.91%` earlyStop / `30.47%` finHold**（Stage 59 原始 CEM `v8.3.1` 为 `47.66% / 28.52%`），`PushT` 终态保持率从 `12.5%` 跃升 **`3.0×`** 至 **`37.5%`**（`v8.3.1`），`OGB-Single` 升至 **`90.6% / 62.5%`**；**Track B（256 幕官方原生任务，128 在线幕）**：`WhatIf-v8.4 Full + Causal-TDMPC` 在 **`FetchPush` 达 `96.9%`（31/32）子步达标 / `84.4%`（27/32）官方终态成功**（`64.2 ms/block`），`v8.3.1` 在 `FetchSlide` 达 **`50.0%`**、`PushT` 官方覆盖回报 **`+115.89`**；同控制器 `Fork-JEPA` 仅 `0.78%/0.39%`、`No-Graph` 仅 `1.95%/0.00%`、`SAC+HER` 仅 `1.17%/0.39%` | **核心修复落地，边界如实披露**：Track A 4 组 `val` 消融显示接触门控梯度不平滑导致 1 阶细化弱于 `diff=0`（测试全锁定 `diff=0`）；Track B 中 `OGB-Double` 沿用 Stage 59 封装 `400` 步（上游注册为 `500` 步，5 臂一致）、严格稀疏 `{0,1}` `OGBench` 全部方法为 `0.0%` |
 | **3. 专家演示 25 步中间子目标基准** | `whatif/stage60/collect_expert_subgoals_s60.py` -> `data/stage60/eval_expert_subgoals_s60.pt`（256 幕，100% `replay=EXACT`） | 8 域 256 幕中间态早停成功率（`Early-Stop`）：`WhatIf-v8.3.1 Full` **`45.70%`**、`v8.3.1 No-Exo` `43.75%`、`v8.4 No-Exo` `42.97%`、`v8.4 Full` `41.80%`（`PushT 75.0%`, `CW-Push/Pick 62.5%`, `finHold 17.58%` 全场最高），全面碾压对称升级后的 `No-Graph (11.7%–12.5%)` 与全部 JEPA（`5.47%–9.77%`，领先 **`4.3×–8.4×`**） | **全面达标**（同时单列 `earlyStop / blkAny / finHold / offEnv` 四维指标） |
 | **4. 进一步提升成功率方案** | 见本文第 5 节（四阶段通用方案，零专属 trick） | 给出面向严格稀疏 `OGBench` 的分层子目标链式规划、在线接触微调、三指精细接触建模与持续隐物理扰动控制路线 | **已完成方案设计与瓶颈定量定位** |
-| **5. CF-JEPA 原文精读与 ICML 定位** | 直接核验 `arXiv:2611.24778v1` 第 4.4 节、附录 C 表 15/17 及 Push-T 诊断 | 明确 CF-JEPA 成功率 = 末步标准化坐标 RMS 距离 `< 0.2`，依赖加性隐扰动回放且**无扰动时反而掉点 `-4` 至 `-15pp`**，并明确排除了 `Push-T` 接触规划；据此给出本方法最强的三支柱 ICML Oral 论证矩阵 | **第一手原文逐字核验完成** |
+| **5. CF-JEPA 原文精读与 ICML 定位** | 直接核验 `arXiv:2611.24778v1` 第 4.4 节、附录 C 表 15/17 及 Push-T 诊断 | 明确 CF-JEPA 成功率 = 末步标准化坐标 RMS 距离 `< 0.2`，依赖加性隐扰动回放且**在无扰动 3 步连续重规划（表 17）上反而掉点 `-4` 至 `-15pp`**（同事件倒带重试表 16 仍可提升 `+13` 至 `+58pp`），并明确排除了 `Push-T` 接触规划；据此给出本方法最强的三支柱 ICML Oral 论证矩阵 | **第一手原文逐字核验完成** |
 
 ---
 
@@ -37,9 +37,9 @@ Stage 59 中 `WhatIf-v8.3.1` 在 `OGB-Single`（`bs=1, P=300, H=5, I=10`）单�
 #### 数值近似等价性与同卡加速实测（`fast_engine_bench_s60.json` 与 `latency_bs1_same_gpu_s60.json`）
 
 - **FP32 数值一致性校验（容差 `< 1e-5` PASS，非严格 0-bit 位等价）**：因稀疏 `einsum` 浮点归约顺序及 CUDA Graph 融合与原稠密计算略有舍入差异，实测 FP32 最大绝对误差记录在 `fast_engine_bench_s60.json`：`v8.3.1 Eager` 8 域 `<= 9.54e-7`，`v8.3.1 Compile(CG)` OGB-Single `3.58e-7`，`v8.4 Eager` 8 域 `<= 9.54e-7`（均满足 `< 1e-5` 工程等价容差；注：`v8.4` 编译态数值差未单独写入该 JSON）。
-- **表 1.1：同机单卡（`OGB-Single, bs=1, P=300, H=5, I=10, bf16`）纯滚动与完整端到端 `Colored-MPPI` 延迟对比**（注：两次测速分别运行于同规格 0-ECC 单卡上，原始 JSON 未内嵌设备名称字段，现已在 `train_and_eval_s60.py:run_latency_bench_s60` 同步 `Colored-MPPI` 评测入口并补录 `gpu_name`）
+- **表 1.1：单卡（`OGB-Single, bs=1, P=300, H=5, I=10, bf16`）纯滚动与完整端到端 `Colored-MPPI` 延迟对比**（注：两次测速的已提交 JSON 均未内嵌 GPU 型号字段，无法从 JSON 自身独立验明物理卡号；已同步更新 `train_and_eval_s60.py:run_latency_bench_s60` 复现 `Colored-MPPI` 入口并写入 `gpu_name` 供后续复测）
 
-| 模型与引擎配置 | 参数量 | 纯滚动基准耗时 (`fast_engine_bench`, GPU 0) | 相对 S59 稠密加速比 | 完整 `Colored-MPPI` 循环耗时 (`latency_s60`, GPU 3) | 端到端加速比 |
+| 模型与引擎配置 | 参数量 | 纯滚动基准耗时 (`fast_engine_bench`) | 相对 S59 稠密加速比 | 完整 `Colored-MPPI` 循环耗时 (`latency_s60`) | 端到端加速比 |
 |---|---:|---:|---:|---:|---:|
 | `WhatIf-v8.3.1` 原始稠密版（Stage 59） | 1,734,627 | `2,131.9 ms` | `1.00×` | `2,842.3 ± 23.8 ms` | `1.00×` |
 | `WhatIf-v8.3.1` `FastSparse + Compile(CG)` | 1,734,627 | **`305.6 ms`** | **`6.98×`** | **`686.2 ± 4.4 ms`** | **`4.14×`** |
@@ -172,7 +172,7 @@ Stage 59 中 `WhatIf-v8.3.1` 在 `OGB-Single`（`bs=1, P=300, H=5, I=10`）单�
 ### 2.4 Track B：官方原生任务对比（256 幕，严格官方 `env.step()` 评估回报与成功判定）
 
 **协议透明披露**：5 组方法共享完全相同的 **128 幕在线交互预算**、**600 步离线 HER 预热**（取自 `data/stage59/*_train.pt`）、**一致的 Goal-Entity Actor-Critic 架构**与 **32 幕独立测试种子（`9600000..9600031`）**，评估时全部累积真实 `env.step()` 官方回报与成功标志；同时如实披露三项实现边界：
-1. **模型组 vs 无模型 `SAC+HER` 更新差异**：`WhatIf-v8.4`、`WhatIf-v8.3.1`、`WhatIf-NoGraph` 与 `Fork-JEPA`（含冻结读出头）四路模型组共享完全一致的 `Causal-TDMPC` 规划器与奇数步 64 真实 + 64 Dyna 想象混合更新；无模型基线 `SAC+HER` 共享相同网络和预算，但跳过世界模型规划与 Dyna 想象，全程使用 RLPD 75/25 真实回放更新。
+1. **模型组 vs 无模型 `SAC+HER` 更新差异**：`WhatIf-v8.4`、`WhatIf-v8.3.1`、`WhatIf-NoGraph` 与 `Fork-JEPA`（含冻结读出头）四路模型组共享完全一致的 `Causal-TDMPC` 规划器，当在线转移数 `< 32` 时先采样离线回放、`>= 32` 后按 RLPD 75/25 采样真实回放，且在线转移数 `>= 16` 后在奇数更新步混入 64 真实 + 64 Dyna 想象样本（`causal_tdmpc_s60.py:493–540`）；无模型基线 `SAC+HER` 共享相同网络和预算，但跳过世界模型规划与 Dyna 想象，仅按相同 `< 32` 离线 / `>= 32` RLPD 75/25 规则更新真实回放。
 2. **内部 HER / Dyna / 规划奖励为块末近似**：在线评测严格采用真实仿真器逐子步 `env.step()` 回报；但内部 HER 重标、Dyna 想象与 MPPI 规划调用 `official_simulator_reward_s55_torch` 在块末状态估值并乘以 `5`（密集域），与 5 个原生子步精确求和存在离散近似误差，且省略了 CausalWorld 观测依赖附加项。
 3. **`OGB-Double` 共享缩短视界**：Stage 59 环境封装（`official_envs_s59.py:90, 343–344`）将 `OGB-Double` 设为 **400 步（80 块）**，短于上游 `ogbench==1.2.2` 注册的 **500 步**；所有 5 组方法均在同一 400 步视界下公平测试（历史 Stage 56 零在线交互纯 CEM 仅在 `FetchPush` 得 `6.25%`，其余 7 域均为 `0%`）：
 
@@ -267,13 +267,13 @@ Stage 59 中 `WhatIf-v8.3.1` 在 `OGB-Single`（`bs=1, P=300, H=5, I=10`）单�
 
 ### 5.2 我们在什么设定与 Benchmark 下最能证明方法的 ICML Oral 级有效性？
 
-综合 CF-JEPA（只擅长平滑/非接触环境下的**加性隐扰动事后回放**，遇接触崩塌、无扰动掉点）与 Fork-JEPA / LeWM（擅长大数据集 2D 视觉/单域表征，但无因果图分解，低数据多域共享下被动物体动作效应全线崩塌、多体串扰严重）各自的结构边界，**本方法最不可替代的 ICML Oral 三支柱论证矩阵**应当锚定在以下三个场景：
+综合 CF-JEPA（只擅长平滑/非接触环境下的**加性隐扰动事后回放**，遇接触崩塌、在无扰动 3 步连续重规划 Table 17 下反而掉点）与 Fork-JEPA / LeWM（擅长大数据集 2D 视觉/单域表征，但无因果图分解，低数据多域共享下被动物体动作效应全线崩塌、多体串扰严重）各自的结构边界，**本方法最不可替代的 ICML Oral 三支柱论证矩阵**应当锚定在以下三个场景：
 
 1. **支柱一（已在本阶段硬证实）：接触切换型多体反事实预测与低数据跨 8 域泛化**
    - 场景：`FetchPush / FetchSlide / OGBench-Single / OGBench-Double / PushT / CausalWorld-3`（8 域仅 `1,536` 根/域共享单权重）。
    - 核心论点：CF-JEPA 在接触切换下崩塌（`-72.5%`），Fork-JEPA / LeWM 在无稀疏因果图约束下把被动物体淹没在本体与静态方差中（`-70.4%` 至 `-102.9%`），而我们的纯图因果世界模型仅靠无监督稀疏门控就实现了 `0.895` 真实接触边发现与 `+42.7%–+58.4%` 被动物体动作效应预测。
-2. **支柱二（已在本阶段硬证实）：低数据离线专家中间子目标 + 少样本官方原生全视界操作控制**
-   - 场景：Fork-JEPA / LeWM 对齐的 25 步离线专家子目标（`WhatIf 45.7%` vs 全部升级后 JEPA `5.5%–9.8%`）+ 128 在线幕官方原生全视界任务（`WhatIf-v8.4 + Causal-TDMPC` `FetchPush 96.9% / 84.4%` vs `Fork-JEPA 3.1%` / `No-Graph 3.1%` / `SAC+HER 6.2%`）。
+2. **支柱二（已在本阶段硬证实）：低数据离线专家中间子目标 + 少样本官方原生操作控制**
+   - 场景：Fork-JEPA / LeWM 对齐的 25 步离线专家子目标（`WhatIf 45.7%` vs 全部升级后 JEPA `5.5%–9.8%`）+ 128 在线幕官方原生任务（`OGB-Double` 共享 400 步封装：`WhatIf-v8.4 + Causal-TDMPC` `FetchPush 96.9% / 84.4%` vs `Fork-JEPA 3.1%` / `No-Graph 3.1%` / `SAC+HER 6.2%`）。
    - 核心论点：展示**稀疏接触因果图直接转化为样本效率高 10×–20× 的闭环操作决策能力**，而非停留在表征可视化。
 3. **支柱三（Stage 61 强力加分项，直击 CF-JEPA 主场！）：持续隐物理参数扰动下的接触操作（Hidden-Physics Contact Manipulation）**
    - 场景：在 `FetchPush / FetchSlide / OGB-Single / PushT` 中注入**每幕未知、持续存在的隐藏物理参数**（如桌面摩擦系数 $\mu \in [0.3\times, 2.5\times]$、物体质量 $m \in [0.4\times, 2.5\times]$、末端推力增益或侧向漂移），并在与 CF-JEPA 相同的 3 步/多步连续重规划协议下评测。
@@ -288,10 +288,10 @@ Stage 59 中 `WhatIf-v8.3.1` 在 `OGB-Single`（`bs=1, P=300, H=5, I=10`）单�
   - `whatif/stage60/fast_whatif_engine_s60.py`（`FastSparseWhatIf` 稀疏活跃边 + CUDA Graph 加速引擎）
   - `whatif/stage60/collect_expert_subgoals_s60.py`（25 步离线专家子目标采集与 `replay=EXACT` 校验）
   - `whatif/stage60/causal_mppi_diff_s60.py`（Track A `Colored-MPPI` 与 1 阶可微打靶消融）
-  - `whatif/stage60/causal_tdmpc_s60.py`（Track B 官方原生全视界 `Causal-TDMPC` 与 `SAC+HER`）
+  - `whatif/stage60/causal_tdmpc_s60.py`（Track B 官方原生任务 `Causal-TDMPC` 与 `SAC+HER`，其中 `OGB-Double` 共享 400 步封装）
   - `whatif/stage60/run_controllers_s60.py`、`whatif/stage60/train_and_eval_s60.py`、`whatif/stage60/verify_stage60.py`、`whatif/stage60/summarize_and_plot_s60.py`
 - **关键结果 JSON（均随代码提交）**：
   - `results/stage60/verification_stage60.json`、`results/stage60/fast_engine_bench_s60.json`、`results/stage60/latency_bs1_same_gpu_s60.json`
   - `results/stage60/decomposed_r2_s60.json`、`results/stage60/trained_weight_audit_s60.json`、`results/stage60/summary_stage60.json`
   - `results/stage60/val_cal_*.json`（4 组验证集消融）、`results/stage60/track_a_expert_*.json`（13 组）、`results/stage60/track_a_random_s59_*.json`（13 组）、`results/stage60/track_b_official_*.json`（5 组完整 8 域）
-- **独立只读 Codex 监督与整改闭环**：已完成服务器 `codex exec --sandbox read-only`（`gpt-6.3-astra`）对初始提交 `69bc52d` 的逐行审计（完整反馈已原样归档于 `results/stage60/codex_supervisor_s60_feedback.md`）。针对 Codex 指出的全部事实与表格偏差（含 `val_cal_mppi_tr_rot045_d2` 的 `w_vel=0.65`、表 2.1 中 `LeWM`/`Fork-JEPA` 6 个单域终态格、CT 降幅 `22.55%`、Stage 59 `cp=0.60`、`PushT` 覆盖率奖励定义、`OGB-Double` 400 vs 500 步视界、`einsum` 聚合与 10 条合法边、`train_and_eval_s60.py` 延迟入口同步、以及 CF-JEPA 表 16/17 边界措辞），已逐条修订到位并通过全量表格自动校验。
+- **独立只读 Codex 监督与整改闭环**：已完成服务器 `codex exec --sandbox read-only`（`gpt-6.3-astra`）对 `69bc52d` 初审（归档于 `results/stage60/codex_supervisor_s60_feedback.md`）与 `f905514` 复审（归档于 `results/stage60/codex_supervisor_s60_recheck.md`），并针对两轮审查指出的全部数值偏差、代码入口与边界表述（含 `<= 9.54e-7` 非位级等价、`einsum` 与 10 条 PushT 边、历史测速 JSON 缺 `gpu_name`、`OGB-Double` 400 vs 500 步封装、`SAC+HER` 32/16 过渡规则、`PushT` 覆盖率奖励及 CF-JEPA 表 16/17 边界）完成终审修订。
