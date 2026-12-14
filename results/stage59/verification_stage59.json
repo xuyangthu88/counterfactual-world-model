@@ -23,6 +23,8 @@
     "per_domain": {
       "fetch_push": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -32,6 +34,8 @@
       },
       "fetch_slide": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -41,6 +45,8 @@
       },
       "ogbench_single": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -50,6 +56,8 @@
       },
       "ogbench_double": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -59,6 +67,8 @@
       },
       "pusht": {
         "seed_overlap": 0,
+        "n_hold_train": 4,
+        "n_hold_val": 2,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -68,6 +78,8 @@
       },
       "cw_pushing": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -77,6 +89,8 @@
       },
       "cw_picking": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -86,6 +100,8 @@
       },
       "cw_stacking2": {
         "seed_overlap": 0,
+        "n_hold_train": 0,
+        "n_hold_val": 0,
         "n_hold_test": 0,
         "n_goals_replayed": 32,
         "trivial_init_goals": 0,
@@ -113,47 +129,47 @@
       "whatif_v83_full": {
         "n_params": 1734627,
         "n_dead": 0,
-        "loss": 8.89771842956543
+        "loss": 9.344816207885742
       },
       "whatif_v83_no_exo": {
         "n_params": 1647263,
         "n_dead": 0,
-        "loss": 9.102510452270508
+        "loss": 9.173090934753418
       },
       "ab_v83_no_delta": {
         "n_params": 1681347,
         "n_dead": 0,
-        "loss": 9.029004096984863
+        "loss": 8.928194999694824
       },
       "ab_v83_no_switch": {
         "n_params": 1682467,
         "n_dead": 0,
-        "loss": 8.719672203063965
+        "loss": 9.055716514587402
       },
       "whatif_v83_no_graph": {
         "n_params": 929971,
         "n_dead": 0,
-        "loss": 8.774507522583008
+        "loss": 8.66865348815918
       },
       "whatif_v81_s59ref": {
         "n_params": 1525939,
         "n_dead": 0,
-        "loss": 26.68071174621582
+        "loss": 10.295391082763672
       },
       "lewm_s59": {
         "n_params": 13057206,
         "n_dead": 0,
-        "loss": 0.8352034091949463
+        "loss": 0.829649806022644
       },
       "fork_jepa_s59_forks_only": {
         "n_params": 13057206,
         "n_dead": 0,
-        "loss": 0.8078835606575012
+        "loss": 0.8555362224578857
       },
       "fork_jepa_s59": {
         "n_params": 13558646,
         "n_dead": 0,
-        "loss": 1.6451265811920166
+        "loss": 1.812185525894165
       }
     }
   },
@@ -175,7 +191,7 @@
     "val_8d_oracle_no_act_H1_disp": 0.6721378772097956,
     "val_5d_oracle_no_act_H1_disp": 0.7017399461208732
   },
-  "gate9_21446f1e_multi_iter_cem_equivalence": {
+  "gate9_21446f1e_cem_update_equations_alignment": {
     "status": "PASS",
     "per_domain": {
       "ogbench_single": {
@@ -183,20 +199,26 @@
         "n_replan_steps": 3,
         "P": 300,
         "topk": 30,
-        "max_mean_diff_vs_21446f1e": 0.0,
-        "max_var_diff_vs_21446f1e": 0.0,
-        "max_returned_action_diff_vs_21446f1e": 0.0,
-        "explicit_clip_disclosure": "Standardized z_std mapped via inverse_transform then clipped to [-1, 1] env bounds."
+        "max_mean_diff_vs_21446f1e_equations": 0.0,
+        "max_var_diff_vs_21446f1e_equations": 0.0,
+        "max_returned_action_diff_vs_21446f1e_equations": 0.0,
+        "disclosed_differences_vs_upstream_21446f1e": [
+          "Per-replan explicit rng_seed reseeding (deterministic replay) vs upstream persistent torch.Generator.",
+          "Explicit [-1, 1] env action clipping applied after StandardScaler inverse transform."
+        ]
       },
       "pusht": {
         "n_iters": 30,
         "n_replan_steps": 3,
         "P": 300,
         "topk": 30,
-        "max_mean_diff_vs_21446f1e": 0.0,
-        "max_var_diff_vs_21446f1e": 0.0,
-        "max_returned_action_diff_vs_21446f1e": 0.0,
-        "explicit_clip_disclosure": "Standardized z_std mapped via inverse_transform then clipped to [-1, 1] env bounds."
+        "max_mean_diff_vs_21446f1e_equations": 0.0,
+        "max_var_diff_vs_21446f1e_equations": 0.0,
+        "max_returned_action_diff_vs_21446f1e_equations": 0.0,
+        "disclosed_differences_vs_upstream_21446f1e": [
+          "Per-replan explicit rng_seed reseeding (deterministic replay) vs upstream persistent torch.Generator.",
+          "Explicit [-1, 1] env action clipping applied after StandardScaler inverse transform."
+        ]
       }
     }
   }

@@ -664,12 +664,10 @@ def train_whatif_s59(variant, steps=4000, bs_per_dom=16, lr=1.8e-3, wd=3e-4, see
         tf_hasher.update(np.asarray(tf_h, dtype=np.int32).tobytes())
         opt.zero_grad(set_to_none=True)
         with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(dev.type == 'cuda')):
-            if cfg['arch_ver'] == 'v8.3':
-                loss, _ = compute_whatif_v83_loss(
-                    model, batch, step=step, total_steps=steps, tf_h_indices=tf_h, huber_beta=huber_beta, return_parts=True,
-                )
-            else:
-                loss, _ = compute_whatif_v8_loss(model, batch, step=step, total_steps=steps, return_parts=True)
+            # Both v8.3 and v8.1 reference use strict `valid_step_fut`-masked loss (`tf_h=[]` when `tf_k=0`).
+            loss, _ = compute_whatif_v83_loss(
+                model, batch, step=step, total_steps=steps, tf_h_indices=tf_h, huber_beta=huber_beta, return_parts=True,
+            )
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
         opt.step()
@@ -854,6 +852,8 @@ def run_full_audits_s59(device='cuda'):
     sf_i, sn_i = m_init_f.state_dict(), m_init_n.state_dict()
     max_shared_init_diff = max(float((sf_i[k] - sn_i[k]).abs().max().item()) for k in sn_i.keys())
 
+    nograph_ckpt = torch.load(RES_S59 / 'wm_s59_whatif_v83_no_graph.pt', map_location='cpu', weights_only=False)
+    v81_ckpt = torch.load(RES_S59 / 'wm_s59_whatif_v81_s59ref.pt', map_location='cpu', weights_only=False)
     exo_audit = dict(
         n_diff_keys=len(diff_keys),
         all_neural_exo_only=all_exo_only,
@@ -861,7 +861,17 @@ def run_full_audits_s59(device='cuda'):
         batch_sha256_full=full_ckpt['batch_sequence_sha256'],
         batch_sha256_no_exo=noexo_ckpt['batch_sequence_sha256'],
         batch_sha256_exact_match=bool(full_ckpt['batch_sequence_sha256'] == noexo_ckpt['batch_sequence_sha256']),
-        tf_sha256_exact_match=bool(full_ckpt['tf_h_sha256'] == noexo_ckpt['tf_h_sha256']),
+        all6_batch_sha256_exact_match=bool(
+            full_ckpt['batch_sequence_sha256'] == noexo_ckpt['batch_sequence_sha256']
+            == nodel_ckpt['batch_sequence_sha256'] == nosw_ckpt['batch_sequence_sha256']
+            == nograph_ckpt['batch_sequence_sha256'] == v81_ckpt['batch_sequence_sha256']
+        ),
+        tf_sha256_v83_full=full_ckpt['tf_h_sha256'],
+        tf_sha256_v81_ref=v81_ckpt['tf_h_sha256'],
+        v83_5models_tf_sha256_exact_match=bool(
+            full_ckpt['tf_h_sha256'] == noexo_ckpt['tf_h_sha256']
+            == nodel_ckpt['tf_h_sha256'] == nosw_ckpt['tf_h_sha256'] == nograph_ckpt['tf_h_sha256']
+        ),
         ab_no_delta_exo_mode=nodel_ckpt['config']['exo_mode'],
         ab_no_switch_exo_mode=nosw_ckpt['config']['exo_mode'],
         ab_batch_sha256_exact_match=bool(
@@ -916,7 +926,8 @@ def run_full_audits_s59(device='cuda'):
         is_obj = (d['role'][0, :, 0] > 0.5)
         is_ee = (d['role'][0, :, 1] > 0.5)
         n = len(d['domain_id'])
-        ee_sq, obj_sq, pro_sq = [], [], []
+        ee_sq_h1, obj_sq_h1, pro_sq_h1 = [], [], []
+        ee_sq_h5, obj_sq_h5, pro_sq_h5 = [], [], []
         ep_po_max = 0.0
         for lo in range(0, n, 64):
             b = {k: v[lo:lo + 64].to(dev) for k, v in d.items() if k != 'gt_contact_fut'}
@@ -925,15 +936,21 @@ def run_full_audits_s59(device='cuda'):
             with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(dev.type == 'cuda')):
                 o1 = full_m.forward_batch(b, gate_soft=0.25, exo_weight=1.0, return_inv=False)
                 o2 = full_m.forward_batch(b_z, gate_soft=0.25, exo_weight=1.0, return_inv=False)
-            ee_sq.append((o1['pose'][:, 1:4, 0, is_ee, :3] - o2['pose'][:, 1:4, 0, is_ee, :3]).float().pow(2).cpu())
-            obj_sq.append((o1['pose'][:, 1:4, 0, is_obj, :3] - o2['pose'][:, 1:4, 0, is_obj, :3]).float().pow(2).cpu())
-            pro_sq.append((o1['proprio'][:, 1:4, 0] - o2['proprio'][:, 1:4, 0]).float().pow(2).cpu())
+            ee_sq_h1.append((o1['pose'][:, 1:4, 0, is_ee, :3] - o2['pose'][:, 1:4, 0, is_ee, :3]).float().pow(2).cpu())
+            obj_sq_h1.append((o1['pose'][:, 1:4, 0, is_obj, :3] - o2['pose'][:, 1:4, 0, is_obj, :3]).float().pow(2).cpu())
+            pro_sq_h1.append((o1['proprio'][:, 1:4, 0] - o2['proprio'][:, 1:4, 0]).float().pow(2).cpu())
+            ee_sq_h5.append((o1['pose'][:, 1:4, 4, is_ee, :3] - o2['pose'][:, 1:4, 4, is_ee, :3]).float().pow(2).cpu())
+            obj_sq_h5.append((o1['pose'][:, 1:4, 4, is_obj, :3] - o2['pose'][:, 1:4, 4, is_obj, :3]).float().pow(2).cpu())
+            pro_sq_h5.append((o1['proprio'][:, 1:4, 4] - o2['proprio'][:, 1:4, 4]).float().pow(2).cpu())
             ep_po_max = max(ep_po_max, float(o1['e_prob'][:, :, :, is_obj, 6].max().item()))
         pro_ablation[dom] = dict(
             n_roots_checked=n,
-            ee_pos_delta_rms=float(torch.cat(ee_sq).mean().sqrt().item()),
-            obj_pos_delta_rms=float(torch.cat(obj_sq).mean().sqrt().item()),
-            proprio_pred_delta_rms=float(torch.cat(pro_sq).mean().sqrt().item()),
+            ee_pos_delta_rms_h1=float(torch.cat(ee_sq_h1).mean().sqrt().item()),
+            obj_pos_delta_rms_h1=float(torch.cat(obj_sq_h1).mean().sqrt().item()),
+            proprio_pred_delta_rms_h1=float(torch.cat(pro_sq_h1).mean().sqrt().item()),
+            ee_pos_delta_rms_h5=float(torch.cat(ee_sq_h5).mean().sqrt().item()),
+            obj_pos_delta_rms_h5=float(torch.cat(obj_sq_h5).mean().sqrt().item()),
+            proprio_pred_delta_rms_h5=float(torch.cat(pro_sq_h5).mean().sqrt().item()),
             ep_pro_to_obj_max=ep_po_max,
         )
 

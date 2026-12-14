@@ -5,12 +5,12 @@ Stage 57/58 historical artifact!) for every bug identified in `background_audit_
   1. FetchSlide physical scale: `OFFICIAL_SPEC_S54['fetch_slide']['scale'] == 4.0` -> `scale_to_phys = 1/4 = 0.25`
      (Stage 57/58 `planner_s57.py:48` erroneously used `1/5 = 0.20`, multiplying FetchSlide physical RMSE & distances
      by `4/5 = 0.80` and loosening the `5 cm` goal tolerance to `6.25 cm`).
+     Covers ALL Stage 57 AND Stage 58 models (Passive + All-Entity RMSE, AND CEM distances + success rates).
   2. `baseline_oracle_no_act`: Stage 57/58 averaged all 4 branches `0..3` instead of the 3 scored branches `1..3`.
   3. OGBench early-termination contamination counts in `data/stage57/`.
   4. Fetch Euler rotation convention discrepancy (`R_z R_y R_x` vs upstream `gymnasium_robotics.rotations.euler2mat = R_x R_y R_z`).
 """
 import json
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -25,6 +25,29 @@ RES_S57 = ROOT / 'results/stage57'
 RES_S58 = ROOT / 'results/stage58'
 RES_S59 = ROOT / 'results/stage59'
 DOM5 = ('fetch_push', 'fetch_slide', 'ogbench_single', 'ogbench_double', 'pusht')
+
+
+def _extract_fs_rmse_corr(r2_json):
+    fs_corr = {}
+    for mk, mv in r2_json['test'].items():
+        fs_corr[mk] = {}
+        for h_tag in ('H1', 'H5'):
+            dm = mv['per_domain']['fetch_slide'][h_tag]
+            fs_corr[mk][h_tag] = dict(
+                old_passive_pos_eff_cm=float(dm['Passive_PosEff_RMSE_phys']),
+                corrected_passive_pos_eff_cm=float(dm['Passive_PosEff_RMSE_phys']) * 1.25,
+                old_passive_pos_disp_cm=float(dm['Passive_PosDisp_RMSE_phys']),
+                corrected_passive_pos_disp_cm=float(dm['Passive_PosDisp_RMSE_phys']) * 1.25,
+                old_all_pos_eff_cm=float(dm['All_PosEff_RMSE_phys']),
+                corrected_all_pos_eff_cm=float(dm['All_PosEff_RMSE_phys']) * 1.25,
+                old_all_pos_disp_cm=float(dm['All_PosDisp_RMSE_phys']),
+                corrected_all_pos_disp_cm=float(dm['All_PosDisp_RMSE_phys']) * 1.25,
+                r2_unchanged_passive_eff=float(dm['Passive_PosEff_R2']),
+                r2_unchanged_passive_disp=float(dm['Passive_PosDisp_R2']),
+                r2_unchanged_all_eff=float(dm['All_PosEff_R2']),
+                r2_unchanged_all_disp=float(dm['All_PosDisp_R2']),
+            )
+    return fs_corr
 
 
 def main():
@@ -57,6 +80,9 @@ def main():
         old_any_cnt = int(round(fs_old['any_success_rate'] * len(eps)))
         new_fin_cnt = sum(1 for e in eps if float(e['final_obj_dist']) * 1.25 <= 0.05 + 1e-12)
         new_any_cnt = sum(1 for e in eps if float(e['best_obj_dist']) * 1.25 <= 0.05 + 1e-12)
+        old_init_cm = float(np.mean([float(e['init_obj_dist']) for e in eps])) * 100.0
+        old_fin_cm = float(np.mean([float(e['final_obj_dist']) for e in eps])) * 100.0
+        old_best_cm = float(np.mean([float(e['best_obj_dist']) for e in eps])) * 100.0
         tot_fin_old = sum(int(round(d['per_domain'][dom]['final_success_rate'] * d['per_domain'][dom]['n_episodes'])) for dom in OFFICIAL_DOMAINS_S54)
         tot_any_old = sum(int(round(d['per_domain'][dom]['any_success_rate'] * d['per_domain'][dom]['n_episodes'])) for dom in OFFICIAL_DOMAINS_S54)
         tot_fin_new = tot_fin_old - old_fin_cnt + new_fin_cnt
@@ -75,6 +101,12 @@ def main():
             fetch_slide_corrected_final=f'{new_fin_cnt}/{len(eps)} ({new_fin_cnt / len(eps) * 100:.2f}%)',
             fetch_slide_old_any=f'{old_any_cnt}/{len(eps)} ({old_any_cnt / len(eps) * 100:.2f}%)',
             fetch_slide_corrected_any=f'{new_any_cnt}/{len(eps)} ({new_any_cnt / len(eps) * 100:.2f}%)',
+            fetch_slide_old_mean_init_dist_cm=old_init_cm,
+            fetch_slide_corrected_mean_init_dist_cm=old_init_cm * 1.25,
+            fetch_slide_old_mean_final_dist_cm=old_fin_cm,
+            fetch_slide_corrected_mean_final_dist_cm=old_fin_cm * 1.25,
+            fetch_slide_old_mean_best_dist_cm=old_best_cm,
+            fetch_slide_corrected_mean_best_dist_cm=old_best_cm * 1.25,
             all8_old_final=f'{tot_fin_old}/{tot_ep} ({tot_fin_old / tot_ep * 100:.2f}%)',
             all8_corrected_final=f'{tot_fin_new}/{tot_ep} ({tot_fin_new / tot_ep * 100:.2f}%)',
             all8_old_any=f'{tot_any_old}/{tot_ep} ({tot_any_old / tot_ep * 100:.2f}%)',
@@ -84,22 +116,11 @@ def main():
         )
     out['fetch_slide_cem_corrections'] = cem_corr
 
-    # 2. Retroactive FetchSlide Physical RMSE correction (* 5/4)
+    # 2. Retroactive FetchSlide Physical RMSE correction (* 5/4) for ALL Stage 57 AND Stage 58 models (Passive + All-Entity!)
+    r2_s57 = json.loads((RES_S57 / 'decomposed_r2_s57.json').read_text())
     r2_s58 = json.loads((RES_S58 / 'decomposed_r2_s58.json').read_text())
-    fs_rmse_corr = {}
-    for mk, mv in r2_s58['test'].items():
-        fs_rmse_corr[mk] = {}
-        for h_tag in ('H1', 'H5'):
-            dm = mv['per_domain']['fetch_slide'][h_tag]
-            fs_rmse_corr[mk][h_tag] = dict(
-                old_passive_pos_eff_cm=float(dm['Passive_PosEff_RMSE_phys']),
-                corrected_passive_pos_eff_cm=float(dm['Passive_PosEff_RMSE_phys']) * 1.25,
-                old_passive_pos_disp_cm=float(dm['Passive_PosDisp_RMSE_phys']),
-                corrected_passive_pos_disp_cm=float(dm['Passive_PosDisp_RMSE_phys']) * 1.25,
-                r2_unchanged_eff=float(dm['Passive_PosEff_R2']),
-                r2_unchanged_disp=float(dm['Passive_PosDisp_R2']),
-            )
-    out['fetch_slide_phys_rmse_corrections'] = fs_rmse_corr
+    out['fetch_slide_phys_rmse_corrections_stage57'] = _extract_fs_rmse_corr(r2_s57)
+    out['fetch_slide_phys_rmse_corrections_stage58'] = _extract_fs_rmse_corr(r2_s58)
 
     # 3. Retroactive Oracle-NoAct correction (branches 1:4 instead of 0:4) on Stage 57 TEST
     test_s57 = load_split_all8_s57('test')
@@ -161,11 +182,7 @@ def main():
 
     out_p = RES_S59 / 'retroactive_s57_s58_corrections.json'
     out_p.write_text(json.dumps(out, indent=2) + '\n')
-    print(f'[SAVED] {out_p}')
-    print('  v8.2 Full CEM corrected:', cem_corr['s58_whatif_v82_full'])
-    print('  Oracle-NoAct corrected:', out['oracle_no_act_s57_test_correction'])
-    print('  Fetch Euler max err:', eul_audit)
-    print('  OGBench term counts:', ogb_term)
+    print(f'[SAVED] {out_p} (Stage 57 models: {len(out["fetch_slide_phys_rmse_corrections_stage57"])}, Stage 58 models: {len(out["fetch_slide_phys_rmse_corrections_stage58"])}, CEM: {len(cem_corr)})')
 
 
 if __name__ == '__main__':
