@@ -1,0 +1,60 @@
+{
+  "domain": "ogbench_single",
+  "budget": "P=300,H=5,I=10,bs=1,Colored-MPPI",
+  "models": {
+    "whatif_v83_full_dense_orig": {
+      "model": "whatif_v83_full",
+      "n_params": 1734627,
+      "ms_mean": 2842.283046990633,
+      "ms_std": 23.811901251197906
+    },
+    "whatif_v83_full_fast_compile": {
+      "model": "whatif_v83_full",
+      "n_params": 1734627,
+      "ms_mean": 686.2489036284387,
+      "ms_std": 4.386711894886217
+    },
+    "whatif_v84_full_dense_orig": {
+      "model": "whatif_v84_full",
+      "n_params": 3130077,
+      "ms_mean": 2302.9308807104826,
+      "ms_std": 39.52569729614241
+    },
+    "whatif_v84_full_fast_compile": {
+      "model": "whatif_v84_full",
+      "n_params": 3130077,
+      "ms_mean": 672.8821886703372,
+      "ms_std": 9.55814606026576
+    },
+    "whatif_v84_no_exo_fast_compile": {
+      "model": "whatif_v84_no_exo",
+      "n_params": 3013081,
+      "ms_mean": 671.7654572799802,
+      "ms_std": 9.468611147362548
+    },
+    "whatif_v84_no_graph_fast_compile": {
+      "model": "whatif_v84_no_graph",
+      "n_params": 1469201,
+      "ms_mean": 487.46667075902224,
+      "ms_std": 5.876061661736624
+    },
+    "lewm_s59": {
+      "model": "lewm_s59",
+      "n_params": 13057206,
+      "ms_mean": 572.8022112511098,
+      "ms_std": 12.441700703693868
+    },
+    "fork_jepa_s59": {
+      "model": "fork_jepa_s59",
+      "n_params": 13558646,
+      "ms_mean": 575.0227604061365,
+      "ms_std": 14.021477469289994
+    },
+    "cf_jepa_s59": {
+      "model": "cf_jepa_s59",
+      "n_params": 13057206,
+      "ms_mean": 588.4742776863277,
+      "ms_std": 1.2065327643556838
+    }
+  }
+}
