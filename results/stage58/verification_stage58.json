@@ -1,0 +1,77 @@
+{
+  "gate1_masks": {
+    "status": "PASS",
+    "pro_to_obj": 0.0,
+    "obj_to_pro": 0.0,
+    "kin_to_obj": 0.0,
+    "kin_from_obj": 0.0
+  },
+  "gate2_zero_shortcut_18d": {
+    "status": "PASS",
+    "no_graph_18d_diff": 0.0,
+    "contact_gate_zeroed_18d_diff": 0.0
+  },
+  "gate3_zero_dead_params": {
+    "status": "PASS",
+    "models": {
+      "whatif_v82_full": {
+        "n_params": 1365069,
+        "n_dead": 0,
+        "loss": 17.554094314575195
+      },
+      "whatif_v82_no_exo": {
+        "n_params": 1303241,
+        "n_dead": 0,
+        "loss": 17.526514053344727
+      },
+      "whatif_v82_no_graph": {
+        "n_params": 625267,
+        "n_dead": 0,
+        "loss": 16.63053321838379
+      },
+      "ab_v82_no_delta": {
+        "n_params": 1268809,
+        "n_dead": 0,
+        "loss": 17.753562927246094
+      },
+      "ab_v82_no_switch": {
+        "n_params": 1269705,
+        "n_dead": 0,
+        "loss": 16.990861892700195
+      }
+    }
+  },
+  "gate4_exo_single_factor_exact": {
+    "status": "PASS",
+    "n_diff_keys": 16,
+    "all_neural_exo_only": true,
+    "shared_init_max_diff": 0.0,
+    "diff_keys": [
+      "neural_exo_enc.net.0.bias",
+      "neural_exo_enc.net.0.weight",
+      "neural_exo_enc.net.1.bias",
+      "neural_exo_enc.net.1.weight",
+      "neural_exo_enc.net.3.bias",
+      "neural_exo_enc.net.3.weight",
+      "neural_exo_head.bias",
+      "neural_exo_head.weight",
+      "neural_exo_pro_enc.net.0.bias",
+      "neural_exo_pro_enc.net.0.weight",
+      "neural_exo_pro_enc.net.1.bias",
+      "neural_exo_pro_enc.net.1.weight",
+      "neural_exo_pro_enc.net.3.bias",
+      "neural_exo_pro_enc.net.3.weight",
+      "neural_exo_pro_head.bias",
+      "neural_exo_pro_head.weight"
+    ]
+  },
+  "gate5_cem_dropin": {
+    "status": "PASS",
+    "action_shape": [
+      1,
+      5,
+      5
+    ],
+    "finite": true
+  }
+}
