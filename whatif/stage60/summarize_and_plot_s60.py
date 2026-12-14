@@ -258,7 +258,7 @@ def main():
         ax.legend(fontsize=7.2, loc='upper right', framealpha=0.93)
         rew_box = (
             "Dense Official Return (non-0% binary tasks still improve!)\n"
-            "PushT (IoU): v8.3.1 +115.9 | v8.4 +77.4 vs Fork +17.6 / SAC +9.6 / NoG +2.0\n"
+            "PushT (Cov): v8.3.1 +115.9 | v8.4 +77.4 vs Fork +17.6 / SAC +9.6 / NoG +2.0\n"
             "CW-Pick:     v8.4 +0.31 | v8.3.1 -0.53 vs SAC -3.81 / Fork -7.90\n"
             "CW-Stack2:   v8.4 +0.36 | v8.3.1 -0.24 vs SAC -4.29 / Fork -9.81\n"
             "OGBench (strict sparse {0,1} <=4cm): all arms 0% in 128 eps"

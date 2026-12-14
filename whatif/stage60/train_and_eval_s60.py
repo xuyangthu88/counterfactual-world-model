@@ -482,6 +482,8 @@ def merge_cem_shards_s60(model_kind, shard_paths):
 
 
 def run_latency_bench_s60(device='cuda'):
+    from whatif.stage60.causal_mppi_diff_s60 import CausalMPPIDiffPlannerS60, Stage60TrajectoryAdapter
+
     RES_S60.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
     goals = torch.load(DATA_S59 / 'eval_goals_s59.pt', map_location='cpu', weights_only=False)
@@ -495,21 +497,32 @@ def run_latency_bench_s60(device='cuda'):
     env.close()
 
     bench = {}
-    for mk in (
-        'whatif_v84_full', 'whatif_v84_no_exo', 'ab_v84_no_delta', 'ab_v84_no_switch', 'whatif_v84_no_graph',
-        'whatif_v83_full', 'whatif_v81_s59ref', 'lewm_s59', 'fork_jepa_s59', 'cf_jepa_s59',
+    for label, mk, use_fast, use_comp in (
+        ('whatif_v83_full_dense_orig', 'whatif_v83_full', False, False),
+        ('whatif_v83_full_fast_compile', 'whatif_v83_full', True, True),
+        ('whatif_v84_full_dense_orig', 'whatif_v84_full', False, False),
+        ('whatif_v84_full_fast_compile', 'whatif_v84_full', True, True),
+        ('whatif_v84_no_exo_fast_compile', 'whatif_v84_no_exo', True, True),
+        ('whatif_v84_no_graph_fast_compile', 'whatif_v84_no_graph', True, True),
+        ('lewm_s59', 'lewm_s59', False, False),
+        ('fork_jepa_s59', 'fork_jepa_s59', False, False),
+        ('cf_jepa_s59', 'cf_jepa_s59', False, False),
     ):
         try:
             m, _, ck = load_model_s60(mk, dev, load_readout=False)
         except FileNotFoundError:
             continue
-        ad = Stage59GoalStateAdapter(mk, m, device=dev, cf_jepa_prosp=(mk == 'cf_jepa_s59'))
-        pl = ForkJEPAAlignedCEMS59(
+        ad = Stage60TrajectoryAdapter(
+            mk, m, device=dev, cf_jepa_prosp=(mk == 'cf_jepa_s59'),
+            use_fast_sparse=use_fast, use_compile=use_comp,
+        )
+        pl = CausalMPPIDiffPlannerS60(
             dom, act_stats[dom]['mean'], act_stats[dom]['std'],
-            horizon=5, num_samples=300, num_elites=30, num_iters=10, device=dev,
+            horizon=5, num_samples=300, num_elites=30, num_iters=10,
+            diff_steps=0, device=dev,
         )
         ad.prepare_goals_batch(dom, [obs0], [ep0['o_goal']], [int(ep0['seed'])])
-        for _ in range(2):
+        for _ in range(3):
             pl.reset(); ad.reset_memory(); ad.prepare_goals_batch(dom, [obs0], [ep0['o_goal']], [int(ep0['seed'])])
             pl.plan_batch(ad, [obs0], [int(ep0['seed'])], rng_seed=0)
         torch.cuda.synchronize(dev)
@@ -521,11 +534,12 @@ def run_latency_bench_s60(device='cuda'):
             pl.plan_batch(ad, [obs0], [int(ep0['seed'])], rng_seed=rep + 1)
             torch.cuda.synchronize(dev)
             ts.append((time.monotonic() - t0) * 1000.0)
-        bench[mk] = dict(n_params=int(ck['n_params']), cem_bs1_ms_mean=float(np.mean(ts)), cem_bs1_ms_std=float(np.std(ts)))
-        print(f'  [LAT bs=1 {mk:24s}] {bench[mk]["cem_bs1_ms_mean"]:7.1f} +- {bench[mk]["cem_bs1_ms_std"]:4.1f} ms ({bench[mk]["n_params"]:,} params)', flush=True)
+        bench[label] = dict(model=mk, n_params=int(ck['n_params']), ms_mean=float(np.mean(ts)), ms_std=float(np.std(ts)))
+        print(f'  [LAT bs=1 {label:34s}] {bench[label]["ms_mean"]:7.1f} +- {bench[label]["ms_std"]:4.1f} ms ({bench[label]["n_params"]:,} params)', flush=True)
 
+    gpu_name = torch.cuda.get_device_name(dev) if dev.type == 'cuda' else 'cpu'
     out_p = RES_S60 / 'latency_bs1_same_gpu_s60.json'
-    out_p.write_text(json.dumps(dict(domain=dom, budget='P=300,H=5,I=10,bs=1', models=bench), indent=2) + '\n')
+    out_p.write_text(json.dumps(dict(domain=dom, gpu_name=gpu_name, budget='P=300,H=5,I=10,bs=1,Colored-MPPI', models=bench), indent=2) + '\n')
     print(f'[SAVED] {out_p}', flush=True)
 
 
