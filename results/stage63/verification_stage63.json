@@ -1,0 +1,76 @@
+{
+  "gate1_disjoint_masks": {
+    "status": "PASS",
+    "overlap": 0.0,
+    "kin_obj_max": 0.0,
+    "contact_pro_max": 0.0,
+    "union_pro_obj_max": 0.0
+  },
+  "gate2_zero_shortcut_18d": {
+    "status": "PASS",
+    "no_graph_18d_diff": 0.0,
+    "zeroed_contact_gate_18d_diff": 0.0
+  },
+  "gate3_clean_3pillar_zero_dead_params": {
+    "status": "PASS",
+    "models": {
+      "whatif_v9_main": {
+        "n_params": 1619503,
+        "n_dead": 0,
+        "n_forbidden_keys": 0,
+        "loss": 10.62185001373291
+      },
+      "ab_v9_no_switch": {
+        "n_params": 1606958,
+        "n_dead": 0,
+        "n_forbidden_keys": 0,
+        "loss": 10.622519493103027
+      },
+      "ab_v9_no_graph": {
+        "n_params": 912422,
+        "n_dead": 0,
+        "n_forbidden_keys": 0,
+        "loss": 10.651609420776367
+      }
+    }
+  },
+  "gate4_slot_permutation_equivariance": {
+    "status": "PASS",
+    "ogb_double_cube_swap_pose_err": 2.384185791015625e-07,
+    "e_prob_err": 1.1920928955078125e-07
+  },
+  "gate5_conditional_se2_contact_equivariance": {
+    "status": "PASS",
+    "obj_pos_err": 1.210719347000122e-07,
+    "obj_rot6_err": 2.980232238769531e-07,
+    "obj_vel_err": 3.026798367500305e-09,
+    "e_prob_err": 2.9802322387695312e-08
+  },
+  "gate6_cudagraph_training_parity_and_speedup": {
+    "status": "PASS",
+    "fp32_loss_max_diff": 0.0,
+    "fp32_grad_max_diff": 0.0,
+    "bf16_eager_microstep_ms": 5101.353842183016,
+    "bf16_cudagraph_microstep_ms": 550.1893844533091,
+    "cudagraph_capture_sec": 69.2722168136388,
+    "train_speedup_vs_eager": 9.271996127755049
+  },
+  "gate7_cudagraph_inference_parity_and_speedup": {
+    "status": "PASS",
+    "gpu_name": "NVIDIA L40S",
+    "fp32_pose_max_diff_eager": 4.76837158203125e-07,
+    "fp32_pose_max_diff_cudagraph": 4.76837158203125e-07,
+    "fp32_proprio_max_diff_eager": 1.1920928955078125e-07,
+    "fp32_proprio_max_diff_cudagraph": 1.1920928955078125e-07,
+    "rollout_10x300_ogbench_single_bf16_ms": {
+      "dense_mean": 8601.53723709906,
+      "dense_std": 95.71104354958712,
+      "sparse_eager_mean": 9627.720379270613,
+      "sparse_eager_std": 960.619963888771,
+      "sparse_cudagraph_mean": 1047.8100325912237,
+      "sparse_cudagraph_std": 0.8649353779161066,
+      "speedup_vs_dense": 8.2090617283245,
+      "speedup_vs_sparse_eager": 9.18842164114554
+    }
+  }
+}
