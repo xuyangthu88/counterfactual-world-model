@@ -1,0 +1,55 @@
+{
+  "domain": "ogbench_single",
+  "gpu_name": "NVIDIA L40S",
+  "budget": "P=300,H=5,I=10,bs=1,Colored-MPPI",
+  "models": {
+    "whatif_v85_full_dense_orig": {
+      "model": "whatif_v85_full",
+      "n_params": 3018146,
+      "ms_mean": 4544.2799038253725,
+      "ms_std": 8.319439353449392
+    },
+    "whatif_v85_full_fast_compile": {
+      "model": "whatif_v85_full",
+      "n_params": 3018146,
+      "ms_mean": 220.4563315026462,
+      "ms_std": 1.7907089560687972
+    },
+    "whatif_v85_no_exo_fast_compile": {
+      "model": "whatif_v85_no_exo",
+      "n_params": 2930334,
+      "ms_mean": 216.25597644597292,
+      "ms_std": 3.530467342945535
+    },
+    "whatif_v85_no_graph_fast_compile": {
+      "model": "whatif_v85_no_graph",
+      "n_params": 1734006,
+      "ms_mean": 94.37359618023038,
+      "ms_std": 0.1724847986965841
+    },
+    "whatif_v84_full_fast_compile": {
+      "model": "whatif_v84_full",
+      "n_params": 3130077,
+      "ms_mean": 171.96927666664124,
+      "ms_std": 2.910578028894717
+    },
+    "lewm_s59": {
+      "model": "lewm_s59",
+      "n_params": 13057206,
+      "ms_mean": 188.13551776111126,
+      "ms_std": 2.036062202506321
+    },
+    "fork_jepa_s59": {
+      "model": "fork_jepa_s59",
+      "n_params": 13558646,
+      "ms_mean": 191.9897612184286,
+      "ms_std": 0.2439872267110908
+    },
+    "cf_jepa_s59": {
+      "model": "cf_jepa_s59",
+      "n_params": 13057206,
+      "ms_mean": 200.4153249785304,
+      "ms_std": 4.421014342976541
+    }
+  }
+}

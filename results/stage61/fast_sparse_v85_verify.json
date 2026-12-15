@@ -1,0 +1,51 @@
+{
+  "model": "whatif_v85_full",
+  "n_params": 3018146,
+  "gpu_name": "NVIDIA L40S",
+  "fp32_max_diff_eager": 9.5367431640625e-07,
+  "fp32_max_diff_compile": 1.430511474609375e-06,
+  "fp32_parity_pass": true,
+  "per_domain_fp32_diff": {
+    "fetch_push": {
+      "fp32_eager_max_diff": 1.7881393432617188e-07,
+      "fp32_compile_max_diff": 3.5762786865234375e-07
+    },
+    "fetch_slide": {
+      "fp32_eager_max_diff": 4.76837158203125e-07,
+      "fp32_compile_max_diff": 4.76837158203125e-07
+    },
+    "ogbench_single": {
+      "fp32_eager_max_diff": 7.152557373046875e-07,
+      "fp32_compile_max_diff": 4.76837158203125e-07
+    },
+    "ogbench_double": {
+      "fp32_eager_max_diff": 9.5367431640625e-07,
+      "fp32_compile_max_diff": 9.5367431640625e-07
+    },
+    "pusht": {
+      "fp32_eager_max_diff": 5.960464477539062e-07,
+      "fp32_compile_max_diff": 8.940696716308594e-07
+    },
+    "cw_pushing": {
+      "fp32_eager_max_diff": 9.5367431640625e-07,
+      "fp32_compile_max_diff": 1.430511474609375e-06
+    },
+    "cw_picking": {
+      "fp32_eager_max_diff": 9.5367431640625e-07,
+      "fp32_compile_max_diff": 1.430511474609375e-06
+    },
+    "cw_stacking2": {
+      "fp32_eager_max_diff": 7.152557373046875e-07,
+      "fp32_compile_max_diff": 7.152557373046875e-07
+    }
+  },
+  "rollout_10x300_ogbench_single_ms": {
+    "dense_mean": 4459.519253578037,
+    "dense_std": 8.15525190547571,
+    "fast_eager_mean": 4342.758371774107,
+    "fast_eager_std": 16.567694879197767,
+    "fast_compile_mean": 189.1943166963756,
+    "fast_compile_std": 1.7769277289458025,
+    "speedup_vs_dense": 23.571105789265328
+  }
+}
