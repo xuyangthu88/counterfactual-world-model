@@ -1076,9 +1076,11 @@ def compute_whatif_v92_loss(
     tf_h: int = 1,
     huber_beta: float = 2.5,
     return_parts: bool = False,
+    use_inv_loss: bool = True,
+    use_ms_loss: bool = True,
 ):
     """CUDA-Graph-safe Per-Horizon Variance-Normalized Counterfactual Loss + Multi-Start Pairwise Supervision."""
-    out = model.forward_batch(batch, gate_soft=gate_soft_t, gate_warmup=gate_warmup_t, return_inv=True)
+    out = model.forward_batch(batch, gate_soft=gate_soft_t, gate_warmup=gate_warmup_t, return_inv=bool(use_inv_loss))
     pose_pred = out['pose']        # (B, K, H, 7, 18)
     pro_pred = out['proprio']      # (B, K, H, 24)
     ep = out['e_prob']
@@ -1167,7 +1169,7 @@ def compute_whatif_v92_loss(
     l_tf_eff_dyn = pose_pred.new_zeros(())
     l_tf_ctrl = pose_pred.new_zeros(())
     l_tf_pro = pose_pred.new_zeros(())
-    if tf_h is not None and int(tf_h) >= 1:
+    if use_ms_loss and tf_h is not None and int(tf_h) >= 1:
         h_tf = int(tf_h)
         h_roll = 2 if (h_tf <= 3) else 1
         attr_b, valid_b = extract_attr_s57(batch)
@@ -1253,7 +1255,7 @@ def compute_whatif_v92_loss(
     else:
         l_sparse = pose_pred.new_zeros(())
 
-    if model.use_inv_act and 'inv_act' in out:
+    if use_inv_loss and model.use_inv_act and 'inv_act' in out:
         a_mean_tgt = batch['a_node_seq'][..., 1:].mean(dim=3)
         act_m = (batch['a_node_seq'][..., 0:1].mean(dim=3) > 0.5).to(pose_pred.dtype) * v_5d
         l_inv = ((out['inv_act'] - a_mean_tgt).pow(2) * act_m).sum() / (act_m.sum() * (ACT_DIM_NODE_S57 - 1)).clamp_min(1.0)
@@ -1305,6 +1307,8 @@ class CUDAGraphTrainerV92:
         huber_beta: float = 2.5,
         use_bf16: bool = True,
         tf_h_choices=(1, 2, 3),
+        use_inv_loss: bool = True,
+        use_ms_loss: bool = True,
     ):
         self.model = model
         self.dev = next(model.parameters()).device
@@ -1312,7 +1316,9 @@ class CUDAGraphTrainerV92:
         self.grad_accum = int(grad_accum)
         self.huber_beta = float(huber_beta)
         self.use_bf16 = bool(use_bf16)
-        self.tf_h_choices = tuple(int(h) for h in tf_h_choices)
+        self.use_inv_loss = bool(use_inv_loss)
+        self.use_ms_loss = bool(use_ms_loss)
+        self.tf_h_choices = tuple(int(h) for h in tf_h_choices) if self.use_ms_loss else (0,)
 
         self.static_batch = {k: sample_batch[k].detach().clone().to(self.dev) for k in BATCH_TRAIN_KEYS_S65}
         self.gate_soft_t = torch.tensor(0.25, device=self.dev, dtype=torch.float32)
@@ -1340,6 +1346,7 @@ class CUDAGraphTrainerV92:
                             self.model, self.static_batch,
                             self.gate_soft_t, self.gate_warmup_t, self.sp_ramp_t,
                             tf_h=h_tf, huber_beta=self.huber_beta,
+                            use_inv_loss=self.use_inv_loss, use_ms_loss=self.use_ms_loss,
                         ) / float(self.grad_accum)
                     loss.backward()
                     del loss
@@ -1358,6 +1365,7 @@ class CUDAGraphTrainerV92:
                         self.model, self.static_batch,
                         self.gate_soft_t, self.gate_warmup_t, self.sp_ramp_t,
                         tf_h=h_tf, huber_beta=self.huber_beta,
+                        use_inv_loss=self.use_inv_loss, use_ms_loss=self.use_ms_loss,
                     ) / float(self.grad_accum)
                 loss_t.backward()
             self.graphs[h_tf] = g
@@ -1380,8 +1388,9 @@ class CUDAGraphTrainerV92:
         self.gate_warmup_t.fill_(gw)
         self.gate_soft_t.fill_(gs)
         self.sp_ramp_t.fill_(sr)
-        self.graphs[int(tf_h)].replay()
-        return float(self.static_losses[int(tf_h)].item())
+        graph_key = int(tf_h) if self.use_ms_loss else 0
+        self.graphs[graph_key].replay()
+        return float(self.static_losses[graph_key].item())
 
 
 def build_aligned_variant_s65(variant_name: str, seed: int = 6501, device='cuda:0', ref_init_sd: dict = None):
