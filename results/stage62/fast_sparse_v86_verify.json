@@ -1,0 +1,71 @@
+{
+  "model": "whatif_v86_full",
+  "n_params": 1671639,
+  "gpu_name": "NVIDIA L40S",
+  "fp32_parity_protocol": "FP32, exo_weight=1.0, 4 val roots/domain, BOTH pose (7x18) AND proprio (24D)",
+  "fp32_pose_max_diff_eager": 1.430511474609375e-06,
+  "fp32_pose_max_diff_compile": 1.2218952178955078e-06,
+  "fp32_proprio_max_diff_eager": 4.76837158203125e-06,
+  "fp32_proprio_max_diff_compile": 5.7220458984375e-06,
+  "fp32_parity_pass": true,
+  "per_domain_fp32_diff": {
+    "fetch_push": {
+      "fp32_eager_pose_max_diff": 4.172325134277344e-07,
+      "fp32_compile_pose_max_diff": 3.5762786865234375e-07,
+      "fp32_eager_proprio_max_diff": 5.21540641784668e-08,
+      "fp32_compile_proprio_max_diff": 9.685754776000977e-08
+    },
+    "fetch_slide": {
+      "fp32_eager_pose_max_diff": 5.960464477539062e-07,
+      "fp32_compile_pose_max_diff": 5.364418029785156e-07,
+      "fp32_eager_proprio_max_diff": 1.1920928955078125e-07,
+      "fp32_compile_proprio_max_diff": 1.1920928955078125e-07
+    },
+    "ogbench_single": {
+      "fp32_eager_pose_max_diff": 5.364418029785156e-07,
+      "fp32_compile_pose_max_diff": 7.152557373046875e-07,
+      "fp32_eager_proprio_max_diff": 9.5367431640625e-07,
+      "fp32_compile_proprio_max_diff": 1.1920928955078125e-06
+    },
+    "ogbench_double": {
+      "fp32_eager_pose_max_diff": 4.76837158203125e-07,
+      "fp32_compile_pose_max_diff": 7.7858567237854e-07,
+      "fp32_eager_proprio_max_diff": 4.76837158203125e-07,
+      "fp32_compile_proprio_max_diff": 5.960464477539062e-07
+    },
+    "pusht": {
+      "fp32_eager_pose_max_diff": 7.748603820800781e-07,
+      "fp32_compile_pose_max_diff": 9.5367431640625e-07,
+      "fp32_eager_proprio_max_diff": 0.0,
+      "fp32_compile_proprio_max_diff": 0.0
+    },
+    "cw_pushing": {
+      "fp32_eager_pose_max_diff": 9.5367431640625e-07,
+      "fp32_compile_pose_max_diff": 9.5367431640625e-07,
+      "fp32_eager_proprio_max_diff": 3.0994415283203125e-06,
+      "fp32_compile_proprio_max_diff": 3.2186508178710938e-06
+    },
+    "cw_picking": {
+      "fp32_eager_pose_max_diff": 1.1324882507324219e-06,
+      "fp32_compile_pose_max_diff": 1.2218952178955078e-06,
+      "fp32_eager_proprio_max_diff": 4.76837158203125e-06,
+      "fp32_compile_proprio_max_diff": 3.4570693969726562e-06
+    },
+    "cw_stacking2": {
+      "fp32_eager_pose_max_diff": 1.430511474609375e-06,
+      "fp32_compile_pose_max_diff": 9.5367431640625e-07,
+      "fp32_eager_proprio_max_diff": 3.814697265625e-06,
+      "fp32_compile_proprio_max_diff": 5.7220458984375e-06
+    }
+  },
+  "rollout_10x300_ogbench_single_ms": {
+    "protocol": "BF16 autocast, exo_weight=0.0, 10x300xH=5 on ogbench_single",
+    "dense_mean": 7631.192418901871,
+    "dense_std": 42.36584152941049,
+    "fast_eager_mean": 7366.410410652558,
+    "fast_eager_std": 13.783756601842882,
+    "fast_compile_mean": 358.44973493367434,
+    "fast_compile_std": 11.027906209405014,
+    "speedup_vs_dense": 21.289435240659074
+  }
+}

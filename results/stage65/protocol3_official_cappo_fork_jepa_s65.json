@@ -1,0 +1,179 @@
+{
+  "summary": {
+    "protocol": "Protocol3_BlockCFCAPPO_OfficialNativeTask_S65_FixedMixedHist",
+    "arm": "fork_jepa_s65",
+    "is_model_free": false,
+    "n_domains": 8,
+    "online_episodes": 128,
+    "offline_steps": 600,
+    "eval_episodes": 32,
+    "pure_mean_substep_any_success": 0.01171875,
+    "pure_mean_final_success": 0.0078125,
+    "pure_mean_ms_per_block": 3.07438256246769,
+    "mppi_mean_substep_any_success": 0.0078125,
+    "mppi_mean_final_success": 0.0078125,
+    "mppi_mean_ms_per_block": 101.31641016871527
+  },
+  "per_domain": {
+    "fetch_push": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.125,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0625,
+        "official_block_any_success_rate": 0.0625,
+        "official_substep_any_success_rate": 0.0625,
+        "official_return_mean": -9.075595307075332,
+        "plan_ms_per_block": 2.2386274504242465
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0625,
+        "official_block_any_success_rate": 0.0625,
+        "official_substep_any_success_rate": 0.0625,
+        "official_return_mean": -8.854891760045458,
+        "plan_ms_per_block": 64.75938368967036
+      },
+      "wall_sec": 140.47516964003444
+    },
+    "fetch_slide": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.03125,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.03125,
+        "official_return_mean": -26.260903264680778,
+        "plan_ms_per_block": 2.175266479025595
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": -24.805908848898714,
+        "plan_ms_per_block": 64.9208508693846
+      },
+      "wall_sec": 135.40421047061682
+    },
+    "ogbench_single": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.0,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 0.0,
+        "plan_ms_per_block": 2.222137040735106
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 0.0,
+        "plan_ms_per_block": 68.67114173292066
+      },
+      "wall_sec": 273.99209903599694
+    },
+    "ogbench_double": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.0,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 0.0,
+        "plan_ms_per_block": 2.5677856063339277
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 0.0,
+        "plan_ms_per_block": 67.17247461001534
+      },
+      "wall_sec": 488.8434279151261
+    },
+    "pusht": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.0,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 10.667785587974503,
+        "plan_ms_per_block": 3.194324314536061
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 9.614442529444734,
+        "plan_ms_per_block": 244.11483285017312
+      },
+      "wall_sec": 881.9039144939743
+    },
+    "cw_pushing": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.03125,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": -5.90995990387365,
+        "plan_ms_per_block": 3.669487543811556
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": -6.096205735803231,
+        "plan_ms_per_block": 94.80250683234772
+      },
+      "wall_sec": 566.0027602179907
+    },
+    "cw_picking": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.0,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": 1.7272343352342003,
+        "plan_ms_per_block": 3.6579940453520976
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": -0.5149361456931075,
+        "plan_ms_per_block": 88.42994636186631
+      },
+      "wall_sec": 528.967041395139
+    },
+    "cw_stacking2": {
+      "online_episodes": 128,
+      "online_last32_any_success": 0.0,
+      "eval_episodes": 32,
+      "pure_policy": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": -2.3019648340851333,
+        "plan_ms_per_block": 4.869438019522931
+      },
+      "cappo_mppi": {
+        "official_final_success_rate": 0.0,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "official_return_mean": -1.5676976273438046,
+        "plan_ms_per_block": 117.66014440334402
+      },
+      "wall_sec": 1155.1784748411737
+    }
+  }
+}

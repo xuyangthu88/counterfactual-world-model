@@ -1,0 +1,66 @@
+{
+  "gate1_disjoint_masks": {
+    "status": "PASS",
+    "overlap": 0.0,
+    "kin_obj_max": 0.0,
+    "contact_pro_max": 0.0,
+    "union_pro_obj_max": 0.0
+  },
+  "gate2_zero_shortcut_18d": {
+    "status": "PASS",
+    "no_graph_18d_diff": 0.0,
+    "zeroed_contact_gate_18d_diff": 0.0
+  },
+  "gate3_zero_dead_params": {
+    "status": "PASS",
+    "models": {
+      "whatif_v86_full": {
+        "n_params": 1671639,
+        "n_dead": 0,
+        "loss": 16.72037696838379
+      },
+      "whatif_v86_no_exo": {
+        "n_params": 1632496,
+        "n_dead": 0,
+        "loss": 16.718061447143555
+      },
+      "ab_v86_no_delta": {
+        "n_params": 1658646,
+        "n_dead": 0,
+        "loss": 16.714689254760742
+      },
+      "ab_v86_no_switch": {
+        "n_params": 1659094,
+        "n_dead": 0,
+        "loss": 16.71344757080078
+      },
+      "whatif_v86_no_graph": {
+        "n_params": 912422,
+        "n_dead": 0,
+        "loss": 16.741111755371094
+      }
+    }
+  },
+  "gate4_single_factor_parity": {
+    "status": "PASS",
+    "n_diff_keys": 16,
+    "shared_init_max_diff": 0.0
+  },
+  "gate5_exact_slot_permutation_equivariance": {
+    "status": "PASS",
+    "ogb_double_cube_swap_pose_err": 8.940696716308594e-08,
+    "e_prob_err": 5.960464477539063e-08
+  },
+  "gate6_conditional_se2_contact_equivariance": {
+    "status": "PASS",
+    "theta_rad": 1.17,
+    "shift_xy": [
+      0.37,
+      -0.52
+    ],
+    "obj_pos_err": 9.5367431640625e-07,
+    "obj_rot6_err": 1.735985279083252e-06,
+    "obj_vel_err": 2.6226043701171875e-06,
+    "e_prob_err": 5.960464477539063e-08
+  }
+}

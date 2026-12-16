@@ -1,0 +1,70 @@
+{
+  "gate1_disjoint_masks": {
+    "status": "PASS",
+    "overlap": 0.0,
+    "kin_obj": 0.0,
+    "con_pro": 0.0,
+    "pro_obj": 0.0
+  },
+  "gate4_shared_init_alignment": {
+    "status": "PASS",
+    "ab_v92_no_switch": {
+      "n_shared_tensors": 162,
+      "n_mismatched": 0
+    },
+    "ab_v92_no_graph": {
+      "n_shared_tensors": 98,
+      "n_mismatched": 0
+    }
+  },
+  "gate2_zero_shortcut_18d": {
+    "status": "PASS",
+    "no_graph_diff": 0.0,
+    "zeroed_contact_diff": 0.0
+  },
+  "gate3_zero_dead_params": {
+    "status": "PASS",
+    "models": {
+      "whatif_v92_main": {
+        "n_params": 2634495,
+        "n_dead": 0,
+        "loss": 21.34220314025879
+      },
+      "ab_v92_no_switch": {
+        "n_params": 2594606,
+        "n_dead": 0,
+        "loss": 21.34132957458496
+      },
+      "ab_v92_no_graph": {
+        "n_params": 1335174,
+        "n_dead": 0,
+        "loss": 21.350893020629883
+      }
+    }
+  },
+  "gate5_obj_permutation_equivariance": {
+    "status": "PASS",
+    "ogb_double_swap_err": 1.1920928955078125e-07
+  },
+  "gate6_conditional_se2_contact": {
+    "status": "PASS",
+    "prior_g_rot_err": 2.9802322387695312e-08,
+    "obj_z_con_rot_err": 1.1920928955078125e-07
+  },
+  "gate7_mixed_history_baselines": {
+    "status": "PASS",
+    "jepa_max_diff": 3.5762786865234375e-07,
+    "cf_jepa_max_diff": 2.384185791015625e-07
+  },
+  "gate8_cudagraph_parity_and_speed": {
+    "status": "PASS",
+    "fp32_pose_max_diff": 2.384185791015625e-07,
+    "fp32_pro_max_diff": 9.5367431640625e-07,
+    "empty_cache_stress_10x": "PASS",
+    "cem300_h5_eager_ms": 771.5592653490603,
+    "cem300_h5_cudagraph_ms": 109.57770855166018,
+    "infer_speedup_x": 7.041206423707156,
+    "train_cg_loss_diff": 0.0
+  },
+  "all_gates_pass": true
+}

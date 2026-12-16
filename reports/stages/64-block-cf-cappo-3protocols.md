@@ -30,7 +30,7 @@
 
 ## 二、`Block-CF-CAPPO` 核心方法与实现边界说明
 
-`Block-CF-CAPPO` 承接洁净两项损失（无能量启发项、无手工伤害概率、无前沿塑形），升级适配 5 子步独立原生动作块与 CUDA Graph 加速的 `WhatIf-v9`（源码：[block_cf_cappo_s64.py](file:///NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage64/block_cf_cappo_s64.py)）：
+`Block-CF-CAPPO` 承接洁净两项损失（无能量启发项、无手工伤害概率、无前沿塑形），升级适配 5 子步独立原生动作块与 CUDA Graph 加速的 `WhatIf-v9`（源码：[block_cf_cappo_s64.py](../../whatif/stage64/block_cf_cappo_s64.py)）：
 
 1. **因果上下文条件块策略与双 Q 评论家（`BlockCausalActorCriticV9`）**：
    - 输入当前目标条件状态特征 `s_feat(x, p, g)` 以及（针对 `WhatIf-v9`）支柱一闭环溯因输出 `ctx = (z_kin_ee, z_con_obj, max prior_g, mean prior_g)`（34 维；其余无显式因果溯因的基线输入同维零向量）。
@@ -39,7 +39,7 @@
    - 每个状态根溯因一次，在同一溯因物理世界中并行采样 `K = 16` 条候选动作块（`k_on = 8` 条当前策略样本 + `k_wide = 8` 条 `beta=1.5` 有色噪声探索样本），批量推演块 1 预测下一状态 `(x_1, p_1)`。
    - 使用 5 子步官方块奖励与终止近似函数 `official_block_reward_and_done_s62_torch`（按离线回放校准尺度 `r_scale` 归一）叠加 HER 训练的 Twin-Q 终态引导值：
      - `Q_cf(s, a_k, g) = r_0_norm + (1 - d_0) * gamma * min(Q_targ_1, Q_targ_2)(s_1, ctx, pi_det(s_1, ctx))`
-   - 计算留一反事实优势并按**优势标准差**归一化（源码 [L481–485](file:///NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage64/block_cf_cappo_s64.py#L481-L485)）：
+   - 计算留一反事实优势并按**优势标准差**归一化（源码 [L481–485](../../whatif/stage64/block_cf_cappo_s64.py#L481-L485)）：
      - `adv_raw(k) = Q_cf(k) - mean_{j != k} Q_cf(j)`
      - `A_cf(k) = clip(adv_raw(k) / max(std_j(adv_raw), 0.05), -4, 4)`，`w_k = softmax(A_cf(k) / 0.25)`
    - **洁净两项核心策略损失**（+ 弱熵正则 `0.015 * alpha_ent * H(pi)`，`beta_clip = 0.35`）：
@@ -47,15 +47,15 @@
      - `L_Clip  = -mean_{k in on} min(rho_k * A_cf(k), clip(rho_k, 0.8, 1.2) * A_cf(k))`
      - `L_pi    = L_Boltz + 0.35 * L_Clip - 0.015 * alpha_ent * H(pi)`
 3. **训练节奏、回放调度与近似边界的完整透明披露**：
-   - **离线预热与滑动历史窗口**：5 组共享相同的 `600` 步离线 AWR 预热（每域取 Stage 63 训练集 `1,024` 根 × `3` 分支，过滤有效长度 `< 2` 的提前终止分支——如 `ogbench_single` 过滤 19 条、实际保留 `3,053` 条）。修复后每条离线转移 `t = 0..n_v-1` 均配备精确滑动前进的 3 帧历史 `ent_hist / pro_hist / obs_hist` 与 2 块历史动作（[L220–231](file:///NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage64/block_cf_cappo_s64.py#L220-L231)），彻底消除对 JEPA/CF-JEPA 基线的历史错位偏差。
+   - **离线预热与滑动历史窗口**：5 组共享相同的 `600` 步离线 AWR 预热（每域取 Stage 63 训练集 `1,024` 根 × `3` 分支，过滤有效长度 `< 2` 的提前终止分支——如 `ogbench_single` 过滤 19 条、实际保留 `3,053` 条）。修复后每条离线转移 `t = 0..n_v-1` 均配备精确滑动前进的 3 帧历史 `ent_hist / pro_hist / obs_hist` 与 2 块历史动作（[L220–231](../../whatif/stage64/block_cf_cappo_s64.py#L220-L231)），彻底消除对 JEPA/CF-JEPA 基线的历史错位偏差。
    - **在线更新调度与分层回放生效时机**：每域交互 `128` 幕（不相交在线种子 `8300000+`），每幕执行 `24` 次 `train_step`——对世界模型组为 `12` 次真实回放 SAC 更新（偶数步）+ `12` 次 `Block-CF-CAPPO` 更新（奇数步，每次含 2 轮策略梯度步与 `64 真实 + 64 想象` 评论家更新），对无模型 `SAC+HER` 为 `24` 次真实回放 SAC 更新。`online_buf` 累计达 32 幕后（第 32–128 幕）执行精确 **75% 在线 / 25% 离线**分层真实采样；前 31 幕（`len(online_buf) < 32`）的真实采样取自离线池以稳定早期价值估计。
-   - **真实评测与内部奖励近似边界**：所有测试集最终报告的回报与成功率（`SubAny`、`BlockAny`、`Final`）均**100% 直接来自官方仿真器原生 `env.step()` 返回的 `rew`、`info['official_success']` 与 `info['official_substep_any_success']`**。训练期 HER 重标注与 MPPI 想象滚动中使用的 `official_block_reward_and_done_s62_torch` 对 OGBench 稀疏 0/1 与终止为精确解析式，对 Fetch / PushT / CausalWorld 的 5 子步块内积分采用首尾端点近似（Stage 62 验证 JSON [reward_timescale_verify_s62.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage62/reward_timescale_verify_s62.json) 记录：`fetch_push` MAE `0.0117` / `corr = 0.9987`，`pusht` MAE `0.0073` / `corr = 0.9838`，`cw_pushing` MAE `0.4935` / `corr = 0.8617`，并非逐子步无误差等价）。此外，`ogbench_double` 沿用 Stage 59 统一环境配置 `max_steps = 80` 宏块（`400` 原生步；上游默认注册为 `500` 步），五组方法在完全一致的 400 步预算下公平对比。
+   - **真实评测与内部奖励近似边界**：所有测试集最终报告的回报与成功率（`SubAny`、`BlockAny`、`Final`）均**100% 直接来自官方仿真器原生 `env.step()` 返回的 `rew`、`info['official_success']` 与 `info['official_substep_any_success']`**。训练期 HER 重标注与 MPPI 想象滚动中使用的 `official_block_reward_and_done_s62_torch` 对 OGBench 稀疏 0/1 与终止为精确解析式，对 Fetch / PushT / CausalWorld 的 5 子步块内积分采用首尾端点近似（Stage 62 验证 JSON [reward_timescale_verify_s62.json](../../results/stage62/reward_timescale_verify_s62.json) 记录：`fetch_push` MAE `0.0117` / `corr = 0.9987`，`pusht` MAE `0.0073` / `corr = 0.9838`，`cw_pushing` MAE `0.4935` / `corr = 0.8617`，并非逐子步无误差等价）。此外，`ogbench_double` 沿用 Stage 59 统一环境配置 `max_steps = 80` 宏块（`400` 原生步；上游默认注册为 `500` 步），五组方法在完全一致的 400 步预算下公平对比。
 
 ---
 
 ## 三、全三协议四方实验结果（修复重测版）
 
-全部数值直接取自严格 RFC-8259 JSON 文件 [summary_stage64.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage64/summary_stage64.json) 及各单模型 JSON（21/21 份 JSON 全部通过 RFC-8259 严格校验）。
+全部数值直接取自严格 RFC-8259 JSON 文件 [summary_stage64.json](../../results/stage64/summary_stage64.json) 及各单模型 JSON（21/21 份 JSON 全部通过 RFC-8259 严格校验）。
 
 ### 1. Protocol 1：Fork-JEPA 25 步短视界专家子目标早停到达率（50 步预算，`P=300, E=30, I=30/10`）
 
