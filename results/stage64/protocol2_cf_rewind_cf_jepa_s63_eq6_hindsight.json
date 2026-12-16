@@ -1,0 +1,120 @@
+{
+  "summary": {
+    "protocol": "Protocol2_CFJEPA_OneShot_SameEventRetry3_3StepReplanning",
+    "model": "cf_jepa_s63_eq6_hindsight",
+    "n_domains": 8,
+    "mean_oneshot_std02": 0.390625,
+    "mean_oneshot_phys": 0.3723958333333333,
+    "mean_retry1_std02": 0.3932291666666667,
+    "mean_retry2_std02": 0.46093749999999994,
+    "mean_retry3_std02": 0.5130208333333334,
+    "mean_replan3_std02": 0.26302083333333337,
+    "mean_replan3_phys": 0.2109375
+  },
+  "per_domain": {
+    "fetch_push": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.5208333333333334,
+      "oneshot_phys_success_rate": 0.375,
+      "oneshot_mean_rms_std": 0.21570608163407692,
+      "retry_att1_std02_success_rate": 0.5625,
+      "retry_att2_std02_success_rate": 0.6666666666666666,
+      "retry_att3_std02_success_rate": 0.7083333333333334,
+      "replan3_std02_success_rate": 0.4375,
+      "replan3_phys_success_rate": 0.3333333333333333,
+      "replan3_mean_rms_std": 0.3784887831231269,
+      "wall_sec": 11.998409340158105
+    },
+    "fetch_slide": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.7916666666666666,
+      "oneshot_phys_success_rate": 0.4583333333333333,
+      "oneshot_mean_rms_std": 0.12138966560208549,
+      "retry_att1_std02_success_rate": 0.8125,
+      "retry_att2_std02_success_rate": 0.8958333333333334,
+      "retry_att3_std02_success_rate": 0.9166666666666666,
+      "replan3_std02_success_rate": 0.3125,
+      "replan3_phys_success_rate": 0.08333333333333333,
+      "replan3_mean_rms_std": 0.43258248168664676,
+      "wall_sec": 10.674622515682131
+    },
+    "ogbench_single": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.6875,
+      "oneshot_phys_success_rate": 0.6875,
+      "oneshot_mean_rms_std": 0.24965114604371288,
+      "retry_att1_std02_success_rate": 0.5625,
+      "retry_att2_std02_success_rate": 0.6666666666666666,
+      "retry_att3_std02_success_rate": 0.8333333333333334,
+      "replan3_std02_success_rate": 0.3541666666666667,
+      "replan3_phys_success_rate": 0.375,
+      "replan3_mean_rms_std": 0.4284465227198477,
+      "wall_sec": 15.966769657097757
+    },
+    "ogbench_double": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.5833333333333334,
+      "oneshot_phys_success_rate": 0.4583333333333333,
+      "oneshot_mean_rms_std": 0.2920027491636574,
+      "retry_att1_std02_success_rate": 0.5833333333333334,
+      "retry_att2_std02_success_rate": 0.6666666666666666,
+      "retry_att3_std02_success_rate": 0.7708333333333334,
+      "replan3_std02_success_rate": 0.375,
+      "replan3_phys_success_rate": 0.2916666666666667,
+      "replan3_mean_rms_std": 0.3169348689261824,
+      "wall_sec": 16.610955926124007
+    },
+    "pusht": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.0625,
+      "oneshot_phys_success_rate": 0.041666666666666664,
+      "oneshot_mean_rms_std": 0.8731402971316129,
+      "retry_att1_std02_success_rate": 0.041666666666666664,
+      "retry_att2_std02_success_rate": 0.08333333333333333,
+      "retry_att3_std02_success_rate": 0.10416666666666667,
+      "replan3_std02_success_rate": 0.0,
+      "replan3_phys_success_rate": 0.0,
+      "replan3_mean_rms_std": 1.3164313572148483,
+      "wall_sec": 24.324569919146597
+    },
+    "cw_pushing": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.125,
+      "oneshot_phys_success_rate": 0.2916666666666667,
+      "oneshot_mean_rms_std": 2.1559314636397175,
+      "retry_att1_std02_success_rate": 0.16666666666666666,
+      "retry_att2_std02_success_rate": 0.1875,
+      "retry_att3_std02_success_rate": 0.20833333333333334,
+      "replan3_std02_success_rate": 0.20833333333333334,
+      "replan3_phys_success_rate": 0.16666666666666666,
+      "replan3_mean_rms_std": 1.7389249204813193,
+      "wall_sec": 31.88192872609943
+    },
+    "cw_picking": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.25,
+      "oneshot_phys_success_rate": 0.4583333333333333,
+      "oneshot_mean_rms_std": 2.4004706044521904,
+      "retry_att1_std02_success_rate": 0.25,
+      "retry_att2_std02_success_rate": 0.2708333333333333,
+      "retry_att3_std02_success_rate": 0.2916666666666667,
+      "replan3_std02_success_rate": 0.3125,
+      "replan3_phys_success_rate": 0.3125,
+      "replan3_mean_rms_std": 1.7443846719068272,
+      "wall_sec": 31.463589604012668
+    },
+    "cw_stacking2": {
+      "n_events": 48,
+      "oneshot_std02_success_rate": 0.10416666666666667,
+      "oneshot_phys_success_rate": 0.20833333333333334,
+      "oneshot_mean_rms_std": 1.804875797048832,
+      "retry_att1_std02_success_rate": 0.16666666666666666,
+      "retry_att2_std02_success_rate": 0.25,
+      "retry_att3_std02_success_rate": 0.2708333333333333,
+      "replan3_std02_success_rate": 0.10416666666666667,
+      "replan3_phys_success_rate": 0.125,
+      "replan3_mean_rms_std": 1.2981721886899322,
+      "wall_sec": 33.942701200954616
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "summary": {
+    "protocol": "Protocol1_ForkJEPA_25step_ExpertSubgoal_50stepBudget_EarlyStop",
+    "model": "cf_jepa_s63_prospective",
+    "jepa_scoring": "native_latent",
+    "n_domains": 8,
+    "mean_early_stop_success_rate": 0.2578125,
+    "mean_final_success_rate": 0.2578125,
+    "mean_best_dist_reduction_pct": 44.36820853625757,
+    "mean_plan_ms_per_block": 87.20751110025819
+  },
+  "per_domain": {
+    "fetch_push": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.1875,
+      "final_success_rate": 0.1875,
+      "mean_dist_reduction_pct": 30.705396788033102,
+      "mean_best_dist_reduction_pct": 37.68844532080412,
+      "mean_blocks_to_reach": 8.46875,
+      "plan_ms_per_block": 70.60754985627598,
+      "wall_sec": 21.8121554274112
+    },
+    "fetch_slide": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.625,
+      "final_success_rate": 0.625,
+      "mean_dist_reduction_pct": 66.82418481956466,
+      "mean_best_dist_reduction_pct": 77.95324730074154,
+      "mean_blocks_to_reach": 5.90625,
+      "plan_ms_per_block": 68.82648362664791,
+      "wall_sec": 15.022909522987902
+    },
+    "ogbench_single": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.375,
+      "final_success_rate": 0.375,
+      "mean_dist_reduction_pct": 52.14538283626747,
+      "mean_best_dist_reduction_pct": 56.23291510670482,
+      "mean_blocks_to_reach": 7.5,
+      "plan_ms_per_block": 68.47414521810909,
+      "wall_sec": 21.335601343773305
+    },
+    "ogbench_double": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.3125,
+      "final_success_rate": 0.3125,
+      "mean_dist_reduction_pct": 47.54831378721222,
+      "mean_best_dist_reduction_pct": 53.62329204762203,
+      "mean_blocks_to_reach": 7.9375,
+      "plan_ms_per_block": 70.9234462724632,
+      "wall_sec": 22.4424539799802
+    },
+    "pusht": {
+      "n_episodes": 32,
+      "num_iters": 30,
+      "early_stop_success_rate": 0.21875,
+      "final_success_rate": 0.21875,
+      "mean_dist_reduction_pct": -82.14554167273148,
+      "mean_best_dist_reduction_pct": 46.02901719398808,
+      "mean_blocks_to_reach": 8.53125,
+      "plan_ms_per_block": 204.32697792090613,
+      "wall_sec": 60.66422242484987
+    },
+    "cw_pushing": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.125,
+      "final_success_rate": 0.125,
+      "mean_dist_reduction_pct": -50.65551352464519,
+      "mean_best_dist_reduction_pct": 28.813415430500005,
+      "mean_blocks_to_reach": 9.25,
+      "plan_ms_per_block": 70.17395091620651,
+      "wall_sec": 29.75631911214441
+    },
+    "cw_picking": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.125,
+      "final_success_rate": 0.125,
+      "mean_dist_reduction_pct": -20.492847809779985,
+      "mean_best_dist_reduction_pct": 29.591456629962792,
+      "mean_blocks_to_reach": 9.28125,
+      "plan_ms_per_block": 70.99471184635152,
+      "wall_sec": 29.72391992388293
+    },
+    "cw_stacking2": {
+      "n_episodes": 32,
+      "num_iters": 10,
+      "early_stop_success_rate": 0.09375,
+      "final_success_rate": 0.09375,
+      "mean_dist_reduction_pct": -18.76999684689802,
+      "mean_best_dist_reduction_pct": 25.01387925973721,
+      "mean_blocks_to_reach": 9.5,
+      "plan_ms_per_block": 73.33282314510525,
+      "wall_sec": 32.10489281779155
+    }
+  }
+}
