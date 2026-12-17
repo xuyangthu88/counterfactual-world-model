@@ -6,43 +6,89 @@ Stage 65 `WhatIf-v9.2 (w/o L_inv)` (`ab_v92_no_inv`) and `WhatIf-v9.2 (+L_inv)` 
   1. NCII (ICLR 2025): Chuck, Feng, Qi, Shi, Agarwal, Zhang, Niekum,
      "Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning",
      ICLR 2025 (arXiv:2505.03172).
-     - Provenance: Paper-guided state-space adaptation of Sec. 4.1 (Eqs. 2-4), App. D (simulated
-       passive nulling + capped rare-interaction reweighting), and App. G.1 (masked PointNet
-       dynamics + PointNet interaction classifier h_phi), adapted to 18D standardized Stage 65
-       states with kinematic-channel NLL + MSE anchor, variance floor 0.02 (vs. 1e-3 in NCII
-       Table 5), and lr=3e-4 (vs. 1e-4). Official OpenReview supplementary zip (id=2uPZ4aX1VV) is
-       gated by an anti-bot challenge and no standalone public GitHub repository exists.
+     - Paper-spec-aligned v2 (`ncii_iclr25_paperspec`, `edge_bl_ncii_paperspec_s65.pt`):
+       State-space implementation aligned with Sec. 4.1 (Eqs. 2-4), Table 4 (512 encoding dim,
+       3x512 hidden layers, LeakyReLU), Table 5 (diagonal Gaussian pure NLL over 18D standardized
+       state deltas with minimum variance 0.001, no MSE anchor, eps_null=1.0, lr=1e-4; Adam
+       optimizer per the paper's RL hyperparameter table), and
+       App. D (simulated passive nulling + batch-level 20%/80% importance weighting on the bottom-10%
+       passive-likelihood movable nodes, approximating App. D's ~20% low-passive-likelihood sampling;
+       Eq. 4 BCE with no positive-class multiplier under those per-node weights). Architectural
+       adaptations disclosed explicitly: max-pooled masked PointNet forward model f_theta, pairwise
+       PointNet classifier h_phi without equivalent pooling aggregation, and EE node tokens retain
+       action features during self-only passive prediction (strictly zero on OBJ/STATIC slots).
+       Trained 12,000 steps (extended from initial 8,000-step val-only check prior to any v2 test
+       evaluation); checkpoint selected strictly by min full-val open-loop dynamics MSE (step >= 2000).
+       Evaluates both published prospective h_phi and prospective Direct-Null 3D position shift
+       ||mu_full - mu_null(j)||.
+     - Earlier adapted v1 (`ncii_iclr25_adapted_v1`, `edge_bl_ncii_s65.pt`, preserved untouched):
+       384-hidden adaptation with variance floor 0.02, AdamW lr=3e-4, 2.0x MSE anchor, and
+       capped positive-class weighting (3,000 steps).
+     - Official OpenReview supplementary zip (id=2uPZ4aX1VV) is gated by an anti-bot challenge
+       and no standalone public GitHub repository exists.
+
   2. SPARTAN (NeurIPS 2025): Lei, Scholkopf, Posner,
      "SPARTAN: A Sparse Transformer World Model Attending to What Matters",
      NeurIPS 2025 (arXiv:2411.06890).
-     - Provenance: Paper-guided state-space adaptation of Sec. 3.1 (Eqs. 3-5: 3-layer
-       Gumbel-Bernoulli Sparse Transformer + multi-layer path matrix A_bar), using soft evaluation
-       gates, a mixed log-path + direct-gate sparsity penalty, GECO target 1.06x step-600 sparse
-       EMA (vs. fully connected reference in App. A.2), and Eq. 7-style sparsest-within-8%-val-MSE
-       checkpoint selection. No official public GitHub repository exists.
+     - Paper-spec-aligned v2 (`spartan_neurips25_paperspec`, `edge_bl_spartan_paperspec_s65.pt` + dense
+       reference `edge_bl_spartan_dense_ref_s65.pt`):
+       State-space implementation aligned with Sec. 3.1 (Eqs. 3-5: Bernoulli adjacency sampling with
+       differentiable Gumbel-softmax relaxation, Eq. 4 multiplicative mask over softmax attention,
+       multi-layer path matrix A_bar = prod_l (A^l + I)), Sec. 3.3 (Eq. 6: pure |A_bar| sparsity
+       penalty), App. A.1 Table 3 (arXiv v3: 3-layer Sparse Transformer, d_model=512, 3x512 MLP per
+       layer matching Interventional Pong [vs. 1024 in CREATE], Adam lr=5e-5), and App. A.2 (Eqs. 7-8
+       GECO constrained optimization / Lagrangian relaxation with target tau set from a 10,000-step fully-connected reference
+       Transformer). Implementation choices not specified in Table 3 / beyond Eqs. 3-5 disclosed
+       explicitly: 4 attention heads, GELU activations, gate logits averaging scaled 4-head Q/K dot
+       products plus a learnable scalar gate_bias, straight-through Gumbel-Sigmoid estimator during
+       training, deterministic hard binary evaluation threshold A_ij = I[p>0.5]; reference 1-step
+       losses average equally across domains (16 batches/domain for train, full val for val;
+       tau=max(0.3551,0.3898)=0.3898) while training loss_dyn pools movable nodes across balanced
+       batches; sparse GECO budget was extended from 10,000 to 20,000 steps based strictly on
+       validation curves prior to any v2 test evaluation; and Eq. 7-inspired validation-only
+       checkpoint selection uses an unpublished +5% validation-MSE allowance (val_mse <= 1.05 *
+       tau_fc_val = 0.1015, selecting step 11,500 with val_mse=0.0985 and hard path density 0.153
+       vs. step 10,500 min-val-MSE 0.0946 and density 0.712 without the 5% allowance; zero
+       training-batch metrics, zero contact labels).
+       Along the exact hard-gated rollout, evaluates both exact Eq. 5 integer hard path matrix
+       A_bar^hard (`spartan_neurips25_paperspec_hard`, including threshold-free F1 at A_bar^hard >= 1)
+       and continuous soft path-count score A_bar^prob = prod_l(P^l + I) (`spartan_neurips25_paperspec`,
+       a continuous path count capable of exceeding 1, not a probability in [0, 1]).
+     - Earlier adapted v1 (`spartan_neurips25_adapted_v1`, `edge_bl_spartan_s65.pt`, preserved
+       untouched): 256-dim adaptation with soft eval gates, mixed log-path/gate penalty, step-600
+       1.06x sparse EMA GECO target, and training-batch sparsity selection (step 3000 val_mse=0.1117
+       vs min_val_mse=0.1078 at step 1200 whose earlier test readout is retained and disclosed).
+     - No official public GitHub repository has been released by the authors.
+
   3. Causal-JEPA / C-JEPA (ICML 2026): Nam, Le Lidec, Maes, LeCun, Balestriero,
      "Causal-JEPA: Learning World Models through Object-Level Latent Interventions",
      ICML 2026 (arXiv:2602.11389).
-     - Provenance: Official `NonCausalTransformer` and `MaskedSlot_AP_Predictor` vendored verbatim
-       from `https://github.com/galilai-group/cjepa/blob/main/src/cjepa_predictor.py`
-       (`cjepa_official_predictor.py`), wrapped with Stage 65 slot projections, custom action
-       conditioning, decoded-state loss, direct unmasked predictor self-attention extraction
-       (`cjepa_attn`, distinct from masked `attention_probing()`), and object-level slot-masking
-       counterfactual intervention shift (`cjepa_mask_cf`).
+     - Official backbone (`cjepa_official_predictor.py`): verbatim `NonCausalTransformer` and
+       `MaskedSlot_AP_Predictor` from `https://github.com/galilai-group/cjepa/blob/main/src/cjepa_predictor.py`.
+     - Custom adaptation components (explicitly disclosed): Stage 65 state-space entity/proprio/
+       action slot encoders and entity state decoder (`entity_enc`, `pro_enc`, `act_enc`, `entity_dec`),
+       custom future-action slot injection, hybrid decoded-state + latent-JEPA training loss,
+       direct unmasked last-layer predictor self-attention extraction (`cjepa_icml26_attn`, bypassing
+       upstream masked `attention_probing()`), and object-level slot-masking counterfactual
+       intervention RMS shift across all 18 standardized entity-state channels (`cjepa_icml26_mask_cf`).
 
-Strict Fairness & Anti-Leakage Protocol:
+Strict Fairness, Selection & Historical Exposure Disclosure:
   - Identical frozen Stage 65 8-way-disjoint datasets (`data/stage65/*_{train,val,test}.pt`),
-    single seed `6501`, balanced 8-domain batches, ZERO contact labels during training or model
-    selection (NCII & Causal-JEPA select by min val MSE; SPARTAN selects the sparsest checkpoint
-    within +8% of min val MSE, with min-val-MSE step 1200 also disclosed in JSON/paper).
+    single seed `6501`, balanced 8-domain batches, ZERO contact labels during training or
+    validation-only checkpoint selection.
+  - Per-domain F1 thresholds are calibrated strictly on the disjoint `val` split.
+  - Historical test exposure & freeze timeline disclosure: this frozen Stage 65 test split is NOT
+    claimed to be untouched — earlier adapted v1 baselines (including SPARTAN's step-1200 vs step-3000
+    selection change) and the 4-term vs 5-term WhatIf main-method switch were previously evaluated on it.
+    For the v2 NCII and SPARTAN re-runs, architectures, objectives, and operative validation-only selection
+    rules were locked before training; initial 8k-step NCII and 10k-step SPARTAN `--train-only` validation
+    curves were inspected (without any test evaluation) before extending step budgets to 12k/20k, and operative
+    v2 settings were frozen prior to the unified v2 test pass (retrospective outcome annotations in
+    `FROZEN_SPEC_V2` were added afterwards).
   - Evaluates exact same undirected simulator contact matrix `gt_contact_fut` over H1 and H5 open-loop
     rollouts across all 2,048 held-out test roots (8 domains x 256 roots x K=3 branches).
-  - Reports AUROC, AP, and val-calibrated F1 (decision threshold calibrated strictly on disjoint `val`
-    split per domain, zero test peeking), per-domain and 8-domain macro average, plus symmetrized
-    `max(EE->OBJ, OBJ->EE)` verification, OBJ<->OBJ contacts on multi-object domains, sibling branch
-    rewiring accuracy, and zero-label actuation orientation.
-  - Scientific caveat explicitly stored in output JSON: symmetric simulator contact ground truth
-    evaluates undirected contact existence and CANNOT by itself prove directed causal ground truth.
+  - Scientific caveat: symmetric simulator contact ground truth evaluates undirected contact
+    existence and CANNOT by itself prove directed causal ground truth.
 """
 import argparse
 import json
@@ -81,6 +127,69 @@ BASELINE_BATCH_KEYS = (
     'role', 'parts', 'part_mask', 'domain_id',
 )
 ACT_NODE_BLK_DIM = 50  # 5 substeps x 10D node-routed action (strictly zero on OBJ/STATIC)
+
+# Final v2 specifications for NCII and SPARTAN re-runs (architectures, losses, and validation-only selection rules
+# locked prior to training; step budgets extended from initial 8k/10k val-only runs to 12k/20k prior to v2 test eval).
+FROZEN_SPEC_V2 = dict(
+    seed=6501,
+    freeze_timeline=(
+        'Architectures, objectives, and operative validation-only selection rules locked before training; initial '
+        '8k-step NCII and 10k-step SPARTAN train-only validation curves inspected (zero test evaluation) before '
+        'extending step budgets to 12k/20k; operative v2 settings frozen prior to unified v2 test evaluation '
+        '(retrospective outcome notes in selection_outcome_note added after evaluation).'
+    ),
+    ncii_paperspec=dict(
+        arch='Masked max-pool PointNet f_theta + pairwise PointNet h_phi (Table 4 widths: enc_dim=512, 3x512 hidden, LeakyReLU; EE tokens retain action features in self-only passive pass while strictly zero on OBJ/STATIC)',
+        distribution='18D Diagonal Gaussian pure NLL (no MSE anchor)',
+        var_floor=1e-3,
+        var_ceil=4.0,
+        eps_null=1.0,
+        optimizer='Adam (per paper RL hyperparameter table; Table 5 specifies lr=1e-4, var_floor=0.001, diagonal Gaussian, eps_null=1.0)',
+        lr=1e-4,
+        steps=12000,
+        h_warmup_steps=1000,
+        low_passive_quantile=0.10,
+        low_passive_target_weight=0.20,
+        low_passive_mechanism='Batch-level 20%/80% importance weighting on bottom-10% passive-likelihood movable nodes (approximating App. D ~20% upsampling)',
+        sim_null_drop_prob=0.25,
+        h_loss='Eq. 4 BCE with pos_weight=1 (no positive-class multiplier) under the batch-level 20%/80% per-node weights',
+        val_eval_every=500,
+        selection_rule='Strict minimum full-val open-loop dynamics MSE over step >= 2000 (validation-only, zero contact labels)',
+        checkpoint='results/stage65/edge_bl_ncii_paperspec_s65.pt',
+    ),
+    spartan_paperspec=dict(
+        arch='3-layer Sparse Transformer (App. A.1 Table 3 of arXiv v3: d_model=512, 3 layers, 3x512 MLP per layer matching Interventional Pong [vs. 1024 CREATE]; implementation choices not specified in Table 3: n_heads=4, GELU)',
+        attention='Eq. 3-4 aligned Bernoulli adjacency masking soft_attn * A_ij with differentiable Gumbel-softmax relaxation; implementation choices beyond Eq. 3: 4-head averaged scaled Q/K dot products + learnable scalar gate_bias, straight-through Gumbel-Sigmoid estimator in training, and deterministic hard binary threshold A_ij=I[p>0.5] at evaluation',
+        path_matrix='Exact Eq. 5: A_bar = prod_l (A^l + I); pure |A_bar| sparsity penalty (no log-path or direct-gate mix)',
+        optimizer='Adam',
+        lr=5e-5,
+        dense_ref_steps=10000,
+        sparse_steps=20000,
+        geco_target='Fully-connected reference 1-step loss: tau = max(tau_fc_train_1step, tau_fc_val_1step) = 0.3898 (equal-domain ref eval on 16 train batches/dom and full val, vs. pooled movable-node batch training loss)',
+        geco_init_lam=500.0,
+        geco_alpha=0.05,
+        geco_lam_bounds=[0.5, 5000.0],
+        tau_g_schedule='Linear 1.0 -> 0.5 over training steps',
+        val_eval_every=500,
+        selection_rule=(
+            'Pre-test operative Eq. 7-inspired validation-only rule with unpublished +5% val-MSE allowance: among '
+            'hard-gated checkpoints with full-val open-loop val_mse <= 1.05 * tau_fc_val, pick minimum full-val '
+            'hard path density |A_bar^hard| (fallback to min full-val open-loop val_mse; zero training-batch '
+            'metrics, zero contact labels).'
+        ),
+        selection_outcome_note=(
+            'Retrospective outcome annotation added after v2 evaluation: selects step 11,500 '
+            '(val_mse=0.0985 <= 0.1015, hard path density 0.153) vs. step 10,500 (min_val_mse=0.0946, density 0.712) '
+            'without the +5% allowance. Note on preserved checkpoint metadata: the saved SPARTAN v2 checkpoint '
+            'ckpt["selection_rule"] (copied verbatim into JSON meta.<method>.selection_rule without overwriting the '
+            'checkpoint) retains the earlier pre-remediation phrasing "Strict validation-only Eq. 7 rule"; the '
+            'corrected attribution above characterizes the identical numerical rule as Eq. 7-inspired validation-only '
+            'selection with an unpublished +5% val-MSE allowance.'
+        ),
+        dense_ref_checkpoint='results/stage65/edge_bl_spartan_dense_ref_s65.pt',
+        checkpoint='results/stage65/edge_bl_spartan_paperspec_s65.pt',
+    ),
+)
 
 
 def fit_train_stats_s65(train_data: dict):
@@ -124,7 +233,7 @@ def _make_attr_vec(batch: dict) -> torch.Tensor:
 
 
 def _best_val_f1_threshold(scores: np.ndarray, labels: np.ndarray):
-    """Calibrate binary F1 threshold strictly on validation split (zero test peeking)."""
+    """Calibrate binary F1 threshold strictly on the disjoint validation split (no test labels used)."""
     y = (labels > 0.5).astype(np.int32)
     n_pos = int(y.sum())
     if n_pos == 0 or n_pos == len(y):
@@ -331,7 +440,7 @@ class SparseAttentionBlockSPARTAN(nn.Module):
         # Dedicated gate query/key for clean local causal graph sampling A_ij ~ Bern(sigma(q_i^T k_j / sqrt(d)))
         self.qg_proj = nn.Linear(d_model, d_model // 2)
         self.kg_proj = nn.Linear(d_model, d_model // 2)
-        # Initialize gates open (+1.5 -> sigmoid ~0.82) per SPARTAN App. A.2 so Gumbel gradients flow from step 1
+        # Legacy v1 heuristic: initialize gate_bias open (+1.5 -> sigmoid ~0.82) so gradients flow from step 1
         self.gate_bias = nn.Parameter(torch.tensor(1.5))
 
         self.ln2 = nn.LayerNorm(d_model)
@@ -356,7 +465,7 @@ class SparseAttentionBlockSPARTAN(nn.Module):
         if dense_warmup:
             adj = off_valid.float()
         elif self.training:
-            # Straight-through Gumbel-Sigmoid (Eq. 3 differentiable Bernoulli sampling)
+            # Legacy v1 implementation choice: straight-through Gumbel-Sigmoid training estimator
             u = torch.rand_like(logits).clamp(1e-5, 1.0 - 1e-5)
             gumbel = torch.log(u) - torch.log(1.0 - u)
             y_soft = torch.sigmoid((logits + gumbel) / tau_g) * off_valid.float()
@@ -365,12 +474,11 @@ class SparseAttentionBlockSPARTAN(nn.Module):
         else:
             adj = prob
 
-        # Eq. 4: masked scaled dot-product attention over A_ij (self-connection handled by residual + I)
+        # Legacy v1 masked attention (renormalizes masked weights; differs from SPARTAN Eq. 4 soft_attn * A_ij)
         q = self.q_proj(xn).reshape(M, T, self.n_heads, self.d_head).transpose(1, 2)
         k = self.k_proj(xn).reshape(M, T, self.n_heads, self.d_head).transpose(1, 2)
         v = self.v_proj(xn).reshape(M, T, self.n_heads, self.d_head).transpose(1, 2)
         scores = torch.matmul(q, k.transpose(-1, -2)) / math.sqrt(self.d_head)  # (M, H, T, T)
-        # Mask out inactive edges smoothly via multiplicative weights A_ij (exact Eq. 4)
         scores = scores.masked_fill(~pair_valid[:, None, :, :], -1e4)
         exp_s = torch.exp(scores - scores.amax(dim=-1, keepdim=True)) * adj[:, None, :, :]
         denom = exp_s.sum(dim=-1, keepdim=True).clamp_min(1e-6)
@@ -383,7 +491,7 @@ class SparseAttentionBlockSPARTAN(nn.Module):
 
 
 class SPARTANWorldModelS65(nn.Module):
-    """Faithful paper-spec state-space adaptation of SPARTAN (NeurIPS 2025, Sec. 3.1 Eqs. 3-5, App. A.2 Eqs. 7-8)."""
+    """Earlier adapted v1 state-space implementation of SPARTAN (preserved for provenance; see SPARTANPaperSpecS65 for v2)."""
 
     def __init__(self, stats: dict, d_model: int = 256, n_layers: int = 3, n_heads: int = 4, mlp_dim: int = 512, dom_dim: int = 16):
         super().__init__()
@@ -573,7 +681,7 @@ class StateAdaptedCJEPAS65(nn.Module):
 
     @torch.no_grad()
     def rollout_open_loop(self, batch: dict, compute_mask_cf: bool = True):
-        """Autoregressive H=5 rollout extracting BOTH official attention_probing scores and slot-masking CF shifts."""
+        """Autoregressive H=5 rollout extracting direct unmasked predictor self-attention and slot-masking CF shifts."""
         B, K, H = batch['a_raw_seq'].shape[:3]
         dev = batch['ent_hist'].device
         role = batch['role'][:, None].expand(B, K, N_SLOTS, 4).reshape(B * K, N_SLOTS, 4)
@@ -604,7 +712,7 @@ class StateAdaptedCJEPAS65(nn.Module):
             x_next = x_hist[:, 2] + dx_pred
             poses.append(x_next.reshape(B, K, N_SLOTS, STATE_DIM))
 
-            # Official attention probing (cjepa_predictor.py attention_probing):
+            # Direct unmasked last-layer predictor self-attention extraction (bypasses upstream masked attention_probing()):
             # attn[b, t_q=3 (future), s_q=i (target), t_k=0..2 (history), s_k=j (source)]
             attn_last = attn_list[-1].reshape(B * K, T_tot, S, T_tot, S)
             # Sum attention paid by future slot i to source slot j across history frames 0..2 (and current t=2)
@@ -628,7 +736,7 @@ class StateAdaptedCJEPAS65(nn.Module):
                         hs_m, fut_act_slot, apply_slot_mask=False, return_attention=False,
                     )
                     dx_m = (self.entity_dec(out_m[:, 3, :N_SLOTS, :]) * dsd) * mov
-                    # L2 shift on standardized entity position+vel of target i when source j is masked
+                    # RMS shift across all 18 standardized entity-state channels of target i when source j is masked
                     shift_i = ((dx_pred - dx_m) / dsd).pow(2).mean(dim=-1).sqrt()  # (BK, 7)
                     cf_mat[:, :, j] = shift_i
                 edges_mask_cf.append(cf_mat.reshape(B, K, N_SLOTS, N_SLOTS))
@@ -649,7 +757,8 @@ class StateAdaptedCJEPAS65(nn.Module):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
-# Unified Training Loops (Zero Contact Labels; Best Checkpoint Selected Strictly on Val Dynamics)
+# Unified Training Loops (Zero Contact Labels; Val-Only Selection for v2 & Non-SPARTAN-v1 Runs;
+# Preserved Earlier SPARTAN v1 Exception Uses Training-Batch Sparsity Within +8% of Min Val MSE)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 
 def _build_all_transitions(batch: dict):
@@ -682,7 +791,7 @@ def _build_all_transitions(batch: dict):
 
 
 def _eval_val_dynamics_mse(model, val_data: dict, dev: torch.device, bs: int = 64):
-    """Evaluate open-loop H1+H5 passive+movable standardized MSE strictly on `val` (zero contact labels)."""
+    """Evaluate open-loop movable-entity 3D position MSE aggregated across all valid horizons H1-H5 strictly on `val` (zero contact labels)."""
     model.eval()
     mses = []
     with torch.no_grad():
@@ -873,7 +982,7 @@ def train_spartan_s65(train_data, val_data, stats, device='cuda:0', steps=3000, 
         dyn_val = float(loss_dyn.detach().item())
         ema_dyn = dyn_val if ema_dyn is None else (0.95 * ema_dyn + 0.05 * dyn_val)
         if step == 600:
-            tau_target = ema_dyn * 1.06  # exact App. A.2: target = converged dense error (+6% margin)
+            tau_target = ema_dyn * 1.06  # v1 heuristic: 1.06x step-600 sparse-training EMA target (not dense-ref error)
 
         if step < 600:
             loss = loss_dyn + sp_path / lam_geco
@@ -891,7 +1000,7 @@ def train_spartan_s65(train_data, val_data, stats, device='cuda:0', steps=3000, 
             vmse = _eval_val_dynamics_mse(model, val_data, dev)
             min_val_seen = min(min_val_seen, vmse)
             sp_v = float(sp_path.detach().item())
-            # Exact SPARTAN Eq. 7 val selection (zero contact labels): sparsest model within +8% of best val MSE
+            # Earlier v1 unpublished heuristic (preserved for provenance, NOT exact Eq. 7): min training-batch sparsity within +8% of min val MSE
             if step >= 1200 and vmse <= min_val_seen * 1.08 and sp_v < best_sp:
                 best_val, best_sp, best_step = vmse, sp_v, step
                 best_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
@@ -1026,6 +1135,720 @@ def train_cjepa_s65(train_data, val_data, stats, device='cuda:0', steps=3000, se
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
+# Paper-Spec-Aligned v2 Implementations: NCII (ICLR 2025) & SPARTAN (NeurIPS 2025)
+# Operative v2 settings frozen prior to v2 test eval (retrospective outcome notes added in FROZEN_SPEC_V2); v1 checkpoints preserved untouched.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+
+class NCIIPaperSpecS65(nn.Module):
+    """Paper-spec-aligned NCII (ICLR 2025, Chuck et al., arXiv:2505.03172):
+       - Table 4 widths: enc_dim=512, 3x512 hidden layers, LeakyReLU (max-pool PointNet f_theta, pairwise h_phi).
+       - Table 5: 18D diagonal Gaussian pure NLL with min variance=0.001, no MSE anchor, eps_null=1.0, lr=1e-4
+         (Adam optimizer per RL Table 6).
+       - App. D: Simulated passive nulling + batch-level 20%/80% importance weighting on bottom-10% passive-likelihood
+         movable nodes; Eq. 4 BCE with pos_weight=1 under those per-node weights. EE tokens retain action features
+         in self-only passive prediction (strictly zero on OBJ/STATIC slots).
+    """
+    VAR_FLOOR = 1e-3
+    VAR_CEIL = 4.0
+    EPS_NULL = 1.0
+
+    def __init__(self, stats: dict, hidden: int = 512, dom_dim: int = 16):
+        super().__init__()
+        self.hidden = int(hidden)
+        for k, v in stats.items():
+            self.register_buffer(k, v.clone())
+        self.dom_emb = nn.Embedding(N_DOMAINS, dom_dim)
+        node_in = STATE_DIM + STATE_DIM + ATTR_DIM + ACT_NODE_BLK_DIM + PRO_DIM + dom_dim
+        act_in = ACT_BLK_DIM + dom_dim
+
+        # Forward dynamics masked PointNet f_theta (Table 4: enc 512, 3x512 hidden, LeakyReLU)
+        self.f_node_enc = nn.Sequential(nn.Linear(node_in, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1))
+        self.f_act_enc = nn.Sequential(nn.Linear(act_in, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1))
+        self.f_pair = nn.Sequential(
+            nn.Linear(2 * hidden + 6, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+        )
+        self.f_out = nn.Sequential(
+            nn.Linear(2 * hidden, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+            nn.Linear(hidden, hidden), nn.LeakyReLU(0.1),
+            nn.Linear(hidden, 2 * STATE_DIM),
+        )
+
+        # Interaction classifier PointNet h_phi(s, a) (Eq. 4, App. G.1, Table 4: enc 512, 3x512 hidden)
+        self.h_node_enc = nn.Sequential(nn.Linear(node_in, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1))
+        self.h_act_enc = nn.Sequential(nn.Linear(act_in, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1))
+        self.h_pair = nn.Sequential(
+            nn.Linear(3 * hidden + 6, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+        )
+        self.h_head = nn.Sequential(
+            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.LeakyReLU(0.1),
+            nn.Linear(hidden, 1),
+        )
+        nn.init.constant_(self.h_head[-1].bias, -1.5)
+
+    def _build_inputs(self, x_cur, dx_prev, pro_cur, a_blk, a_node_blk, attr, role, dom_id):
+        mu = self.ent_mu[dom_id][:, None, :]
+        sd = self.ent_sd[dom_id][:, None, :]
+        dsd = self.del_sd[dom_id][:, None, :]
+        pmu = self.pro_mu[dom_id]
+        psd = self.pro_sd[dom_id]
+        x_n = ((x_cur - mu) / sd).clamp(-10.0, 10.0)
+        dx_n = (dx_prev / dsd).clamp(-10.0, 10.0)
+        pro_n = ((pro_cur - pmu) / psd).clamp(-10.0, 10.0)
+        is_pro = (role[..., 3:4] > 0.5).float()
+        pro_node = pro_n[:, None, :] * is_pro
+        de = self.dom_emb(dom_id)
+        is_ee = (role[..., 1:2] > 0.5).float()
+        a_node_masked = a_node_blk * is_ee
+        node_feat = torch.cat([x_n, dx_n, attr, a_node_masked, pro_node, de[:, None, :].expand(-1, N_SLOTS, -1)], dim=-1)
+        act_feat = torch.cat([a_blk, de], dim=-1)
+        rel_p = x_n[:, None, :, :3] - x_n[:, :, None, :3]
+        rel_v = x_n[:, None, :, 9:12] - x_n[:, :, None, 9:12]
+        rel_pv = F.pad(torch.cat([rel_p, rel_v], dim=-1), (0, 0, 0, 1))
+        return node_feat, act_feat, rel_pv
+
+    def forward_pair_embed(self, node_feat, act_feat, rel_pv):
+        own = self.f_node_enc(node_feat)
+        act = self.f_act_enc(act_feat)[:, None, :]
+        src = torch.cat([own, act], dim=1)
+        pair_in = torch.cat([
+            own[:, :, None, :].expand(-1, N_SLOTS, N_SLOTS + 1, -1),
+            src[:, None, :, :].expand(-1, N_SLOTS, N_SLOTS + 1, -1),
+            rel_pv,
+        ], dim=-1)
+        pair = self.f_pair(pair_in)
+        return own, pair
+
+    def _raw_to_mu_var(self, out_2d):
+        mu, raw_v = out_2d.chunk(2, dim=-1)
+        var = F.softplus(raw_v).clamp(self.VAR_FLOOR, self.VAR_CEIL)
+        return mu, var
+
+    def predict_dist(self, own, pair, mask_ij):
+        pooled = pair.masked_fill(~mask_ij[..., None], -1e4).amax(dim=2)
+        return self._raw_to_mu_var(self.f_out(torch.cat([own, pooled], dim=-1)))
+
+    def interaction_logits(self, node_feat, act_feat, rel_pv):
+        own = self.h_node_enc(node_feat)
+        act = self.h_act_enc(act_feat)[:, None, :]
+        src = torch.cat([own, act], dim=1)
+        pair_in = torch.cat([
+            own[:, :, None, :].expand(-1, N_SLOTS, N_SLOTS + 1, -1),
+            src[:, None, :, :].expand(-1, N_SLOTS, N_SLOTS + 1, -1),
+            act[:, :, None, :].expand(-1, N_SLOTS, N_SLOTS + 1, -1),
+            rel_pv,
+        ], dim=-1)
+        pair = self.h_pair(pair_in)
+        return self.h_head(pair)[..., 0]
+
+    @staticmethod
+    def diag_gaussian_nll(mu, var, target):
+        # Full 18D diagonal Gaussian negative log-likelihood (up to additive constant 9*log(2*pi))
+        d = target - mu
+        return 0.5 * (d.square() / var + var.log()).sum(dim=-1)
+
+    @torch.no_grad()
+    def rollout_open_loop(self, batch: dict):
+        B, K, H = batch['a_raw_seq'].shape[:3]
+        role = batch['role'][:, None].expand(B, K, N_SLOTS, 4).reshape(B * K, N_SLOTS, 4)
+        attr = _make_attr_vec(batch)[:, None].expand(B, K, N_SLOTS, ATTR_DIM).reshape(B * K, N_SLOTS, ATTR_DIM)
+        dom_id = batch['domain_id'][:, None].expand(B, K).reshape(B * K)
+        valid_n = _node_valid_mask(role)
+        valid_src = F.pad(valid_n, (0, 1), value=True)
+        mask_full = valid_src[:, None, :].expand(B * K, N_SLOTS, N_SLOTS + 1)
+        mov = _movable_mask(role)[..., None].float()
+        dsd = self.del_sd[dom_id][:, None, :]
+
+        x_cur = batch['ent_hist'][:, 2:3].expand(B, K, N_SLOTS, STATE_DIM).reshape(B * K, N_SLOTS, STATE_DIM).clone()
+        x_prev = batch['ent_hist'][:, 1:2].expand(B, K, N_SLOTS, STATE_DIM).reshape(B * K, N_SLOTS, STATE_DIM)
+        hv1 = batch['hist_valid'][:, 1:2].expand(B, K).reshape(B * K, 1, 1)
+        dx_prev = (x_cur - x_prev) * hv1
+        pro_cur = batch['pro_hist'][:, 2:3].expand(B, K, PRO_DIM).reshape(B * K, PRO_DIM).clone()
+        a_seq = batch['a_raw_seq'].reshape(B * K, H, ACT_BLK_DIM)
+        a_node_seq = batch['a_node_seq'].permute(0, 1, 2, 4, 3, 5).reshape(B * K, H, N_SLOTS, ACT_NODE_BLK_DIM)
+
+        poses, edges, edges_direct = [], [], []
+        self_e = F.pad(torch.eye(N_SLOTS, device=x_cur.device, dtype=torch.bool), (0, 1, 0, 0))[None]
+        for h in range(H):
+            nf, af, rpv = self._build_inputs(x_cur, dx_prev, pro_cur, a_seq[:, h], a_node_seq[:, h], attr, role, dom_id)
+            e_prob = self.interaction_logits(nf, af, rpv)[:, :, :N_SLOTS].sigmoid()
+            own, pair = self.forward_pair_embed(nf, af, rpv)
+            mu, _ = self.predict_dist(own, pair, mask_full)
+
+            # Prospective direct null-counterfactual shift ||mu_full - mu_null(j)|| on 3D pos
+            p_m = pair.masked_fill(~mask_full[..., None], -1e4)
+            t2v, t2i = p_m.topk(2, dim=2)
+            j_g = torch.arange(N_SLOTS + 1, device=x_cur.device)[None, None, :, None]
+            om = torch.where(t2i[:, :, 0:1, :] == j_g, t2v[:, :, 1:2, :], t2v[:, :, 0:1, :])
+            om = torch.where(self_e[..., None], t2v[:, :, 0:1, :], om)
+            oe = own[:, :, None, :].expand(B * K, N_SLOTS, N_SLOTS + 1, self.hidden)
+            mu_n, _ = self._raw_to_mu_var(self.f_out(torch.cat([oe, om], dim=-1)))
+            dir_cf = (mu[:, :, None, :3] - mu_n[:, :, :N_SLOTS, :3]).pow(2).sum(dim=-1).sqrt()
+
+            dx_pred = (mu * dsd) * mov
+            x_next = x_cur + dx_pred
+            poses.append(x_next.reshape(B, K, N_SLOTS, STATE_DIM))
+            edges.append(e_prob.reshape(B, K, N_SLOTS, N_SLOTS))
+            edges_direct.append(dir_cf.reshape(B, K, N_SLOTS, N_SLOTS))
+            dx_prev = dx_pred
+            x_cur = x_next
+        return dict(pose=torch.stack(poses, dim=2), edge=torch.stack(edges, dim=2), edge_direct_null=torch.stack(edges_direct, dim=2))
+
+
+def train_ncii_paperspec_s65(train_data, val_data, stats, device='cuda:0', steps=8000, seed=6501):
+    """Frozen paper-spec NCII trainer (Table 4 & Table 5 & App. D, validation-only selection)."""
+    dev = torch.device(device)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
+
+    model = NCIIPaperSpecS65(stats, hidden=512).to(dev)
+    n_params = sum(p.numel() for p in model.parameters())
+    f_params = [*model.dom_emb.parameters(), *model.f_node_enc.parameters(), *model.f_act_enc.parameters(),
+                *model.f_pair.parameters(), *model.f_out.parameters()]
+    h_params = [*model.h_node_enc.parameters(), *model.h_act_enc.parameters(),
+                *model.h_pair.parameters(), *model.h_head.parameters()]
+    opt_f = torch.optim.Adam(f_params, lr=1e-4)
+    opt_h = torch.optim.Adam(h_params, lr=1e-4)
+
+    self_edges = F.pad(torch.eye(N_SLOTS, device=dev, dtype=torch.bool), (0, 1, 0, 0))[None]
+    h_warmup = 1000
+    min_sel_step = 2000
+    best_val, best_step, best_sd = 1e18, 0, None
+    min_val_all, min_val_all_step = 1e18, 0
+    val_history = []
+    t0 = time.monotonic()
+
+    for step in range(1, steps + 1):
+        b, _ = _sample_balanced_batch_s63(train_data, 4, rng, dev, keys=BASELINE_BATCH_KEYS)
+        x_c, dx_p, pro_c, a_b, a_nb, dx_t, attr, role, dom_id = _build_all_transitions(b)
+        M = x_c.size(0)
+        dsd = model.del_sd[dom_id][:, None, :]
+        tgt = (dx_t / dsd).clamp(-10.0, 10.0)
+        mov = _movable_mask(role).float()
+        mov_bool = (mov > 0.5)
+        valid_n = _node_valid_mask(role)
+        valid_src = F.pad(valid_n, (0, 1), value=True)
+        mask_full = valid_src[:, None, :].expand(M, N_SLOTS, N_SLOTS + 1)
+        mask_self = self_edges.expand(M, N_SLOTS, N_SLOTS + 1)
+
+        nf, af, rpv = model._build_inputs(x_c, dx_p, pro_c, a_b, a_nb, attr, role, dom_id)
+        own, pair = model.forward_pair_embed(nf, af, rpv)
+        mu_full, var_full = model.predict_dist(own, pair, mask_full)
+        mu_pass, var_pass = model.predict_dist(own, pair, mask_self)
+
+        nll_full = model.diag_gaussian_nll(mu_full, var_full, tgt)
+        nll_pass = model.diag_gaussian_nll(mu_pass, var_pass, tgt)
+        denom_m = mov.sum().clamp_min(1.0)
+
+        # App. D-inspired: batch-level 20%/80% importance weighting on bottom-10% passive-likelihood movable nodes + simulated nulling
+        with torch.no_grad():
+            q90 = torch.quantile(nll_pass[mov_bool].float(), 0.90)
+            is_low_pass = mov_bool & (nll_pass >= q90)
+            is_high_pass = mov_bool & (~is_low_pass)
+            n_low = is_low_pass.float().sum()
+            n_high = is_high_pass.float().sum()
+            if n_low > 0 and n_high > 0:
+                w_mi = is_low_pass.float() * (0.20 / n_low) + is_high_pass.float() * (0.80 / n_high)
+            else:
+                w_mi = mov / denom_m
+            null_ok = is_high_pass[:, :, None]
+            drop = (torch.rand(M, N_SLOTS, N_SLOTS + 1, device=dev) < 0.25)
+            keep = mask_full & ((~(drop & null_ok)) | mask_self)
+            if step >= h_warmup:
+                learned = mask_full & ((model.interaction_logits(nf, af, rpv) >= 0.0) | mask_self)
+                keep = torch.where(null_ok, keep, learned)
+
+        mu_m, var_m = model.predict_dist(own, pair, keep)
+        nll_m = model.diag_gaussian_nll(mu_m, var_m, tgt)
+        # Pure Gaussian NLL objective (no ad-hoc MSE anchor): passive on marginal distribution, full & masked on 20/80 upweighted distribution
+        loss_f = (w_mi * nll_full).sum() + 0.5 * (nll_pass * mov).sum() / denom_m + 0.5 * (w_mi * nll_m).sum()
+
+        opt_f.zero_grad(set_to_none=True)
+        loss_f.backward()
+        torch.nn.utils.clip_grad_norm_(f_params, 2.0)
+        opt_f.step()
+
+        h_loss_val, pos_rate_val = 0.0, 0.0
+        if step >= h_warmup:
+            with torch.no_grad():
+                nf_d, af_d, rpv_d = model._build_inputs(x_c, dx_p, pro_c, a_b, a_nb, attr, role, dom_id)
+                own_d, pair_d = model.forward_pair_embed(nf_d, af_d, rpv_d)
+                p_masked = pair_d.masked_fill(~mask_full[..., None], -1e4)
+                top2_val, top2_idx = p_masked.topk(2, dim=2)
+                mu_f0, var_f0 = model._raw_to_mu_var(model.f_out(torch.cat([own_d, top2_val[:, :, 0]], dim=-1)))
+                nll_f0 = model.diag_gaussian_nll(mu_f0, var_f0, tgt)
+
+                j_grid = torch.arange(N_SLOTS + 1, device=dev)[None, None, :, None]
+                is_arg = (top2_idx[:, :, 0:1, :] == j_grid)
+                omitted = torch.where(is_arg, top2_val[:, :, 1:2, :], top2_val[:, :, 0:1, :])
+                omitted = torch.where(mask_self[..., None], top2_val[:, :, 0:1, :], omitted)
+                own_exp = own_d[:, :, None, :].expand(M, N_SLOTS, N_SLOTS + 1, model.hidden)
+                mu_null, var_null = model._raw_to_mu_var(model.f_out(torch.cat([own_exp, omitted], dim=-1)))
+                nll_null = model.diag_gaussian_nll(mu_null, var_null, tgt[:, :, None, :])
+                delta_nll = nll_null - nll_f0[:, :, None]
+                pseudo = (delta_nll > model.EPS_NULL).float()
+
+            logits_h = model.interaction_logits(nf_d.detach(), af_d.detach(), rpv_d.detach())
+            edge_valid = (mask_full & (~mask_self)).float()
+            edge_mask = edge_valid * mov[:, :, None]
+            pos_rate_val = float(((pseudo * edge_mask).sum() / edge_mask.sum().clamp_min(1.0)).item())
+            # Eq. 4 BCE with pos_weight=1 (no positive-class multiplier) under batch-level 20%/80% per-node weights w_mi
+            bce = F.binary_cross_entropy_with_logits(logits_h, pseudo, reduction='none')
+            bce_per_node = (bce * edge_valid).sum(dim=-1) / edge_valid.sum(dim=-1).clamp_min(1.0)
+            loss_h = (w_mi * bce_per_node).sum()
+            opt_h.zero_grad(set_to_none=True)
+            loss_h.backward()
+            torch.nn.utils.clip_grad_norm_(h_params, 2.0)
+            opt_h.step()
+            h_loss_val = float(loss_h.item())
+
+        if step % 500 == 0 or step == steps:
+            vmse = _eval_val_dynamics_mse(model, val_data, dev)
+            val_history.append(dict(step=int(step), val_mse=float(vmse), f_loss=float(loss_f.item()), h_loss=float(h_loss_val), null_pos=float(pos_rate_val)))
+            if vmse < min_val_all:
+                min_val_all, min_val_all_step = vmse, step
+            if step >= min_sel_step and vmse < best_val:
+                best_val, best_step = vmse, step
+                best_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            print(
+                f'[NCII-PaperSpec] step={step:4d}/{steps} f_loss={loss_f.item():.3f} '
+                f'h_loss={h_loss_val:.3f} null_pos={pos_rate_val:.3f} val_mse={vmse:.4f} (sel={best_val:.4f}@{best_step})',
+                flush=True,
+            )
+
+    model.load_state_dict(best_sd)
+    wall = time.monotonic() - t0
+    ckpt = dict(
+        name='ncii_iclr25_paperspec',
+        n_params=int(n_params),
+        seed=int(seed),
+        steps=int(steps),
+        best_step=int(best_step),
+        selected_val_mse=float(best_val),
+        min_val_mse_observed=float(min_val_all),
+        min_val_mse_step=int(min_val_all_step),
+        selection_rule=FROZEN_SPEC_V2['ncii_paperspec']['selection_rule'],
+        val_history=val_history,
+        wall_sec=float(wall),
+        state_dict=best_sd,
+        stats=stats,
+    )
+    torch.save(ckpt, RES_S65 / 'edge_bl_ncii_paperspec_s65.pt')
+    return model.eval(), ckpt
+
+
+class SparseAttentionBlockSPARTANPaperSpec(nn.Module):
+    """SPARTAN-aligned layer (Sec. 3.1 Eqs. 3-4, App. A.1 Table 3 of arXiv v3):
+       - Implementation choices not specified in Table 3 / beyond Eq. 3: 4 heads, GELU activations,
+         gate logits averaging scaled 4-head Q/K dot products + learnable scalar gate_bias,
+         straight-through Gumbel-Sigmoid estimator during training, and deterministic hard binary
+         evaluation threshold A_ij = I[sigma(logits) > 0.5].
+       - Exact Eq. 4 attention: w_ij = A_ij * softmax_j(q_i^T k_j / sqrt(d_h))
+       - Table 3 MLP (Interventional Pong config): 3 linear layers per transformer layer (d_model=512, mlp_dim=512).
+    """
+
+    def __init__(self, d_model: int = 512, n_heads: int = 4, mlp_dim: int = 512):
+        super().__init__()
+        self.d_model = d_model
+        self.n_heads = n_heads
+        self.d_head = d_model // n_heads
+        self.ln1 = nn.LayerNorm(d_model)
+        self.q_proj = nn.Linear(d_model, d_model)
+        self.k_proj = nn.Linear(d_model, d_model)
+        self.v_proj = nn.Linear(d_model, d_model)
+        self.out_proj = nn.Linear(d_model, d_model)
+        self.gate_bias = nn.Parameter(torch.tensor(2.0))
+
+        self.ln2 = nn.LayerNorm(d_model)
+        self.mlp = nn.Sequential(
+            nn.Linear(d_model, mlp_dim), nn.GELU(),
+            nn.Linear(mlp_dim, mlp_dim), nn.GELU(),
+            nn.Linear(mlp_dim, d_model),
+        )
+
+    def forward(self, x, valid_tok, tau_g: float = 0.5, dense_only: bool = False):
+        M, T, D = x.shape
+        xn = self.ln1(x)
+        q = self.q_proj(xn).reshape(M, T, self.n_heads, self.d_head).transpose(1, 2)
+        k = self.k_proj(xn).reshape(M, T, self.n_heads, self.d_head).transpose(1, 2)
+        v = self.v_proj(xn).reshape(M, T, self.n_heads, self.d_head).transpose(1, 2)
+        scores = torch.matmul(q, k.transpose(-1, -2)) / math.sqrt(self.d_head)  # (M, H, T, T)
+
+        pair_valid = valid_tok[:, :, None] & valid_tok[:, None, :]
+        eye = torch.eye(T, device=x.device, dtype=torch.bool)[None]
+        off_valid = pair_valid & (~eye)
+
+        logits = scores.mean(dim=1) + self.gate_bias  # (M, T, T) [i, j] = j->i
+        prob = torch.sigmoid(logits) * off_valid.float()
+        if dense_only:
+            adj = off_valid.float()
+        elif self.training:
+            u = torch.rand_like(logits).clamp(1e-5, 1.0 - 1e-5)
+            gumbel = torch.log(u) - torch.log(1.0 - u)
+            y_soft = torch.sigmoid((logits + gumbel) / tau_g) * off_valid.float()
+            y_hard = (y_soft > 0.5).float()
+            adj = y_hard - y_soft.detach() + y_soft
+        else:
+            adj = (prob > 0.5).float() * off_valid.float()
+
+        # Exact Eq. 4: soft_attn over all valid tokens (including self) multiplied by hard binary adj
+        attn_logits = scores.masked_fill(~pair_valid[:, None, :, :], -1e4)
+        soft_attn = torch.softmax(attn_logits, dim=-1)
+        w_attn = soft_attn * adj[:, None, :, :]
+        h = torch.matmul(w_attn, v).transpose(1, 2).reshape(M, T, D)
+        x = x + self.out_proj(h)
+        x = x + self.mlp(self.ln2(x))
+        return x, adj, prob
+
+
+class SPARTANPaperSpecS65(nn.Module):
+    """Paper-spec-aligned SPARTAN (NeurIPS 2025, Sec. 3.1 Eqs. 3-5, Sec. 3.3 Eq. 6, App. A.1 Table 3 of arXiv v3, App. A.2 Eqs. 7-8 GECO)."""
+
+    def __init__(self, stats: dict, d_model: int = 512, n_layers: int = 3, n_heads: int = 4, mlp_dim: int = 512, dom_dim: int = 16, dense_only: bool = False):
+        super().__init__()
+        self.dense_only = bool(dense_only)
+        for k, v in stats.items():
+            self.register_buffer(k, v.clone())
+        self.dom_emb = nn.Embedding(N_DOMAINS, dom_dim)
+        node_in = STATE_DIM + STATE_DIM + ATTR_DIM + ACT_NODE_BLK_DIM + PRO_DIM + dom_dim
+        act_in = ACT_BLK_DIM + dom_dim
+        self.node_enc = nn.Sequential(nn.Linear(node_in, d_model), nn.LayerNorm(d_model), nn.GELU(), nn.Linear(d_model, d_model))
+        self.act_enc = nn.Sequential(nn.Linear(act_in, d_model), nn.LayerNorm(d_model), nn.GELU(), nn.Linear(d_model, d_model))
+        self.layers = nn.ModuleList([SparseAttentionBlockSPARTANPaperSpec(d_model, n_heads, mlp_dim) for _ in range(n_layers)])
+        self.out_norm = nn.LayerNorm(d_model)
+        self.delta_head = nn.Linear(d_model, STATE_DIM)
+
+    def step_block(self, x_cur, dx_prev, pro_cur, a_blk, a_node_blk, attr, role, dom_id, tau_g: float = 0.5):
+        mu = self.ent_mu[dom_id][:, None, :]
+        sd = self.ent_sd[dom_id][:, None, :]
+        dsd = self.del_sd[dom_id][:, None, :]
+        pmu = self.pro_mu[dom_id]
+        psd = self.pro_sd[dom_id]
+
+        x_n = ((x_cur - mu) / sd).clamp(-10.0, 10.0)
+        dx_n = (dx_prev / dsd).clamp(-10.0, 10.0)
+        pro_n = ((pro_cur - pmu) / psd).clamp(-10.0, 10.0)
+        is_pro = (role[..., 3:4] > 0.5).float()
+        pro_node = pro_n[:, None, :] * is_pro
+        is_ee = (role[..., 1:2] > 0.5).float()
+        a_node_masked = a_node_blk * is_ee
+        de = self.dom_emb(dom_id)
+
+        node_feat = torch.cat([x_n, dx_n, attr, a_node_masked, pro_node, de[:, None, :].expand(-1, N_SLOTS, -1)], dim=-1)
+        act_feat = torch.cat([a_blk, de], dim=-1)
+        tok = torch.cat([self.node_enc(node_feat), self.act_enc(act_feat)[:, None, :]], dim=1)
+        valid_n = _node_valid_mask(role)
+        valid_tok = F.pad(valid_n, (0, 1), value=True)
+
+        eye = torch.eye(N_SLOTS + 1, device=x_cur.device, dtype=x_cur.dtype)[None]
+        path_hard = eye.expand(x_cur.size(0), -1, -1)
+        path_prob = eye.expand(x_cur.size(0), -1, -1)
+        for layer in self.layers:
+            tok, adj, prob = layer(tok, valid_tok, tau_g=tau_g, dense_only=self.dense_only)
+            # Exact Eq. 5: A_bar = (A^L + I)...(A^1 + I)
+            path_hard = torch.bmm(adj + eye, path_hard)
+            path_prob = torch.bmm(prob + eye, path_prob)
+
+        dx_norm_pred = self.delta_head(self.out_norm(tok[:, :N_SLOTS]))
+        eye_ent = (eye[:, :N_SLOTS, :] > 0.5)  # (1, 7, 8)
+        sp_mask = (valid_n[:, :, None] & valid_tok[:, None, :] & (~eye_ent)).float()
+        # Pure Eq. 6 |A_bar| sparsity penalty (over all valid off-diagonal paths targeting physical entities)
+        sp_path = (path_hard[:, :N_SLOTS, :] * sp_mask).sum() / sp_mask.sum().clamp_min(1.0)
+
+        eye7 = torch.eye(N_SLOTS, device=x_cur.device, dtype=torch.bool)[None]
+        p_hard_7 = path_hard[:, :N_SLOTS, :N_SLOTS].masked_fill(eye7, 0.0)
+        p_prob_7 = path_prob[:, :N_SLOTS, :N_SLOTS].masked_fill(eye7, 0.0)
+        return dx_norm_pred, sp_path, p_hard_7, p_prob_7
+
+    @torch.no_grad()
+    def rollout_open_loop(self, batch: dict):
+        B, K, H = batch['a_raw_seq'].shape[:3]
+        role = batch['role'][:, None].expand(B, K, N_SLOTS, 4).reshape(B * K, N_SLOTS, 4)
+        attr = _make_attr_vec(batch)[:, None].expand(B, K, N_SLOTS, ATTR_DIM).reshape(B * K, N_SLOTS, ATTR_DIM)
+        dom_id = batch['domain_id'][:, None].expand(B, K).reshape(B * K)
+        mov = _movable_mask(role)[..., None].float()
+        dsd = self.del_sd[dom_id][:, None, :]
+
+        x_cur = batch['ent_hist'][:, 2:3].expand(B, K, N_SLOTS, STATE_DIM).reshape(B * K, N_SLOTS, STATE_DIM).clone()
+        x_prev = batch['ent_hist'][:, 1:2].expand(B, K, N_SLOTS, STATE_DIM).reshape(B * K, N_SLOTS, STATE_DIM)
+        hv1 = batch['hist_valid'][:, 1:2].expand(B, K).reshape(B * K, 1, 1)
+        dx_prev = (x_cur - x_prev) * hv1
+        pro_cur = batch['pro_hist'][:, 2:3].expand(B, K, PRO_DIM).reshape(B * K, PRO_DIM).clone()
+        a_seq = batch['a_raw_seq'].reshape(B * K, H, ACT_BLK_DIM)
+        a_node_seq = batch['a_node_seq'].permute(0, 1, 2, 4, 3, 5).reshape(B * K, H, N_SLOTS, ACT_NODE_BLK_DIM)
+
+        poses, edges_hard, edges_prob = [], [], []
+        for h in range(H):
+            dx_n, _, p_hard, p_prob = self.step_block(x_cur, dx_prev, pro_cur, a_seq[:, h], a_node_seq[:, h], attr, role, dom_id)
+            dx_pred = (dx_n * dsd) * mov
+            x_next = x_cur + dx_pred
+            poses.append(x_next.reshape(B, K, N_SLOTS, STATE_DIM))
+            edges_hard.append(p_hard.reshape(B, K, N_SLOTS, N_SLOTS))
+            edges_prob.append(p_prob.reshape(B, K, N_SLOTS, N_SLOTS))
+            dx_prev = dx_pred
+            x_cur = x_next
+        return dict(
+            pose=torch.stack(poses, dim=2),
+            edge=torch.stack(edges_prob, dim=2),
+            edge_hard=torch.stack(edges_hard, dim=2),
+        )
+
+
+@torch.no_grad()
+def _eval_1step_dyn_mse_on_split(model: SPARTANPaperSpecS65, split_data: dict, dev: torch.device, bs: int = 64, max_batches_per_dom: int = None):
+    """Evaluate exact single-step training objective `loss_dyn` on a split (used for App. A.2 GECO target tau)."""
+    was_train = model.training
+    model.eval()
+    dom_losses = []
+    for dom in OFFICIAL_DOMAINS_S54:
+        d = split_data[dom]
+        n = len(d['domain_id'])
+        num, den = 0.0, 0.0
+        for bi, lo in enumerate(range(0, n, bs)):
+            if max_batches_per_dom is not None and bi >= max_batches_per_dom:
+                break
+            b = {k: d[k][lo:lo + bs].to(dev) for k in BASELINE_BATCH_KEYS}
+            x_c, dx_p, pro_c, a_b, a_nb, dx_t, attr, role, dom_id = _build_all_transitions(b)
+            dsd = model.del_sd[dom_id][:, None, :]
+            tgt = (dx_t / dsd).clamp(-10.0, 10.0)
+            mov = _movable_mask(role).float()
+            with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(dev.type == 'cuda')):
+                dx_pred, _, _, _ = model.step_block(x_c, dx_p, pro_c, a_b, a_nb, attr, role, dom_id)
+            mse_node = (dx_pred.float() - tgt).pow(2).mean(dim=-1)
+            num += float((mse_node * mov).sum().item())
+            den += float(mov.sum().item())
+        dom_losses.append(num / max(1.0, den))
+    if was_train:
+        model.train()
+    return float(np.mean(dom_losses))
+
+
+@torch.no_grad()
+def _eval_val_spartan_hard(model: SPARTANPaperSpecS65, val_data: dict, dev: torch.device, bs: int = 64):
+    """Evaluate BOTH full-val open-loop MSE and full-val hard path density |A_bar^hard| (validation-only)."""
+    model.eval()
+    mses, path_densities, edge_rates = [], [], []
+    eye7 = torch.eye(N_SLOTS, device=dev, dtype=torch.bool)
+    for dom in OFFICIAL_DOMAINS_S54:
+        d = val_data[dom]
+        n = len(d['domain_id'])
+        sq_sum, cnt = 0.0, 0
+        p_sum, e_sum, p_cnt = 0.0, 0.0, 0.0
+        for lo in range(0, n, bs):
+            b = {k: d[k][lo:lo + bs].to(dev) for k in BASELINE_BATCH_KEYS}
+            with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(dev.type == 'cuda')):
+                out = model.rollout_open_loop(b)
+            pred = out['pose'].float()
+            gt = b['ent_fut'].float()
+            vs = (b['valid_step_fut'] > 0.5)
+            mov = _movable_mask(b['role'])[:, None, None, :] & vs[:, :, :, None]
+            diff = (pred - gt)[mov][:, :3]
+            sq_sum += float(diff.pow(2).sum().item())
+            cnt += int(diff.numel())
+
+            # Full-val hard path density over valid off-diagonal entity pairs
+            vn = _node_valid_mask(b['role'])  # (B, 7)
+            off7 = vn[:, :, None] & vn[:, None, :] & (~eye7[None])  # (B, 7, 7)
+            mask = vs[:, :, :, None, None] & off7[:, None, None, :, :]
+            eh = out['edge_hard'].float()
+            p_sum += float((eh * mask.float()).sum().item())
+            e_sum += float(((eh >= 1.0) & mask).float().sum().item())
+            p_cnt += float(mask.float().sum().item())
+        mses.append(sq_sum / max(1, cnt))
+        path_densities.append(p_sum / max(1.0, p_cnt))
+        edge_rates.append(e_sum / max(1.0, p_cnt))
+    model.train()
+    return float(np.mean(mses)), float(np.mean(path_densities)), float(np.mean(edge_rates))
+
+
+def train_spartan_dense_ref_s65(train_data, val_data, stats, device='cuda:0', steps=10000, seed=6501):
+    """App. A.2 Stage 1: Fully-connected reference Transformer to establish GECO target tau."""
+    dev = torch.device(device)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
+
+    model = SPARTANPaperSpecS65(stats, d_model=512, n_layers=3, n_heads=4, mlp_dim=512, dense_only=True).to(dev)
+    n_params = sum(p.numel() for p in model.parameters())
+    opt = torch.optim.Adam(model.parameters(), lr=5e-5)
+
+    best_val, best_step, best_sd = 1e18, 0, None
+    val_history = []
+    t0 = time.monotonic()
+
+    for step in range(1, steps + 1):
+        b, _ = _sample_balanced_batch_s63(train_data, 4, rng, dev, keys=BASELINE_BATCH_KEYS)
+        x_c, dx_p, pro_c, a_b, a_nb, dx_t, attr, role, dom_id = _build_all_transitions(b)
+        dsd = model.del_sd[dom_id][:, None, :]
+        tgt = (dx_t / dsd).clamp(-10.0, 10.0)
+        mov = _movable_mask(role).float()
+
+        dx_pred, _, _, _ = model.step_block(x_c, dx_p, pro_c, a_b, a_nb, attr, role, dom_id)
+        mse_node = (dx_pred - tgt).pow(2).mean(dim=-1)
+        loss_dyn = (mse_node * mov).sum() / mov.sum().clamp_min(1.0)
+
+        opt.zero_grad(set_to_none=True)
+        loss_dyn.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+        opt.step()
+
+        if step % 500 == 0 or step == steps:
+            vmse, _, _ = _eval_val_spartan_hard(model, val_data, dev)
+            v1 = _eval_1step_dyn_mse_on_split(model, val_data, dev)
+            val_history.append(dict(step=int(step), val_mse=float(vmse), val_1step_mse=float(v1), train_batch_dyn=float(loss_dyn.item())))
+            if vmse < best_val:
+                best_val, best_step = vmse, step
+                best_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            print(
+                f'[SPARTAN-DenseRef] step={step:5d}/{steps} dyn={loss_dyn.item():.4f} '
+                f'val_1step={v1:.4f} val_mse={vmse:.4f} (best={best_val:.4f}@{best_step})',
+                flush=True,
+            )
+
+    model.load_state_dict(best_sd)
+    tau_fc_val_1step = _eval_1step_dyn_mse_on_split(model, val_data, dev)
+    tau_fc_train_1step = _eval_1step_dyn_mse_on_split(model, train_data, dev, max_batches_per_dom=16)
+    wall = time.monotonic() - t0
+    ckpt = dict(
+        name='spartan_neurips25_dense_ref',
+        n_params=int(n_params),
+        seed=int(seed),
+        steps=int(steps),
+        best_step=int(best_step),
+        tau_fc_val=float(best_val),
+        tau_fc_val_1step=float(tau_fc_val_1step),
+        tau_fc_train_1step=float(tau_fc_train_1step),
+        val_history=val_history,
+        wall_sec=float(wall),
+        state_dict=best_sd,
+        stats=stats,
+    )
+    torch.save(ckpt, RES_S65 / 'edge_bl_spartan_dense_ref_s65.pt')
+    print(
+        f'[SPARTAN-DenseRef DONE] best_step={best_step} tau_fc_val={best_val:.4f} '
+        f'tau_fc_val_1step={tau_fc_val_1step:.4f} tau_fc_train_1step={tau_fc_train_1step:.4f} ({wall:.1f}s)',
+        flush=True,
+    )
+    return model.eval(), ckpt
+
+
+def train_spartan_paperspec_s65(train_data, val_data, stats, dense_ckpt: dict, device='cuda:0', steps=10000, seed=6501):
+    """App. A.2 Stage 2: Paper-spec-aligned SPARTAN with fully-connected reference GECO target, pure |A_bar|
+       penalty, deterministic p>0.5 hard binary eval gates, and Eq. 7-inspired validation-only checkpoint
+       selection with an unpublished +5% val-MSE allowance."""
+    dev = torch.device(device)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
+
+    model = SPARTANPaperSpecS65(stats, d_model=512, n_layers=3, n_heads=4, mlp_dim=512, dense_only=False).to(dev)
+    n_params = sum(p.numel() for p in model.parameters())
+    opt = torch.optim.Adam(model.parameters(), lr=5e-5)
+
+    tau_fc_val = float(dense_ckpt['tau_fc_val'])
+    tau_fc_val_1step = float(dense_ckpt['tau_fc_val_1step'])
+    tau_fc_train_1step = float(dense_ckpt['tau_fc_train_1step'])
+    tau_target = max(tau_fc_train_1step, tau_fc_val_1step)
+    val_mse_thresh = 1.05 * tau_fc_val
+
+    lam_geco = 500.0
+    ema_dyn = None
+    sel_val_mse, sel_val_path, sel_val_edge_rate, sel_step, sel_sd = 1e18, 1e18, 1.0, 0, None
+    min_val_mse, min_val_path, min_val_edge_rate, min_val_step, min_val_sd = 1e18, 1e18, 1.0, 0, None
+    val_history = []
+    t0 = time.monotonic()
+
+    for step in range(1, steps + 1):
+        b, _ = _sample_balanced_batch_s63(train_data, 4, rng, dev, keys=BASELINE_BATCH_KEYS)
+        x_c, dx_p, pro_c, a_b, a_nb, dx_t, attr, role, dom_id = _build_all_transitions(b)
+        dsd = model.del_sd[dom_id][:, None, :]
+        tgt = (dx_t / dsd).clamp(-10.0, 10.0)
+        mov = _movable_mask(role).float()
+
+        tau_g = max(0.5, 1.0 - 0.5 * (step / steps))
+        dx_pred, sp_path, _, _ = model.step_block(x_c, dx_p, pro_c, a_b, a_nb, attr, role, dom_id, tau_g=tau_g)
+        mse_node = (dx_pred - tgt).pow(2).mean(dim=-1)
+        loss_dyn = (mse_node * mov).sum() / mov.sum().clamp_min(1.0)
+
+        dyn_val = float(loss_dyn.detach().item())
+        ema_dyn = dyn_val if ema_dyn is None else (0.95 * ema_dyn + 0.05 * dyn_val)
+        # Exact App. A.2 rewritten GECO objective: (MSE - tau) + |A_bar| / lambda
+        loss = (loss_dyn - tau_target) + sp_path / lam_geco
+
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
+        opt.step()
+
+        if step >= 200:
+            lam_geco = float(np.clip(lam_geco * math.exp(0.05 * (ema_dyn - tau_target)), 0.5, 5000.0))
+
+        if step % 500 == 0 or step == steps:
+            vmse, vpath, verate = _eval_val_spartan_hard(model, val_data, dev)
+            val_history.append(dict(
+                step=int(step),
+                val_mse=float(vmse),
+                val_path_density=float(vpath),
+                val_edge_rate=float(verate),
+                lam_geco=float(lam_geco),
+                ema_dyn=float(ema_dyn),
+            ))
+            if vmse < min_val_mse:
+                min_val_mse, min_val_path, min_val_edge_rate, min_val_step = vmse, vpath, verate, step
+                min_val_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            # Eq. 7-inspired validation-only selection with unpublished +5% allowance: min full-val |A_bar^hard| subject to val_mse <= 1.05 * tau_fc_val
+            if vmse <= val_mse_thresh and vpath < sel_val_path:
+                sel_val_mse, sel_val_path, sel_val_edge_rate, sel_step = vmse, vpath, verate, step
+                sel_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            print(
+                f'[SPARTAN-PaperSpec] step={step:5d}/{steps} ema_dyn={ema_dyn:.4f} (tau={tau_target:.4f}) '
+                f'lam={lam_geco:.2f} val_mse={vmse:.4f} (thr={val_mse_thresh:.4f}) '
+                f'val_path={vpath:.3f} val_erate={verate:.3f} (sel@{sel_step}:mse={sel_val_mse:.4f}/path={sel_val_path:.3f})',
+                flush=True,
+            )
+
+    fallback_used = (sel_sd is None)
+    if fallback_used:
+        sel_sd = min_val_sd
+        sel_step = min_val_step
+        sel_val_mse = min_val_mse
+        sel_val_path = min_val_path
+        sel_val_edge_rate = min_val_edge_rate
+
+    model.load_state_dict(sel_sd)
+    wall = time.monotonic() - t0
+    ckpt = dict(
+        name='spartan_neurips25_paperspec',
+        n_params=int(n_params),
+        seed=int(seed),
+        steps=int(steps),
+        best_step=int(sel_step),
+        selected_val_mse=float(sel_val_mse),
+        selected_val_path_density=float(sel_val_path),
+        selected_val_edge_rate=float(sel_val_edge_rate),
+        min_val_mse_observed=float(min_val_mse),
+        min_val_mse_step=int(min_val_step),
+        tau_fc_val=float(tau_fc_val),
+        tau_fc_val_1step=float(tau_fc_val_1step),
+        tau_fc_train_1step=float(tau_fc_train_1step),
+        tau_target=float(tau_target),
+        val_mse_constraint_threshold=float(val_mse_thresh),
+        selection_fallback_used=bool(fallback_used),
+        selection_rule=FROZEN_SPEC_V2['spartan_paperspec']['selection_rule'],
+        final_lam_geco=float(lam_geco),
+        val_history=val_history,
+        wall_sec=float(wall),
+        state_dict=sel_sd,
+        stats=stats,
+    )
+    torch.save(ckpt, RES_S65 / 'edge_bl_spartan_paperspec_s65.pt')
+    return model.eval(), ckpt
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
 # Unified Evaluation of All Methods on Exact Same Stage 65 Val/Test Contact GT & Horizons
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -1065,6 +1888,12 @@ def _predict_edges_and_poses(kind: str, model, split_data: dict, dev: torch.devi
                     res = model.rollout_open_loop(b)
                 poses.append(res['pose'].float().cpu())
                 edges.append(res['edge_direct_null'].float().cpu())
+            elif kind == 'spartan_hard':
+                b = {k: d[k][lo:hi].to(dev) for k in BASELINE_BATCH_KEYS}
+                with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(dev.type == 'cuda')):
+                    res = model.rollout_open_loop(b)
+                poses.append(res['pose'].float().cpu())
+                edges.append(res['edge_hard'].float().cpu())
             else:
                 b = {k: d[k][lo:hi].to(dev) for k in BASELINE_BATCH_KEYS}
                 with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(dev.type == 'cuda')):
@@ -1078,7 +1907,7 @@ def _predict_edges_and_poses(kind: str, model, split_data: dict, dev: torch.devi
     return out_map
 
 
-def evaluate_edge_method(name: str, val_preds: dict, test_preds: dict, val_data: dict, test_data: dict):
+def evaluate_edge_method(name: str, val_preds: dict, test_preds: dict, val_data: dict, test_data: dict, include_hard_ge1: bool = False):
     """Compute AUROC, AP, val-calibrated F1 (directed & symmetrized), OBJ<->OBJ, rewiring, orientation & dynamics R2."""
     per_domain = {}
     for dom in OFFICIAL_DOMAINS_S54:
@@ -1171,6 +2000,13 @@ def evaluate_edge_method(name: str, val_preds: dict, test_preds: dict, val_data:
                 passive_pos_disp_r2=float(pos_disp_r2),
                 passive_pos_eff_r2=float(pos_eff_r2),
             )
+            if include_hard_ge1:
+                # Exact SPARTAN Eq. 5 threshold-free binary graph decision: A_bar^hard >= 1
+                f1_ge1, pr_ge1, rc_ge1 = _binary_f1_prec_rec(et_eo, gct_eo, 0.5)
+                h_rec['hard_ge1_f1'] = float(f1_ge1)
+                h_rec['hard_ge1_precision'] = float(pr_ge1)
+                h_rec['hard_ge1_recall'] = float(rc_ge1)
+                h_rec['hard_ge1_pred_rate'] = float((et_eo >= 0.5).mean())
 
             # OBJ <-> OBJ on multi-object domains
             if n_obj >= 2:
@@ -1203,6 +2039,11 @@ def evaluate_edge_method(name: str, val_preds: dict, test_preds: dict, val_data:
             passive_pos_disp_r2=_m('passive_pos_disp_r2'),
             passive_pos_eff_r2=_m('passive_pos_eff_r2'),
         )
+        if include_hard_ge1:
+            summary[h_tag]['hard_ge1_f1'] = _m('hard_ge1_f1')
+            summary[h_tag]['hard_ge1_precision'] = _m('hard_ge1_precision')
+            summary[h_tag]['hard_ge1_recall'] = _m('hard_ge1_recall')
+            summary[h_tag]['hard_ge1_pred_rate'] = _m('hard_ge1_pred_rate')
     print(
         f'[EDGE-EVAL] {name:22s} | H1 AUROC={summary["H1"]["auroc"]:.3f} AP={summary["H1"]["ap"]:.3f} F1={summary["H1"]["f1_val_cal"]:.3f} '
         f'(sym={summary["H1"]["sym_auroc"]:.3f}/{summary["H1"]["sym_ap"]:.3f}) Rew={summary["H1"]["branch_rewire_acc"]*100:.1f}% '
@@ -1216,18 +2057,40 @@ def evaluate_edge_method(name: str, val_preds: dict, test_preds: dict, val_data:
 def main():
     torch.set_num_threads(2)
     ap = argparse.ArgumentParser()
-    ap.add_argument('--models', nargs='+', default=['ncii', 'spartan', 'cjepa'])
-    ap.add_argument('--steps', type=int, default=3000)
+    ap.add_argument(
+        '--models', nargs='+',
+        default=['ncii_paperspec', 'spartan_paperspec', 'cjepa', 'ncii_v1', 'spartan_v1'],
+    )
+    ap.add_argument('--steps', type=int, default=None, help='Override steps (default: FROZEN_SPEC_V2 per model)')
     ap.add_argument('--seed', type=int, default=6501)
     ap.add_argument('--device', default='cuda:0')
-    ap.add_argument('--eval-only', action='store_true')
+    ap.add_argument('--train-only', action='store_true', help='Train specified paper-spec models and save checkpoints without running test eval')
+    ap.add_argument('--eval-only', action='store_true', help='Load saved checkpoints strictly read-only and write unified JSON')
     args = ap.parse_args()
 
     dev = torch.device(args.device)
     train_data = load_split_all8_s65('train')
     val_data = load_split_all8_s65('val')
-    test_data = load_split_all8_s65('test')
     stats = fit_train_stats_s65(train_data)
+
+    if args.train_only:
+        if 'ncii_paperspec' in args.models:
+            n_steps = int(args.steps) if args.steps is not None else int(FROZEN_SPEC_V2['ncii_paperspec']['steps'])
+            train_ncii_paperspec_s65(train_data, val_data, stats, device=args.device, steps=n_steps, seed=args.seed)
+        if 'spartan_paperspec' in args.models:
+            d_steps = int(args.steps) if args.steps is not None else int(FROZEN_SPEC_V2['spartan_paperspec']['dense_ref_steps'])
+            s_steps = int(args.steps) if args.steps is not None else int(FROZEN_SPEC_V2['spartan_paperspec']['sparse_steps'])
+            dense_p = RES_S65 / 'edge_bl_spartan_dense_ref_s65.pt'
+            if dense_p.exists():
+                dense_ck = torch.load(dense_p, map_location='cpu', weights_only=False)
+                print(f'[SPARTAN-DenseRef] Loaded existing dense ref {dense_p} (tau_fc_val={dense_ck["tau_fc_val"]:.4f})', flush=True)
+            else:
+                _, dense_ck = train_spartan_dense_ref_s65(train_data, val_data, stats, device=args.device, steps=d_steps, seed=args.seed)
+            train_spartan_paperspec_s65(train_data, val_data, stats, dense_ck, device=args.device, steps=s_steps, seed=args.seed)
+        print('[TRAIN-ONLY DONE]', flush=True)
+        return
+
+    test_data = load_split_all8_s65('test')
 
     provenance = {
         'whatif_v92_no_inv': dict(
@@ -1242,71 +2105,198 @@ def main():
             source='results/stage65/wm_s65_whatif_v92_main.pt',
             adaptation='Stage 65 5-term ablation arm with lambda_inv=0.05 (2.63M params).',
         ),
-        'ncii_iclr25': dict(
-            display='NCII (ICLR 2025)',
+        'ncii_iclr25_paperspec': dict(
+            display='NCII h_phi (ICLR 2025, paper-spec)',
             paper='Caleb Chuck, Fan Feng, Carl Qi, Chang Shi, Siddhant Agarwal, Amy Zhang, Scott Niekum, "Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning", ICLR 2025 (arXiv:2505.03172)',
             official_code_status='OpenReview supplementary zip (id=2uPZ4aX1VV) is gated behind an anti-bot challenge; no standalone public GitHub repository exists.',
-            adaptation='Paper-guided state-space adaptation of Sec. 4.1 (Eqs. 2-4), App. D (simulated passive nulling + capped rare-interaction reweighting), and App. G.1 (masked PointNet dynamics + interaction classifier h_phi) on frozen Stage 65 7-entity + action-block states; adapted for 18D standardized kinematics with variance floor 0.02 (vs. 1e-3 in NCII Table 5), lr=3e-4 (vs. 1e-4), and MSE anchor.',
+            checkpoint='results/stage65/edge_bl_ncii_paperspec_s65.pt',
+            adaptation=(
+                'Paper-spec-aligned state-space implementation of Sec. 4.1 (Eqs. 2-4), Table 4 widths (512 enc, 3x512 hidden, '
+                'LeakyReLU; max-pooled masked PointNet f_theta and pairwise classifier h_phi without equivalent pooling; EE '
+                'tokens retain action features in self-only passive prediction while strictly zero on OBJ/STATIC), Table 5 '
+                '(18D diagonal Gaussian pure NLL with min variance 0.001, no MSE anchor, eps_null=1.0, lr=1e-4; Adam per the '
+                'paper RL hyperparameter table), and '
+                'App. D (simulated passive nulling + batch-level 20%/80% importance weighting on bottom-10% passive-likelihood '
+                'movable nodes with pos_weight=1 Eq. 4 BCE under those per-node weights). Trained 12,000 steps (extended from '
+                '8,000 on val curve prior to v2 test eval); selected strictly by min full-val open-loop MSE over step >= 2000.'
+            ),
         ),
-        'spartan_neurips25': dict(
-            display='SPARTAN (NeurIPS 2025)',
+        'ncii_iclr25_paperspec_direct_null': dict(
+            display='NCII Direct-Null (ICLR 2025, paper-spec)',
+            paper='Caleb Chuck, Fan Feng, Carl Qi, Chang Shi, Siddhant Agarwal, Amy Zhang, Scott Niekum, "Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning", ICLR 2025 (arXiv:2505.03172)',
+            official_code_status='Same trained checkpoint as ncii_iclr25_paperspec.',
+            checkpoint='results/stage65/edge_bl_ncii_paperspec_s65.pt',
+            adaptation='Prospective direct null-counterfactual shift ||mu_full - mu_null(j)|| on 3D position from the paper-spec-aligned NCII forward model f_theta (var_floor=0.001, Adam lr=1e-4, batch-level 20%/80% low-passive weighting).',
+        ),
+        'spartan_neurips25_paperspec': dict(
+            display='SPARTAN Soft-Path (NeurIPS 2025, paper-spec)',
             paper='Anson Lei, Bernhard Scholkopf, Ingmar Posner, "SPARTAN: A Sparse Transformer World Model Attending to What Matters", NeurIPS 2025 (arXiv:2411.06890)',
             official_code_status='No official public GitHub repository released by the authors.',
-            adaptation='Paper-guided state-space adaptation of Sec. 3.1 (3-layer Gumbel-Bernoulli Sparse Transformer + multi-layer path matrix A_bar) and App. A.2 (GECO relaxation) on Stage 65 tokens; uses soft evaluation gates, mixed log-path/gate sparsity penalty, GECO target 1.06x step-600 sparse EMA (vs. dense reference), and Eq. 7-style sparsest-within-8%-val-MSE selection (step 3000, val_mse=0.1117 vs. min val_mse=0.1078 at step 1200, which achieved H1 0.555/0.321/0.403 and H5 0.649/0.175/0.258).',
+            checkpoint='results/stage65/edge_bl_spartan_paperspec_s65.pt',
+            dense_ref_checkpoint='results/stage65/edge_bl_spartan_dense_ref_s65.pt',
+            adaptation=(
+                'Paper-spec-aligned state-space implementation of Sec. 3.1 (Eqs. 3-5: Bernoulli adjacency sampling with '
+                'differentiable Gumbel-softmax relaxation, Eq. 4 soft_attn * A_ij, multi-layer path matrix '
+                'A_bar=prod_l(A^l+I)), Sec. 3.3 (Eq. 6: pure |A_bar| sparsity penalty), App. A.1 Table 3 (arXiv v3: '
+                '3-layer Sparse Transformer, d_model=512, 3x512 MLP/layer matching Interventional Pong [vs. 1024 CREATE], '
+                'Adam lr=5e-5), and App. A.2 (Eqs. 7-8 GECO target tau=max(tau_fc_train_1step, tau_fc_val_1step)=0.3898 '
+                'from 10,000-step dense ref using equal-domain ref averages vs. pooled movable-node training batches). '
+                'Implementation choices not specified in Table 3 / beyond Eqs. 3-5: 4 attention heads, GELU activations, '
+                'gate logits averaging scaled 4-head Q/K scores + learnable scalar gate_bias, straight-through '
+                'Gumbel-Sigmoid estimator in training, and deterministic hard binary eval threshold A_ij=I[p>0.5]; '
+                'sparse GECO extended 10k->20k steps on val curve prior to v2 test eval; Eq. 7-inspired validation-only '
+                'selection uses an unpublished +5% val-MSE allowance val_mse <= 1.05*tau_fc_val=0.1015, choosing step '
+                '11,500 val_mse=0.0985/density=0.153 vs. step 10,500 val_mse=0.0946/density=0.712 without the allowance. '
+                'Reports continuous soft path-count score A_bar^prob=prod_l(P^l+I) (capable of exceeding 1, not a '
+                'probability in [0,1]) along the hard-gated rollout.'
+            ),
+        ),
+        'spartan_neurips25_paperspec_hard': dict(
+            display='SPARTAN Hard A_bar (NeurIPS 2025, paper-spec)',
+            paper='Anson Lei, Bernhard Scholkopf, Ingmar Posner, "SPARTAN: A Sparse Transformer World Model Attending to What Matters", NeurIPS 2025 (arXiv:2411.06890)',
+            official_code_status='Same trained checkpoint as spartan_neurips25_paperspec.',
+            checkpoint='results/stage65/edge_bl_spartan_paperspec_s65.pt',
+            adaptation='Exact Eq. 5 integer hard path-count matrix A_bar^hard from the hard-gated rollout (includes threshold-free Eq. 5 binary decision A_bar^hard >= 1 F1).',
         ),
         'cjepa_icml26_attn': dict(
             display='Causal-JEPA Attn (ICML 2026)',
             paper='Heejeong Nam, Quentin Le Lidec, Lucas Maes, Yann LeCun, Randall Balestriero, "Causal-JEPA: Learning World Models through Object-Level Latent Interventions", ICML 2026 (arXiv:2602.11389)',
             official_code_status='Official GitHub repo https://github.com/galilai-group/cjepa (`src/cjepa_predictor.py` NonCausalTransformer & MaskedSlot_AP_Predictor vendored verbatim into cjepa_official_predictor.py).',
-            adaptation='Vendored official predictor backbone wrapped with Stage 65 entity/proprio slot projections, custom action conditioning, and decoded-state loss; edge scores extracted via direct unmasked last-layer predictor self-attention (query=future target entity, key=history source entity; distinct from masked attention_probing()).',
+            checkpoint='results/stage65/edge_bl_cjepa_s65.pt',
+            official_components='Vendored NonCausalTransformer and MaskedSlot_AP_Predictor (id_projector, mask_token, time_pos_embed, to_out, prepare_input).',
+            custom_components=(
+                'Stage 65 state-space slot encoders/decoder (entity_enc, pro_enc, act_enc, entity_dec), custom future-action slot injection '
+                '(full_input[:, T_hist, S-1, :] = fut_act_slot + time_pos_embed), hybrid decoded-state + latent-JEPA loss '
+                '(l_state + 0.5*l_lat_fut + 0.5*l_lat_mask), and direct unmasked last-layer self-attention edge probe (bypasses upstream masked attention_probing()).'
+            ),
+            adaptation='Official MaskedSlot_AP_Predictor backbone with custom Stage 65 state/action/loss wrapper and direct unmasked last-layer self-attention probe (query=future target entity, key=history source entity; bypasses upstream masked attention_probing()).',
         ),
         'cjepa_icml26_mask_cf': dict(
             display='Causal-JEPA Mask-CF (ICML 2026)',
             paper='Heejeong Nam et al., "Causal-JEPA: Learning World Models through Object-Level Latent Interventions", ICML 2026 (arXiv:2602.11389)',
-            official_code_status='Same trained official MaskedSlot_AP_Predictor checkpoint as cjepa_icml26_attn.',
-            adaptation='Object-level latent intervention score: masks source entity slot j at t=1..2 with learned mask_token and measures L2 shift on predicted future state of target entity i.',
+            official_code_status='Same trained checkpoint as cjepa_icml26_attn (official MaskedSlot_AP_Predictor backbone + custom Stage 65 wrapper).',
+            checkpoint='results/stage65/edge_bl_cjepa_s65.pt',
+            official_components='Vendored NonCausalTransformer and MaskedSlot_AP_Predictor.',
+            custom_components='Same custom state/action/loss wrapper as cjepa_icml26_attn plus custom object-level slot-masking intervention probe measuring RMS shift across all 18 standardized entity-state channels when source slot j is replaced by mask_token + id_projector(anchor) at t=1..2.',
+            adaptation='Official MaskedSlot_AP_Predictor backbone with custom Stage 65 state/action/loss wrapper and custom object-level slot-masking counterfactual intervention 18-channel RMS shift probe.',
+        ),
+        'ncii_iclr25_adapted_v1': dict(
+            display='NCII h_phi (ICLR 2025, earlier adapted v1)',
+            paper='Caleb Chuck et al., ICLR 2025 (arXiv:2505.03172)',
+            official_code_status='Preserved earlier Stage 65c adapted variant (never overwritten).',
+            checkpoint='results/stage65/edge_bl_ncii_s65.pt',
+            adaptation='Earlier adapted v1 variant: hidden=384, kinematic-12D NLL with var_floor=0.02 + 2.0x MSE anchor, AdamW lr=3e-4, capped positive-class weighting (<=5.0), 3,000 steps.',
+        ),
+        'ncii_iclr25_adapted_v1_direct_null': dict(
+            display='NCII Direct-Null (ICLR 2025, earlier adapted v1)',
+            paper='Caleb Chuck et al., ICLR 2025 (arXiv:2505.03172)',
+            official_code_status='Same preserved earlier v1 checkpoint as ncii_iclr25_adapted_v1.',
+            checkpoint='results/stage65/edge_bl_ncii_s65.pt',
+            adaptation='Earlier adapted v1 Direct-Null 3D position shift ||mu_full - mu_null(j)||.',
+        ),
+        'spartan_neurips25_adapted_v1': dict(
+            display='SPARTAN (NeurIPS 2025, earlier adapted v1)',
+            paper='Anson Lei et al., NeurIPS 2025 (arXiv:2411.06890)',
+            official_code_status='Preserved earlier Stage 65c adapted variant (never overwritten).',
+            checkpoint='results/stage65/edge_bl_spartan_s65.pt',
+            adaptation=(
+                'Earlier adapted v1 variant: d_model=256, soft evaluation gates, mixed log-path + direct-gate sparsity penalty, '
+                'GECO target 1.06x step-600 sparse EMA, and training-batch sparsity selection within +8% of min val MSE '
+                '(selected step 3000, selected_val_mse=0.111683 vs min_val_mse_observed=0.1078 at step 1200, whose earlier test '
+                'readout prior to changing selection rule is retained and disclosed: H1 0.555/0.321/0.403, H5 0.649/0.175/0.258).'
+            ),
         ),
     }
 
     trained_models = {}
     meta = {}
 
-    if 'ncii' in args.models:
-        p = RES_S65 / 'edge_bl_ncii_s65.pt'
+    if 'ncii_paperspec' in args.models:
+        p = RES_S65 / 'edge_bl_ncii_paperspec_s65.pt'
         if args.eval_only and p.exists():
+            ck = torch.load(p, map_location='cpu', weights_only=False)
+            m = NCIIPaperSpecS65(ck['stats'], hidden=512).to(dev)
+            m.load_state_dict(ck['state_dict'])
+            m.eval()
+        else:
+            n_steps = int(args.steps) if args.steps is not None else int(FROZEN_SPEC_V2['ncii_paperspec']['steps'])
+            m, ck = train_ncii_paperspec_s65(train_data, val_data, stats, device=args.device, steps=n_steps, seed=args.seed)
+        trained_models['ncii_iclr25_paperspec'] = m
+        meta['ncii_iclr25_paperspec'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
+        meta['ncii_iclr25_paperspec_direct_null'] = dict(meta['ncii_iclr25_paperspec'])
+
+    if 'spartan_paperspec' in args.models:
+        dense_p = RES_S65 / 'edge_bl_spartan_dense_ref_s65.pt'
+        p = RES_S65 / 'edge_bl_spartan_paperspec_s65.pt'
+        if args.eval_only and p.exists():
+            ck = torch.load(p, map_location='cpu', weights_only=False)
+            m = SPARTANPaperSpecS65(ck['stats'], d_model=512, n_layers=3, n_heads=4, mlp_dim=512, dense_only=False).to(dev)
+            m.load_state_dict(ck['state_dict'])
+            m.eval()
+            if dense_p.exists():
+                dck = torch.load(dense_p, map_location='cpu', weights_only=False)
+                meta['spartan_neurips25_dense_ref'] = {k: v for k, v in dck.items() if k not in ('state_dict', 'stats')}
+        else:
+            d_steps = int(args.steps) if args.steps is not None else int(FROZEN_SPEC_V2['spartan_paperspec']['dense_ref_steps'])
+            s_steps = int(args.steps) if args.steps is not None else int(FROZEN_SPEC_V2['spartan_paperspec']['sparse_steps'])
+            if dense_p.exists():
+                dck = torch.load(dense_p, map_location='cpu', weights_only=False)
+            else:
+                _, dck = train_spartan_dense_ref_s65(train_data, val_data, stats, device=args.device, steps=d_steps, seed=args.seed)
+            meta['spartan_neurips25_dense_ref'] = {k: v for k, v in dck.items() if k not in ('state_dict', 'stats')}
+            m, ck = train_spartan_paperspec_s65(train_data, val_data, stats, dck, device=args.device, steps=s_steps, seed=args.seed)
+        trained_models['spartan_neurips25_paperspec'] = m
+        meta['spartan_neurips25_paperspec'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
+        meta['spartan_neurips25_paperspec_hard'] = dict(meta['spartan_neurips25_paperspec'])
+
+    if 'cjepa' in args.models:
+        p = RES_S65 / 'edge_bl_cjepa_s65.pt'
+        assert p.exists(), f'Missing frozen Causal-JEPA checkpoint {p}'
+        ck = torch.load(p, map_location='cpu', weights_only=False)
+        m = StateAdaptedCJEPAS65(ck['stats'], slot_dim=192, depth=6, heads=8, mlp_dim=768).to(dev)
+        m.load_state_dict(ck['state_dict'])
+        m.eval()
+        trained_models['cjepa_icml26'] = m
+        meta['cjepa_icml26_attn'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
+        meta['cjepa_icml26_mask_cf'] = dict(meta['cjepa_icml26_attn'])
+
+    # Preserved earlier adapted v1 variants (loaded strictly read-only, NEVER overwritten)
+    if 'ncii_v1' in args.models:
+        p = RES_S65 / 'edge_bl_ncii_s65.pt'
+        if p.exists():
             ck = torch.load(p, map_location='cpu', weights_only=False)
             m = NCIIPointNetS65(ck['stats'], hidden=384).to(dev)
             m.load_state_dict(ck['state_dict'])
             m.eval()
-        else:
-            m, ck = train_ncii_s65(train_data, val_data, stats, device=args.device, steps=args.steps, seed=args.seed)
-        trained_models['ncii_iclr25'] = m
-        meta['ncii_iclr25'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
+            trained_models['ncii_iclr25_adapted_v1'] = m
+            meta['ncii_iclr25_adapted_v1'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
+            meta['ncii_iclr25_adapted_v1_direct_null'] = dict(meta['ncii_iclr25_adapted_v1'])
 
-    if 'spartan' in args.models:
+    if 'spartan_v1' in args.models:
         p = RES_S65 / 'edge_bl_spartan_s65.pt'
-        if args.eval_only and p.exists():
+        if p.exists():
             ck = torch.load(p, map_location='cpu', weights_only=False)
             m = SPARTANWorldModelS65(ck['stats'], d_model=256, n_layers=3, n_heads=4, mlp_dim=512).to(dev)
             m.load_state_dict(ck['state_dict'])
             m.eval()
-        else:
-            m, ck = train_spartan_s65(train_data, val_data, stats, device=args.device, steps=args.steps, seed=args.seed)
-        trained_models['spartan_neurips25'] = m
-        meta['spartan_neurips25'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
-
-    if 'cjepa' in args.models:
-        p = RES_S65 / 'edge_bl_cjepa_s65.pt'
-        if args.eval_only and p.exists():
-            ck = torch.load(p, map_location='cpu', weights_only=False)
-            m = StateAdaptedCJEPAS65(ck['stats'], slot_dim=192, depth=6, heads=8, mlp_dim=768).to(dev)
-            m.load_state_dict(ck['state_dict'])
-            m.eval()
-        else:
-            m, ck = train_cjepa_s65(train_data, val_data, stats, device=args.device, steps=args.steps, seed=args.seed)
-        trained_models['cjepa_icml26'] = m
-        meta['cjepa_icml26_attn'] = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
-        meta['cjepa_icml26_mask_cf'] = dict(meta['cjepa_icml26_attn'])
+            trained_models['spartan_neurips25_adapted_v1'] = m
+            m_sp = {k: v for k, v in ck.items() if k not in ('state_dict', 'stats')}
+            # Fix historical mislabeling cleanly: distinguish selected_val_mse vs min_val_mse_observed
+            sel_v = float(m_sp.pop('best_val_mse', 0.1116833492297102))
+            m_sp['selected_val_mse'] = sel_v
+            m_sp['min_val_mse_observed'] = 0.1078
+            m_sp['min_val_mse_step'] = 1200
+            m_sp['earlier_min_val_mse_step1200_test_disclosure'] = dict(
+                H1=dict(auroc=0.555, ap=0.321, f1_val_cal=0.403),
+                H5=dict(auroc=0.649, ap=0.175, f1_val_cal=0.258),
+                note=(
+                    'Retained historical test-exposure disclosure from execution log '
+                    'agy_noinv_graph_baselines_20261217_events.jsonl (lines 403, 412-415): '
+                    'this earlier adapted v1 SPARTAN run was evaluated on test at step 1200 (val_mse=0.1078) '
+                    'before changing its selection rule to step 3000 (val_mse=0.1117).'
+                ),
+            )
+            meta['spartan_neurips25_adapted_v1'] = m_sp
 
     # Evaluate WhatIf-v9.2 (w/o L_inv, Main) & WhatIf-v9.2 (+L_inv) under exact same protocol
     results = {}
@@ -1324,25 +2314,25 @@ def main():
         tp = _predict_edges_and_poses('whatif', wm, test_data, dev)
         results[rkey] = evaluate_edge_method(rkey, vp, tp, val_data, test_data)
 
-    if 'ncii_iclr25' in trained_models:
-        vp = _predict_edges_and_poses('ncii', trained_models['ncii_iclr25'], val_data, dev)
-        tp = _predict_edges_and_poses('ncii', trained_models['ncii_iclr25'], test_data, dev)
-        results['ncii_iclr25'] = evaluate_edge_method('ncii_iclr25', vp, tp, val_data, test_data)
+    if 'ncii_iclr25_paperspec' in trained_models:
+        vp = _predict_edges_and_poses('ncii', trained_models['ncii_iclr25_paperspec'], val_data, dev)
+        tp = _predict_edges_and_poses('ncii', trained_models['ncii_iclr25_paperspec'], test_data, dev)
+        results['ncii_iclr25_paperspec'] = evaluate_edge_method('ncii_iclr25_paperspec', vp, tp, val_data, test_data)
 
-        vp_d = _predict_edges_and_poses('ncii_direct', trained_models['ncii_iclr25'], val_data, dev)
-        tp_d = _predict_edges_and_poses('ncii_direct', trained_models['ncii_iclr25'], test_data, dev)
-        results['ncii_iclr25_direct_null'] = evaluate_edge_method('ncii_iclr25_direct_null', vp_d, tp_d, val_data, test_data)
-        meta['ncii_iclr25_direct_null'] = dict(meta['ncii_iclr25'])
-        provenance['ncii_iclr25_direct_null'] = dict(
-            provenance['ncii_iclr25'],
-            display='NCII Direct-Null (ICLR 2025)',
-            adaptation=provenance['ncii_iclr25']['adaptation'] + ' Direct prospective null-counterfactual shift ||mu_full - mu_null(j)|| on 3D position.',
+        vp_d = _predict_edges_and_poses('ncii_direct', trained_models['ncii_iclr25_paperspec'], val_data, dev)
+        tp_d = _predict_edges_and_poses('ncii_direct', trained_models['ncii_iclr25_paperspec'], test_data, dev)
+        results['ncii_iclr25_paperspec_direct_null'] = evaluate_edge_method('ncii_iclr25_paperspec_direct_null', vp_d, tp_d, val_data, test_data)
+
+    if 'spartan_neurips25_paperspec' in trained_models:
+        vp = _predict_edges_and_poses('spartan', trained_models['spartan_neurips25_paperspec'], val_data, dev)
+        tp = _predict_edges_and_poses('spartan', trained_models['spartan_neurips25_paperspec'], test_data, dev)
+        results['spartan_neurips25_paperspec'] = evaluate_edge_method('spartan_neurips25_paperspec', vp, tp, val_data, test_data)
+
+        vp_h = _predict_edges_and_poses('spartan_hard', trained_models['spartan_neurips25_paperspec'], val_data, dev)
+        tp_h = _predict_edges_and_poses('spartan_hard', trained_models['spartan_neurips25_paperspec'], test_data, dev)
+        results['spartan_neurips25_paperspec_hard'] = evaluate_edge_method(
+            'spartan_neurips25_paperspec_hard', vp_h, tp_h, val_data, test_data, include_hard_ge1=True,
         )
-
-    if 'spartan_neurips25' in trained_models:
-        vp = _predict_edges_and_poses('spartan', trained_models['spartan_neurips25'], val_data, dev)
-        tp = _predict_edges_and_poses('spartan', trained_models['spartan_neurips25'], test_data, dev)
-        results['spartan_neurips25'] = evaluate_edge_method('spartan_neurips25', vp, tp, val_data, test_data)
 
     if 'cjepa_icml26' in trained_models:
         vp = _predict_edges_and_poses('cjepa_attn', trained_models['cjepa_icml26'], val_data, dev)
@@ -1353,6 +2343,20 @@ def main():
         tp_cf = _predict_edges_and_poses('cjepa_mask_cf', trained_models['cjepa_icml26'], test_data, dev)
         results['cjepa_icml26_mask_cf'] = evaluate_edge_method('cjepa_icml26_mask_cf', vp_cf, tp_cf, val_data, test_data)
 
+    if 'ncii_iclr25_adapted_v1' in trained_models:
+        vp = _predict_edges_and_poses('ncii', trained_models['ncii_iclr25_adapted_v1'], val_data, dev)
+        tp = _predict_edges_and_poses('ncii', trained_models['ncii_iclr25_adapted_v1'], test_data, dev)
+        results['ncii_iclr25_adapted_v1'] = evaluate_edge_method('ncii_iclr25_adapted_v1', vp, tp, val_data, test_data)
+
+        vp_d = _predict_edges_and_poses('ncii_direct', trained_models['ncii_iclr25_adapted_v1'], val_data, dev)
+        tp_d = _predict_edges_and_poses('ncii_direct', trained_models['ncii_iclr25_adapted_v1'], test_data, dev)
+        results['ncii_iclr25_adapted_v1_direct_null'] = evaluate_edge_method('ncii_iclr25_adapted_v1_direct_null', vp_d, tp_d, val_data, test_data)
+
+    if 'spartan_neurips25_adapted_v1' in trained_models:
+        vp = _predict_edges_and_poses('spartan', trained_models['spartan_neurips25_adapted_v1'], val_data, dev)
+        tp = _predict_edges_and_poses('spartan', trained_models['spartan_neurips25_adapted_v1'], test_data, dev)
+        results['spartan_neurips25_adapted_v1'] = evaluate_edge_method('spartan_neurips25_adapted_v1', vp, tp, val_data, test_data)
+
     out = dict(
         protocol=dict(
             dataset='Stage 65 frozen 8-way-disjoint splits (data/stage65/*_{train,val,test}.pt)',
@@ -1361,12 +2365,33 @@ def main():
             horizons=['H1 (1 block = 5 native steps)', 'H5 (5 blocks = 25 native steps)'],
             seed=int(args.seed),
             zero_contact_label_training=True,
-            f1_threshold_calibration='Per-domain scalar threshold calibrated strictly on held-out val split; zero test peeking.',
+            f1_threshold_calibration='Per-domain scalar threshold calibrated strictly on the disjoint val split (no test labels enter threshold calibration).',
+            checkpoint_selection_policy=(
+                'All v2 runs (and non-SPARTAN-v1 baselines: NCII v1, Causal-JEPA, WhatIf) use strictly validation-only '
+                'checkpoint selection rules (zero contact labels, zero training-batch sparsity scores, zero test labels); '
+                'the preserved earlier SPARTAN v1 variant is an explicit exception (ranked checkpoints by training-batch '
+                'sparsity within +8% of min val MSE). F1 threshold calibration is strictly validation-only across all models. '
+                'For v2, architectures, objectives, and operative selection rules (stored at ckpt["selection_rule"] in the '
+                'saved checkpoints and at meta.<method>.selection_rule in this JSON) were locked before training; initial '
+                '8k-step NCII and 10k-step SPARTAN train-only validation curves were inspected (without test evaluation) '
+                'before extending step budgets to 12k/20k, and operative settings were frozen prior to unified v2 test '
+                'evaluation (explanatory outcome notes in FROZEN_SPEC_V2.spartan_paperspec.selection_outcome_note were added retrospectively).'
+            ),
+            historical_test_exposure_disclosure=(
+                'This frozen Stage 65 test split is NOT claimed to be untouched. Prior to the v2 NCII/SPARTAN re-runs, '
+                'earlier adapted v1 variants (pre-v2 snapshot archived in graph_edge_baselines_s65_v1_adapted_archive.json, '
+                'which included retrospective metadata updates while matching all 2,016 numerical entries at 0.00e+00, and '
+                'retained below under *_adapted_v1 keys, including SPARTAN v1 step-1200 vs step-3000 test exposure) and the '
+                'Stage 65 4-term vs 5-term WhatIf main-method switch (where 5-term +L_inv had higher val score 0.509759 vs '
+                '0.503024) were evaluated on this test split.'
+            ),
+            frozen_v2_spec=FROZEN_SPEC_V2,
+            v1_archive_json='results/stage65/graph_edge_baselines_s65_v1_adapted_archive.json',
             scientific_caveat=(
                 'Ground-truth contact matrices (gt_contact_fut) are symmetric undirected simulator contacts. '
                 'Matching gt_contact_fut evaluates contact-edge existence / interaction structure recovery and '
-                'CANNOT by itself prove directed causal ground truth; directional causality requires separate '
-                'interventional tests (EE->OBJ vs OBJ->EE asymmetry, one-way edge cuts, vertical support, sibling rewiring).'
+                'CANNOT by itself prove directed causal ground truth; directional behavior is probed separately via '
+                'actuation asymmetry, one-way edge cuts, vertical support, and sibling rewiring.'
             ),
         ),
         provenance=provenance,

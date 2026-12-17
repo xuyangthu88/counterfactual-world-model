@@ -1,11 +1,11 @@
-"""Stage 65 7-Way-Disjoint 3-Protocol Control Manifest Collector + 100%-Coverage Replay & Intersection Auditor.
+"""Stage 65 8-Way-Disjoint 3-Protocol Control Manifest Collector + 100%-Coverage Replay & Intersection Auditor.
 
 Closes ALL Stage 64 manifest audit findings:
-  1. Strict 7-way mutually disjoint episode/seed pools (ZERO overlap across `train`, `val`, `test_probe_fit`,
+  1. Strict 8-way mutually disjoint episode/seed pools (ZERO overlap across `train`, `val`, `test_probe_fit`,
      `test_probe_eval`, `p1_fork25`, `p2_cf_rewind`, `p3_test`, `p3_online`):
        - `pusht`: `P1 = eps 195..199`, `P2 = eps 200..205` (train 0..179, val 180..186, test+probe 187..194)
        - `ogbench_single/double`: `P1 = val.npz eps 70..84`, `P2 = val.npz eps 85..99` (val 0..39, test+probe 40..69)
-       - `fetch_* / cw_*`: `P1 = 8100000+`, `P2 = 8150000+`, `P3_test = 8200000+`, `P3_online = 8300000+`
+       - `fetch_* / cw_*`: `P1 = 9100000+`, `P2 = 9200000+`, `P3_test = 9300000+`, `P3_online = 9400000+` (+10,000 * domain_id)
   2. Deterministic OGBench external goal locking DURING collection itself (`restore_spec['ogb_goal_ob']`) ->
      eliminates 100% of OGBench root-vs-factual goal-arm mismatches inside the frozen manifest itself!
   3. Checks `term`, `trunc`, and `exec_len == 5` on EVERY step of P1/P2 goal generation.
