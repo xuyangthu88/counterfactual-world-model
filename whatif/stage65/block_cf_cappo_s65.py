@@ -724,7 +724,7 @@ def run_block_cf_cappo_s65(
 def main():
     torch.set_num_threads(2)
     ap = argparse.ArgumentParser()
-    ap.add_argument('--arm', required=True, choices=['whatif_v92_main', 'fork_jepa_s65', 'lewm_s65', 'cf_jepa_s65', 'sac_her'])
+    ap.add_argument('--arm', required=True, choices=['whatif_v92_main', 'ab_v92_no_inv', 'fork_jepa_s65', 'lewm_s65', 'cf_jepa_s65', 'sac_her'])
     ap.add_argument('--domains', nargs='*', default=None)
     ap.add_argument('--online-eps', type=int, default=128)
     ap.add_argument('--offline-steps', type=int, default=600)

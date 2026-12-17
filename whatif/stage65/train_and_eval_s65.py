@@ -644,7 +644,7 @@ def train_baseline_s65(variant: str, steps: int = 3000, bs_per_dom: int = 16, se
 
 
 def load_model_s65(name: str, device):
-    if name in VARIANTS_S65:
+    if name in VARIANTS_S65 or name in ('ab_v92_no_inv', 'ab_v92_no_ms', 'ab_v92_no_inv_no_ms'):
         ck = torch.load(RES_S65 / f'wm_s65_{name}.pt', map_location='cpu', weights_only=False)
         m = PureNeuralSCMWhatIfV92(**ck['model_cfg']).to(device)
         m.load_state_dict(ck['state_dict'], strict=True)
