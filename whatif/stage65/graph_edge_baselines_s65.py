@@ -6,33 +6,35 @@ Stage 65 `WhatIf-v9.2 (w/o L_inv)` (`ab_v92_no_inv`) and `WhatIf-v9.2 (+L_inv)` 
   1. NCII (ICLR 2025): Chuck, Feng, Qi, Shi, Agarwal, Zhang, Niekum,
      "Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning",
      ICLR 2025 (arXiv:2505.03172).
-     - Provenance: Faithful paper-specification state-space implementation of Sec. 4.1 (Eqs. 2-4),
-       App. D (simulated passive nulling + rare-interaction balancing), App. G.1 (masked PointNet
-       dynamics + PointNet interaction classifier h_phi), and Table 5 (eps_null=1.0, min_var=1e-3).
-       Official OpenReview supplementary zip (id=2uPZ4aX1VV) is gated by an anti-bot challenge and
-       no standalone public GitHub repository exists.
+     - Provenance: Paper-guided state-space adaptation of Sec. 4.1 (Eqs. 2-4), App. D (simulated
+       passive nulling + capped rare-interaction reweighting), and App. G.1 (masked PointNet
+       dynamics + PointNet interaction classifier h_phi), adapted to 18D standardized Stage 65
+       states with kinematic-channel NLL + MSE anchor, variance floor 0.02 (vs. 1e-3 in NCII
+       Table 5), and lr=3e-4 (vs. 1e-4). Official OpenReview supplementary zip (id=2uPZ4aX1VV) is
+       gated by an anti-bot challenge and no standalone public GitHub repository exists.
   2. SPARTAN (NeurIPS 2025): Lei, Scholkopf, Posner,
      "SPARTAN: A Sparse Transformer World Model Attending to What Matters",
      NeurIPS 2025 (arXiv:2411.06890).
-     - Provenance: Faithful paper-specification state-space implementation of Sec. 3.1 (Eqs. 3-5:
-       3-layer Gumbel-Bernoulli hard-attention Sparse Transformer + multi-layer path matrix A_bar),
-       Sec. 3.3, and App. A.2 (GECO Lagrangian sparsity relaxation Eqs. 7-8). No official public
-       GitHub repository exists.
+     - Provenance: Paper-guided state-space adaptation of Sec. 3.1 (Eqs. 3-5: 3-layer
+       Gumbel-Bernoulli Sparse Transformer + multi-layer path matrix A_bar), using soft evaluation
+       gates, a mixed log-path + direct-gate sparsity penalty, GECO target 1.06x step-600 sparse
+       EMA (vs. fully connected reference in App. A.2), and Eq. 7-style sparsest-within-8%-val-MSE
+       checkpoint selection. No official public GitHub repository exists.
   3. Causal-JEPA / C-JEPA (ICML 2026): Nam, Le Lidec, Maes, LeCun, Balestriero,
-     "Causal-JEPA: Learning World Models through Object-Level Latent Masking",
+     "Causal-JEPA: Learning World Models through Object-Level Latent Interventions",
      ICML 2026 (arXiv:2602.11389).
      - Provenance: Official `NonCausalTransformer` and `MaskedSlot_AP_Predictor` vendored verbatim
        from `https://github.com/galilai-group/cjepa/blob/main/src/cjepa_predictor.py`
-       (`cjepa_official_predictor.py`), adapting only the slot input/output projections from
-       Stage 65 native entity states + proprioception + candidate action block (replacing visual
-       SAVi/VideoSAUR slot encoders). Evaluates both official `attention_probing` cross-slot
-       attention (`cjepa_attn`) and object-level slot-masking counterfactual intervention shift
-       (`cjepa_mask_cf`).
+       (`cjepa_official_predictor.py`), wrapped with Stage 65 slot projections, custom action
+       conditioning, decoded-state loss, direct unmasked predictor self-attention extraction
+       (`cjepa_attn`, distinct from masked `attention_probing()`), and object-level slot-masking
+       counterfactual intervention shift (`cjepa_mask_cf`).
 
 Strict Fairness & Anti-Leakage Protocol:
   - Identical frozen Stage 65 8-way-disjoint datasets (`data/stage65/*_{train,val,test}.pt`),
     single seed `6501`, balanced 8-domain batches, ZERO contact labels during training or model
-    selection (checkpoints selected strictly on `val` forward-dynamics MSE/NLL).
+    selection (NCII & Causal-JEPA select by min val MSE; SPARTAN selects the sparsest checkpoint
+    within +8% of min val MSE, with min-val-MSE step 1200 also disclosed in JSON/paper).
   - Evaluates exact same undirected simulator contact matrix `gt_contact_fut` over H1 and H5 open-loop
     rollouts across all 2,048 held-out test roots (8 domains x 256 roots x K=3 branches).
   - Reports AUROC, AP, and val-calibrated F1 (decision threshold calibrated strictly on disjoint `val`
@@ -1244,23 +1246,23 @@ def main():
             display='NCII (ICLR 2025)',
             paper='Caleb Chuck, Fan Feng, Carl Qi, Chang Shi, Siddhant Agarwal, Amy Zhang, Scott Niekum, "Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning", ICLR 2025 (arXiv:2505.03172)',
             official_code_status='OpenReview supplementary zip (id=2uPZ4aX1VV) is gated behind an anti-bot challenge; no standalone public GitHub repository exists.',
-            adaptation='Faithful paper-specification state-space adaptation of Sec. 4.1 (Eqs. 2-4), App. D (simulated passive nulling + rare-interaction balancing), App. G.1 (masked PointNet dynamics + interaction classifier h_phi), and Table 5 (eps_null=1.0, min_var=1e-3) on frozen Stage 65 7-entity + action-block states.',
+            adaptation='Paper-guided state-space adaptation of Sec. 4.1 (Eqs. 2-4), App. D (simulated passive nulling + capped rare-interaction reweighting), and App. G.1 (masked PointNet dynamics + interaction classifier h_phi) on frozen Stage 65 7-entity + action-block states; adapted for 18D standardized kinematics with variance floor 0.02 (vs. 1e-3 in NCII Table 5), lr=3e-4 (vs. 1e-4), and MSE anchor.',
         ),
         'spartan_neurips25': dict(
             display='SPARTAN (NeurIPS 2025)',
             paper='Anson Lei, Bernhard Scholkopf, Ingmar Posner, "SPARTAN: A Sparse Transformer World Model Attending to What Matters", NeurIPS 2025 (arXiv:2411.06890)',
             official_code_status='No official public GitHub repository released by the authors.',
-            adaptation='Faithful paper-specification state-space adaptation of Sec. 3.1 (Eqs. 3-5: 3-layer Gumbel-Bernoulli hard-attention Sparse Transformer + multi-layer path matrix A_bar) and App. A.2 (GECO Lagrangian sparsity relaxation Eqs. 7-8) on frozen Stage 65 7-entity + action-block tokens.',
+            adaptation='Paper-guided state-space adaptation of Sec. 3.1 (3-layer Gumbel-Bernoulli Sparse Transformer + multi-layer path matrix A_bar) and App. A.2 (GECO relaxation) on Stage 65 tokens; uses soft evaluation gates, mixed log-path/gate sparsity penalty, GECO target 1.06x step-600 sparse EMA (vs. dense reference), and Eq. 7-style sparsest-within-8%-val-MSE selection (step 3000, val_mse=0.1117 vs. min val_mse=0.1078 at step 1200, which achieved H1 0.555/0.321/0.403 and H5 0.649/0.175/0.258).',
         ),
         'cjepa_icml26_attn': dict(
             display='Causal-JEPA Attn (ICML 2026)',
-            paper='Heejeong Nam, Quentin Le Lidec, Lucas Maes, Yann LeCun, Randall Balestriero, "Causal-JEPA: Learning World Models through Object-Level Latent Masking", ICML 2026 (arXiv:2602.11389)',
+            paper='Heejeong Nam, Quentin Le Lidec, Lucas Maes, Yann LeCun, Randall Balestriero, "Causal-JEPA: Learning World Models through Object-Level Latent Interventions", ICML 2026 (arXiv:2602.11389)',
             official_code_status='Official GitHub repo https://github.com/galilai-group/cjepa (`src/cjepa_predictor.py` NonCausalTransformer & MaskedSlot_AP_Predictor vendored verbatim into cjepa_official_predictor.py).',
-            adaptation='Replaces pixel SAVi/VideoSAUR slot encoders with linear/MLP projections over Stage 65 native entity slots + proprio + candidate action slot; edge scores extracted via official attention_probing (last layer, query=future target entity, key=history source entity).',
+            adaptation='Vendored official predictor backbone wrapped with Stage 65 entity/proprio slot projections, custom action conditioning, and decoded-state loss; edge scores extracted via direct unmasked last-layer predictor self-attention (query=future target entity, key=history source entity; distinct from masked attention_probing()).',
         ),
         'cjepa_icml26_mask_cf': dict(
             display='Causal-JEPA Mask-CF (ICML 2026)',
-            paper='Heejeong Nam et al., ICML 2026 (arXiv:2602.11389)',
+            paper='Heejeong Nam et al., "Causal-JEPA: Learning World Models through Object-Level Latent Interventions", ICML 2026 (arXiv:2602.11389)',
             official_code_status='Same trained official MaskedSlot_AP_Predictor checkpoint as cjepa_icml26_attn.',
             adaptation='Object-level latent intervention score: masks source entity slot j at t=1..2 with learned mask_token and measures L2 shift on predicted future state of target entity i.',
         ),

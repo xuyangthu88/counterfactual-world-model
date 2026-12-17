@@ -1,41 +1,59 @@
-# Stage 65c（阶段一）：主方法切换至 `WhatIf-v9.2 (w/o L_inv)`、原 Claude 物理规律发现图恢复完善与 2025–2026 顶会边接触预测基线
+# Stage 65c（终稿完结）：主方法切换至四项 `WhatIf-v9.2 (w/o L_inv)`、原 Claude 物理规律发现图恢复完善、2025–2026 顶会边接触基线与全套控制重测及 Codex 只读审计
 
-> **阶段一完成概览（协议与主线锁定，未恢复旧无限优化 manager，避开 ECC GPU 4/8）**：
-> 1. **主模型切换与只读重测（`ab_v92_no_inv`，4 项主损失去掉 $\mathcal{L}_{\mathrm{inv}}$，未改核心架构、未删 $\mathcal{L}_{\mathrm{ms}}$、未切 v9.3）**：
->    - 有效可训练参数量 **`2,593,782`（`2.59M`）**（共享初态检查点保留零梯度 `inv_act_head` `40,713` 参数，共 `2,634,495`）。
->    - 被动物体预测（`loss_ablation_eval_s65.json`，2,048 测试根）：H1/H5 PosEff **`+53.92% / +37.17%`**，PosDisp **`+68.55% / +59.33%`**；Overall H1/H5 Eff **`+89.26% / +41.48%`**；EE H1 Eff **`+92.41%`**；Proprio H1/H5 Eff **`+84.01% / +48.44%`**；被动 M-ID / M-ID-$\Delta$（H1）**`+76.38% / +42.90%`**（H5 M-ID-$\Delta$ `+36.69%`）。
->    - **`ab_v92_no_inv` 独立只读物理规律与结构审计**（[physical_laws_diag_s65_no_inv.json](../../results/stage65/physical_laws_diag_s65_no_inv.json), [trained_weight_audit_s65_no_inv.json](../../results/stage65/trained_weight_audit_s65_no_inv.json)）：
->      - 零标签接触边发现：H1 AUROC/AP/F1 **`0.938 / 0.764 / 0.750`**，H5 **`0.899 / 0.567 / 0.499`**；兄弟分支动作差分重连 H1 域宏平均 **`89.8%`**（汇总 `88.9%`，`n=2,074`）、H5 `70.0%`（汇总 `81.4%`，`n=921`）。
+> **终稿状态概览（协议与主线严格锁定，旧无限优化 manager 保持 PAUSED，全程避开 ECC GPU 4/8）**：
+> 1. **主模型切换与全套只读/控制重测（`ab_v92_no_inv`，四项主目标去掉 $\mathcal{L}_{\mathrm{inv}}$，保留 $\mathcal{L}_{\mathrm{ms}}$，不切 v9.3，零冒用旧 `+L_inv` 数据）**：
+>    - 有效可训练参数量 **`2,593,782`（`2.59M`）**（共享初态检查点保留零梯度 `inv_act_head` `40,713` 参数，共 `2,634,495`，EMA best step `3200`）。
+>    - **世界模型评测**（`loss_ablation_eval_s65.json`，2,048 测试根）：H1/H5 被动 PosEff **`+53.92% / +37.17%`**，PosDisp **`+68.55% / +59.33%`**；Overall H1/H5 Disp/Eff **`+90.5% / +89.3%`** 与 **`+92.0% / +41.5%`**；EE H1/H5 **`+93.0% / +92.4%`** 与 **`+96.0% / +58.2%`**（7-dom）；Proprio H1/H5 **`+89.7% / +84.0%`** 与 **`+90.1% / +48.4%`**；被动 M-ID / M-ID-$\Delta$（H1）**`+76.38% / +42.90%`**，H5 M-ID-$\Delta$ **`+36.69%`**。
+>    - **物理规律与结构审计**（[physical_laws_diag_s65_no_inv.json](../../results/stage65/physical_laws_diag_s65_no_inv.json), [trained_weight_audit_s65_no_inv.json](../../results/stage65/trained_weight_audit_s65_no_inv.json)）：
+>      - 零标签接触边发现：H1 AUROC/AP/val-F1 **`0.938 / 0.764 / 0.750`**，H5 **`0.899 / 0.567 / 0.499`**；动作差分兄弟重连 H1 宏平均 **`89.8%`**（汇总 `88.9%`，`n=2,074`）、H5 `70.0%`（汇总 `81.4%`，`n=921`）。
 >      - 非对称主动驱动（$\lambda_{\mathrm{asym}}=0$）：汇总 **`94.4%`** 前向定向（`n=8,217` 接触对，均值 `0.286` vs `0.015` = `19.1×`，中位边际 `+0.209`），8 域宏平均 **`88.5%`**（`0.223` vs `0.025` = `9.0×`）；单向断边选择比中位数 **`25.0×` H1 / `33.7×` H5**（均值 `36.2× / 52.5×`）。
->      - 多物体互耦合与垂直支撑：`CW-Stack2` 仿真物体间接触非对称指数收缩至 **`0.402`**（较主动推动对称 `2.0×`，`n=147`）；`OGB-Double` 488 几何堆叠步下层$\to$上层定向 **`70.3%`**（`0.0103` vs `0.0068` = `1.53×`）。
->      - 零捷径与对称性审计：全 2,048 测试根置零接触门控后被动 18D 反事实差严格 **`max|Δ| = 0.0`**；`PRO→OBJ ≡ 0.0`；25 子步条件 $\mathrm{SE}(2)$ 最大位置误差 **`1.44e-4`**。
-> 2. **原 Claude 稿物理规律发现图恢复与视觉完善**（`paper_icml/figures/mechanisms.pdf`）：
->    - 备份当前论文至 `paper_icml_backup_20261217_pre_rev3_noinv`，恢复原 Claude 稿 `mechanisms.pdf` 的 2×3 物理机制示意图 + 方向边际直方图科学布局，全面提升字体、配色、边框、箭头标注防遮挡、无截断横轴与中位数标记。
->    - **严格区分旧数据与新方法证据**：以顶部 provenance 横幅与虚线分隔符明确区分左侧预 v9.2 物理套件（`(a,d)` BallsCF/CollisionCF 弹性碰撞互易性、`(b,e)` CoPhy 五块塔重力支撑，并嵌标 Stage 65 `w/o L_inv` 对应多物体/双块堆叠实测校验）与右侧**全新重测的 Stage 65 `WhatIf-v9.2 (w/o L_inv)`** 主动驱动数据（`(c,f)` 8 域 `n=8,217` 接触对），绝不沿用旧 Full 数据冒充 `no_inv`。
-> 3. **2025–2026 顶会零标签边接触预测基线实测**（[graph_edge_baselines_s65.json](../../results/stage65/graph_edge_baselines_s65.json)，单 seed `6501`，冻结 Stage 65 八路隔离切分，零接触标签训练，验证集校准 F1 阈值）：
->    - 核实修正了旧稿中 **NCII** 的错误引用（原 `ke2021ncii` 误标）：NCII 真实出处为 Chuck, Feng, Qi, Shi, Agarwal, Zhang, Niekum, *"Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning"*, **ICLR 2025**（arXiv:2505.03172）。
->    - 完整实现并收敛评测了三个 2025–2026 顶会实体交互/因果图基线：**NCII（ICLR 2025）**、**SPARTAN（NeurIPS 2025）** 与 **Causal-JEPA（ICML 2026，直接复用官方 `galilai-group/cjepa` `MaskedSlot_AP_Predictor`）**。三者前向动力学均充分收敛（H1 被动 PosDisp $R^2$ `+42.7%` 至 `+45.5%`，PosEff `+21.5%` 至 `+28.5%`），但零标签边接触预测全面落后于 **`WhatIf-v9.2 (w/o L_inv)`**（H1 AUROC **`0.938`** vs `0.745 / 0.673 / 0.528`，AP **`0.764`** vs `0.496 / 0.412 / 0.291`，F1 **`0.750`** vs `0.512 / 0.471 / 0.405`；H5 AUROC **`0.899`** vs `0.649 / 0.604 / 0.560`，AP **`0.567`** vs `0.201 / 0.185 / 0.162`）。
->    - **明确口径边界**：仿真接触真值 `gt_contact_fut` 是**对称无向接触真值**，可评测边存在性/接触预测，**不能单独证明有向因果真值**；有向因果性需通过非对称驱动门控、单向断边干预、垂直支撑与动作差分重连独立验证。
-> 4. **主权重 `ab_v92_no_inv` 控制协议重跑进度（不冒用旧 Full 控制结果）**：
->    - **Protocol 2（CF-Rewind/Replan，384 事件）已完成**（[protocol2_cf_rewind_ab_v92_no_inv.json](../../results/stage65/protocol2_cf_rewind_ab_v92_no_inv.json)）：One-Shot **`52.60%`**、Retry-3 **`64.32%`**、Replan-3 **`39.84%`**（仍大幅领先后见之明 CF-JEPA Eq.6$^*$ `38.54% / 51.82% / 25.00%`）。
->    - **Protocol 1 Adapted CEM（GPU 5）**、**Vanilla Upstream CEM（GPU 6）** 与 **Protocol 3 Block-CF-CAPPO（GPU 0/5/6 分片）** 正在使用完全一致预算与种子运行中，完成后将在阶段二更新论文并推送最终报告与 Codex 审计。
+>      - 多物体互耦合与垂直支撑：`CW-Stack2` 147 对 `OBJ↔OBJ` 非对称指数收缩至 **`0.402`**（较主动推动对称 `1.99×`）；`OGB-Double` 488 几何堆叠步下层$\to$上层定向 **`70.3%`**（`1.53×`）。
+>      - 零捷径与对称性审计：全 2,048 根置零接触门控后被动 18D 反事实差严格 **`max|Δ| = 0.0`**；`PRO→OBJ ≡ 0.0`（1,792 根）；训练前物体置换等变误差 `1.19e-7`；25 子步条件 $\mathrm{SE}(2)$ 诊断（零动作、置零指定 $\mathcal{M}_{\mathrm{kin}}$ 头）最大物体位置误差 **`1.44e-4`**。
+>    - **全套三协议控制重测（纯 `ab_v92_no_inv` 权重，相同预算/种子，零冒用旧 `+L_inv` 控制结果）**：
+>      - **Protocol 1 Adapted CEM（256 eps）**（[protocol1_fork25_ab_v92_no_inv.json](../../results/stage65/protocol1_fork25_ab_v92_no_inv.json)）：**`55.47%`** EarlyStop 成功率（距离缩减 `+65.2%`，**8/8 域全胜**所有外部基线，较 CF-JEPA `23.05%` / Fork-JEPA `19.92%` / LeWM `19.53%` 提升 **`2.41×–2.84×`**）。
+>      - **Protocol 1 Vanilla Upstream CEM（128 eps）**（[protocol1_fork25_ab_v92_no_inv_vanilla_cem.json](../../results/stage65/protocol1_fork25_ab_v92_no_inv_vanilla_cem.json)）：**`28.12%`**（`2.00×–3.00×` 基线）。
+>      - **Protocol 2 CF Rewind & Replan（384 events）**（[protocol2_cf_rewind_ab_v92_no_inv.json](../../results/stage65/protocol2_cf_rewind_ab_v92_no_inv.json)）：One-Shot **`52.60%`**、Retry-2 **`61.72%`**、Retry-3 **`64.32%`**、Replan-3 **`39.84%`**（超越后见之明 CF-JEPA Eq.6$^*$ `38.54% / 46.61% / 51.82% / 25.00%`；注：CF-JEPA Replan-3 始终在 prospective 模式下运行）。
+>      - **Protocol 3 `Block-CF-CAPPO`（256 eps，600 AWR + 128 online eps）**（[protocol3_official_cappo_ab_v92_no_inv.json](../../results/stage65/protocol3_official_cappo_ab_v92_no_inv.json)）：Zero-Search Pure Policy **`5.47% / 4.69%`**（`24.3 ms/blk`，`1.75×` SAC+HER、`3.50×–4.67×` WM 基线）；`+H=3 CF-MPPI` **`15.62% / 10.94%`**（`486.3 ms/blk`，**`5.00×`** SAC+HER、`10.0×–20.0×` WM 基线；`FetchPush 59.4%/40.6%`、`OGB-Single 46.9%/46.9%`、`FetchSlide 15.6%`、`CW-Push 3.1%`；`CW-Stack2` 唯一正回报 `+1.18 / +2.23` vs 基线 `-8.18..-1.57`）。
+>      - *诚实对照披露*：旧 5 项 `+\mathcal{L}_{\mathrm{inv}}` 消融组单 seed 验证集综合分（`0.5098` vs `0.5030`）与控制端得分（`58.20% / 64.58% / 22.27%`）略高于 4 项主方法，但 4 项主方法在测试被动精度与 H1 接触图指标上占优、移除额外逆动作头，并在全部三套协议上全面击败所有外部基线。
+> 2. **原 Claude 物理规律发现图恢复与视觉完善（`paper_icml/figures/mechanisms.pdf`，正文 Fig. 3）**：
+>    - 保留原稿 2×3 物理机制图 + 方向边际直方图科学内容，优化版式、字体（`STIXGeneral`）、箭头防遮挡、配色与中位线，并通过顶部横幅与虚线严格分隔旧 pre-v9.2 OOD 物理套件（`(a,d)` `BallsCF/CollisionCF` 直方图 `n=2,872`、`(b,e)` `CoPhy` 5-block towers 直方图 `n=10,245`、`97.6%` forward，附 Stage 65 `w/o L_inv` 校验徽章）与右侧全新重测的 Stage 65 `ab_v92_no_inv` 主动驱动（`(c,f)` `n=8,217` 接触对）。
+> 3. **2025–2026 顶会边接触预测基线实测与透明适配披露**（[graph_edge_baselines_s65.json](../../results/stage65/graph_edge_baselines_s65.json)，单 seed `6501`，零接触标签，验证集校准 F1）：
+>    - 修正了旧稿 `ke2021ncii` 错误引用为 **NCII (ICLR 2025, `arXiv:2505.03172`)**，新增 **SPARTAN (NeurIPS 2025, `arXiv:2411.06890`)** 与 **Causal-JEPA (ICML 2026, `arXiv:2602.11389`, 官方标题 *"Object-Level Latent Interventions"*)**。
+>    - `WhatIf (w/o L_inv)` 在 8/8 域 H1 AP 与 7/8 域 H5 AP 上领先全部 3 个近两年顶会基线（H1 **`0.938/0.764/0.750`** vs `0.745/0.496/0.512`、`0.673/0.412/0.471`、`0.528/0.291/0.405`；H5 **`0.899/0.567/0.499`** vs `0.583/0.201/0.247`、`0.604/0.185/0.240`、`0.560/0.162/0.223`），同时透明披露 SPARTAN 早期 min-val-MSE step 1200 检查点成绩（H1 `0.555/0.321/0.403`，H5 `0.649/0.175/0.258`）。
+> 4. **服务器只读 Codex 审计与全项修复**（[codex_s65c_no_inv_and_edge_baselines_audit.md](../../results/stage65/codex_s65c_no_inv_and_edge_baselines_audit.md)）：
+>    - Codex 独立验证：全 8 个主方法 JSON、1,741 项主表/附录表格数值、Figure 3 溯源、`cjepa_official_predictor.py` 官方类与上游 `galilai-group/cjepa` 源码、冻结切分无泄漏及全部零冒用项均 **PASS**。
+>    - 针对 Codex 指出的全部 B1/B2/B3 细节（NCII `var_floor=0.02 / lr=3e-4` 适配说明、SPARTAN 软评估门/GECO 目标与 step 1200 早期检查点透明披露、Causal-JEPA 正式标题 *"Object-Level Latent Interventions"* 与直接无掩码自注意力提取说明、Protocol 3 `CW-Push` 不声称领先及 `CW-Stack2` 基线区间 `-8.18..-1.57`、`Tab. 5` 标题与 `25.00%‡` 注释、seed base `9.2M/9.3M` 与根窗复用说明、`TriFinger 28.5%`、非目标态双射表述、对称接触真值 vs 有向方向性证据表述等）均已 **100% 逐项修正**，并在 `icml2027.sty` 下重编译通过（**正文严格 8 页，0 错误、0 警告、0 Overfull**，全页视觉复核通过）。
 
 ![Restored and Refined Physical Law Discovery Figure](./assets/65c-mechanisms-no-inv.png)
 
-![Stage 65c Graph Edge Contact Prediction vs 2025-2026 Baselines](./assets/65c-graph-edge-baselines.png)
+![Stage 65c Three-Panel Results Overview (ab_v92_no_inv)](./assets/65c-results-overview-no-inv.png)
+
+![Stage 65c Per-Domain Physical Laws (ab_v92_no_inv)](./assets/65c-physical-laws-no-inv.png)
 
 ---
 
-## 一、2025–2026 顶会边接触预测基线核实、官方代码状态与实测结果
+## 一、主方法 `ab_v92_no_inv` 全套控制协议重测结果（零冒用旧 `+L_inv`）
+
+| 协议与指标 | `WhatIf-v92 (w/o L_inv)`（主模型） | CF-JEPA (Prosp. / Eq.6$^*$) | LeWM | Fork-JEPA | SAC+HER |
+|---|---:|---:|---:|---:|---:|
+| **P1 Adapted CEM** (256 eps, EarlyStop / DistRed) | **55.47%** (`+65.2%`, **8/8 域胜**) | 23.05% (`+40.3%`) | 19.53% (`+35.9%`) | 19.92% (`+36.8%`) | — |
+| **P1 Vanilla Upstream CEM** (128 eps, `0.0` parity) | **28.12%** (`2.00×–3.00×`) | 12.50% | 14.06% | 9.38% | — |
+| **P2 One-Shot / Retry-3 / Replan-3** (384 events) | **52.60% / 64.32% / 39.84%** | 38.54% / 51.82% / 25.00%$^\ddagger$ | 39.32% / 48.96% / 23.96% | 33.85% / 45.31% / 21.88% | — |
+| **P3 Block-CF-CAPPO Pure** (SubAny / Final, ms/blk) | **5.47% / 4.69%** (`24.3ms`) | 1.56% / 0.78% (`4.4ms`) | 1.17% / 0.39% (`12.2ms`) | 1.17% / 0.78% (`3.1ms`) | 3.12% / 0.00% (`12.9ms`) |
+| **P3 + $H{=}3$ CF-MPPI** (SubAny / Final, ms/blk) | **15.62% / 10.94%** (`486.3ms`, **`5.00×`** SAC) | 1.56% / 0.78% (`82.7ms`) | 1.17% / 0.78% (`173.9ms`) | 0.78% / 0.78% (`101.3ms`) | N/A |
+
+---
+
+## 二、2025–2026 顶会边接触预测基线核实、透明适配说明与实测结果
 
 ### 1. 论文核实与状态输入适配说明
 
-| 方法 | 会议年份与准确出处 | 官方代码状态与适配说明 | 参数量 |
+| 方法 | 会议年份与准确出处 | 官方代码状态与透明适配说明 | 参数量 |
 |---|---|---|---:|
-| **WhatIf-v9.2 (w/o $\mathcal{L}_{\mathrm{inv}}$, Main)** | Stage 65 主模型（`wm_s65_ab_v92_no_inv.pt`） | 原生 7 实体 + 动作块分层不相交图（`2.59M` 有效参数；`2.63M` 共享初态检查点） | 2.59M (2.63M) |
-| **NCII** | Chuck et al., *Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning*, **ICLR 2025** (`arXiv:2505.03172`) | 官方 OpenReview 附件 (`id=2uPZ4aX1VV`) 受反爬验证阻断且无公开独立 GitHub 仓库；严格按 §4.1 Eqs.2–4、App.D 模拟被动置空与稀有交互加权、App.G.1 PointNet 架构实现状态空间适配（执行器节点输入动作、被动对象动作置零、运动学通道高斯 NLL + MSE 锚点），同时评测分类器 $h_\phi(s,a)$ 与前瞻性直接置空偏移 `Direct-Null` | 1.74M |
-| **SPARTAN** | Lei, Schölkopf, Posner, *SPARTAN: A Sparse Transformer World Model Attending to What Matters*, **NeurIPS 2025** (`arXiv:2411.06890`) | 作者尚未发布官方 GitHub 代码；严格按 §3.1 Eqs.3–5（3 层 Gumbel-Bernoulli 硬注意力稀疏 Transformer + 多层路径矩阵 $\bar{A}=\prod_\ell (A^{(\ell)}+I)$）与 App.A.2 Eqs.7–8（GECO 拉格朗日松弛平滑剪枝，选模遵循 Eq.7 在最优 val MSE $+8\%$ 约束内取最稀疏路径）实现状态空间适配 | 2.76M |
-| **Causal-JEPA (C-JEPA)** | Nam, Le Lidec, Maes, LeCun, Balestriero, *Causal-JEPA: Learning World Models through Object-Level Latent Masking*, **ICML 2026** (`arXiv:2602.11389`) | **直接复用官方仓库 `https://github.com/galilai-group/cjepa` 的 `NonCausalTransformer` 与 `MaskedSlot_AP_Predictor`**（保留在 `whatif/stage65/cjepa_official_predictor.py`），仅将像素 SAVi/VideoSAUR 槽编码器替换为 Stage 65 原生 7 实体 + 本体感觉 + 未来动作块线性/MLP 槽投影，同时评测官方 `attention_probing` 与对象级槽掩码反事实偏移 `Mask-CF` | 2.93M |
+| **WhatIf-v9.2 (w/o $\mathcal{L}_{\mathrm{inv}}$, Main)** | Stage 65 四项主模型（`wm_s65_ab_v92_no_inv.pt`） | 原生 7 实体 + 动作块分层不相交图（`2.59M` 活跃参数；`2.63M` 共享初态检查点） | 2.59M |
+| **NCII** | Chuck et al., *Null Counterfactual Factor Interactions for Goal-Conditioned Reinforcement Learning*, **ICLR 2025** (`arXiv:2505.03172`) | OpenReview 附件 (`2uPZ4aX1VV`) 受反爬验证阻断且无公开 GitHub 仓库；按 §4.1/App.D/App.G.1 PointNet 实现状态空间适配，面向 18D 连续运动学采用方差下限 `0.02`（原 Table 5 为 `1e-3`）、`lr=3e-4`（原 `1e-4`）、封顶正类加权及 MSE 锚点，同时评测 $h_\phi$ 与前瞻直接置空偏移 `Direct-Null` | 1.74M |
+| **SPARTAN** | Lei, Schölkopf, Posner, *SPARTAN: A Sparse Transformer World Model Attending to What Matters*, **NeurIPS 2025** (`arXiv:2411.06890`) | 无公开官方 GitHub 仓库；按 §3.1 3 层 Gumbel-Bernoulli 稀疏 Transformer + 路径矩阵 $\bar{A}$ 实现状态空间适配，使用软评估门控、混合对数路径/门控稀疏惩罚、GECO 目标 `1.06×` step-600 稀疏 EMA（原 App.A.2 为稠密参考），并按 Eq.7 在 min val MSE `+8%` 内选最稀疏检查点（step 3000，`val_mse=0.1117`，密度 `0.603`）；**同时透明披露**早期 min-val-MSE step 1200（`val_mse=0.1078`，密度 `1.926`）测试成绩：H1 `0.555/0.321/0.403`，H5 `0.649/0.175/0.258` | 2.76M |
+| **Causal-JEPA (C-JEPA)** | Nam, Le Lidec, Maes, LeCun, Balestriero, *Causal-JEPA: Learning World Models through Object-Level Latent Interventions*, **ICML 2026** (`arXiv:2602.11389`) | **原样复用官方 `galilai-group/cjepa` `src/cjepa_predictor.py` 的 `NonCausalTransformer` 与 `MaskedSlot_AP_Predictor`**（`cjepa_official_predictor.py`），外层包装 Stage 65 实体/本体槽投影、定制动作条件与解码状态损失，评测对象级槽掩码反事实偏移 `Mask-CF` 与直接无掩码最后一层预测器自注意力 `Attn`（区别于上游掩码态 `attention_probing()`） | 2.93M |
 
 ### 2. 八域宏平均结果（冻结 Stage 65 测试集 2,048 根，单 Seed `6501`，零接触标签训练）
 
@@ -45,14 +63,10 @@
 | WhatIf-v9.2 ($+\mathcal{L}_{\mathrm{inv}}$, Ablation) | 0.936 | 0.759 | 0.738 | 90.0% | **0.914** | **0.575** | 0.490 | +68.4% / +53.7% |
 | NCII Direct-Null (ICLR 2025) | 0.745 | 0.496 | 0.512 | 64.1% | 0.583 | 0.201 | 0.247 | +42.7% / +21.5% |
 | NCII $h_\phi$ (ICLR 2025) | 0.568 | 0.321 | 0.442 | 50.9% | 0.649 | 0.180 | 0.256 | +42.7% / +21.5% |
-| Causal-JEPA Mask-CF (ICML 2026, official predictor) | 0.673 | 0.412 | 0.471 | 53.1% | 0.604 | 0.185 | 0.240 | +44.0% / +28.5% |
-| Causal-JEPA Attn (ICML 2026, official `attention_probing`) | 0.456 | 0.272 | 0.392 | 46.5% | 0.571 | 0.174 | 0.245 | +44.0% / +28.5% |
-| SPARTAN (NeurIPS 2025, GECO pruned) | 0.528 | 0.291 | 0.405 | 49.2% | 0.560 | 0.162 | 0.223 | +45.5% / +23.7% |
+| Causal-JEPA Mask-CF (ICML 2026, official backbone) | 0.673 | 0.412 | 0.471 | 53.1% | 0.604 | 0.185 | 0.240 | +44.0% / +28.5% |
+| Causal-JEPA Attn (ICML 2026, unmasked attn) | 0.456 | 0.272 | 0.392 | 46.5% | 0.571 | 0.174 | 0.245 | +44.0% / +28.5% |
+| SPARTAN (NeurIPS 2025, Eq. 7 step 3000) | 0.528 | 0.291 | 0.405 | 49.2% | 0.560 | 0.162 | 0.223 | +45.5% / +23.7% |
+| *SPARTAN (earlier min-val-MSE step 1200, disclosed)* | *0.555* | *0.321* | *0.403* | *—* | *0.649* | *0.175* | *0.258* | *—* |
 
-### 3. 关键分析与诚实局限
-- **基线均充分收敛无刻意调弱**：三大 2025–2026 实体级基线的前向动力学在 H1 被动位移上全部达到 `+42.7%–+45.5%`、被动效应达 `+21.5%–+28.5%`（显著高于单体潜在基线 CF-JEPA/Fork-JEPA/LeWM 的负效应），SPARTAN 在保持 `val_mse=0.1117` 下将路径密度由 `2.36` 稳定剪枝至 `0.60`。
-- **为什么 2025–2026 顶会基线在接触边预测上仍显著落后**：
-  1. **NCII (ICLR 2025)** 在 `Direct-Null` 模式下是最强基线（H1 AUROC `0.745`、`OGB-Double` 达 `0.910`），但其一步块级 PointNet 缺少子步扫掠几何与多跳接触传播，在长视界 H5 误差累积导致 AUROC 跌至 `0.583`；此外，其训练态 $h_\phi$ 分类器受模拟置空伪标签噪声影响，在 H1 弱于直接置空偏移。
-  2. **Causal-JEPA (ICML 2026)** 的对象级掩码反事实干预（`Mask-CF` `0.673 / 0.412`）显著优于最后一层原始注意力（`0.456 / 0.272`），印证了原论文“掩码诱导因果推理”的机理；但由于缺乏显式稀疏门控与 $\mathrm{SE}(2)$ 接触归纳偏置，动作切换导致的接触重连精度仅 `53.1%`。
-  3. **SPARTAN (NeurIPS 2025)** 虽具备最强基线位移拟合（`+45.5%`）并完成 GECO 剪枝，但纯令牌注意力可通过动作令牌中介或全局状态相关完成预测，难以在无几何归纳偏置下将稀疏边精确对齐瞬时物理接触（H1 `0.528 / 0.291`）。
-- **局限**：当前为单 seed (`6501`) 评测，NCII/SPARTAN 因官方无公开 GitHub 仓库采用忠实论文复现而非官方脚本，且仿真接触真值为对称无向矩阵、仅验证边存在性而非有向因果真值。
+- **科学口径界定**：仿真器接触真值 `gt_contact_fut` 是**对称无向接触矩阵**，仅用于评测**接触边存在性 / 交互结构恢复**，**不能单独证明有向因果真值**；有向方向性由非对称主动驱动边际、单向断边干预、垂直堆叠下层$\to$上层支撑与兄弟分支动作重连独立提供方向证据。
+- **局限**：当前为单 seed (`6501`) 评测；NCII / SPARTAN 因缺乏公开官方 GitHub 代码库而采用透明记录的论文指导状态空间适配；未来工作将补充多 seed 置信区间与 v9.2 在弹性碰撞/叠塔套件上的直接评测。
