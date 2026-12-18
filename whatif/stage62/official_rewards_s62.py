@@ -23,7 +23,7 @@ import numpy as np
 import torch
 
 from whatif.effects.collect import ROOT
-from whatif.stage54.official_envs_s54 import DOMAIN_TO_ID, OFFICIAL_DOMAINS_S54, PY310_PYTHON
+from whatif.stage54.official_envs_s54 import DOMAIN_TO_ID, OFFICIAL_DOMAINS_S54, PUSHT_ROOT, PY310_PYTHON
 from whatif.stage55.official_rewards_s55 import (
     _cw_aabb_fractional_overlap_torch,
     _pusht_official_iou_reward_torch,
@@ -76,7 +76,7 @@ class OfficialEnvS62(OfficialEnvS59):
             self.close()
             env_vars = dict(
                 os.environ,
-                PYTHONPATH=f"{ROOT / 'work/stage7/upstream/pusht'}{os.pathsep}{ROOT}",
+                PYTHONPATH=f"{PUSHT_ROOT}{os.pathsep}{ROOT}",
                 OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                 SDL_VIDEODRIVER='dummy', PYGAME_HIDE_SUPPORT_PROMPT='1',
             )

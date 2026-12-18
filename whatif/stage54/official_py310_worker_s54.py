@@ -23,7 +23,7 @@ warnings.filterwarnings('ignore')
 
 from whatif.effects.collect import ROOT
 
-PUSHT_ROOT = str(ROOT / 'work/stage7/upstream/pusht')
+PUSHT_ROOT = os.environ.get('WHATIF_PUSHT_ROOT', str(ROOT / 'work/stage7/upstream/pusht'))
 if PUSHT_ROOT not in sys.path:
     sys.path.insert(0, PUSHT_ROOT)
 

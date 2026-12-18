@@ -1,0 +1,131 @@
+%%%%%%%% ICML 2027 SUBMISSION %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Initial blind submission:
+\usepackage{icml2027}
+% Preprint: \usepackage[preprint]{icml2027}
+% Camera-ready: \usepackage[accepted]{icml2027}
+
+\usepackage{iftex}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\ifXeTeX\usepackage{newtxtext,newtxmath}\else\usepackage{amssymb}\fi % Times preview under XeTeX/Tectonic
+\usepackage{bm}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NOTATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\methodname}{\textsc{WhatIf}}
+\newcommand{\method}{\methodname}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\A}{\mathbf{A}}
+\newcommand{\C}{\mathbf{C}}
+\newcommand{\M}{\mathbf{M}}
+\newcommand{\Q}{\mathbf{Q}}
+\newcommand{\Rr}{\mathbf{R}}
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\va}{\mathbf{a}}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vel}{\mathbf{v}}
+\newcommand{\vq}{\mathbf{q}}
+\newcommand{\vh}{\mathbf{h}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vm}{\mathbf{m}}
+\newcommand{\vc}{\mathbf{c}}
+\newcommand{\vs}{\mathbf{s}}
+\newcommand{\vxi}{\bm{\xi}}
+\newcommand{\vtheta}{\bm{\theta}}
+\newcommand{\vomega}{\bm{\omega}}
+\newcommand{\br}[1]{^{(#1)}}
+\newcommand{\Mkin}{\mathcal{M}_{\mathrm{kin}}}
+\newcommand{\Mcon}{\mathcal{M}_{\mathrm{con}}}
+\newcommand{\Vobj}{\mathcal{V}_{\mathrm{obj}}}
+\newcommand{\Vee}{\mathcal{V}_{\mathrm{ee}}}
+\newcommand{\Vst}{\mathcal{V}_{\mathrm{st}}}
+\newcommand{\Vpro}{\mathcal{V}_{\mathrm{pro}}}
+
+\icmltitlerunning{\methodname: Counterfactual World Models over Action-Conditioned Directed Causal Graphs}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{\methodname: Counterfactual World Models over\\Action-Conditioned Directed Causal Graphs}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Firstname1 Lastname1}{equal,yyy}
+    \icmlauthor{Firstname2 Lastname2}{equal,yyy,comp}
+    \icmlauthor{Firstname3 Lastname3}{sch}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{yyy}{Department of XXX, University of YYY, Location, Country}
+  \icmlaffiliation{comp}{Company Name, Location, Country}
+  \icmlaffiliation{sch}{School of ZZZ, Institute of WWW, Location, Country}
+
+  \icmlcorrespondingauthor{Firstname1 Lastname1}{first1.last1@xxx.edu}
+
+  \icmlkeywords{Counterfactual reasoning, World models, Causal graphs, Physical interaction, Counterfactual policy optimization}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+\makeatletter\gdef\@icmltitlerunning{\methodname: Counterfactual World Models over Action-Conditioned Directed Causal Graphs}\makeatother
+
+\input{content/abstract}
+\input{content/introduction}
+\input{content/method}
+\input{content/results}
+\input{content/conclusion}
+
+\section*{AI Use Statement}
+AI tools, including large language models (LLMs), were used to assist with language editing, code preparation, and improving the presentation of the manuscript. All technical content, mathematical derivations, experimental results, and conclusions were reviewed and verified by the authors, who take full responsibility for the entire content of the paper.
+
+\input{content/impact}
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\onecolumn
+\input{appendix/app_all}
+
+\end{document}

@@ -1,0 +1,133 @@
+\documentclass[border=1pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,backgrounds,fit,decorations.pathreplacing}
+\input{palette}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\A}{\mathbf{A}}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=3.6pt,width=3pt]},
+  panel/.style={rounded corners=5pt,line width=0pt},
+  ptitle/.style={font=\footnotesize\bfseries,anchor=north west,cink},
+  card/.style={rounded corners=2.5pt,draw=cink!35,line width=0.5pt,fill=white},
+  flow/.style={->,line width=0.7pt,cink!80},
+  lbl/.style={font=\scriptsize,cink!85},
+  sm/.style={font=\scriptsize,cgray},
+]
+%===================== panel backgrounds
+\fill[panel,cbgA] (0,0) rectangle (5.65,4.95);
+\fill[panel,cbgB] (5.80,0) rectangle (12.85,4.95);
+\fill[panel,cbgC] (13.00,0) rectangle (18.40,4.95);
+
+\node[ptitle] at (0.14,4.86) {(a) Pillar 1: Causal physical abduction};
+\node[ptitle] at (5.94,4.86) {(b) Pillar 2: Disjoint kinematic $\to$ contact rollout};
+\node[ptitle] at (13.14,4.86) {(c) Pillar 3 \& Block-CF-CAPPO};
+
+%===================== (a) Pillar 1: Causal Abduction
+\node[card,minimum width=1.45cm,minimum height=1.35cm,align=center] (hist) at (0.95,2.75) {
+  \scriptsize $\mathcal{H}_t$\\[-1pt]
+  \tiny $\X_{t-2:t},\mathbf{q}_{t-2:t}$\\[-2pt]
+  \tiny $\A_{t-2:t-1}$
+};
+\node[sm,anchor=south] at (hist.north) {2 past transitions};
+
+\node[card,minimum width=1.45cm,minimum height=0.82cm,draw=cblue!65,align=center] (gkin) at (2.85,3.55) {
+  \scriptsize Kin.\ GRU\\[-2pt]
+  \tiny + limb ID
+};
+\node[card,minimum width=1.45cm,minimum height=0.82cm,draw=corange!75,align=center] (gcon) at (2.85,1.95) {
+  \scriptsize Con.\ GRU\\[-2pt]
+  \tiny $\mathrm{SE}(2)$-inv.
+};
+
+\draw[flow] (hist.east) -- ++(0.22,0) |- (gkin.west);
+\draw[flow] (hist.east) -- ++(0.22,0) |- (gcon.west);
+
+\node[card,minimum width=1.45cm,minimum height=0.72cm,fill=cblue!10,draw=cblue!60,align=center] (zkin) at (4.72,3.55) {
+  \scriptsize $\mathbf{h}^{\mathrm{kin}}_0,\mathbf{z}^{\mathrm{kin}}$
+};
+\node[card,minimum width=1.45cm,minimum height=0.72cm,fill=corange!10,draw=corange!65,align=center] (zcon) at (4.72,2.28) {
+  \scriptsize $\mathbf{h}^{\mathrm{con}}_0,\mathbf{z}^{\mathrm{con}}$
+};
+\node[card,minimum width=1.45cm,minimum height=0.68cm,fill=cgreen!10,draw=cgreen!65,align=center] (apri) at (4.72,1.25) {
+  \scriptsize $\mathbf{A}^{\mathrm{prior}}$\\[-2pt]
+  \tiny masked to $\mathcal{M}_{\mathrm{con}}$
+};
+
+\draw[flow] (gkin.east) -- (zkin.west);
+\draw[flow] (gcon.east) -- ++(0.18,0) |- (zcon.west);
+\draw[flow] (gcon.east) -- ++(0.18,0) |- (apri.west);
+
+\node[sm,align=center] at (2.82,0.52) {abducted once per root,\\[-1pt]shared across all branches $\A^{(k)}$};
+
+% connector a -> b
+\draw[flow,dashed,cink!65] (5.48,2.65) -- (5.98,2.65);
+
+%===================== (b) Pillar 2: Hierarchical Disjoint Graph Substep
+% Substep container
+\node[card,minimum width=6.65cm,minimum height=3.85cm,draw=cblue!55,line width=0.6pt] (subbox) at (9.32,2.32) {};
+\node[font=\scriptsize\bfseries,cblue!80!black,anchor=north west] at ($(subbox.north west)+(0.08,-0.04)$) {Per substep $s=1\dots 5$ ($\Delta t = 1/5$)};
+
+% Stage A: Self-dynamics
+\node[card,minimum width=1.58cm,minimum height=2.95cm,fill=clatent!45,draw=cink!35,align=center] (self) at (6.95,2.20) {};
+\node[font=\scriptsize\bfseries,cink,anchor=north] at ($(self.north)+(0,-0.06)$) {Self-Dyn.};
+\node[card,minimum width=1.32cm,minimum height=0.68cm,fill=white,align=center] at (6.95,2.85) {\tiny \textsc{ee} + \textsc{pro}\\[-2pt]\tiny act.\ $\mathbf{a}_s$};
+\node[card,minimum width=1.32cm,minimum height=0.72cm,fill=white,align=center] at (6.95,1.80) {\tiny \textsc{obj}\\[-2pt]\tiny $\mathrm{SE}(2)$ body};
+\node[font=\tiny,cgray,align=center] at (6.95,1.02) {\textsc{obj} reads\\[-2pt]zero action};
+
+% Stage B1: M_kin
+\node[card,minimum width=1.82cm,minimum height=2.95cm,fill=cblue!8,draw=cblue!65,align=center] (mkin) at (9.02,2.20) {};
+\node[font=\scriptsize\bfseries,cblue!85!black,anchor=north] at ($(mkin.north)+(0,-0.06)$) {Stage B1: $\mathcal{M}_{\mathrm{kin}}$};
+\begin{scope}[shift={(9.02,2.45)}]
+  \node[circle,draw=cink,fill=white,inner sep=1pt,font=\tiny] (kp) at (-0.52,0.22) {\textsc{pro}};
+  \node[circle,draw=cblue!85,fill=cblue!18,inner sep=1pt,font=\tiny] (ke1) at (0.45,0.40) {$\textsc{ee}_1$};
+  \node[circle,draw=cblue!85,fill=cblue!18,inner sep=1pt,font=\tiny] (ke2) at (0.45,-0.25) {$\textsc{ee}_2$};
+  \draw[<->,cblue!85,line width=0.8pt] (kp) -- (ke1);
+  \draw[<->,cblue!85,line width=0.8pt] (kp) -- (ke2);
+  \draw[<->,cblue!60,line width=0.6pt] (ke1) -- (ke2);
+\end{scope}
+\node[font=\tiny,cink!80,align=center] at (9.02,1.52) {\textsc{obj} strictly $0$\\[-2pt]detach + \textsc{ee}\\[-2pt]posture bridge};
+
+% Stage B2: M_con
+\node[card,minimum width=2.48cm,minimum height=2.95cm,fill=corange!7,draw=corange!75,align=center] (mcon) at (11.38,2.20) {};
+\node[font=\scriptsize\bfseries,corange!85!black,anchor=north] at ($(mcon.north)+(0,-0.06)$) {B2: $\mathcal{M}_{\mathrm{con}}$ (2 hops)};
+\begin{scope}[shift={(11.35,2.52)}]
+  \node[circle,draw=cblue!85,fill=cblue!15,inner sep=1pt,font=\tiny] (ce) at (-0.72,0.25) {\textsc{ee}};
+  \node[rectangle,rounded corners=1pt,draw=cink,fill=cobj,inner sep=1.6pt,font=\tiny] (co1) at (0.04,0.25) {$\textsc{obj}_1$};
+  \node[rectangle,rounded corners=1pt,draw=cink,fill=cobj!65,inner sep=1.6pt,font=\tiny] (co2) at (0.78,0.25) {$\textsc{obj}_2$};
+  \node[rectangle,rounded corners=1pt,draw=cgray,fill=white,inner sep=1.4pt,font=\tiny] (cs) at (0.04,-0.32) {\textsc{st}};
+  \draw[<->,corange,line width=0.95pt] (ce) -- (co1);
+  \draw[<->,corange,line width=0.8pt] (co1) -- (co2);
+  \draw[->,cgray,line width=0.7pt] (cs) -- (co1);
+\end{scope}
+\node[font=\tiny,cink!85,align=center] at (11.35,1.40) {swept CPA + $\mathbf{Q}_{j\to i}$\\[-1pt]sparse $e^{\mathrm{con}}$ + $|\Delta e|\,\mathbf{m}_{\mathrm{sw}}$\\[-1pt]\textsc{pro} strictly $0$};
+
+\draw[flow] (self.east) -- (mkin.west);
+\draw[flow] (mkin.east) -- (mcon.west);
+
+%===================== (c) Pillar 3 & Block-CF-CAPPO
+\node[card,minimum width=4.95cm,minimum height=1.78cm,draw=cgreen!70!black,align=left] (loss) at (15.70,3.45) {};
+\node[font=\scriptsize\bfseries,cgreen!75!black,anchor=north west] at ($(loss.north west)+(0.08,-0.05)$) {Zero-Label Training Objective};
+\node[font=\scriptsize,cink,align=left,anchor=north west] at ($(loss.north west)+(0.08,-0.42)$) {
+  $\mathcal{L} = \mathcal{L}_{\mathrm{state}} + \mathcal{L}_{\mathrm{cf}} + \mathcal{L}_{\mathrm{ms}} + \mathcal{L}_{\mathrm{sp}}$\\[2pt]
+  \tiny $\bullet\ \mathcal{L}_{\mathrm{cf}}$: pairwise branch effects across $\binom{K}{2}$ pairs\\[-1pt]
+  \tiny $\bullet\ \mathcal{L}_{\mathrm{ms}}$: multi-start TF + CF consistency (train only)\\[-1pt]
+  \tiny $\bullet\ \mathcal{L}_{\mathrm{sp}}$: unbiased L1 on $\mathcal{M}_{\mathrm{con}}$ (zero contact labels)
+};
+
+\node[card,minimum width=4.95cm,minimum height=1.95cm,draw=cblue!70!black,align=left] (ctrl) at (15.70,1.32) {};
+\node[font=\scriptsize\bfseries,cblue!80!black,anchor=north west] at ($(ctrl.north west)+(0.08,-0.05)$) {Block-CF-CAPPO Control};
+\node[font=\scriptsize,cink,align=left,anchor=north west] at ($(ctrl.north west)+(0.08,-0.42)$) {
+  \tiny $\bullet$ $K{=}16$ sibling blocks in same abducted $\bm{\xi}_t$\\[-1pt]
+  \tiny $\bullet$ LOO advantage $A_k^{\mathrm{cf}} = (Q_k^{\mathrm{cf}} - \bar{Q}_{-k}^{\mathrm{cf}})/\sigma$\\[-1pt]
+  \tiny $\bullet$ $\mathcal{L}_\pi = \mathcal{L}_{\mathrm{Boltz}}(w_k) + \beta_{\mathrm{clip}}\mathcal{L}_{\mathrm{Clip}} - \beta_{\mathrm{ent}}\mathcal{H}$\\[-1pt]
+  \tiny $\bullet$ Zero-search policy (24.3\,ms) or $+H{=}3$ CF-MPPI
+};
+
+\draw[flow,dashed,cink!65] (12.66,3.45) -- (loss.west);
+\draw[flow,dashed,cink!65] (12.66,1.32) -- (ctrl.west);
+
+\end{tikzpicture}
+\end{document}

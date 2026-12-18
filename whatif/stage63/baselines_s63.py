@@ -77,7 +77,7 @@ class _CFJEPABlock(nn.Module):
 
 
 class PaperAlignedCFJEPAS63(nn.Module):
-    """Dedicated State-Space CF-JEPA Predictor matching `/tmp/cfjepa.txt` Sec 3.1 & App. B.2–B.3.
+    """Dedicated State-Space CF-JEPA Predictor matching CF-JEPA Sec 3.1 & App. B.2–B.3.
 
     - Frozen representation `z_t`: train-only per-domain standardized observation (`1e-4` std floor).
     - Scalar displacement scale `r_d`: exact App. B.2 `max(1e-4, sqrt(mean_j Var_fit(z_{t+1,j} - z_{t,j})))`.

@@ -32,8 +32,10 @@ Fixes ALL Stage 53 environment & control defects cleanly without modifying Stage
 import math
 import os
 import pickle
+import shutil
 import struct
 import subprocess
+import sys
 import warnings
 
 os.environ.setdefault('MUJOCO_GL', 'egl')
@@ -51,7 +53,18 @@ from whatif.stage52.envs_s52 import seed_hash31
 
 gym.register_envs(gymnasium_robotics)
 
-PY310_PYTHON = '/tmp/whatif-push-venv/bin/python'
+def _resolve_py310_python() -> str:
+    env_py = os.environ.get('WHATIF_PY310_PYTHON', '').strip()
+    if env_py:
+        return env_py
+    local_venv = ROOT / '.venv/bin/python'
+    if local_venv.is_file():
+        return str(local_venv)
+    return shutil.which('python3.10') or sys.executable
+
+
+PY310_PYTHON = _resolve_py310_python()
+PUSHT_ROOT = os.environ.get('WHATIF_PUSHT_ROOT', str(ROOT / 'work/stage7/upstream/pusht'))
 N_SLOTS = 6
 STATE_DIM_S54 = 14   # [pos(3), rot6(6), lin_vel(3), aux(2)]
 ACT_DIM_NODE = 7     # [active(1), act(6)]
@@ -677,7 +690,7 @@ class OfficialEnvS54:
         else:
             env_vars = dict(
                 os.environ,
-                PYTHONPATH=f"{ROOT / 'work/stage7/upstream/pusht'}{os.pathsep}{ROOT}",
+                PYTHONPATH=f"{PUSHT_ROOT}{os.pathsep}{ROOT}",
                 OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                 SDL_VIDEODRIVER='dummy', PYGAME_HIDE_SUPPORT_PROMPT='1',
             )

@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{H1 Passive ($\mathcal{V}_{\mathrm{obj}}$)} & \multicolumn{2}{c}{H5 Passive ($\mathcal{V}_{\mathrm{obj}}$)} & H1 Subject/All & \multicolumn{2}{c}{Probes (Pass.)} & H1 Contact \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}\cmidrule(lr){8-9}\cmidrule(lr){10-10}
+Variant (Seed 6501) & Params & Eff $R^2$ (RMSE) & Disp $R^2$ (RMSE) & Eff $R^2$ (RMSE) & Disp $R^2$ (RMSE) & All / EE / Pro Eff & H1 M-ID & H1/H5 M-ID-$\Delta$ & AUROC / AP \\
+\midrule
+\textbf{\methodname{} (Main, 4-term w/o $\mathcal{L}_{\mathrm{inv}}$)} & 2.59M & $\mathbf{+53.92\%}$ (0.153) & $\mathbf{+68.55\%}$ (0.124) & $\mathbf{+37.17\%}$ (0.368) & $\mathbf{+59.33\%}$ (0.284) & $+89.3\%$ / $+92.4\%$ / $+84.0\%$ & $+76.4\%$ & $+42.9\%$ / $\mathbf{+36.7\%}$ & \textbf{0.938 / 0.764} \\
+$+\,\mathcal{L}_{\mathrm{inv}}$ (5-term, $\lambda_{\mathrm{inv}}{=}0.05$) & 2.63M & $+53.73\%$ (0.154) & $+68.37\%$ (0.123) & $+36.89\%$ (0.369) & $+58.60\%$ (0.286) & $+89.1\%$ / $+92.4\%$ / $+83.6\%$ & $+73.3\%$ & $\mathbf{+43.4\%}$ / $+36.6\%$ & 0.936 / 0.759 \\
+w/o $\mathcal{L}_{\mathrm{ms}}$ (from Main, 3-term) & 2.59M & $+49.29\%$ (0.165) & $+59.15\%$ (0.150) & $+32.13\%$ (0.386) & $+53.92\%$ (0.311) & $+87.4\%$ / $+91.1\%$ / $+83.6\%$ & $+74.1\%$ & $+39.5\%$ / $+31.6\%$ & 0.912 / 0.722 \\
+$+\,\mathcal{L}_{\mathrm{inv}}$, w/o $\mathcal{L}_{\mathrm{ms}}$ & 2.63M & $+47.90\%$ (0.170) & $+55.52\%$ (0.159) & $+27.68\%$ (0.401) & $+49.61\%$ (0.339) & $+87.1\%$ / $+91.2\%$ / $+81.8\%$ & $+68.1\%$ & $+38.6\%$ / $+27.3\%$ & 0.899 / 0.729 \\
+\midrule
+w/o switch msg ($|\Delta e|\,\mathbf{m}_{\mathrm{sw}}$, $+\mathcal{L}_{\mathrm{inv}}$) & 2.59M & $+51.80\%$ (0.156) & $+67.67\%$ (0.123) & $+35.34\%$ (0.372) & $+58.31\%$ (0.286) & $+88.3\%$ / $+91.5\%$ / $+84.0\%$ & $\mathbf{+80.6\%}$ & $+42.6\%$ / $+34.1\%$ & 0.929 / 0.726 \\
+w/o graph ($\mathcal{M}_{\mathrm{kin}},\mathcal{M}_{\mathrm{con}}$ off) & 1.34M & $-0.25\%$ (0.256) & $+34.99\%$ (0.202) & $-0.36\%$ (0.490) & $+26.69\%$ (0.470) & $+75.9\%$ / $+92.7\%$ / $+82.1\%$ & $+46.1\%$ & $-1.1\%$ / $-2.7\%$ & 0.500 / 0.280 \\
+\bottomrule
+\end{tabular}

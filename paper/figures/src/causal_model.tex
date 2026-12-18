@@ -1,0 +1,77 @@
+\documentclass[border=1pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,backgrounds,fit}
+\input{palette}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\A}{\mathbf{A}}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=4pt,width=3.4pt]},
+  var/.style={circle,draw=cink,line width=0.6pt,minimum size=7.4mm,inner sep=0pt,fill=white},
+  lat/.style={var,fill=clatent,dashed,minimum size=8.0mm},
+  act/.style={var,draw=corange!90!black,fill=corange!14},
+  obs/.style={rounded corners=3pt,draw=cink,line width=0.6pt,fill=cobj!55,minimum width=20mm,minimum height=8.5mm},
+  gbox/.style={rounded corners=3pt,draw=cblue!70,line width=0.6pt,fill=cbgB,minimum width=25mm,minimum height=15.5mm},
+  dif/.style={var,draw=cgreen!80!black,fill=cgreen!14},
+  edge/.style={->,line width=0.6pt,cink},
+]
+% ---------------- top row: branches & observed history
+\node[act] (Aa)  at (0,3.85)    {$\A^{(a)}$};
+\node[obs] (H)   at (3.2,3.85)  {$\mathcal{H}_t$};
+\node[act] (Ab)  at (6.4,3.85)  {$\A^{(b)}$};
+
+% ---------------- middle row: shared abducted physics & disjoint subgraphs
+\node[lat] (xi)  at (3.2,2.2)   {$\bm{\xi}_t$};
+\node[font=\scriptsize,cgray,anchor=north,align=center] at ($(xi.south)+(0,-0.02)$) {shared context\\[-2pt]$(\mathbf{z}^{\mathrm{kin}},\mathbf{z}^{\mathrm{con}},\mathbf{A}^{\mathrm{prior}})$};
+
+\node[gbox] (Ga) at (0,2.2)   {};
+\node[gbox] (Gb) at (6.4,2.2) {};
+
+% mini disjoint graph: PRO -> EE (dashed blue), EE -> OBJ (orange)
+\newcommand{\minidisjoint}[2]{%
+  \begin{scope}[shift={(#1)},scale=1.08]
+    \node[circle,draw=cink!70,fill=white,inner sep=0.6pt,font=\tiny] (pr) at (-0.82,-0.16) {\textsc{p}};
+    \node[circle,draw=cblue!85,fill=cblue!15,inner sep=0.6pt,font=\tiny] (ee) at (-0.22,-0.16) {\textsc{e}};
+    \node[rectangle,rounded corners=1pt,draw=cink,fill=cobj,inner sep=1.4pt,font=\tiny] (o1) at (0.38,-0.16) {$\mathrm{o}_1$};
+    \node[rectangle,rounded corners=1pt,draw=cink,fill=cobj!65,inner sep=1.4pt,font=\tiny] (o2) at (0.88,0.16) {$\mathrm{o}_2$};
+    \draw[->,cblue!85,line width=0.8pt] (pr) -- (ee);
+    #2
+  \end{scope}}
+
+\minidisjoint{Ga.center}{%
+  \draw[->,cblue!40,densely dotted,line width=0.7pt] (ee) -- (o1);
+}
+\minidisjoint{Gb.center}{%
+  \draw[->,corange,line width=1.05pt] (ee) -- (o1);
+  \draw[->,corange,line width=0.95pt] (o1) to[bend left=18] (o2);
+}
+\node[font=\scriptsize,cblue!80!black,anchor=north] at ($(Ga.north)+(0,-0.02)$) {$\mathcal{M}_{\mathrm{kin}}\!\to\!\mathcal{M}_{\mathrm{con}}(\A^{(a)})$};
+\node[font=\scriptsize,cblue!80!black,anchor=north] at ($(Gb.north)+(0,-0.02)$) {$\mathcal{M}_{\mathrm{kin}}\!\to\!\mathcal{M}_{\mathrm{con}}(\A^{(b)})$};
+
+% ---------------- bottom row: predicted futures and counterfactual difference
+\node[var] (Xa) at (0,0.45)   {$\widehat{\X}^{(a)}$};
+\node[var] (Xb) at (6.4,0.45) {$\widehat{\X}^{(b)}$};
+\node[dif] (D)  at (3.2,0.45) {$\Delta$};
+
+% ---------------- edges
+\draw[edge,dashed] (H) -- node[right,font=\scriptsize,cgray,xshift=-1pt]{abduct} (xi);
+\draw[edge,corange!90!black] (Aa) -- (Ga);
+\draw[edge,corange!90!black] (Ab) -- (Gb);
+\draw[edge] (xi) -- (Ga);
+\draw[edge] (xi) -- (Gb);
+\draw[edge] (Ga) -- (Xa);
+\draw[edge] (Gb) -- (Xb);
+\draw[edge,cgreen!80!black] (Xa) -- (D);
+\draw[edge,cgreen!80!black] (Xb) -- (D);
+
+% labels
+\node[font=\scriptsize\scshape,cgray,anchor=south] at ($(Aa.north)+(0,0.03)$) {branch $a$};
+\node[font=\scriptsize\scshape,cgray,anchor=south] at ($(Ab.north)+(0,0.03)$) {branch $b$};
+\node[font=\scriptsize,cgray,anchor=south] at ($(H.north)+(0,0.03)$) {observed history};
+\node[font=\tiny,corange!90!black] at ($(Gb.south)+(0.22,0.22)$) {contact opened};
+\node[font=\tiny,cgray] at ($(Ga.south)+(0.22,0.22)$) {no contact};
+\node[font=\scriptsize,cgreen!75!black,anchor=north] at ($(D.south)+(0,-0.02)$) {paired effect};
+\end{tikzpicture}
+\end{document}

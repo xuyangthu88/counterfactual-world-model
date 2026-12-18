@@ -1,0 +1,24 @@
+\section{Related Work}
+\label{app:related}
+
+\textbf{World models for planning and reinforcement learning.}
+Model-based agents learn predictive dynamics to evaluate candidate action sequences in imagination or train policies from simulated rollouts~\cite{chua2018pets,hafner2023dreamerv3,hansen2024tdmpc2}.
+Recent joint-embedding predictive architectures (JEPAs), including DINO-WM, V-JEPA~2, and LeWM, predict in self-supervised latent spaces and plan with gradient-free trajectory optimizers such as CEM~\cite{zhou2025dinowm,assran2025vjepa2,maes2026lewm}.
+While effective on factual single-branch prediction, monolithic latent predictors do not structurally separate robot kinematics from passive-object contact, causing severe cross-object crosstalk when comparing alternative actions from the same physical state.
+
+\textbf{Counterfactual world models.}
+Following Pearl's abduction--action--prediction framework~\cite{pearl2009causality} and twin networks~\cite{balke1994twin}, counterfactual world models hold scene-specific hidden physics fixed while varying candidate interventions.
+CF-GPS abducts exogenous noise for policy search in a known structural simulator~\cite{buesing2019cfgps}.
+CoPhy and Filtered-CoPhy infer latent scene properties from a factual trajectory to predict altered initial configurations~\cite{baradel2020cophy,janny2022filtered}, and contextual world models such as CWM and DALI infer physical context from interaction histories~\cite{li2020cwm,roder2025dali}.
+More recently, CF-JEPA~\cite{balestriero2026cfwm} reuses an observed prediction residual additively under alternative actions, which holds under smooth separable disturbances but degrades across discrete contact onset and multi-body cascades; Fork-JEPA~\cite{wu2026forkjepa} fine-tunes a monolithic LeWM predictor on forked paired rollouts using latent-difference and predecessor-lookback losses; and counterfactual quotient models isolate action-dependent dynamics~\cite{chen2026cqm}.
+CoDA augments RL transitions via locally factored counterfactuals~\cite{pitis2020coda}.
+\methodname{} combines causal history abduction with an explicit, hierarchical disjoint entity graph whose sparse directed contact topology is recomputed at every substep of every candidate action block, and feeds the abducted context directly into shared-context counterfactual policy optimization (\textsc{Block-CF-CAPPO}).
+
+\textbf{Relational, equivariant, and causal graph dynamics.}
+Graph-network physical simulators share pairwise interaction operators across bodies~\cite{battaglia2016interaction,sanchez2020learning}, while relational and causal dynamics methods such as NRI, dNRI, ACD, CAI, CDL, NCII, SPARTAN, FIOC-WM, and Causal-JEPA infer sparse interaction graphs, local causal masks, or object-masked attention maps from observed trajectories~\cite{kipf2018nri,graber2020dnri,lowe2022acd,seitzer2021cai,wang2022cdl,ke2021systematic,biza2022factored,chuck2025ncii,lei2025spartan,feng2025fioc,nam2026cjepa}.
+Unlike DAG-constrained causal discovery over fixed variable sets~\cite{zheng2018notears,ding2026causalvae,scholkopf2021causalrep}, physical contact graphs allow bidirectional impact forces and change topology dynamically with candidate actions.
+\methodname{} enforces a physically grounded separation between robot kinematics ($\Mkin$) and conditionally $\mathrm{SE}(2)$-equivariant swept-segment contact ($\Mcon$) without imposing acyclicity or requiring edge labels, allowing sparse directed contacts and transient switch impulses to emerge purely from multi-branch counterfactual supervision.
+
+\textbf{Model-based policy optimization and trajectory planning.}
+Off-policy goal-conditioned RL methods such as SAC+HER~\cite{haarnoja2018sac,andrychowicz2017her} and advantage-weighted regression (AWR)~\cite{peng2019awr} learn directly from real trajectories, whereas trust-region policy optimization (PPO)~\cite{schulman2017ppo} and sampling-based MPC (MPPI / CEM)~\cite{williams2017mppi,hansen2024tdmpc2} improve control stability and sample efficiency.
+\textsc{Block-CF-CAPPO} bridges counterfactual world models and block-level policy optimization by evaluating $K$ sibling action blocks in the \emph{same} abducted scene, canceling scene variance through exact leave-one-out counterfactual advantages and unifying off-policy Boltzmann M-steps with clipped on-policy anchors and optional $H{=}3$ \textsc{CF-MPPI} refinement.

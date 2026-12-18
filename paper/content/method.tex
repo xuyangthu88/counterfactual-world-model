@@ -1,0 +1,223 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/framework.pdf}
+  \vspace{-1.4em}
+  \caption{\textbf{Overview of \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) and \textsc{Block-CF-CAPPO}.} \textbf{(a)} Decoupled kinematic and $\mathrm{SE}(2)$-invariant contact GRUs abduct shared $(\vz^{\mathrm{kin}},\vz^{\mathrm{con}},\A^{\mathrm{prior}})$ from $\mathcal{H}_t$. \textbf{(b)} Each substep runs self-dynamics, $\Mkin$ (zero on \textsc{obj}), and swept-segment $\mathrm{SE}(2)$-equivariant $\Mcon$ (zero on \textsc{pro}) with sparse $e^{\mathrm{con}}_{j\to i}$ and $|\Delta e_{j\to i}|\,\vm_{\mathrm{sw}}$. \textbf{(c)} Four-term zero-label training pairs with $K$-sibling \textsc{Block-CF-CAPPO} and $H{=}3$ \textsc{CF-MPPI}.}
+  \label{fig:framework}
+  \vspace{-1.0em}
+\end{figure*}
+
+\methodname{} separates strictly causal physical abduction from action-conditioned rollout over two disjoint directed subgraphs, and pairs with \textsc{Block-CF-CAPPO} (\cref{fig:framework}; widths, features, and hyperparameters in \cref{app:details}).
+
+\subsection{Problem Formulation and Typed Entity Graph}
+\label{sec:formulation}
+
+Every physical scene is represented as a typed node set $\mathcal{V}=\{1,\dots,N\}$ ($N{=}7$ slots, inactive slots masked out) partitioned into four disjoint roles: passive objects $\Vobj$ (\textsc{obj}), actuated end-effectors $\Vee$ (\textsc{ee}), static geometry $\Vst$ (\textsc{static}), and a robot proprioception slot $\Vpro$ (\textsc{pro}).
+At block $t$, each physical node $i\in\mathcal{V}$ carries an 18D state
+\begin{equation}
+  \vx_{t,i} = \bigl(\vp_{t,i},\,\Rr_{t,i},\,\vel_{t,i},\,\vomega_{t,i},\,\mathbf{u}_{t,i}\bigr) \in \R^{18},
+  \label{eq:node_state}
+\end{equation}
+comprising 3D position $\vp_{t,i}$, 6D orthonormalized orientation $\Rr_{t,i}\in\mathrm{SO}(3)$, linear velocity $\vel_{t,i}$, angular velocity $\vomega_{t,i}$, and 3D auxiliary scalars $\mathbf{u}_{t,i}$ (e.g., block size or gripper width).
+Slot $\Vpro$ stores the full joint proprioception vector $\vq_t\in\R^{24}$, and static attributes $\C_i$ store the 4D role and up to two body-local bounding boxes.
+This graph invertibly maps each benchmark's non-goal physical state up to float32 precision and $2\pi$ angle wrapping (desired goals pass separately to controllers; \cref{app:protocol}).
+
+Control operates over multi-step \emph{action blocks}: block $h$ executes $S{=}5$ independent native actions $\A_h=(\va_{h,1},\dots,\va_{h,S})$, routed strictly to $\Vee\cup\Vpro$ and identically zero on $\Vobj\cup\Vst$.
+Given causal history $\mathcal{H}_t=(\X_{t-2:t},\vq_{t-2:t},\A_{t-2:t-1})$ covering two past block transitions and $K$ candidate future action-block sequences $\{\A\br{k}_{0:H-1}\}_{k=1}^{K}$, \methodname{} abducts one shared physical context $\vxi_t$ and rolls out every branch under $\vxi_t$:
+\begin{equation}
+\begin{aligned}
+  \vxi_t &= \operatorname{Abduct}_\theta(\mathcal{H}_t), \\
+  \bigl(\widehat{\X}\br{k}_{1:H},\widehat{\vq}\br{k}_{1:H}\bigr)
+  &= \Phi_\theta\bigl(\X_t,\vq_t,\C,\vxi_t,\A\br{k}_{0:H-1}\bigr).
+\end{aligned}
+  \label{eq:shared_rollout}
+\end{equation}
+Holding $\vxi_t$ fixed across branches ensures that $\widehat{\X}\br{a}_h - \widehat{\X}\br{b}_h$ isolates the causal effect of changing $\A\br{b}$ to $\A\br{a}$ rather than mixing action effects with inconsistent latent physics estimates.
+
+\subsection{Pillar 1: Causal Physical Abduction}
+\label{sec:abduction}
+
+Hidden scene dynamics (friction, stiffness, inertia, actuator response) leave signatures in how states responded to recent actions.
+Unlike hindsight or replay schemes, \methodname{} performs strictly causal amortized abduction over $(t{-}2\!\to\!t{-}1)$ and $(t{-}1\!\to\!t)$ with no future observations.
+To prevent robot coordinates from breaking contact equivariance, abduction splits into two parallel per-node GRU streams: a \emph{kinematic stream} (state, displacement, block-mean action, proprioception, domain, and actuated-limb embedding $\mathbf{e}^{\mathrm{limb}}_i$ masked strictly to $\Vee$) and an $\mathrm{SE}(2)$-invariant \emph{contact stream} (height, body-frame gravity, body-frame velocities, and action norm; \cref{app:details}).
+Linear heads read out decoupled physical latents from the final GRU memories $(\mathbf{m}^{\mathrm{kin}}_i,\mathbf{m}^{\mathrm{con}}_i)$:
+\begin{equation}
+  \vz^{\mathrm{kin}}_i = f^{\mathrm{kin}}_z(\mathbf{m}^{\mathrm{kin}}_i), \qquad
+  \vz^{\mathrm{con}}_i = f^{\mathrm{con}}_z(\mathbf{m}^{\mathrm{con}}_i),
+  \label{eq:abduct_latents}
+\end{equation}
+alongside initial node states $(\vh^{\mathrm{kin}}_{0,i},\vh^{\mathrm{con}}_{0,i})$, initial carried velocity $\vel^{\mathrm{carry}}_{0,i}=\vp_{t,i}-\vp_{t-1,i}$, and a static directed contact prior over ordered pairs $(j\!\to\!i)$:
+\begin{equation}
+  A^{\mathrm{prior}}_{j\to i}
+  = \sigma\!\Bigl(f_{\mathrm{prior}}\bigl(\vh^{\mathrm{con}}_{0,i},\vh^{\mathrm{con}}_{0,j},\vz^{\mathrm{con}}_i,\vz^{\mathrm{con}}_j,\mathbf{g}^{\mathrm{se2}}_{j\to i}\bigr)\Bigr)\,M_{\mathrm{con}}(j\to i),
+  \label{eq:prior_graph}
+\end{equation}
+where $\sigma$ is the sigmoid, $\mathbf{g}^{\mathrm{se2}}_{j\to i}$ encodes $\mathrm{SE}(2)$-invariant relative geometry and closing rate (with role and domain embeddings, \cref{app:details}), and $M_{\mathrm{con}}$ is the legal contact mask below.
+The abducted context $\vxi_t=(\vh^{\mathrm{kin}}_0,\vh^{\mathrm{con}}_0,\vz^{\mathrm{kin}},\vz^{\mathrm{con}},\vel^{\mathrm{carry}}_0,\A^{\mathrm{prior}},\va_{t,-1})$ (also carrying the last observed substep action $\va_{t,-1}$) is computed once per root and broadcast across all $K$ branches.
+
+\subsection{Pillar 2: Hierarchical Disjoint Pure-Graph Dynamics}
+\label{sec:dynamics}
+
+Each block integrates $S{=}5$ substeps ($\Delta t=1/S$) under substep action $\va_s$ (carrying $\va_{s-1}$ continuously across blocks).
+Reflecting physical causality—motors actuate robot links first, which then exert contact forces on objects—\methodname{} partitions all non-self directed edges into two strictly disjoint legal masks:
+\begin{equation}
+\begin{aligned}
+  M_{\mathrm{kin}}(j\!\to\!i) &= \one\bigl[i\neq j,\; i,j \in \Vee\cup\Vpro\bigr], \\
+  M_{\mathrm{con}}(j\!\to\!i) &= \one\bigl[i\neq j,\; (i{\in}\Vobj, j{\in}\Vobj{\cup}\Vee{\cup}\Vst) \\
+  &\qquad\qquad\;\lor\;(i{\in}\Vee, j{\in}\Vobj{\cup}\Vst)\bigr].
+\end{aligned}
+  \label{eq:disjoint_masks}
+\end{equation}
+By construction, $M_{\mathrm{kin}}\odot M_{\mathrm{con}}=\mathbf{0}$, $M_{\mathrm{kin}}$ never touches $\Vobj$, $M_{\mathrm{con}}$ never touches $\Vpro$, and direct $\Vpro\leftrightarrow\Vobj$ edges are prohibited.
+Each substep executes three stages:
+
+\paragraph{Stage A: Role-typed self-dynamics.}
+Actuated effectors ($\Vee$) and proprioception ($\Vpro$) advance via learned velocity retention and command-conditioned self-accelerations (using $\va_s,\va_{s-1},\va_s{-}\va_{s-1}$, $\vz^{\mathrm{kin}}_i$, and $\mathbf{e}^{\mathrm{limb}}_i$ on $\Vee$).
+Passive objects ($\Vobj$) never read actions or proprioception; instead, body-frame $\mathrm{SE}(2)$-equivariant self-dynamics map invariant features $\phi_{\mathrm{se2}}(\vx_i,\vel^{\mathrm{carry}}_i)$ and $\vz^{\mathrm{con}}_i$ to body-frame damping and increments rotated back by $\Rr_i$, with equivariant orientation update $\Rr_i\leftarrow\operatorname{ortho}(\Rr_i+[\Delta t\,\Delta\vtheta_i]_\times\Rr_i)$.
+
+\paragraph{Stage B1: Kinematic subgraph $\Mkin$.}
+Robot links couple along $M_{\mathrm{kin}}$ with smooth gates $e^{\mathrm{kin}}_{j\to i}=\sigma(f^{\mathrm{kin}}_{\mathrm{gate}}(\mathbf{k}_{j\to i}))M_{\mathrm{kin}}(j\!\to\!i)$ and kinematic impulses:
+\begin{equation}
+  \vx_i \leftarrow \vx_i + \Delta t \sum_{j} e^{\mathrm{kin}}_{j\to i}\,\Delta\vx^{\mathrm{kin}}_{j\to i}, \qquad i\in\Vee,
+  \label{eq:mkin_update}
+\end{equation}
+plus symmetric updates for $\vq$ and $\vh^{\mathrm{kin}}_i$, leaving $\Vobj$ untouched.
+At the $\Mkin\!\to\!\Mcon$ boundary, end-effector poses pass with detached kinematics $\sg(\vx_i)$ so collision gradients do not destabilize robot kinematics, and an $\mathrm{SE}(2)$-invariant posture bridge injects $(\sg(\vq),\sg(\dot{\vq}),\mathbf{e}^{\mathrm{limb}}_i,\|\va_s\|)$ strictly onto $\Vee$ (identically zero on $\Vobj$), conveying multi-finger posture while preserving $\Vpro\!\to\!\Vobj=0$.
+
+\paragraph{Stage B2: Swept-segment conditional $\mathrm{SE}(2)$ contact subgraph $\Mcon$.}
+To resolve multi-body cascades (e.g., effector$\to$cube~1$\to$cube~2) within one substep, Stage~B2 executes $L_{\mathrm{hop}}{=}2$ hops of message passing on $\Mcon$.
+To avoid high-speed tunneling, each pair $(j\!\to\!i)$ evaluates endpoint relative position $\mathbf{r}_{j\to i}=\vp_j-\vp_i$, swept-segment closest point of approach $\mathbf{r}^{\mathrm{cpa}}_{j\to i}$, midpoint $\mathbf{r}^{\mathrm{mid}}_{j\to i}$, and dual body-local part-box clearances.
+A gravity-aligned horizontal orthonormal edge frame $\Q_{j\to i}=[\mathbf{e}_r,\mathbf{e}_t,\mathbf{e}_z]\in\mathrm{SO}(3)$ is built from horizontal $\mathbf{r}_{j\to i}$ (falling back to relative horizontal velocity when collinear).
+Projecting relative geometry and orientations into $\Q_{j\to i}$ and body frames $\Rr_i,\Rr_j$ produces strictly $\mathrm{SE}(2)$-invariant pair features $\mathbf{f}^{\mathrm{edge}}_{j\to i}$ (also combining $\vh^{\mathrm{con}},\vz^{\mathrm{con}},A^{\mathrm{prior}}_{j\to i}$), predicting a sparse directed contact gate:
+\begin{equation}
+  e^{\mathrm{con}}_{j\to i} = g_{\mathrm{sp}}\!\bigl(f_{\mathrm{gate}}(\mathbf{f}^{\mathrm{edge}}_{j\to i})\bigr)\,M_{\mathrm{con}}(j\to i) \in [0,1],
+  \label{eq:contact_gate}
+\end{equation}
+where $g_{\mathrm{sp}}$ snaps sub-threshold probabilities to exact zero (\cref{app:details}).
+Because contact onset and release produce impulsive transients physically distinct from steady sliding or pushing, we track the persistent single-trajectory inter-substep gate change $\Delta e_{j\to i}=(e^{\mathrm{con}}_{j\to i}-e^{\mathrm{prev}}_{j\to i})\mathbb{I}_{\mathrm{prev}}$ (updated once per substep and carried continuously across blocks, reading no other action branch) and form the total edge message:
+\begin{equation}
+\begin{aligned}
+  \vm_{j\to i} ={}& \vm_{\mathrm{base}}(\mathbf{f}^{\mathrm{edge}}_{j\to i}) \\
+  &+ \alpha_{\mathrm{sw}}\,|\Delta e_{j\to i}|\,\vm_{\mathrm{sw}}\!\bigl(\mathbf{f}^{\mathrm{edge}}_{j\to i},e^{\mathrm{con}}_{j\to i},\Delta e_{j\to i}\bigr),
+\end{aligned}
+  \label{eq:switch_msg}
+\end{equation}
+with learned scalar $\alpha_{\mathrm{sw}}$.
+When the gate is steady ($\Delta e_{j\to i}{=}0$), the switch term vanishes identically; on gate opening ($\Delta e{>}0$) or release ($\Delta e{<}0$), $|\Delta e_{j\to i}|>0$ injects a targeted transient shock strictly within one causal rollout (distinct from both cross-branch differences and edge existence $e^{\mathrm{con}}_{j\to i}$).
+Impulse heads decode edge-frame $\mathbf{d}^{(q)}_{j\to i}$ and target body-frame $\mathbf{d}^{(\mathrm{loc})}_{j\to i}$ vectors, rotate them equivariantly back to world coordinates through isotropic scaling and equivariant soft-clipping $\operatorname{sat}_{\mathrm{se2}}$ (\cref{app:details}), and aggregate gated impulses onto target $i$:
+\begin{equation}
+\begin{aligned}
+  \Delta\vp_{j\to i} &= \operatorname{sat}_{\mathrm{se2}}\!\bigl(\Q_{j\to i}\,\mathbf{d}^{(q)}_{p,j\to i} + \Rr_i\,\mathbf{d}^{(\mathrm{loc})}_{p,j\to i}\bigr), \\
+  \Delta\vp^{\mathrm{con}}_i &= \Delta t\,\gamma_i \sum_{j} e^{\mathrm{con}}_{j\to i}\,\Delta\vp_{j\to i},
+\end{aligned}
+  \label{eq:impulse_agg}
+\end{equation}
+with matching equivariant updates for velocities and (strictly on $\Vobj$) angular tangent $\Delta\vtheta_{j\to i}$, where $\gamma_i{=}1$ on $\Vobj$, $\gamma_i{=}0.15$ for damped effector reaction on $\Vee$, and $0$ otherwise (carried velocity updates via EMA after each substep; \cref{app:details}).
+
+\begin{proposition}[Structural Causal Isolation of Passive Objects]
+\label{prop:isolation}
+Under deterministic evaluation (zero dropout), let branches $\A\br{a},\A\br{b}$ share history $\mathcal{H}_t$ (hence $\vxi_t$), and let $i\in\Vobj$ have coinciding state $\vx_i$, carried velocity $\vel^{\mathrm{carry}}_i$, and contact latent $\vh^{\mathrm{con}}_i$ at substep $s$.
+If $e^{\mathrm{con},(a)}_{j\to i}=e^{\mathrm{con},(b)}_{j\to i}=0$ for all $j\in\mathcal{V}$ and all hops in substep $s$, then $\vx_i$, $\vel^{\mathrm{carry}}_i$, and $\vh^{\mathrm{con}}_i$ at substep $s{+}1$ are identically equal across both branches.
+\end{proposition}
+\begin{proof}
+For $i\in\Vobj$, actions, $\mathbf{e}^{\mathrm{limb}}_i$, the posture bridge, and $M_{\mathrm{kin}}(\cdot\!\to\!i)$ are identically zero, so Stages~A and~B1 read neither $\A\br{a},\A\br{b}$ nor $\vq$ when updating $i$.
+In Stage~B2, $e^{\mathrm{con}}_{j\to i}{=}0$ zeros both \cref{eq:impulse_agg} and the aggregated message $\sum_j e^{\mathrm{con}}_{j\to i}\vm_{j\to i}$ updating $\vh^{\mathrm{con}}_i$.
+Hence all inputs to node $i$'s update coincide across branches.
+\end{proof}
+By induction, robot action interventions can alter a passive object \emph{only} through a directed chain of open contact edges in $\Mcon$, yielding exact causal locality: unreached passive objects cannot suffer action-induced drift, and pairwise contact operators compose locally across multi-object scenes.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Decomposed world-model evaluation across eight benchmarks (RQ1, 2,048 test roots).} Shared 2.59M-active \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) vs.\ $\sim$13M state-space baselines at \textbf{H1/H5}. $^*$Hindsight Eq.\,6. $^\dagger$7-dom non-degenerate H5 EE Eff (raw 8-dom with \texttt{PushT} PD convergence: $-8.82{\times}10^7\%$ \methodname{}, $-1.09{\times}10^{10}\%$/$-9.85{\times}10^9\%$ CF-JEPA, $-1.18{\times}10^{11}\%$ Fork-JEPA, $-6.37{\times}10^{10}\%$ LeWM; \cref{tab:per_domain_wm_phys}). $^\ddagger$\texttt{CW-Stack2} $z$-axis ($\mathrm{sd}_{\mathrm{eval}}{=}1.48{\times}10^{-3}$; \cref{app:additional}).}
+\label{tab:wm_main}
+\renewcommand{\arraystretch}{0.86}
+\resizebox{\textwidth}{!}{\input{tables/wm_main}}
+\vspace{-0.4em}
+\end{table*}
+
+\subsection{Pillar 3: Zero-Label Counterfactual Training Objective}
+\label{sec:training}
+
+Each training sample has history $\mathcal{H}_t$ and $K{=}3$ forked $H{=}5$-block futures (diverging on $h{=}0$, identical actions on $h{=}1\dots 4$), with zero contact or graph labels:
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{state}} + \mathcal{L}_{\mathrm{cf}} + \mathcal{L}_{\mathrm{ms}} + \mathcal{L}_{\mathrm{sp}},
+  \label{eq:total_loss}
+\end{equation}
+using domain-balanced, clamped RMS-normalized Huber losses $\rho_\beta$ ($\beta{=}2.5$; shared per-domain \texttt{pro\_std} on proprioception) masked by non-terminated blocks (\cref{app:details}):
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Branch state ($\mathcal{L}_{\mathrm{state}}$):} Fits $(\widehat{\X}\br{k}_h,\widehat{\vq}\br{k}_h)$ to ground truth separately on effectors, passive objects (plus dedicated 3D displacement), and proprioception.
+  \item \textbf{Pairwise counterfactual effect ($\mathcal{L}_{\mathrm{cf}}$):} Supervises all $\binom{K}{2}{=}3$ branch pairs $(a,b)$ on passive 18D/3D-pos/6D-rot, effectors (clamped per-horizon RMS effect scales $\bm{\sigma}^{\mathrm{eff}}_{\mathrm{grp},h}$), and proprioception (shared per-domain \texttt{pro\_std}):
+  \begin{equation}
+    \mathcal{L}_{\mathrm{cf}} = \sum_{\mathrm{grp}} w_{\mathrm{grp}}\,\mathbb{E}_{a<b,h}\!\left[\rho_\beta\!\left(\frac{\Delta\widehat{\X}\br{a,b}_h - \Delta\X\br{a,b}_h}{\bm{\sigma}^{\mathrm{eff}}_{\mathrm{grp},h}}\right)\right],
+    \label{eq:loss_cf}
+  \end{equation}
+  with $\Delta\X\br{a,b}_h=\X\br{a}_h-\X\br{b}_h$, driving asymmetric contact gates to open precisely when an intervention changes downstream motion.
+  \item \textbf{Multi-start teacher-forced \& CF consistency ($\mathcal{L}_{\mathrm{ms}}$, training only):} Each step samples $h_{\mathrm{tf}}\in\{1,2,3\}$, builds each branch's clean 3-frame ground-truth history ending at $t{+}h_{\mathrm{tf}}$, re-abducts, and rolls out $h_{\mathrm{roll}}{=}2$ blocks ($\widetilde{\X}\br{k}_{h_{\mathrm{tf}}+1:h_{\mathrm{tf}}+2}$), supervising both per-branch states and pairwise passive 3D differences. Ground-truth intermediate frames enter \emph{only} inside $\mathcal{L}_{\mathrm{ms}}$ during training; val, test, and control roll out strictly open-loop.
+  \item \textbf{Unbiased contact sparsity ($\mathcal{L}_{\mathrm{sp}}$):} Applies a gentle domain-balanced $L_1$ penalty strictly over legal contact edges $M_{\mathrm{con}}$ (excluding $\Mkin$) without suppressing high-duty-cycle domains:
+  \begin{equation}
+    \mathcal{L}_{\mathrm{sp}}(u) = r(u)\,\lambda_{\mathrm{sp}}\bigl(\bar{e}_{\mathrm{con}} + \bar{A}_{\mathrm{prior}}\bigr) + \lambda_{2}\,\overline{(A^{\mathrm{prior}})^2},
+    \label{eq:loss_sp}
+  \end{equation}
+  where $\bar{e}_{\mathrm{con}}$ and $\bar{A}_{\mathrm{prior}}$ are domain-balanced means over $M_{\mathrm{con}}$, $\lambda_{\mathrm{sp}}{=}0.004$, $r(u)=\operatorname{clip}((u{-}600)/1000,0,1)$ delays $L_1$ sparsification until after initial contact formation, and the weak $L_2$ term ($\lambda_2{=}10^{-4}$ over the $N{\times}N$ prior) acts from step~1.
+\end{itemize}
+We omit inverse-action regularization ($\mathcal{L}_{\mathrm{inv}}$); controlled ablations (\cref{sec:rq2}) show $\lambda_{\mathrm{inv}}\mathcal{L}_{\mathrm{inv}}$ adds an extra head without held-out counterfactual gain.
+
+\paragraph{Why paired differences determine causal direction without labels.}
+When entity $j$ drives $i$ asymmetrically (e.g., effector pushing a block), $\Delta\vx_i$ across sibling actions $\A\br{a},\A\br{b}$ is caused by $\Delta\vx_j$, while $j$ is motor-driven.
+Under \cref{eq:loss_cf,eq:loss_sp}, forward $e^{\mathrm{con}}_{j\to i}$ must open to transmit $\Delta\vx_i$, whereas reverse $i\!\to\!j$ injects object error into $j$ and is suppressed by effector CF loss and $L_1$ sparsity.
+Conversely, colliding passive objects couple mutually, activating both $e^{\mathrm{con}}_{i\to j}$ and $e^{\mathrm{con}}_{j\to i}$ since \methodname{} imposes no acyclicity constraint and $\lambda_{\mathrm{asym}}{=}0$ ($\gamma_{\mathrm{obj}}{=}1$ vs.\ $\gamma_{\mathrm{ee}}{=}0.15$ scales impulse compliance, while $e^{\mathrm{con}}$ has zero direction labels or bias).
+
+\subsection{Downstream Control via \textsc{Block-CF-CAPPO}}
+\label{sec:cappo}
+
+Given a frozen \methodname{} model, \textsc{Block-CF-CAPPO} trains a goal-conditioned actor-critic directly over 5-substep action blocks $\A_t\in[-1,1]^{S\times d_a}$ without hand-crafted harm heuristics or backpropagation through the world model.
+At block $t$, we extract a compact 50D causal context from Pillar~1 abduction:
+\begin{equation}
+  \vc_t = \Bigl(\bar{\vz}^{\mathrm{kin}}_{\mathrm{ee}},\,\bar{\vz}^{\mathrm{con}}_{\mathrm{obj}},\,\max_{i\in\Vobj,j\in\Vee} A^{\mathrm{prior}}_{j\to i},\,\operatorname{mean}_{i\in\Vobj,j\in\Vee} A^{\mathrm{prior}}_{j\to i}\Bigr),
+  \label{eq:abduct_ctx}
+\end{equation}
+conditioning a squashed-Gaussian actor $\pi_\phi(\A_t\mid\vs_t,\vc_t)$ and Twin-Q critic $(Q_{\psi_1},Q_{\psi_2})(\vs_t,\vc_t,\A_t)$ (warm-started via offline AWR~\cite{peng2019awr} and HER~\cite{andrychowicz2017her}).
+
+For each root $(\vs_t,\mathcal{H}_t)$, we abduct $\vxi_t$ once and roll out $K_{\mathrm{tot}}{=}16$ sibling blocks ($K_{\mathrm{on}}{=}8$ on-policy draws plus $K_{\mathrm{wide}}{=}8$ temporally correlated exploration perturbations) in parallel through the \emph{same} abducted world for one block, obtaining bootstrapped counterfactual returns and exact leave-one-out (LOO) advantages:
+\begin{equation}
+  Q^{\mathrm{cf}}_k = \tilde{r}_k + (1{-}\hat{d}_k)\,\gamma \min_{m\in\{1,2\}} Q_{\bar{\psi}_m}\!\bigl(\hat{\vs}\br{k}_{t+1},\vc_t,\pi^{\mathrm{det}}_\phi(\hat{\vs}\br{k}_{t+1},\vc_t)\bigr),
+  \label{eq:q_cf}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+  \bar{Q}^{\mathrm{cf}}_{-k} &= \frac{1}{K_{\mathrm{tot}}{-}1}\sum_{j\neq k} Q^{\mathrm{cf}}_j, \\
+  A^{\mathrm{cf}}_k &= \operatorname{clip}\!\left(\frac{Q^{\mathrm{cf}}_k - \bar{Q}^{\mathrm{cf}}_{-k}}{\max\bigl(\operatorname{std}_j(Q^{\mathrm{cf}}_j{-}\bar{Q}^{\mathrm{cf}}_{-j}),\epsilon_A\bigr)},{-}4,4\right).
+\end{aligned}
+  \label{eq:loo_adv}
+\end{equation}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/mechanisms.pdf}
+  \vspace{-1.4em}
+  \caption{\textbf{Zero-label physical law discovery in the learned directed causal graph (RQ1).} Top \textbf{(a--c)}: learned topologies; bottom \textbf{(d--f)}: direction-margin distributions $\Delta = e_{i\to j} - e_{j\to i}$ ($\lambda_{\mathrm{asym}}{=}0$). Dashed divider separates provenance: \textbf{(a,d)} elastic collision (\texttt{BallsCF}/\texttt{CollisionCF}: peak $n{=}1{,}946$; hist.\ $n{=}2{,}872$, median $-0.02$) and \textbf{(b,e)} gravitational support (\texttt{CoPhy} 5-block towers: gap-1/2 peak $n{=}4{,}068/2{,}344$; hist.\ $n{=}10{,}245$, $97.6\%$ lower$\to$upper) are preserved from pre-v9.2 9-task physics with Stage~65 \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) corroboration pills (\texttt{CW-Stack2} asym.\ $0.402$; \texttt{OGB-Double} $70.3\%$ fwd, $n{=}488$); \textbf{(c,f)} are freshly measured on Stage~65 \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) ($n{=}8{,}217$ contacting pairs; $94.4\%$ pooled / $88.5\%$ macro fwd, $0.286$ vs.\ $0.015$, median $+0.21$, cut selectivity $25.0\times/33.7\times$).}
+  \label{fig:mechanisms}
+  \vspace{-0.8em}
+\end{figure*}
+
+Comparing siblings under the same $\vxi_t$ yields exact common-mode variance cancellation:
+
+\begin{proposition}[Shared-Context Variance Reduction]
+\label{prop:variance}
+For counterfactual returns $Q\br{a}, Q\br{b}$ evaluated under shared $\vxi_t$ with marginal variances $\sigma_a^2,\sigma_b^2$ and correlation $\rho_{ab}{=}\operatorname{Corr}_{\vxi_t}[Q\br{a},Q\br{b}]$, $\operatorname{Var}[Q\br{a}{-}Q\br{b}]{=}\sigma_a^2{+}\sigma_b^2{-}2\rho_{ab}\sigma_a\sigma_b$ (shrinking by factor $1{-}\rho_{ab}$ when $\sigma_a{=}\sigma_b$); under additive object-wise rewards, \cref{prop:isolation} further ensures exact cancellation of unreached passive objects.
+\end{proposition}
+The actor minimizes a clean two-term objective combining a wide-support Boltzmann M-step ($w_k=\operatorname{softmax}_k(A^{\mathrm{cf}}_k/\tau)$) with an on-policy clipped PPO trust-region anchor ($\rho_k=\pi_\phi(\A_k\mid\vs_t,\vc_t)/\pi_{\phi_{\mathrm{old}}}(\A_k\mid\vs_t,\vc_t)$):
+\begin{equation}
+\begin{aligned}
+  \mathcal{L}_\pi(\phi) ={}&
+  -\sum_{k=1}^{K_{\mathrm{tot}}} w_k \log \pi_\phi(\A_k\mid\vs_t,\vc_t) \\
+  &- \frac{\beta_{\mathrm{clip}}}{K_{\mathrm{on}}}\sum_{k=1}^{K_{\mathrm{on}}} \min\!\Bigl(\rho_k A^{\mathrm{cf}}_k,\,\operatorname{clip}(\rho_k,1{-}\epsilon,1{+}\epsilon)\,A^{\mathrm{cf}}_k\Bigr) \\
+  &- \beta_{\mathrm{ent}}\,\mathcal{H}\bigl(\pi_\phi(\cdot\mid\vs_t,\vc_t)\bigr).
+\end{aligned}
+  \label{eq:cappo_loss}
+\end{equation}
+The critic trains on real HER transitions plus the best and one random imagined sibling per root.
+At test time, \textsc{Block-CF-CAPPO} supports zero-search execution via $\pi^{\mathrm{det}}_\phi(\vs_t,\vc_t)$ (24.3\,ms/block) or $H{=}3$ \textsc{CF-MPPI} warm-started from $\pi_\phi$ and bootstrapped by $\min(Q_{\bar{\psi}_1},Q_{\bar{\psi}_2})$.

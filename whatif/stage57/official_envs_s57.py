@@ -37,6 +37,7 @@ from whatif.stage54.official_envs_s54 import (
     MAX_OBS_DIM,
     OFFICIAL_DOMAINS_S54,
     OFFICIAL_SPEC_S54,
+    PUSHT_ROOT,
     PY310_PYTHON,
     _euler_xyz_to_rot6,
     _euler_xyz_to_rot6_torch,
@@ -438,7 +439,7 @@ class OfficialEnvS57:
         else:
             env_vars = dict(
                 os.environ,
-                PYTHONPATH=f"{ROOT / 'work/stage7/upstream/pusht'}{os.pathsep}{ROOT}",
+                PYTHONPATH=f"{PUSHT_ROOT}{os.pathsep}{ROOT}",
                 OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                 SDL_VIDEODRIVER='dummy', PYGAME_HIDE_SUPPORT_PROMPT='1',
             )

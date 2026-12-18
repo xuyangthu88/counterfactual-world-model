@@ -1,0 +1,76 @@
+\section{Notation, Architecture, and Training Details}
+\label{app:details}
+
+\cref{tab:notation} summarizes all symbols used in the main text. Below we specify the exact network dimensions, geometric invariants, loss weights, optimization schedules, and \textsc{Block-CF-CAPPO} hyperparameters implemented in our main Stage~65 \methodname{} (v9.2, 4-term objective without $\mathcal{L}_{\mathrm{inv}}$; $2{,}593{,}782$ active trainable parameters, or $2{,}634{,}495$ in the shared-initialization checkpoint retaining the unused $40{,}713$-parameter zero-gradient \texttt{inv\_act\_head} for exact $167/167$ tensor parity with the $+\mathcal{L}_{\mathrm{inv}}$ ablation arm).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Complete notation table for \methodname{} (v9.2) and \textsc{Block-CF-CAPPO}.}}
+\label{tab:notation}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\mathcal{V}=\Vobj\cup\Vee\cup\Vst\cup\Vpro$ & Typed entity slots ($N{=}7$): passive objects, end-effectors, static geometry, proprioception \\
+$\vx_{t,i}=(\vp_{t,i},\Rr_{t,i},\vel_{t,i},\vomega_{t,i},\mathbf{u}_{t,i})\in\R^{18}$ & Node $i$ physical state at block $t$: 3D pos, 6D rot ($\Rr_i\in\mathrm{SO}(3)$), lin./ang.\ vel., aux. \\
+$\vq_t\in\R^{24}$; $\C_i\in\R^{16}$ & Robot proprioception vector (Slot~6); static node attributes (4D role + $2{\times}6$D local parts) \\
+$\A_h=(\va_{h,1},\dots,\va_{h,S})$, $S{=}5$ & Multi-substep independent native action block; substep size $\Delta t = 1/S = 0.2$ \\
+$\mathcal{H}_t=(\X_{t-2:t},\vq_{t-2:t},\A_{t-2:t-1})$ & Strictly causal 3-frame, 2-transition observed history at root block $t$ \\
+$\vxi_t=(\vh^{\mathrm{kin}}_0,\vh^{\mathrm{con}}_0,\vz^{\mathrm{kin}},\vz^{\mathrm{con}},\vel^{\mathrm{carry}}_0,\A^{\mathrm{prior}},\va_{t,-1})$ & Shared abducted physical context + last observed action broadcast across branches $k=1,\dots,K$ \\
+$\mathbf{e}^{\mathrm{limb}}_i\in\R^{16}$ & Learned actuated-limb identity embedding, strictly zero outside $\Vee$ \\
+$M_{\mathrm{kin}}, M_{\mathrm{con}}\in\{0,1\}^{N\times N}$ & Strictly disjoint legal masks for kinematic ($\Mkin$) and contact ($\Mcon$) subgraphs \\
+$\Q_{j\to i}=[\mathbf{e}_r,\mathbf{e}_t,\mathbf{e}_z]\in\mathrm{SO}(3)$ & Gravity-aligned horizontal orthonormal edge basis for ordered pair $(j\!\to\!i)$ \\
+$\mathbf{r}_{j\to i}, \mathbf{r}^{\mathrm{cpa}}_{j\to i}, \mathbf{r}^{\mathrm{mid}}_{j\to i}$ & Endpoint, swept-segment closest-point-of-approach (CPA), and midpoint relative vectors \\
+$e^{\mathrm{kin}}_{j\to i}, e^{\mathrm{con}}_{j\to i}\in[0,1]$ & Directed kinematic gate and thresholded sparse contact gate from source $j$ to target $i$ \\
+$\Delta e_{j\to i}=(e^{\mathrm{con}}_{j\to i}-e^{\mathrm{prev}}_{j\to i})\mathbb{I}_{\mathrm{prev}}$ & Persistent inter-substep contact gate change driving switch message $\alpha_{\mathrm{sw}}|\Delta e_{j\to i}|\vm_{\mathrm{sw}}$ \\
+$\gamma_i$ & Contact impulse reaction factor ($\gamma_i{=}1$ on $\Vobj$, $0.15$ on $\Vee$, $0$ otherwise) \\
+$\mathcal{L}_{\mathrm{state}},\mathcal{L}_{\mathrm{cf}},\mathcal{L}_{\mathrm{ms}},\mathcal{L}_{\mathrm{sp}}$ & Four main training losses: branch state, pairwise CF, multi-start TF+CF, sparsity (ablation adds $\mathcal{L}_{\mathrm{inv}}$) \\
+$r(u)=\operatorname{clip}((u{-}600)/1000,0,1)$ & Linear sparsity ramp over optimizer update $u\in\{1,\dots,5000\}$ \\
+$\vc_t\in\R^{50}$; $\pi_\phi, Q_{\psi_1}, Q_{\psi_2}$ & Compact abducted context for \textsc{Block-CF-CAPPO}; squashed-Gaussian actor and Twin-Q critic \\
+$Q^{\mathrm{cf}}_k, \bar{Q}^{\mathrm{cf}}_{-k}, A^{\mathrm{cf}}_k, w_k$ & $K$-sibling counterfactual return, leave-one-out baseline, standardized advantage, Boltzmann weight \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Network dimensions and modules.}
+All core MLPs use \texttt{LayerNorm} and \texttt{SiLU} activations.
+Main channel widths are: kinematic hidden width $d_{\mathrm{kin}}{=}256$, contact hidden width $d_{\mathrm{con}}{=}128$, contact edge width $d_{\mathrm{edge}}{=}224$, physical latent dimension $d_z{=}24$ (for both $\vz^{\mathrm{kin}}$ and $\vz^{\mathrm{con}}$), domain embedding $d_{\mathrm{dom}}{=}16$, and actuated-limb embedding $d_{\mathrm{limb}}{=}16$ (ranked strictly among $\Vee$ slots and multiplied by $\one[i\in\Vee]$ so all $\Vobj/\Vst/\Vpro$ slots receive exact zeros).
+Node action vectors are padded to $10$D: $[\text{active\_flag}(1),\,\text{raw\_action}(9)]$, losslessly covering up to 9D TriFinger actions.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{Pillar 1 (Abduction):} \texttt{kin\_node\_enc} (2-layer MLP $\to 256$), \texttt{con\_node\_enc} (2-layer MLP $\to 128$), \texttt{kin\_abduct\_enc} (2-layer $\to 256$) + \texttt{GRUCell(256, 256)} + linear \texttt{z\_kin\_head} ($256\!\to\!24$), \texttt{con\_abduct\_enc} (2-layer $\to 128$) + \texttt{GRUCell(128, 128)} + linear \texttt{z\_con\_head} ($128\!\to\!24$), and \texttt{prior\_graph\_head} (2-layer $337\!\to\!224\!\to\!1$, output bias initialized to $-1.2$).
+  \item \textbf{Stage A (Self-Dynamics):} \texttt{ee\_self\_hid} (2-layer $\to 256$) with \texttt{ee\_self\_delta} ($\to 18$) and \texttt{ee\_vel\_damp} ($\to 6$, bias $1.0$); \texttt{proprio\_self\_hid} (2-layer $\to 256$) with \texttt{proprio\_self\_delta} ($\to 24$) and \texttt{proprio\_ret} ($\to 24$, bias $1.5$); \texttt{obj\_self\_hid} (2-layer $\to 128$) with \texttt{obj\_self\_delta\_loc} ($\to 15$: body-frame $\Delta\vp,\Delta\vtheta,\Delta\vel,\Delta\vomega,\Delta\mathbf{u}$) and \texttt{obj\_vel\_damp} ($\to 6$, bias $1.2$).
+  \item \textbf{Stage B1 ($\Mkin$ and Posture Bridge):} \texttt{kin\_edge\_enc} (2-layer $\to 256$), \texttt{kin\_edge\_gate} ($256\!\to\!1$, bias $1.0$, bounded by $8\tanh(\cdot/8)$), \texttt{kin\_impulse\_head} ($272\!\to\!256\!\to\!18$), \texttt{pro\_msg\_head} ($280\!\to\!256\!\to\!24$), \texttt{kin\_node\_upd} ($512\!\to\!256\!\to\!256$) + \texttt{LayerNorm(256)}, and \texttt{pro\_to\_ee\_con} ($81\!\to\!128\!\to\!128$, strictly masked to $\Vee$ nodes with active $\Vpro\!\to\!\Vee$ mask).
+  \item \textbf{Stage B2 ($\Mcon$, $L_{\mathrm{hop}}{=}2$ hops/substep):} \texttt{edge\_enc} (2-layer $487\!\to\!448\!\to\!224$, contact dropout $0.03$), \texttt{edge\_gate} ($224\!\to\!1$, bias $-1.0$, bounded by $12\tanh(\cdot/12)$), \texttt{base\_msg} ($224\!\to\!224\!\to\!128$), \texttt{switch\_msg} ($226\!\to\!112\!\to\!128$, last weight zero-mean Gaussian with $\sigma{=}10^{-3}$, bias $0$, learned scalar $\alpha_{\mathrm{sw}}$ initialized at $0.35$), \texttt{edge\_imp\_q\_head} ($201\!\to\!224\!\to\!15$) and \texttt{edge\_imp\_loc\_head} ($201\!\to\!224\!\to\!12$), and \texttt{con\_node\_upd} ($274\!\to\!128\!\to\!128$) + \texttt{LayerNorm(128)}.
+  \item \textbf{Ablation-only inverse-action head:} \texttt{inv\_act\_head} ($308\!\to\!128\!\to\!9$, $40{,}713$ params) is unused in the main 4-term objective (exact $0.0$ gradient; skipped at inference, \texttt{return\_inv=False}) and is activated solely in the $+\mathcal{L}_{\mathrm{inv}}$ ablation arm ($\lambda_{\mathrm{inv}}{=}0.05$).
+\end{itemize}
+All delta/impulse output layers are initialized with zero-mean Gaussian weights ($\sigma{=}10^{-3}$) and zero biases. Carried velocity updates after each substep via $\vel^{\mathrm{carry}}_i \leftarrow 0.55\,\vel^{\mathrm{carry}}_i + 0.45\,(\vp^{\mathrm{new}}_i-\vp^{\mathrm{old}}_i)/\Delta t$. Latent residual rates are $0.35$ for $\vh^{\mathrm{kin}}$ and $0.22$ for $\vh^{\mathrm{con}}$.
+
+\paragraph{$\mathrm{SE}(2)$-invariant features and sparse gate schedule.}
+For any node $i$, the 18D $\mathrm{SE}(2)$-invariant state vector $\phi_{\mathrm{se2}}(\vx_i,\vel^{\mathrm{carry}}_i)$ stacks $\operatorname{symlog}(z_i)$, $\Rr_i^\top\mathbf{e}_z$, $\operatorname{symlog}(\vel^{\mathrm{inv}}_i)$, $\operatorname{symlog}(\vomega^{\mathrm{inv}}_i)$, $\operatorname{symlog}(\vel^{\mathrm{carry,inv}}_i)$, $\operatorname{symlog}(\|\vel_{i,xy}\|)$, $\operatorname{symlog}(\|\vel^{\mathrm{carry}}_{i,xy}\|)$, and $\operatorname{symlog}(\mathbf{u}_i)$, where $\vel^{\mathrm{inv}}_i=\Rr_i^\top\vel_i$ on $\Vobj$ and $(\|\vel_{i,xy}\|,0,v_{i,z})$ on non-$\Vobj$ slots whose frames may be world-aligned.
+In Stage~B2, edge features concatenate relative endpoint, CPA ($\tau=\operatorname{clip}(-\mathbf{r}_0^\top(\mathbf{r}-\mathbf{r}_0)/(\|\mathbf{r}-\mathbf{r}_0\|^2+10^{-5}),0,1)$), and midpoint vectors in $\Q_{j\to i}$ and body frame $\Rr_i$, multi-scale Gaussian RBF proximities ($\sigma\in\{0.20,0.60,1.50,3.50\}$ plus exponential decay), dual-body multi-part AABB surface clearances and normals, relative orientations ($\Q^\top\Rr_i, \Q^\top\Rr_j, \Rr_i^\top\Rr_j$), gravity-in-body vectors, edge-frame velocities, heights, auxiliary properties, source action norm, node contact latents $(\vh^{\mathrm{con}},\vz^{\mathrm{con}})$, roles, $A^{\mathrm{prior}}_{j\to i}$, and domain embeddings.
+The contact gate interpolates a soft sigmoid $g_{\mathrm{sig}}$ and a thresholded sparse gate $g_{\mathrm{hard}}=\operatorname{clip}(\operatorname{ReLU}(g_{\mathrm{sig}}-0.015)/(1-0.015),0,1)$ via $g_{\mathrm{raw}}=\eta_{\mathrm{soft}}g_{\mathrm{sig}}+(1-\eta_{\mathrm{soft}})g_{\mathrm{hard}}$ with exact zeroing for $g_{\mathrm{raw}}\le 10^{-5}$.
+During training step $u\in\{1,\dots,5000\}$, warmup holds $e^{\mathrm{con}}=0.5 M_{\mathrm{con}}$ for $u\le 150$, $\eta_{\mathrm{soft}}$ anneals linearly from $0.70$ to $0.25$ over $u\in[150,950]$ (fixed at $0.25$ at evaluation), and sparsity ramp $r(u)=\operatorname{clip}((u-600)/1000,0,1)$.
+Per-domain isotropic horizontal scaling $\sqrt{(\sigma_x^2+\sigma_y^2)/2}$ preserves exact $\mathrm{SE}(2)$ equivariance on passive-object impulse saturations.
+
+\paragraph{Loss weights and optimization.}
+All per-domain and per-horizon ($h=0,\dots,4$) displacement scales $\bm{\sigma}_{\mathrm{ctrl},h},\bm{\sigma}_{\mathrm{dyn},h}$, pairwise effect scales $\bm{\sigma}^{\mathrm{eff}}_{\mathrm{ctrl},h},\bm{\sigma}^{\mathrm{eff}}_{\mathrm{dyn},h}$, active channel masks, and proprioception statistics are fit strictly on the \texttt{train} split.
+Horizon weights are $(2.0, 1.45, 1.45, 1.50, 1.75)$ across blocks $h=0\dots 4$; 18D channel weights are $3.4$ (pos), $1.2$ (rot6), $0.9$ (lin.\ vel.), $0.40$ (ang.\ vel.), and $0.25$ (aux).
+The exact linear combination of terms in \cref{eq:total_loss} is:
+\begin{equation*}
+\begin{aligned}
+  \mathcal{L} ={}& \underbrace{3.5\,\mathcal{L}_{\mathrm{st,ee}} + 2.0\,\mathcal{L}_{\mathrm{st,obj}} + 3.5\,\mathcal{L}_{\mathrm{pos,obj}} + 3.5\,\mathcal{L}_{\mathrm{pro}}}_{\mathcal{L}_{\mathrm{state}}}
+  + \underbrace{5.0\,\mathcal{L}_{\mathrm{eff,ee}} + 5.0\,\mathcal{L}_{\mathrm{eff,obj}} + 7.5\,\mathcal{L}_{\mathrm{eff,pos}} + 1.5\,\mathcal{L}_{\mathrm{eff,rot}} + 4.0\,\mathcal{L}_{\mathrm{eff,pro}}}_{\mathcal{L}_{\mathrm{cf}}} \\
+  &+ \underbrace{3.0\,\mathcal{L}_{\mathrm{tf,obj}} + 3.5\,\mathcal{L}_{\mathrm{tf,eff}} + 2.5\,\mathcal{L}_{\mathrm{tf,ee}} + 2.0\,\mathcal{L}_{\mathrm{tf,pro}}}_{\mathcal{L}_{\mathrm{ms}}}
+  + \mathcal{L}_{\mathrm{sp}},
+\end{aligned}
+\end{equation*}
+where $\mathcal{L}_{\mathrm{sp}}(u) = r(u)\cdot 0.004\,(\bar{e}_{\mathrm{con}}+\bar{A}_{\mathrm{prior}}) + 10^{-4}\,\overline{(A^{\mathrm{prior}})^2}$; the $+\mathcal{L}_{\mathrm{inv}}$ ablation arm adds $+0.05\,\mathcal{L}_{\mathrm{inv}}$ (MSE predicting block-mean actions on active actuated slots from $(\operatorname{symlog}(\widehat{\X}_{h-1}),\operatorname{symlog}(\widehat{\X}_h),\vh^{\mathrm{kin}}_h,\mathbf{e}^{\mathrm{dom}})$).
+We train with AdamW ($\text{lr}{=}1.2\times 10^{-3}$, 200-step linear warmup + cosine decay to $0.06\,\text{lr}$, weight decay $10^{-3}$ on non-norm/non-bias weights, grad clip $2.0$, EMA decay schedule $\min(0.994,(u{+}10)/(u{+}40))$) for $5{,}000$ optimizer steps using balanced batches of $8$ roots/domain $\times 8$ domains $\times 2$ gradient-accumulation micro-steps (effective batch $128$ roots/step), selecting the best checkpoint on \texttt{val} via $0.55\,\text{H1 PosEff} + 0.35\,\text{H5 PosEff} + 0.10\,\text{H1 PosDisp}$ (except \texttt{w/o Graph}, which uses $\text{H1 Robot PosEff} + 0.5\,\text{H1 PosDisp}$; both criteria select step~$5{,}000$ in its saved history; best steps: $3{,}200$ EMA for main [4-term w/o $\mathcal{L}_{\mathrm{inv}}$] and $+\mathcal{L}_{\mathrm{inv}}$, $3{,}600$ EMA for w/o $\mathcal{L}_{\mathrm{ms}}$ [3-term], $4{,}800$ raw for $+\mathcal{L}_{\mathrm{inv}}$ w/o $\mathcal{L}_{\mathrm{ms}}$, and $5{,}000$ for structural ablations).
+Static CUDA-graph capture reproduces eager FP32 predictions within $2.38\times 10^{-7}$ on pose ($9.54\times 10^{-7}$ on proprioception) and accelerates 300-sample $H{=}5$ CEM rollouts by $7.04\times$ with zero training-loss discrepancy (training uses \texttt{bf16} autocast with \texttt{cache\_enabled=False}).
+
+\paragraph{\textsc{Block-CF-CAPPO} architecture and hyperparameters.}
+\texttt{BlockCausalActorCriticV9} uses 2-layer MLPs of hidden width $384$ (\texttt{LayerNorm} + \texttt{SiLU}) for both actor and Twin-Q critics ($Q_1,Q_2$), taking goal-state features $\vs_t$ concatenated with the 50D abducted context $\vc_t$ (zeros for non-\methodname{} baselines).
+Training uses AdamW ($\text{lr}{=}3\times 10^{-4}$, weight decay $10^{-4}$), discount $\gamma{=}0.96$, target smoothing $0.01$, entropy coefficient $\beta_{\mathrm{ent}}{=}0.015\,\alpha_{\mathrm{ent}}{=}6\times 10^{-4}$ ($\alpha_{\mathrm{ent}}{=}0.04$) in \cref{eq:cappo_loss}, Boltzmann temperature $\tau{=}0.25$, clip weight $\beta_{\mathrm{clip}}{=}0.35$, PPO clip $\epsilon{=}0.2$, advantage std floor $\epsilon_A{=}0.05$, and $K_{\mathrm{on}}{=}8, K_{\mathrm{wide}}{=}8$ (with temporally colored $\beta{=}1.5$ noise of scale $0.55$).
+Each arm starts with $600$ offline AWR + Twin-Q warm-start steps (HER ratio $0.95$, batch $128$) on offline training trajectories, followed by $128$ online episodes ($24$ updates/episode alternating real+imagined \textsc{Block-CF-CAPPO} steps and real SAC+HER steps; every fourth episode from episode $16$ onward explores with lightweight $H{=}2$ MPPI).
+At test time, \textsc{CF-MPPI} uses horizon $H{=}3$ blocks, $128$ candidates ($32$ warm-started from $\pi_\phi$ on iteration~0), $16$ elites, and $4$ iterations.

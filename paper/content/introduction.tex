@@ -1,0 +1,34 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figures/causal_model.pdf}
+  \vspace{-0.45em}
+  \caption{\textbf{Causal model of \methodname{} as a twin network.} Observed history $\mathcal{H}_t$ reveals shared physical context $\vxi_t$ ($\vz^{\mathrm{kin}},\vz^{\mathrm{con}},\A^{\mathrm{prior}}$; \cref{sec:abduction}) held fixed across candidate blocks $\A\br{a},\A\br{b}$. Within each branch, $\Mkin$ resolves robot kinematics before sparse $\Mcon$ transmits impulses to passive objects, isolating $\Delta=\widehat{\X}\br{a}-\widehat{\X}\br{b}$.}
+  \label{fig:causal_model}
+  \vspace{-1.0em}
+\end{figure}
+
+World models serve as core engines for model-based planning and reinforcement learning~\cite{hafner2023dreamerv3,hansen2024tdmpc2,zhou2025dinowm,assran2025vjepa2,maes2026lewm}.
+In physical manipulation, however, accurate factual prediction on logged trajectories does not guarantee accurate comparison across alternative actions from the same state~\cite{wu2026forkjepa,balestriero2026cfwm}.
+Candidate action blocks share the same scene configuration and latent physics, yet a slight change in robot motion can establish or break a contact, causing discontinuous shifts in passive-object trajectories while leaving uncontacted objects untouched.
+The core challenge is therefore to predict the \emph{counterfactual effect}---the difference between candidate futures of the same scene---without spurious crosstalk onto uncontacted objects, and to convert those comparisons into effective control.
+
+Recent counterfactual world models either fine-tune a monolithic LeWM~\cite{maes2026lewm} latent predictor on forked futures (Fork-JEPA~\cite{wu2026forkjepa}) or add an observed factual residual under alternative actions (CF-JEPA~\cite{balestriero2026cfwm}), both without entity-level causal topology.
+Additive residual reuse assumes smooth separable disturbances---violated by discrete collisions, contact onset/release, and multiplicative mass/friction---while monolithic latent predictors ($\approx 13$M parameters) cannot structurally isolate uncontacted objects, yielding negative passive effect $R^2$ and severe crosstalk.
+Representing contact as sparse directed edges rebuilt along each candidate rollout turns discontinuous impact into discrete graph rewiring conditioned on shared physical context.
+Prior relational, interaction-detection, and sparse-attention world models~\cite{battaglia2016interaction,kipf2018nri,graber2020dnri,lowe2022acd,chuck2025ncii,lei2025spartan,nam2026cjepa} either omit interventional multi-step rewiring, rely on dense slot attention without hard zero-shortcut isolation, impose acyclicity~\cite{zheng2018notears} excluding reciprocal multi-body contact, use symmetric edges conflating actuator drive with passive reaction, or densely mix proprioception with passive objects.
+Meanwhile, sampling planners (CEM) are slow over long horizons, and model-free RL suffers high cross-episode variance.
+
+We address both modeling and control with \methodname{} (v9.2, without $\mathcal{L}_{\mathrm{inv}}$), a purely neural counterfactual world model over a hierarchical disjoint directed causal graph (\cref{fig:causal_model}), coupled with \textsc{Block-CF-CAPPO}, a shared-context counterfactual policy optimizer over multi-step action blocks.
+Without hardcoded rigid-body equations or graph labels, \methodname{} rests on three pillars:
+(1)~\textbf{Causal physical abduction:} dual GRUs infer decoupled kinematic and $\mathrm{SE}(2)$-invariant contact latents plus a directed contact prior from two past transitions, shared across branches;
+(2)~\textbf{Hierarchical disjoint pure-graph dynamics:} each substep separates robot kinematics ($\Mkin$: \textsc{pro}$\leftrightarrow$\textsc{ee}, \textsc{ee}$\leftrightarrow$\textsc{ee}, zero \textsc{obj}) from swept-segment conditionally $\mathrm{SE}(2)$-equivariant contact dynamics ($\Mcon$: \textsc{ee}$\leftrightarrow$\textsc{obj}, \textsc{obj}$\leftrightarrow$\textsc{obj}, \textsc{static}$\to$\{\textsc{ee},\textsc{obj}\}, zero \textsc{pro}) with sparse gates and persistent switch messages ($\Mkin\odot\Mcon{=}\mathbf{0}$); and
+(3)~\textbf{Zero-label four-term training:} state, pairwise effect, multi-start consistency, and unbiased sparsity losses on three-branch forks (ablations show inverse-action $\mathcal{L}_{\mathrm{inv}}$ is unnecessary).
+\textsc{Block-CF-CAPPO} rolls out $K$ sibling blocks in the \emph{same} abducted world and updates a block actor-critic via leave-one-out counterfactual advantages, a Boltzmann M-step, and a clipped trust-region anchor (optionally paired with $H{=}3$ \textsc{CF-MPPI}).
+
+Across eight official MuJoCo, Pymunk, and PyBullet benchmarks (2,048 disjoint test roots), one 2.59M-active \methodname{} model makes three contributions:
+(i)~it leads overall, EE, proprio, and passive counterfactual $R^2$ ($+53.92\%/+37.17\%$ H1/H5 passive PosEff, $+76.4\%/+42.90\%$ H1 M-ID/M-ID-$\Delta$), while $\sim$13M baselines collapse negative ($-19.07\%$ to $-240.60\%$);
+(ii)~its zero-label graph beats 2025--2026 baselines (NCII~\cite{chuck2025ncii}, Causal-JEPA~\cite{nam2026cjepa}, SPARTAN~\cite{lei2025spartan}) on undirected contact discovery ($0.938/0.764/0.750$ AUROC/AP/val-F1, $89.8\%$ rewiring) while recovering asymmetric actuation ($94.4\%$ pooled, $25.0\times$ cut selectivity), vertical support ($70.3\%$), reduced object-object asymmetry ($0.402$), and exact isolation ($\max|\Delta|{=}0.0$); and
+(iii)~on the same four-term checkpoint, it outperforms all external baselines across three control protocols---$55.47\%$ planning, $64.32\%$ rewind-retry, and $15.62\%$ native control via \textsc{Block-CF-CAPPO} ($5.00\times$ SAC+HER).

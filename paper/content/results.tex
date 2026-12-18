@@ -1,0 +1,103 @@
+\section{Experiments and Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Zero-label contact-edge prediction vs.\ 2025--2026 top-venue baselines (RQ1, seed $6501$, 8-dom macro, 2,048 roots; \cref{tab:per_domain_edge_baselines}).} Identical splits, zero contact labels, val-only selection \& F1 calibration (historical test exposure \& adapted v1 variants in \cref{app:protocol}). $^*$Official \texttt{cjepa} predictor backbone + custom state/action/loss/probes (bypassing masked \texttt{attention\_probing()}). Symmetric GT certifies edge existence only.}
+\label{tab:edge_baselines}
+\renewcommand{\arraystretch}{0.79}
+\resizebox{\textwidth}{!}{\input{tables/edge_baselines}}
+\vspace{-0.6em}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Clean single-seed shared-init ablations on Stage~65 \methodname{} (v9.2) (RQ2, 2,048 roots).} Top four arms share $167/167$ initial tensors ($0.0$ diff; \texttt{inv\_act\_head} grad $0.0$ without $\mathcal{L}_{\mathrm{inv}}$) and identical minibatch/TF hashes; structural arms share init with $+\mathcal{L}_{\mathrm{inv}}$.}
+\label{tab:ablations}
+\renewcommand{\arraystretch}{0.79}
+\resizebox{\textwidth}{!}{\input{tables/ablations}}
+\vspace{-0.7em}
+\end{table*}
+
+We evaluate four-term \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) and \textsc{Block-CF-CAPPO} on counterfactual accuracy, probes, emergent physical laws, and 2025--2026 graph-edge baselines (\textbf{RQ1}), clean ablations and anti-shortcut audits (\textbf{RQ2}), and three-protocol control (\textbf{RQ3}).
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+We test across eight official benchmarks in MuJoCo~\cite{todorov2012mujoco} (\texttt{FetchPush}/\texttt{Slide}~\cite{plappert2018fetch}, OGBench \texttt{cube-single}/\texttt{double}~\cite{park2025ogbench}), Pymunk (\texttt{PushTEnv}~\cite{chi2023diffusionpolicy}), and PyBullet (\texttt{CausalWorld} \texttt{pushing}/\texttt{picking}/\texttt{stacking2}~\cite{ahmed2020causalworld}) under $S{=}5$-substep blocks and eight-way disjoint splits ($8{,}192$ train, $256$ val, $256$ test roots/domain, $0\%$ overlap; \cref{app:protocol}).
+One shared 2.59M-active \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$; 2.63M shared-init checkpoint with zero-grad \texttt{inv\_act\_head}, zero graph labels) is compared against:
+(1)~$\sim$13M state-space world models on identical native states (\cref{app:protocol}): \textbf{Fork-JEPA}~\cite{wu2026forkjepa} (13.56M), \textbf{LeWM}~\cite{maes2026lewm} (13.06M), and \textbf{CF-JEPA}~\cite{balestriero2026cfwm} (12.95M, prospective and hindsight Eq.\,6$^*$);
+(2)~2025--2026 zero-label graph baselines on frozen Stage~65 splits (seed $6501$): paper-spec \textbf{NCII}~\cite{chuck2025ncii} (ICLR~25, 3.40M), paper-spec \textbf{SPARTAN}~\cite{lei2025spartan} (NeurIPS~25, 6.17M), and \textbf{Causal-JEPA}~\cite{nam2026cjepa} (ICML~26, 2.93M, official backbone + custom state/action/loss/probes); and
+(3)~\textbf{SAC+HER}~\cite{haarnoja2018sac,andrychowicz2017her} in Protocol~3.
+At \textbf{H1} (5 steps) and \textbf{H5} (25 steps), we report \textbf{Disp}/\textbf{Eff} $R^2$ and RMSE for Overall, EE, Proprio (7 doms; none in \texttt{PushT}), and Passive ($\Vobj$), plus crosstalk RMSE, fit-half-screened \textbf{M-ID/M-ID-$\Delta$} probes, and contact AUROC/AP/val-F1 (physical \textbf{cm}/\textbf{px} in \cref{tab:per_domain_wm_phys}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Zero-label causal graph \& physical laws on Stage~65 \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$, 2,048 roots; \cref{tab:per_domain_phys_laws}, \cref{fig:physical_laws_app}).} $^\dagger$Exceeds $6.67\times$ $\gamma_{\mathrm{obj}}/\gamma_{\mathrm{ee}}$ via $9.0\times$ macro ($19.1\times$ pooled) gate bias.}
+\label{tab:phys_graph}
+\renewcommand{\arraystretch}{0.82}
+\resizebox{\columnwidth}{!}{\input{tables/phys_graph}}
+\vspace{-1.0em}
+\end{table}
+
+\subsection{RQ1: Counterfactual Accuracy, Physical Laws, and Edge Baselines}
+\label{sec:rq1}
+
+\paragraph{Decomposed accuracy and linear probes.}
+\methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) leads every group at H1/H5 (\cref{tab:wm_main}, \cref{fig:results_overview}b): $+68.55\%/+53.92\%$ H1 ($>60\%$ on all 5 MuJoCo/Pymunk doms; \cref{tab:per_domain_wm_phys}) and $+59.33\%/+37.17\%$ H5 passive Disp/Eff $R^2$, with $+90.5\%/+89.3\%$ overall, $+93.0\%/+92.4\%$ EE, $+89.7\%/+84.0\%$ proprio at H1 ($+92.0\%/+41.5\%$, $+96.0\%/+58.2\%$ [7-dom Eff], $+90.1\%/+48.4\%$ H5).
+All $\sim$13M baselines collapse negative on passive PosEff at H1 ($-19.07\%$ to $-240.60\%$) and H5 ($-3.86\%$ to $-6.30\%$): hindsight CF-JEPA Eq.\,6$^*$ fails across contact switches, and monolithic coupling inflates H1 crosstalk RMSE $2.5\times$--$8.3\times$ ($0.0994$--$0.3282$ vs.\ $0.0395$).
+On adapted Fork-JEPA App.\,C.1 probes (\cref{tab:wm_main}, \cref{tab:probes_mid}), \methodname{} reaches $+76.4\%$ H1 M-ID and $+42.90\%/+36.69\%$ H1/H5 M-ID-$\Delta$ (Passive), vs.\ negative baselines ($-25.35\%$ to $-2.21\%$).
+Fit-half-only dim screening ($\mathrm{sd}_{\mathrm{fit}}{>}5{\times}10^{-3}$) preserves two single-domain near-zero-variance anomalies: \texttt{CW-Stack2}'s $z$-axis ($\mathrm{sd}_{\mathrm{eval}}{=}1.48{\times}10^{-3}$) pulls H5 M-ID negative ($-4{,}138\%$; $+72.9\%$--$+99.4\%$ on six domains), and \texttt{PushT} shared-PD EE input drives H5 M-ID-$\Delta$ (Full) to $-2.97{\times}10^6\%$ while Passive stays $+50.49\%$ (\cref{app:additional}).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Downstream control across Protocols~1--3 on Stage~65 \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) (RQ3).} \textbf{(a)} P1 (25-step subgoal, 50-step budget: Adapted 256 / Vanilla 128 cases) \& P2 (384 events, RMS $<0.2$; $^*$hindsight Eq.\,6; $^\ddagger$Replan-3 uses prospective mode). \textbf{(b)} P3 official tasks via \textsc{Block-CF-CAPPO} (256 eps; 600 AWR + 128 online eps; $^\dagger$SAC+HER shows Pure Policy; returns in \cref{tab:p3_per_domain}).}
+\label{tab:control_all}
+\renewcommand{\arraystretch}{0.76}
+{\footnotesize\textbf{(a) Protocols 1 and 2: Subgoal Planning \& Counterfactual Rewind / Replanning}}\\[0.5pt]
+\resizebox{\textwidth}{!}{\input{tables/protocols_p1_p2}}\\[1.5pt]
+{\footnotesize\textbf{(b) Protocol 3: Official Native Task Control via \textsc{Block-CF-CAPPO}}}\\[0.5pt]
+\resizebox{\textwidth}{!}{\input{tables/protocol3_cappo}}
+\vspace{-1.2em}
+\end{table*}
+
+\paragraph{Emergent zero-label physical laws.}
+Without contact or direction labels, \methodname{} differentiates reciprocal, hierarchical, and driven physical laws (\cref{fig:mechanisms}, \cref{tab:phys_graph}, \cref{tab:per_domain_phys_laws}):
+(1)~\textbf{Contact \& rewiring:} Stage~65 \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) recovers undirected simulator contacts ($0.938/0.764$ H1, $0.899/0.567$ H5 AUROC/AP) and ranks the contacting sibling higher at \textbf{89.8\%} macro ($88.9\%$ pooled, $n{=}2{,}074$; H5 $70.0\%$ macro).
+(2)~\textbf{Asymmetric actuation ($\Vee\!\to\!\Vobj$):} Under $\lambda_{\mathrm{asym}}{=}0$, forward gates dominate at \textbf{94.4\%} pooled ($n{=}8{,}217$, $0.286$ vs.\ $0.015$, $19.1\times$, median $+0.21$; \cref{fig:mechanisms}c,f) and \textbf{88.5\%} macro ($70.6\%$--$100.0\%$, $9.0\times$), yielding $25.0\times/33.7\times$ median one-way cut selectivity.
+(3)~\textbf{Support, reciprocity \& constraints:} Complementing pre-v9.2 \texttt{BallsCF} and \texttt{CoPhy} (\cref{fig:mechanisms}a,b,d,e), Stage~65 \methodname{} independently corroborates both laws: \texttt{OGB-Double}'s 488 vertical stacked steps orient \textbf{70.3\%} lower$\to$upper ($1.53\times$; \texttt{CW-Stack2} has $0$ stacked test steps); \texttt{CW-Stack2}'s 147 \textsc{obj}$\leftrightarrow$\textsc{obj} contacts contract asymmetry $1.99\times$ to $0.402$; cutting \textsc{static}$\to$\textsc{obj} shifts objects $0.29$--$4.02$\,cm ($6.0$\,px \texttt{PushT}), while $e_{\textsc{pro}\to\textsc{ee}}\in[0.935,0.972]$ with $e_{\textsc{pro}\to\textsc{obj}}\equiv 0$.
+(4)~\textbf{Switch transients \& variance reduction:} $|\Delta\bar{e}^{\mathrm{con}}|$ spikes $6.2\times$ at make/break ($0.104$ vs.\ $0.017$ steady-0; \cref{eq:switch_msg}), and sibling displacement correlation $\rho_{\mathrm{gt}}{=}0.558/0.555$ implies $\approx 2.26\times/2.25\times$ equal-variance reduction (\cref{prop:variance}).
+
+\paragraph{Graph-edge contact baselines (2025--2026 top venues).}
+On frozen splits and undirected contact GT (\cref{tab:edge_baselines}, \cref{tab:per_domain_edge_baselines}), \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) leads AP on $8/8$ domains at H1 and $7/8$ at H5 vs.\ primary baselines (trailing paper-spec NCII Direct-Null on \texttt{CW-Pick} H5 AP $0.467$ vs.\ $0.506$, while leading NCII on AUROC $0.849$ vs.\ $0.779$ [SPARTAN $0.854$], F1 $0.090$ vs.\ $0.022$, and macro H5 AP $0.567$ vs.\ $0.256$):
+paper-spec \textbf{NCII}~\cite{chuck2025ncii} (ICLR~25: $0.001$ var.\ floor, $\text{lr}{=}10^{-4}$, $20\%$ batch weighting) scores $0.730/0.477/0.512$ AUROC/AP/F1 ($65.4\%$ rewire) via Direct-Null ($0.531/0.318/0.422$ via $h_\phi$);
+paper-spec \textbf{SPARTAN}~\cite{lei2025spartan} (NeurIPS~25: hard eval gates, pure $|\bar{A}|$, dense-ref GECO peak $3.04\!\to\!0.153$) scores $0.681/0.418/0.488$ ($56.4\%$ rewire) via Soft-Path and $0.583/0.346/0.424$ via Hard $\bar{A}$ ($\bar{A}{\ge}1$ F1 $0.377/0.194$);
+and \textbf{Causal-JEPA}~\cite{nam2026cjepa} (ICML~26: official backbone + custom state/action/loss/probes) scores $0.673/0.412/0.471$ via Mask-CF ($0.456/0.272/0.392$ unmasked Attn).
+All baselines learn strong dynamics ($+35.2\%$--$+52.0\%$ H1 Disp, $+12.9\%$--$+33.6\%$ Eff; adapted v1 \& historical test exposure in \cref{app:protocol}), isolating our $+0.21$--$+0.48$ AUROC and $+0.29$--$+0.49$ AP margin to \methodname{}'s swept $\mathrm{SE}(2)$ hard-gated graph and pairwise CF loss.
+Since \texttt{gt\_contact\_fut} is symmetric, \cref{tab:edge_baselines} tests \emph{contact existence} only; directionality is probed separately via actuation, edge-cut, support, and rewiring diagnostics.
+
+\subsection{RQ2: Clean Ablations and Anti-Shortcut Audits}
+\label{sec:rq2}
+
+\paragraph{Loss-term ($\mathcal{L}_{\mathrm{ms}}, \mathcal{L}_{\mathrm{inv}}$) and structural ablations.}
+Across aligned single-seed arms (\cref{tab:ablations}, \cref{tab:per_domain_wm}, \cref{tab:audits}):
+(i)~\textbf{$\mathcal{L}_{\mathrm{ms}}$ is essential:} Removing $\mathcal{L}_{\mathrm{ms}}$ from Main drops all $8/8$ domains---H1/H5 PosEff $-4.63/-5.04$\,pp, PosDisp $-9.40/-5.41$\,pp, M-ID-$\Delta$ $-3.39/-5.11$\,pp, and Contact AUROC/AP ($0.912/0.722$); removing $\mathcal{L}_{\mathrm{ms}}$ with $+\mathcal{L}_{\mathrm{inv}}$ triggers step-400--800 instability and drops PosEff $-5.82/-9.21$\,pp.
+(ii)~\textbf{$\mathcal{L}_{\mathrm{inv}}$ is unnecessary:} Adding $\mathcal{L}_{\mathrm{inv}}$ ($\lambda_{\mathrm{inv}}{=}0.05$) slightly raises val score ($0.5098$ vs.\ $0.5030$), H1 M-ID-$\Delta$ ($+0.46$\,pp), H5 Contact ($0.914/0.575$), and \texttt{PushT}, but trails Main on test PosEff ($-0.20/-0.28$\,pp), PosDisp ($-0.18/-0.73$\,pp), H1 M-ID ($-3.06$\,pp), H5 M-ID-$\Delta$ ($-0.12$\,pp), and H1 Contact ($0.936/0.759$ vs.\ $0.938/0.764$).
+(iii)~\textbf{Switch, graph \& audits:} Disabling $|\Delta e|\,\vm_{\mathrm{sw}}$ ($162/162$ shared tensors with $+\mathcal{L}_{\mathrm{inv}}$) drops PosEff $-1.92/-1.55$\,pp ($-2.12/-1.83$\,pp vs.\ Main) and Contact AP ($0.759\!\to\!0.726$); removing the graph collapses PosEff to $-0.25\%/-0.36\%$ while keeping EE Eff $+92.7\%$.
+Zeroing $e^{\mathrm{con}}{=}0$ on trained Main across all $2{,}048$ roots gives exact $\max|\Delta|{=}0.0$ on all 18 passive dims (\cref{prop:isolation}); Slot-6 perturbation ($1{,}792$ roots) confirms $e_{\textsc{pro}\to\textsc{obj}}\equiv 0$; pre-train permutation err is $1.19{\times}10^{-7}$; 25-substep conditional $\mathrm{SE}(2)$ (zero actions, $\Mkin$ heads off) gives max pos err $1.44{\times}10^{-4}$ (\cref{tab:audits}).
+
+\subsection{RQ3: Downstream Planning and \textsc{Block-CF-CAPPO}}
+\label{sec:rq3}
+
+Evaluated strictly on four-term \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) across all three protocols (\cref{tab:control_all}, \cref{fig:results_overview}c):
+\textbf{Protocol~1:} \methodname{} reaches \textbf{55.47\%} 25-step subgoal success ($+65.2\%$ dist.\ red., \textbf{8/8 domains}, $2.41\times$--$2.84\times$ baselines) and leads Vanilla CEM~\cite{maes2026lewm} ($0.0$ parity) at \textbf{28.12\%} ($2.00\times$--$3.00\times$).
+\textbf{Protocol~2:} Prospective \methodname{} attains \textbf{52.60\%} One-Shot, \textbf{64.32\%} Retry-3, and \textbf{39.84\%} Replan-3 (384 events, RMS $<0.2$), surpassing hindsight CF-JEPA Eq.\,6$^*$ ($38.54\%/51.82\%/25.00\%^\ddagger$, Replan-3 prospective).
+\textbf{Protocol~3:} Under 600 AWR + 128 online eps (256 seeds), zero-search \textsc{Block-CF-CAPPO}+\methodname{} ($24.3$\,ms/blk) reaches \textbf{5.47\%/4.69\%} SubAny/Final vs.\ $3.12\%/0.00\%$ SAC+HER and $1.17\%$--$1.56\%$ WM baselines; $+H{=}3$ \textsc{CF-MPPI} ($486.3$\,ms/blk) reaches \textbf{15.62\%/10.94\%} ($59.4\%/40.6\%$ \texttt{FetchPush}, $46.9\%$ \texttt{OGB-Sgl}, $15.6\%$ \texttt{FetchSlide}, $3.1\%$ \texttt{CW-Push}; $5.00\times$ SAC+HER, $10.0\times$--$20.0\times$ WM).
+
+\subsection{Limitations and Honest Boundaries}
+\label{sec:limitations}
+
+Three boundaries remain:
+(1)~H5 passive PosEff ($+37.17\%$, 2/8 doms $>50\%$) and TriFinger (H1 $9.4\%$--$28.5\%$, H5 $3.6\%$--$13.8\%$) accumulate contact error;
+(2)~under 128 online eps, all five P3 arms stay $0.0\%$ success on \texttt{OGB-Dbl}, \texttt{PushT}, \texttt{CW-Pick}, and \texttt{CW-Stack2} (\methodname{} uniquely attains positive \texttt{CW-Stack2} return, $+1.18/+2.23$); and
+(3)~300-sample $H{=}5$ CEM takes $2.13$\,s/blk (motivating \textsc{Block-CF-CAPPO}), while clean ablations and edge baselines use seed $6501$ (NCII/SPARTAN from published specs without official repos; historical test exposure in \cref{app:protocol}), leaving multi-seed intervals and v9.2 elastic/tower runs to future work.

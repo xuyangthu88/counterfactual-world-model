@@ -1,0 +1,10 @@
+\begin{abstract}
+Physical planning compares actions in the \emph{same} scene: what happens to passive objects under another command from the same hidden state?
+Existing counterfactual world models couple futures in a monolithic latent space or reuse an additive residual, assumptions violated by contact onset, sliding, and multi-body cascades.
+We introduce \methodname{}, a purely neural counterfactual world model over a hierarchical disjoint directed causal graph, coupled with \textsc{Block-CF-CAPPO}, a shared-context counterfactual block policy optimizer.
+\methodname{} causally abducts decoupled kinematic and contact-invariant contexts plus a contact prior from history.
+Each substep splits dynamics into two disjoint subgraphs: a kinematic subgraph resolves robot motion, while a swept-segment, conditionally $\mathrm{SE}(2)$-equivariant contact subgraph routes impulses to passive objects solely via sparse gates and persistent switch messages.
+With a four-term objective and zero graph labels, one 2.59M-active \methodname{} model shared across eight MuJoCo, Pymunk, and PyBullet benchmarks attains $+90.5\%/+89.3\%$ overall, $+93.0\%/+92.4\%$ EE, $+89.7\%/+84.0\%$ proprio, and $+68.55\%/+53.92\%$ passive H1 Disp/Eff $R^2$ ($+59.33\%/+37.17\%$ H5), while $\sim$13M baselines collapse negative ($-19.07\%$ to $-240.60\%$).
+Its zero-label graph beats 2025--2026 baselines (NCII, Causal-JEPA, SPARTAN) on contact discovery ($0.938/0.764/0.750$ AUROC/AP/val-F1, $89.8\%$ rewiring) and recovers asymmetric actuation ($94.4\%$ pooled, $25.0\times$ cut selectivity), vertical support ($70.3\%$), and reduced object-object asymmetry ($0.402$).
+Downstream, it beats all external baselines across three control protocols---$55.47\%$ planning, $64.32\%$ rewind-retry, and $15.62\%$ native control ($5.00\times$ SAC+HER).
+\end{abstract}

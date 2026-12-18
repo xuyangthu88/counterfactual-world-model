@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Horizon H1 (Undirected Contact GT)} & \multicolumn{3}{c}{Horizon H5 (Undirected Contact GT)} & H1 Dyn. \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(lr){10-10}
+Method (Zero Contact Labels, Seed 6501) & Params & AUROC & AP & F1$_{\mathrm{val}}$ & Rewire & AUROC & AP & F1$_{\mathrm{val}}$ & Disp / Eff \\
+\midrule
+\textbf{\methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$)} & 2.59M & \textbf{0.938} & \textbf{0.764} & \textbf{0.750} & \textbf{89.8\%} & \textbf{0.899} & \textbf{0.567} & \textbf{0.499} & $+68.6\%$ / $+53.9\%$ \\
+NCII Direct-Null (ICLR\,25, spec)~\cite{chuck2025ncii} & 3.40M & 0.730 & 0.477 & 0.512 & 65.4\% & 0.610 & 0.256 & 0.247 & $+35.2\%$ / $+12.9\%$ \\
+NCII $h_\phi$ (ICLR\,25, spec)~\cite{chuck2025ncii} & 3.40M & 0.531 & 0.318 & 0.422 & 53.1\% & 0.537 & 0.168 & 0.231 & $+35.2\%$ / $+12.9\%$ \\
+SPARTAN Soft-Path (NeurIPS\,25, spec)~\cite{lei2025spartan} & 6.17M & 0.681 & 0.418 & 0.488 & 56.4\% & 0.641 & 0.207 & 0.235 & $+52.0\%$ / $+33.6\%$ \\
+SPARTAN Hard $\bar{A}$ (NeurIPS\,25, spec)~\cite{lei2025spartan} & 6.17M & 0.583 & 0.346 & 0.424 & 13.7\% & 0.527 & 0.174 & 0.228 & $+52.0\%$ / $+33.6\%$ \\
+Causal-JEPA Mask-CF (ICML\,26)$^*$~\cite{nam2026cjepa} & 2.93M & 0.673 & 0.412 & 0.471 & 53.1\% & 0.604 & 0.185 & 0.240 & $+44.0\%$ / $+28.5\%$ \\
+Causal-JEPA Attn (ICML\,26)$^*$~\cite{nam2026cjepa} & 2.93M & 0.456 & 0.272 & 0.392 & 46.5\% & 0.571 & 0.174 & 0.245 & $+44.0\%$ / $+28.5\%$ \\
+\bottomrule
+\end{tabular}

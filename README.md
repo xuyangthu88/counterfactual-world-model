@@ -1,4 +1,62 @@
-# WhatIf · 基于事实交互的反事实世界模型
+# WhatIf: Counterfactual World Models over Action-Conditioned Directed Causal Graphs
+
+> **Current Main Release — Stage 65c `WhatIf-v9.2 (w/o L_inv)` (`ab_v92_no_inv`)**
+> 4-term objective without inverse-action loss $\mathcal{L}_{\mathrm{inv}}$ (retaining multi-step consistency $\mathcal{L}_{\mathrm{ms}}$; `2,593,782` active trainable parameters / `2,634,495` shared-init checkpoint with zero-gradient `inv_act_head`; EMA best step `3200`; seed `6501`).
+> Verified by strictly read-only **Codex Pass 7 Unconditional PASS** ([`codex_s65c_no_inv_and_edge_baselines_pass7.md`](results/stage65/codex_s65c_no_inv_and_edge_baselines_pass7.md)).
+
+## Quick Navigation (Stage 65c `ab_v92_no_inv`)
+
+| Resource | Path | Contents |
+|---|---|---|
+| **Master Results Index & Tables** | [`results/stage65_no_inv_package/README.md`](results/stage65_no_inv_package/README.md) | Complete verified index for prediction, M-ID/M-ID-Δ, H1/H5 contact edges & NCII/SPARTAN/Causal-JEPA v2/v1, physical laws, P1/P2/P3 control, clean ablations, figures & audits (strict provenance separation) |
+| **Machine-Readable CSVs & JSON** | [`results/stage65_no_inv_package/csv/`](results/stage65_no_inv_package/csv/) · [`no_inv_master_summary.json`](results/stage65_no_inv_package/no_inv_master_summary.json) | 10 verified CSV tables (`17,699` cells, `0.00e+00` max diff vs raw `results/stage65/*.json`) + consolidated RFC-8259 summary JSON |
+| **ICML 2027 Manuscript & Source** | [`paper/main.pdf`](paper/main.pdf) · [`paper/README.md`](paper/README.md) · [`paper/METHOD_V92_ZH.md`](paper/METHOD_V92_ZH.md) | Final 22-page compiled PDF, LaTeX/TikZ source, 13 generated tables, vector figures & repo-relative regeneration scripts |
+| **Environment & Official Data** | [`env/SETUP_AND_DATA.md`](env/SETUP_AND_DATA.md) · [`env/requirements-stage65-train.txt`](env/requirements-stage65-train.txt) · [`env/requirements-py310-sim.txt`](env/requirements-py310-sim.txt) | Dual-environment setup, official PushT/OGBench/Fetch/CausalWorld raw data acquisition & full reproduction commands |
+| **Checkpoints & SHA256** | [`results/stage65_no_inv_package/checkpoints/CHECKPOINTS.md`](results/stage65_no_inv_package/checkpoints/CHECKPOINTS.md) · [`SHA256SUMS.txt`](results/stage65_no_inv_package/checkpoints/SHA256SUMS.txt) | Core `ab_v92_no_inv` WM + 8 P3 CAPPO weights tracked directly in Git (`39.73 MiB`); SHA256 manifest & Release packaging for remaining 55 comparison/baseline weights |
+| **Stage 65 Chinese Reports** | [`Stage 65c (Final)`](reports/stages/65c-no-inv-switch-mechanisms-and-edge-baselines.md) · [`Stage 65b (Ablations)`](reports/stages/65b-v92-clean-loss-ablations-and-physical-laws.md) · [`Stage 65 (Main)`](reports/stages/65-whatif-v92-audit-hardened-all8.md) | Full stage-by-stage methodology, figures, and audit trails |
+
+## Stage 65c `WhatIf-v9.2 (w/o L_inv)` Headline Results (8 Official Benchmarks, 2,048 Test Roots)
+
+- **Counterfactual World-Model Prediction** (`loss_ablation_eval_s65.json`):
+  - **Passive Objects**: H1 PosEff **`+53.92%`** (RMSE `0.1534`) / PosDisp **`+68.55%`** (`0.1236`); H5 PosEff **`+37.17%`** (`0.3679`) / PosDisp **`+59.33%`** (`0.2843`).
+  - **Overall / Robot EE / Proprio**: Overall H1/H5 Disp/Eff **`+90.5% / +89.3%`** and **`+92.0% / +41.5%`**; EE H1/H5 **`+93.0% / +92.4%`** and **`+96.0% (8-dom) / +58.2% (7-dom non-degenerate Eff)`**; Proprio H1/H5 **`+89.7% / +84.0%`** and **`+90.1% / +48.4%`**.
+  - **M-ID / M-ID-Δ Probes (Passive)**: H1 **`+76.38% / +42.90%`**, H5 M-ID-Δ **`+36.69%`** (vs CF-JEPA / Fork-JEPA / LeWM `-25.35%..-2.71%` H1 and `-9.91%..-2.21%` H5).
+- **Zero-Label Contact-Edge Discovery & 2025–2026 Baselines** (`graph_edge_baselines_s65.json`):
+  - `WhatIf-v9.2 (w/o L_inv)` (`2.59M`): H1 AUROC / AP / val-F1 **`0.938 / 0.764 / 0.750`** (`89.8%` action-differential rewiring), H5 **`0.899 / 0.567 / 0.499`**.
+  - Paper-spec v2 baselines: **NCII** Direct-Null (ICLR 2025, `3.40M`) `0.730 / 0.477 / 0.512` (H1) & `0.610 / 0.256 / 0.247` (H5); **SPARTAN** Soft-Path / Hard $\bar{A}$ (NeurIPS 2025, `6.17M`) `0.681 / 0.418 / 0.488` & `0.583 / 0.346 / 0.424` (H1); **Causal-JEPA** Mask-CF / Attn (ICML 2026, `2.93M`, official backbone + custom wrapper/probes) `0.673 / 0.412 / 0.471` & `0.456 / 0.272 / 0.392` (H1). Earlier adapted v1 runs and historical test-exposure disclosures are preserved explicitly under separate tags.
+- **Emergent Physical Laws & Zero-Shortcut Audits** (`physical_laws_diag_s65_no_inv.json`, `trained_weight_audit_s65_no_inv.json`):
+  - Active actuation orientation ($\lambda_{\mathrm{asym}}=0$): **`94.4%`** pooled forward (`n=8,217` pairs, median margin `+0.209`) / **`88.5%`** 8-domain macro; one-way cut median selectivity **`25.0×` (H1) / `33.7×` (H5)**; zeroing contact gates yields exact **`max|Δ| = 0.0`** on all 2,048 test roots (all 18D passive states); `PRO→OBJ ≡ 0.0`.
+- **Three-Protocol Control (`ab_v92_no_inv`, zero impersonation of `+L_inv`)**:
+  - **Protocol 1 Adapted CEM** (256 cases): **`55.47%`** EarlyStop (`+65.2%` DistRed, **8/8 domains won** vs CF-JEPA `23.05%`, Fork-JEPA `19.92%`, LeWM `19.53%`); **Vanilla Upstream CEM** (128 cases, `0.0` parity): **`28.12%`**.
+  - **Protocol 2 CF Rewind & Replan** (384 events): One-Shot **`52.60%`**, Retry-2 **`61.72%`**, Retry-3 **`64.32%`**, Replan-3 **`39.84%`** (beating hindsight CF-JEPA Eq.6$^*$ `38.54% / 46.61% / 51.82% / 25.00%‡`).
+  - **Protocol 3 `Block-CF-CAPPO`** (256 episodes): Pure Policy **`5.47% / 4.69%`** (`24.3 ms/blk`); **`+H=3 CF-MPPI`** **`15.62% / 10.94%`** (`486.3 ms/blk`, **`5.00×`** SAC+HER, **`10.0×–20.0×`** WM baselines).
+
+## Quickstart Commands (Stage 65c `ab_v92_no_inv`)
+
+See [`env/SETUP_AND_DATA.md`](env/SETUP_AND_DATA.md) for full dual-environment installation and official data acquisition.
+
+```bash
+# 1. Verify Git-included ab_v92_no_inv checkpoints (SHA256)
+grep -E "(wm_s65_ab_v92_no_inv|cappo_s65_ab_v92_no_inv|physical_laws_margins_s65_no_inv)" \
+  results/stage65_no_inv_package/checkpoints/SHA256SUMS.txt | sha256sum -c -
+
+# 2. Re-verify & regenerate all 10 CSVs, master JSON, and Master Index from raw Stage 65 JSONs (CPU-only)
+python -m whatif.stage65.export_no_inv_results_package
+
+# 3. Regenerate all 13 ICML 2027 LaTeX tables & vector figures from raw Stage 65 JSONs (CPU-only)
+python paper/scripts/generate_v92_tables_and_figs.py
+
+# 4. Run read-only diagnostics, edge baselines (--eval-only), and P1/P2/P3 control on GPU (after data setup)
+python -m whatif.stage65.eval_no_inv_suite_s65 --device cuda:0
+python -m whatif.stage65.graph_edge_baselines_s65 --eval-only --device cuda:0
+python -m whatif.stage65.eval_3protocols_s65 p1 --model ab_v92_no_inv --solver-mode adapted_cem --n-eps 32 --device cuda:0
+python -m whatif.stage65.eval_3protocols_s65 p2 --model ab_v92_no_inv --n-events 48 --device cuda:0
+python -m whatif.stage65.block_cf_cappo_s65 --arm ab_v92_no_inv --offline-steps 600 --online-eps 128 --eval-eps 32 --device cuda:0
+```
+
+---
+
+## Historical Stages (Stages 01–13, Pilot, and Multi-Object Chains)
 
 **Stage 13**　[用接触图预测途中命中与整局动作效果：两项基准的三组真实闭环对照](reports/stages/13-passage-and-returns.md)。
 

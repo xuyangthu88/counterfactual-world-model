@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced four-term \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$), a purely neural counterfactual world model over a hierarchical disjoint directed causal graph, coupled with \textsc{Block-CF-CAPPO}.
+Separating $\Mkin$ from conditionally $\mathrm{SE}(2)$-equivariant swept $\Mcon$ yields exact passive isolation ($\max|\Delta|{=}0.0$), beats 2025--2026 baselines (NCII, SPARTAN, Causal-JEPA) on zero-label contact discovery ($0.938/0.764/0.750$ AUROC/AP/F1, $89.8\%$ rewire), and recovers asymmetric actuation ($94.4\%$, $25.0\times$ cut), vertical support ($70.3\%$), and reduced object asymmetry ($0.402$).
+One 2.59M-active model leads passive counterfactual $R^2$ ($+53.92\%/+37.17\%$, $+42.90\%/+36.69\%$ M-ID-$\Delta$) while $\sim$13M baselines collapse negative, beating all external baselines in planning ($55.47\%$), rewind-retry ($64.32\%$), and native control ($15.62\%$, $5.00\times$ SAC+HER).

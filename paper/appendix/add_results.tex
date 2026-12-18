@@ -1,0 +1,99 @@
+\section{Additional Results and Structural Audits}
+\label{app:additional}
+
+This section provides the complete per-domain physical-unit breakdowns (overall, robot end-effector, robot proprioception, and passive objects), per-domain clean ablation tables, complete Fork-JEPA Appendix~C.1 linear probes with anomalous-channel diagnostics, per-domain zero-label causal graph and physical-law metrics (with a per-domain bar overview in \cref{fig:physical_laws_app}), full 8-domain H1/H5 graph-edge contact baseline comparisons against 2025--2026 top-conference methods, full Protocol~3 per-domain official success and native returns, and post-training structural/parity audits, all generated programmatically from the Stage~65 strict JSON records for the four-term main model \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$).
+
+\paragraph{Per-domain decomposed physical-unit accuracy (Overall, Robot EE, Proprioception, Passive Objects).}
+\cref{tab:per_domain_wm_phys} reports H1 and H5 performance for \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) in native physical units (\textbf{cm} on the 7 MuJoCo/PyBullet domains, \textbf{px} on \texttt{PushT}): GT RMS, RMSE, and $R^2$ for passive objects ($\Vobj$); RMSE and $R^2$ for all movable entities ($\Vobj\cup\Vee$) and robot end-effectors ($\Vee$); and Disp / Eff $R^2$ for 24D robot proprioception ($\Vpro$, 7 domains; \texttt{PushT} has no joint proprioception and is marked N/A).
+Across the 7 proprioception domains, macro proprioception Disp/Eff RMSE is $0.413/0.580$ at H1 and $0.355/0.341$ at H5 (in standardized joint units); macro EE Disp/Eff RMSE is $0.190/0.243$ at H1 and $0.176/0.168$ at H5.
+Note transparently that on \texttt{PushT} at H5, shared absolute position-target PD commands on blocks $2\dots 5$ drive the agent pusher to converge across sibling branches (GT EE effect RMS $\approx 0$), causing the exact raw \texttt{PushT} H5 EE Eff $R^2$ to degenerate to $-7.06\times 10^8\%$ (pulling the raw 8-domain mean to $-8.82\times 10^7\%$, and $-9.85\times 10^9\%$ to $-1.18\times 10^{11}\%$ for baselines), whereas the 7 non-degenerate domains average $+58.2\%$ for \methodname{} (vs.\ $+33.5\%$--$+35.1\%$ for baselines) and \texttt{PushT} H5 EE Disp $R^2$ remains $+99.9\%$.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Per-domain H1 and H5 decomposed metrics for \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) in physical units (\texttt{cm} on 7 domains, \texttt{px} on \texttt{PushT}).} Reports GT RMS / RMSE / $R^2$ for passive objects ($\Vobj$), RMSE / $R^2$ for overall movable entities ($\Vobj\cup\Vee$) and robot end-effectors ($\Vee$), Disp / Eff $R^2$ for robot proprioception ($\Vpro$, N/A on \texttt{PushT}), and zero-label contact AUROC/AP. All negative and degenerate values (including \texttt{PushT} H5 EE Eff) are preserved verbatim.}
+\label{tab:per_domain_wm_phys}
+\resizebox{\textwidth}{!}{\input{tables/per_domain_wm_phys}}
+\end{table}
+
+\paragraph{Per-domain ablation and baseline breakdown.}
+\cref{tab:per_domain_wm} compares all six \methodname{} (v9.2) shared-initialization arms (\textbf{Main (w/o $\mathcal{L}_{\mathrm{inv}}$)}, \textbf{$+\mathcal{L}_{\mathrm{inv}}$}, \textbf{w/o $\mathcal{L}_{\mathrm{ms}}$}, \textbf{$+\mathcal{L}_{\mathrm{inv}}$ no $\mathcal{L}_{\mathrm{ms}}$}, \textbf{w/o Switch}, \textbf{w/o Graph}) and the three prospective monolithic baselines across every domain at H1 and H5.
+Removing $\mathcal{L}_{\mathrm{ms}}$ directly from the four-term Main model degrades H1 and H5 passive PosEff on all $8/8$ domains ($-4.63/-5.04$\,pp macro), with the largest drops on \texttt{PushT} ($-15.2/-11.7$\,pp), \texttt{CW-Pick} ($-8.9/-5.4$\,pp), \texttt{FetchPush} ($-6.3/-7.1$\,pp), and \texttt{OGB-Double} ($-2.0/-5.8$\,pp); when $\mathcal{L}_{\mathrm{inv}}$ is also enabled, removing $\mathcal{L}_{\mathrm{ms}}$ drops $7/8$ domains at H1 and H5 ($-5.82/-9.21$\,pp macro, worst on \texttt{PushT} $-19.9/-24.3$\,pp and \texttt{FetchSlide} $-14.8$\,pp H5).
+Adding $\mathcal{L}_{\mathrm{inv}}$ back to Main is nearly neutral overall ($-0.20/-0.28$\,pp macro), trading slight gains on \texttt{PushT} ($+4.7/+4.9$\,pp), \texttt{CW-Push} ($+2.7$\,pp H1), and \texttt{FetchSlide} ($+1.0$\,pp H1) against drops on \texttt{CW-Pick} ($-4.7$\,pp H1), \texttt{FetchPush} ($-2.3/-3.1$\,pp), and \texttt{OGB-Double} ($-1.8/-2.6$\,pp).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Per-domain passive-object counterfactual effect and displacement $R^2$ (\texttt{PosEff / PosDisp \%}) across all six \methodname{} (v9.2) shared-init arms and three monolithic baselines.} Bold marks the highest PosEff $R^2$ per row.}
+\label{tab:per_domain_wm}
+\resizebox{\textwidth}{!}{\input{tables/per_domain_wm}}
+\end{table}
+
+\paragraph{Fork-JEPA Appendix~C.1 linear probes and anomalous near-zero denominator diagnostics.}
+\cref{tab:probes_mid} reports all \texttt{RidgeCV} \textbf{M-ID} and \textbf{M-ID-$\Delta$} probes on both \texttt{PassivePos3} and \texttt{FullObs} targets at H1 and H5 under strict fit-half-only dimension screening ($\mathrm{sd}_{\mathrm{fit}} > 5\times 10^{-3}$, zero evaluation-half peeking, $\mathrm{SS}_{\mathrm{tot}} > 10^{-8}$ guard; protocol differences vs.\ original visual Fork-JEPA App.\,C.1 detailed in \cref{app:protocol}).
+As marked by $^\dagger$ and $^\ddagger$, three columns exhibit extreme negative macro averages driven by single-domain near-zero variance channels preserved verbatim without clipping:
+(i)~on H5 \textbf{M-ID-$\Delta$ (Full)}, shared continuation actions on blocks $2\dots 5$ of \texttt{PushT} produce a fit-half input std of $5.62\times 10^{-5}$ (above the $10^{-6}$ standardization floor), which \texttt{RidgeCV} standardization amplifies to $-2.97\times 10^6\%$ on \texttt{PushT} for \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$; $-3.63\times 10^6\%$ with $+\mathcal{L}_{\mathrm{inv}}$), while \texttt{PushT} H5 M-ID-$\Delta$ Passive remains $+50.49\%$;
+(ii)~on H5 \textbf{M-ID (Passive)} and H5 \textbf{M-ID (Full)}, \texttt{CW-Stack2}'s near-constant tabletop $z$-axis passes fit-half screening ($\mathrm{sd}_{\mathrm{fit}}>5\times 10^{-3}$) but drops to $\mathrm{sd}_{\mathrm{eval}}=1.48\times 10^{-3}$ on the evaluation half, driving extreme negative scores across all prospective models ($-4{,}138\%$ Passive / $-12{,}201\%$ Full for \methodname{} Main w/o $\mathcal{L}_{\mathrm{inv}}$, vs.\ $-40{,}176\%$ / $-117{,}713\%$ with $+\mathcal{L}_{\mathrm{inv}}$; Main also scores $-89.9\%$ Passive on \texttt{CW-Push}, while the remaining six domains reach $+72.9\%$--$+99.4\%$ H5 M-ID Passive), whereas hindsight CF-JEPA Eq.\,6$^*$ scores $+44.3\%$ on \texttt{CW-Stack2} Full M-ID and instead degrades on \texttt{CW-Pick} ($-59{,}244\%$ Full).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Complete Fork-JEPA Appendix~C.1 linear probes (\texttt{RidgeCV}, fit-half-only screening $\mathrm{sd}_{\mathrm{fit}}>5\times 10^{-3}$) across all ten models.} $^\dagger$Dominated by \texttt{PushT} H5 shared-action PD convergence ($\mathrm{sd}_{\mathrm{in}}=5.62\times 10^{-5}$). $^\ddagger$Dominated by \texttt{CW-Stack2} H5 tabletop $z$-axis ($\mathrm{sd}_{\mathrm{eval}}=1.48\times 10^{-3}$). Bold marks column best on counterfactual passive probes.}
+\label{tab:probes_mid}
+\resizebox{\textwidth}{!}{\input{tables/probes_mid}}
+\end{table}
+
+\paragraph{Per-domain zero-label causal graph, physical-law diagnostics, and 2025--2026 graph-edge contact baselines.}
+\cref{tab:per_domain_phys_laws} and \cref{fig:physical_laws_app} break down contact AUROC/AP, new/lost-contact AP, action-differential sibling branch rewiring accuracy, emergent zero-label actuation orientation ($e_{\textsc{ee}\to\textsc{obj}}>e_{\textsc{obj}\to\textsc{ee}}$), one-way edge-cut selectivity (cutting $\Vee\!\to\!\Vobj$ vs.\ $\Vobj\!\to\!\Vee$), adjacent block-averaged gate-change $|\Delta\bar{e}|$ transient ratios, and ground-truth sibling $(0,1)$ passive-displacement correlation $\rho_{\mathrm{gt}}$ across all eight benchmarks on trained \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$).
+\cref{tab:per_domain_edge_baselines} further reports the full 8-domain H1 and H5 AUROC / AP / validation-calibrated F1 breakdown comparing \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) against the three 2025--2026 top-conference zero-label interaction/graph baselines: paper-spec-aligned \textbf{NCII} (ICLR~2025~\cite{chuck2025ncii}, $3.40$M, both Direct-Null and $h_\phi$ detectors), paper-spec-aligned \textbf{SPARTAN} (NeurIPS~2025~\cite{lei2025spartan}, $6.17$M, hard-gated rollout reporting both continuous soft path-count scores \texttt{Soft-Path} and exact Eq.\,5 integer \texttt{Hard $\bar{A}$}, threshold-free $\bar{A}^{\mathrm{hard}}{\ge}1$ F1 $0.377/0.194$), and \textbf{Causal-JEPA} (ICML~2026~\cite{nam2026cjepa}, $2.93$M, official \texttt{MaskedSlot\_AP\_Predictor} backbone with custom state/action/loss wrapper and custom \texttt{Mask-CF} and unmasked \texttt{Attn} probes); preserved earlier adapted v1 macro variants and historical test exposure are included directly in the bottom block and \cref{app:protocol}.
+\methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) leads AP on all $8/8$ domains at H1 and $7/8$ domains at H5 against the corrected primary baselines (on sparse \texttt{CW-Pick} H5, paper-spec NCII Direct-Null edges AP $0.506$ vs.\ $0.467$ while \methodname{} leads NCII Direct-Null on AUROC $0.849$ vs.\ $0.779$ [SPARTAN Soft-Path reaches $0.854$], val-F1 $0.090$ vs.\ $0.022$, and 8-domain macro H5 AP $0.567$ vs.\ $0.256$; when also including preserved v1 variants, \methodname{} leads $8/8$ at H1 and $6/8$ at H5, additionally trailing v1 NCII Direct-Null on \texttt{CW-Stack2} H5 AP $0.049$ vs.\ $0.054$; every baseline learns non-trivial H1 passive dynamics, $+35.2\%$--$+52.0\%$ PosDisp $R^2$ and $+12.9\%$--$+33.6\%$ PosEff $R^2$).
+We reiterate that simulator contact matrices (\texttt{gt\_contact\_fut}) are symmetric/undirected and evaluate contact-edge existence only; they do not by themselves prove directed causal ground truth, which is probed separately via actuation orientation, one-way edge cuts, vertical support, and branch rewiring.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/results_overview.pdf}
+  \vspace{-1.0em}
+  \caption{\textbf{Three-panel overview of Stage~65 \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$).} \textbf{(a)} Zero-label H1 contact-edge prediction vs.\ 2025--2026 top-conference baselines (paper-spec-aligned NCII ICLR~2025, SPARTAN NeurIPS~2025, Causal-JEPA ICML~2026; undirected contact GT). \textbf{(b)} Per-domain H1 passive PosEff $R^2$ (bars $<-30\%$ clipped): four-term \methodname{} $+53.92\%$ vs.\ $+49.29\%$ w/o $\mathcal{L}_{\mathrm{ms}}$ and negative $\sim$13M baselines. \textbf{(c)} Eight-domain control success across Protocols~1--3 on the same four-term \methodname{} checkpoint (CF-JEPA P2 One-Shot/Retry-3 Eq.\,6$^*$ hindsight; Replan-3 prospective).}
+  \label{fig:results_overview}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/physical_laws.pdf}
+  \vspace{-0.5em}
+  \caption{\textbf{Per-domain Stage~65 \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$) emergent actuation asymmetry and zero-label contact discovery / sibling rewiring across all eight benchmarks (2,048 test roots).} \textbf{(a)} Mean learned forward ($e_{\textsc{ee}\to\textsc{obj}}$) vs.\ reverse ($e_{\textsc{obj}\to\textsc{ee}}$) contact gates with orientation percentages annotated above bars ($\lambda_{\mathrm{asym}}{=}0$). \textbf{(b)} H1 undirected simulator contact AUROC, AP, and action-differential sibling branch rewiring accuracy (dashed line = 50\% chance).}
+  \label{fig:physical_laws_app}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Per-domain zero-label causal graph edge existence, dynamic rewiring, and physical-law diagnostics on trained \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$, 2,048 test roots).} $^*$Macro Cut Sel.\ reports the 8-domain median ($25.0\times$ H1 / $33.7\times$ H5; means $36.2\times$ / $52.5\times$).}
+\label{tab:per_domain_phys_laws}
+\resizebox{\textwidth}{!}{\input{tables/per_domain_phys_laws}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Per-domain H1 and H5 undirected contact-edge prediction (\texttt{AUROC / AP / val-calibrated F1}) against 2025--2026 top-conference zero-label baselines (seed $6501$, 2,048 held-out test roots).} Bold marks highest AP per row among primary models. F1 thresholds are calibrated strictly on the disjoint validation split per domain and horizon. Bottom block preserves earlier adapted v1 variants without overwriting provenance ($^\dagger$disclosed historical SPARTAN v1 step-1200 test readout before selection change: H1 $0.555/0.321/0.403$, H5 $0.649/0.175/0.258$; see \cref{app:protocol}). Symmetric simulator contact GT evaluates edge existence only and cannot alone certify directed causal truth.}
+\label{tab:per_domain_edge_baselines}
+\resizebox{\textwidth}{!}{\input{tables/per_domain_edge_baselines}}
+\end{table}
+
+\paragraph{Protocol~3 per-domain official success and native returns.}
+\cref{tab:p3_per_domain} reports all eight domains separately without cross-scale averaging of heterogeneous native returns for four-term \methodname{} (w/o $\mathcal{L}_{\mathrm{inv}}$) and all four baselines.
+\methodname{} + \textsc{Block-CF-CAPPO} leads on \texttt{FetchPush} ($12.5\% \to 59.4\%$ SubAny, $9.4\% \to 40.6\%$ Final), sparse-reward \texttt{OGB-Single} ($28.1\%$ pure policy, $46.9\%$ with $H{=}3$ \textsc{CF-MPPI}), and \texttt{FetchSlide} ($3.1\% \to 15.6\%$ SubAny), while scoring $3.1\%$ MPPI SubAny on \texttt{CW-Push} (behind SAC+HER $12.5\%$ and CF-JEPA $6.2\%$).
+\texttt{OGB-Double}, \texttt{PushT}, \texttt{CW-Pick}, and \texttt{CW-Stack2} remain at $0.0\%$ binary success across all five controllers under the 128-episode online budget (\methodname{} uniquely achieves positive official return on \texttt{CW-Stack2}, $+1.18$ pure / $+2.23$ MPPI vs.\ $-8.18$ to $-1.57$ across baselines).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Protocol~3 per-domain official success (\texttt{SubAny/Final\%}) and official native return (in parentheses).} P = Pure Policy; M = $+H{=}3$ \textsc{CF-MPPI}. Native returns are reported per domain without cross-scale averaging.}
+\label{tab:p3_per_domain}
+\resizebox{\textwidth}{!}{\input{tables/p3_per_domain}}
+\end{table}
+
+\paragraph{Post-training structural causality, symmetry, and clean ablation parity audits.}
+\cref{tab:audits} consolidates all Stage~65 structural invariance, zero-shortcut, and clean ablation parity audits on the trained four-term main model \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$), including exact $167/167$ parameter-initialization alignment ($0.0$ max diff), exact minibatch and multi-start SHA-256 hash matches across all four clean loss-ablation arms (with \texttt{inv\_act\_head} max abs grad $= 0.0$ on $\mathcal{L}_{\mathrm{inv}}$-off arms, vs.\ $2.34\times 10^{-3}$ when enabled), exact $0.0$ passive counterfactual difference under contact-gate zeroing across all 2,048 test roots, strictly mediated proprioception routing ($\Vpro\!\to\!\Vobj = 0.0$), pre-training passive-object permutation equivariance ($1.19\times 10^{-7}$), and the conditional $\mathrm{SE}(2)$ equivariance diagnostic ($1.44\times 10^{-4}$ max object position error over 25 substeps with zero actions and selected $\Mkin$ heads zeroed).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Structural causality, zero-shortcut, symmetry, and clean ablation parity audits on Stage~65 \methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$).}}
+\label{tab:audits}
+\resizebox{\textwidth}{!}{\input{tables/audits}}
+\end{table}

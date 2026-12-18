@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lll@{}}
+\toprule
+Audit / Structural Invariant & Scope & Measured Value (Trained \methodname{} w/o $\mathcal{L}_{\mathrm{inv}}$) \\
+\midrule
+Disjoint masks ($\mathcal{M}_{\mathrm{kin}} \odot \mathcal{M}_{\mathrm{con}}$, \textsc{pro}$\leftrightarrow$\textsc{obj}) & All 8 domains & Exact $0.0$ overlap; $0.0$ \textsc{pro}$\leftrightarrow$\textsc{obj} \\
+Structural ablation parity & w/o Switch (162) \& w/o Graph (98) & $0$ mismatched shared tensors; identical \texttt{batch/tf} hashes \\
+Clean loss-ablation parity & Main (w/o $\mathcal{L}_{\mathrm{inv}}$), $+\mathcal{L}_{\mathrm{inv}}$, w/o $\mathcal{L}_{\mathrm{ms}}$, w/o Both & All 4 arms: $167/167$ shared tensors ($0$ mismatch, $0.0$ diff), identical \texttt{batch/tf} SHA-256; \texttt{inv\_act\_head} grad $0.0$ on $\mathcal{L}_{\mathrm{inv}}$-off arms \\
+Post-hoc contact-gate zeroing hook & 2048/2048 test roots, all 18D, $H{=}5$ & H1/H5 $R^2$: $+53.92\%/+37.17\% \to -0.25\%/-0.36\%$; $\max|\Delta| = 0.0$ \\
+Proprioception (Slot 6) perturbation & 7 proprio domains (1,792 test roots) & $e_{\textsc{pro}\to\textsc{obj}}= 0.0$; $e_{\textsc{pro}\to\textsc{ee}} \in [0.935, 0.972]$; EE/OBJ $\Delta$RMS $\in [0.025,0.358]/[0.009,0.235]$ \\
+Passive-object permutation equivariance & OGB-Double swap (pre-train gate) & Max discrepancy $1.19\times 10^{-7}$ \\
+Conditional $\mathrm{SE}(2)$ diagnostic & 16 roots/dom, zero act., $\mathcal{M}_{\mathrm{kin}}$ heads off, 25 substeps & Max OBJ pos $1.44\times 10^{-4}$, gate $5.63\times 10^{-5}$, rot6 $6.17\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Protocol 1: 25-Step Subgoal (50-Step Budget)} & \multicolumn{4}{c}{Protocol 2: CF Rewind \& Replan (384 Events, RMS $<0.2$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Model & Adapted CEM & Dist.\ Red. & Vanilla CEM & One-Shot & Retry 2 & Retry 3 & Replan-3 \\
+\midrule
+\textbf{\methodname{} (v9.2, w/o $\mathcal{L}_{\mathrm{inv}}$)} & \textbf{55.47\%} & $\mathbf{+65.2\%}$ & \textbf{28.12\%} & \textbf{52.60\%} & \textbf{61.72\%} & \textbf{64.32\%} & \textbf{39.84\%} \\
+CF-JEPA (Prospective) & 23.05\% & $+40.3\%$ & 12.50\% & 38.54\% & 46.35\% & 49.74\% & 25.00\% \\
+CF-JEPA (Eq.\,6 Hindsight$^*$) & --- & --- & --- & 38.54\% & 46.61\% & 51.82\% & 25.00\%$^\ddagger$ \\
+LeWM (native latent / dec.) & 19.53\% & $+35.9\%$ & 14.06\% & 39.32\% & 45.05\% & 48.96\% & 23.96\% \\
+Fork-JEPA (native latent / dec.) & 19.92\% & $+36.8\%$ & 9.38\% & 33.85\% & 42.19\% & 45.31\% & 21.88\% \\
+\bottomrule
+\end{tabular}

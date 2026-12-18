@@ -1,0 +1,15 @@
+audit_item,status,value,scope,source_json
+active_trainable_params_no_inv,PASS,2593782,"ab_v92_no_inv (checkpoint 2,634,495 minus 40,713 zero-grad inv_act_head)",results/stage65/trained_weight_audit_s65_no_inv.json
+shared_init_alignment_loss_ablations,PASS,167/167 (max_diff=0.0),"Full, w/o L_inv, w/o L_ms, w/o L_inv & L_ms",results/stage65/loss_ablation_verify_s65.json
+inv_act_head_max_abs_grad_no_inv,PASS,0.0,ab_v92_no_inv (and ab_v92_no_inv_no_ms = 0.0),results/stage65/loss_ablation_verify_s65.json
+batch_and_tf_sha256_exact_match_all6,PASS,batch=29104094e928ec55 / tf=cab34e4b9e3482d9,"All 6 WhatIf-v9.2 variants (5,000 steps)",results/stage65/trained_weight_audit_s65_no_inv.json
+zero_shortcut_18d_contact_zeroed,PASS,0.0,"2048/2048 test roots (100%), branches k in {0,1,2}, all H=5, all 18D",results/stage65/trained_weight_audit_s65_no_inv.json
+pro_to_obj_structural_zero,PASS,0.0,"1,792 test roots across all 7 proprioceptive domains",results/stage65/trained_weight_audit_s65_no_inv.json
+pretrain_disjoint_masks_and_gates,PASS,8/8 gates PASS,"Disjoint masks, zero shortcut, zero dead params, shared init, perm, cond SE(2), mixed hist, CUDA Graph",results/stage65/verification_stage65.json
+obj_permutation_equivariance_err,PASS,1.1920928955078125e-07,Pre-train OGB-Double object swap,results/stage65/verification_stage65.json
+trained_conditional_se2_max_obj_pos_err,PASS,0.00014388561248779297,"Diagnostic only (16 test roots/domain, zero actions, selected M_kin heads zeroed, 25 substeps)",results/stage65/trained_weight_audit_s65_no_inv.json
+cudagraph_infer_speedup_and_fp32_parity,PASS,7.04x (pose_diff=2.38e-07),CEM300 H=5 CUDA Graph vs Eager,results/stage65/verification_stage65.json
+vanilla_upstream_cem_algorithmic_parity,PASS,0.0,I=10 and I=30 vs stable-worldmodel@21446f1e,results/stage65/cem_alignment_s65.json
+dataset_7way_disjoint_and_pusht_bleed_fix,PASS,all_invariants_pass=true,"8 domains x (8,192 train / 256 val / 256 test) + P1/P2/P3 disjoint splits",results/stage65/dataset_audit_s65.json
+manifest_replay_audit_p1_p2,PASS,"P1=256 cases, P2=384 events",Full manifest state-restoration & split-disjointness audit,results/stage65/manifest_replay_audit_s65.json
+readonly_codex_pass7_final_audit,PASS,0 blocking / 0 minor / 0 numerical regressions,"474/474 edge table entries, 2,016/2,016 v1 archive parity, 84/84 val records, 22-page PDF",results/stage65/codex_s65c_no_inv_and_edge_baselines_pass7.md

@@ -33,6 +33,7 @@ from whatif.stage54.official_envs_s54 import (
     N_SLOTS,
     OFFICIAL_DOMAINS_S54,
     OFFICIAL_SPEC_S54,
+    PUSHT_ROOT,
     PY310_PYTHON,
     STATE_DIM_S54,
     OfficialEnvS54,
@@ -141,7 +142,7 @@ class OfficialEnvS56(OfficialEnvS54):
                     pass
             env_vars = dict(
                 os.environ,
-                PYTHONPATH=f"{ROOT / 'work/stage7/upstream/pusht'}{os.pathsep}{ROOT}",
+                PYTHONPATH=f"{PUSHT_ROOT}{os.pathsep}{ROOT}",
                 OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
                 SDL_VIDEODRIVER='dummy', PYGAME_HIDE_SUPPORT_PROMPT='1',
             )
