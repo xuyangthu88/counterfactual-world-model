@@ -1,0 +1,87 @@
+{
+  "semantic_a0_max_diff_by_domain": {
+    "fetch_push": 0.0,
+    "fetch_slide": 0.0,
+    "ogbench_single": 0.0,
+    "ogbench_double": 0.0,
+    "pusht": 1.4901161193847656e-08,
+    "cw_pushing": 5.960464477539063e-08,
+    "cw_picking": 5.960464477539063e-08,
+    "cw_stacking2": 5.960464477539063e-08
+  },
+  "official_native_max_steps_verified": {
+    "fetch_push": 50,
+    "fetch_slide": 50,
+    "ogbench_single": 200,
+    "ogbench_double": 500,
+    "pusht": 300,
+    "cw_pushing": 250,
+    "cw_picking": 250,
+    "cw_stacking2": 500
+  },
+  "fast_graph_rollout_parity": {
+    "fetch_push": {
+      "pose": 2.384185791015625e-07,
+      "proprio": 5.960464477539063e-08,
+      "e_prob": 1.7881393432617188e-07,
+      "e_prob_max": 3.2782554626464844e-07
+    },
+    "pusht": {
+      "pose": 2.980232238769531e-07,
+      "proprio": 0.0,
+      "e_prob": 1.6391277313232422e-07,
+      "e_prob_max": 2.5331974029541016e-07
+    },
+    "cw_stacking2": {
+      "pose": 5.960464477539062e-07,
+      "proprio": 3.814697265625e-06,
+      "e_prob": 2.384185791015625e-07,
+      "e_prob_max": 3.5762786865234375e-07
+    }
+  },
+  "m_out_asymmetric_unit_err": 0.0,
+  "dg2_exact_square_verified": true,
+  "unpruned_candidate_zero_weight_verified": true,
+  "equal_actor_critic_budget_verified": true,
+  "local_credit_masks_disjoint": true,
+  "controller_smoke": {
+    "pusht": {
+      "lq0": 0.22179198265075684,
+      "lp0": -1.773542881011963,
+      "lq1": 0.3085147440433502,
+      "pure_meta": {
+        "intent": 1,
+        "is_hold": false,
+        "intent_ent": 0.7361423969268799
+      },
+      "mppi_meta": {
+        "intent": 1,
+        "is_hold": false,
+        "intent_ent": 0.7361423969268799
+      }
+    },
+    "cw_pushing": {
+      "lq0": 1.2337698936462402,
+      "lp0": -0.5666513442993164,
+      "lq1": 0.9219781160354614,
+      "pure_meta": {
+        "intent": 0,
+        "is_hold": false,
+        "intent_ent": 1.3878365755081177
+      },
+      "mppi_meta": {
+        "intent": 0,
+        "is_hold": false,
+        "intent_ent": 1.3878365755081177
+      }
+    }
+  },
+  "dg2_gt1_and_invalid_mask_verified": true,
+  "weight_sha256_verified": true,
+  "finite_elite_isolation_verified": true,
+  "p3_mppi_path_exception_tests_verified": {
+    "all_nan_raised": true,
+    "mixed_nan_inf_extreme_excluded": true,
+    "scarce_finite_excluded": true
+  }
+}
