@@ -1,0 +1,62 @@
+{
+  "handoff_stage": "stage65e_to_stage65f",
+  "updated_at": "2026-12-23T16:36:00+08:00",
+  "previous_queue_pid": 806280,
+  "previous_queue_action": "SIGSTOP_paused_until_seed6501_child_completed_then_cleanly_retired_and_lock_removed",
+  "completed_stage65e_jobs_preserved": [
+    {
+      "job_id": "E0_expA_contact_switch",
+      "status": "COMPLETED",
+      "artifact": "results/stage65e/expA_contact_switch_s65e.json"
+    },
+    {
+      "job_id": "E0_expB_v2_n128",
+      "status": "COMPLETED",
+      "artifact": "results/stage65e/expB_datasets_v2_n128_s65e.pt"
+    },
+    {
+      "job_id": "E1_manifest_p1_50ep",
+      "status": "COMPLETED",
+      "artifact": "results/stage65e/p1_manifest_50ep_s65e.json"
+    },
+    {
+      "job_id": "E2_train_fork_jepa_canon_s6501",
+      "status": "COMPLETED",
+      "child_pid": 1142531,
+      "artifact": "results/stage65e/checkpoints/wm_s65e_fork_jepa_canon_st5000_bs128_s6501.pt",
+      "best_val_loss": 0.8077670270577073,
+      "best_step": 5000,
+      "wall_sec": 5993.4
+    }
+  ],
+  "deferred_or_superseded_stage65e_jobs": {
+    "seeds_6502_6503_all_jobs": "DEFERRED per user directive (single-seed 6501 verification first; no multi-seed runs now)",
+    "old_E5_ctrl20k_and_old_E3_E4_p1_p2_jobs": "SUPERSEDED by Stage 65f unified AC-MPC (zero intent head, zero GAT, zero PPO) pending Claude supervision approval",
+    "E2_train_cf_jepa_canon_s6501_20k": "PROMOTED to Stage 65f active seed-6501 training on GPU 5 (20k steps, eff_bs=256)"
+  },
+  "active_stage65f_single_seed_6501_workers": {
+    "gpu0_worker": {
+      "gpu_uuid": "GPU-6df20086-cca1-dced-616d-455161fbe4f3",
+      "script": "results/stage65f/run_worker_gpu0_b1.sh",
+      "variants": ["b1_l4_true4loss", "b1_single_gru", "b1_numerics_min"]
+    },
+    "gpu5_worker_b1": {
+      "gpu_uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
+      "script": "results/stage65f/run_worker_gpu5_b1.sh",
+      "variants": ["b1_no_dom_emb", "b1_simple_gate_noprior"]
+    },
+    "gpu5_cf_jepa_20k": {
+      "gpu_uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
+      "cmd": "canonical_baselines_s65e cf_jepa_canon --seed 6501 --steps 20000 --eff-bs 256"
+    },
+    "gpu6_worker_q5": {
+      "gpu_uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+      "script": "results/stage65f/run_worker_gpu6_b1.sh",
+      "variants": ["b1_no_dom_emb_phys_abd", "b1_no_dom_emb_hdrop"]
+    },
+    "gpu2_eval_and_acmpc": {
+      "gpu_uuid": "GPU-05d41226-e888-3593-3ffb-26be0ea49d95",
+      "role": "unified_contact_eval, expB_eval, and Claude-approved AC-MPC P1/P2/P3 experiments"
+    }
+  }
+}
