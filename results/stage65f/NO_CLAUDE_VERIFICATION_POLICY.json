@@ -1,0 +1,66 @@
+{
+  "task_id": "agy_b1_acmpc_1798012391",
+  "stage": "stage65f",
+  "updated_at": "2026-12-23 20:14:00 +08",
+  "user_verbatim": "claude现在退出登录了，不用claude讨论了，但是不要偏离核心叙事线。",
+  "no_claude_policy": true,
+  "do_not_call_claude": true,
+  "do_not_retry_claude_login": true,
+  "do_not_wait_claude_auth_or_review": true,
+  "do_not_ask_user_to_login_claude": true,
+  "verification_authority": "AGY self-verification (functional correctness, budget/interface/official-metric checks, empirical smoke/unit suites); existing authorized Codex supervision scope may continue without expanding research-direction authority.",
+  "retained_functional_verification_artifacts": [
+    "results/stage65f/b1_ablations_verify_s65f.json",
+    "results/stage65f/acmpc_verify_s65f.json"
+  ],
+  "historical_claude_records": {
+    "completed_pre_logout_archival_only": [
+      {
+        "name": "Round 1 Design Discussion",
+        "path": "results/stage65f/claude_round1_design_discussion.md",
+        "completed_at": "2026-12-23 16:19 +08",
+        "status": "completed_historical"
+      },
+      {
+        "name": "AC-MPC Supervision Audit Pass 1",
+        "path": "results/stage65f/claude_acmpc_supervision_audit_pass1.md",
+        "completed_at": "2026-12-23 16:49 +08",
+        "verdict": "FAIL (6 P0 blockers caught & fixed)",
+        "status": "completed_historical"
+      },
+      {
+        "name": "AC-MPC Supervision Audit Pass 2",
+        "path": "results/stage65f/claude_acmpc_supervision_audit_pass2.md",
+        "completed_at": "2026-12-23 17:10 +08",
+        "verdict": "PASS_WITH_CAVEATS (all N1-N4/N6 fixed & verified)",
+        "status": "completed_historical"
+      }
+    ],
+    "failed_cancelled_post_logout": [
+      {
+        "name": "Round 2 Boost Discussion",
+        "prompt_path": "results/stage65f/claude_round2_boost_prompt.txt",
+        "output_path": "results/stage65f/claude_round2_boost_discussion.md",
+        "attempted_at": "2026-12-23 19:42 +08",
+        "status": "not_obtained_cancelled_do_not_retry",
+        "note": "Returned 211-byte Anthropic Verification Portal error; permanently cancelled per user NO-CLAUDE directive. Do NOT retry, do NOT wait, do NOT misrepresent as completed review."
+      }
+    ]
+  },
+  "authorized_ongoing_scope": [
+    "single-seed 6501 B1 ablations (b1_l4_true4loss, b1_single_gru, b1_simple_gate_noprior, b1_numerics_min)",
+    "B1 no_dom_emb & hidden-physics abduction (b1_no_dom_emb, b1_no_dom_emb_phys_abd, b1_no_dom_emb_hdrop + Exp B v2)",
+    "unified new contact AP/AUROC metrics across all variants and canonical baselines",
+    "unified clean AC-MPC (zero intent head, zero GAT, zero PPO) across P1/P2/P3",
+    "strict coordination with Stage 65g (paired latent/physical P1 + 5x total 327,680-root data)"
+  ],
+  "core_paper_narrative_guardrail": {
+    "sole_narrative": "因果图建立 -> 事实轨迹溯因 -> 根据因果图反事实预测 -> 提升接触非平滑物理过程反事实预测；控制仅检验决策增益",
+    "forbidden_deviations": [
+      "general controller stacking (通用控制器堆砌)",
+      "regret mainline (regret主线)",
+      "DenseGNN",
+      "multi-seed expansion (多seed)"
+    ]
+  }
+}

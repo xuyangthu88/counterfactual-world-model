@@ -1,0 +1,129 @@
+{
+  "protocol": {
+    "controller": "AC-MPC (Stage 65f unified; NO intent head, NO GAT, NO PPO)",
+    "mode": "frozen_wm_swap",
+    "model_name": "semantic_hold_a0",
+    "seed": 6501,
+    "tag": "full",
+    "effective_tag": "full",
+    "eval_manifest_seeds_sha256": "68ef94d3904fec64c8ad7670f20f153803e3c12e5a25ba23884e3c48a7d456ca",
+    "offline_steps": 6000,
+    "online_native_steps": 20000,
+    "batch_size": 256,
+    "n_eval": 32,
+    "num_samples": 128,
+    "num_elites": 16,
+    "n_iters": 4,
+    "kl_lambda": 0.02,
+    "use_anchors": true,
+    "cw_centroid_squeeze": true,
+    "force_zero_contact": false,
+    "finite_horizon_note": "Zero intermediate shaping in J_P3; W_psi(s,g,tau)=clip(Phi+min(U1,U2),0,1) with hard W(s,g,0)=S_d(s,g) trained via gamma=1 n=3 TD targets with balanced positive + decoupled/cross-episode negative goals. In frozen_wm_swap (trained solely on Stage 65 T<=5 offline segments), tau queries >0 are clamped to 5 to avoid OOD tau extrapolation (so frozen W acts as an in-distribution 5-block value-to-go; full long-tau support comes from online_closed_loop). PushT official primary metric is episode-max substep reward.",
+    "frozen_tau_query_cap": 5
+  },
+  "summary": {
+    "official_final_success_rate": 0.0078125,
+    "official_substep_any_success_rate": 0.0078125,
+    "official_native_primary_score": 0.0526388921244384,
+    "official_return_mean": -3.87801296222674,
+    "plan_ms_per_block": 52.41219641179366
+  },
+  "per_domain": {
+    "fetch_push": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0625,
+      "official_substep_any_success_rate": 0.0625,
+      "official_native_primary_score": 0.0625,
+      "official_return_mean": -8.848591138308253,
+      "plan_ms_per_block": 40.68179146906914,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 19.624579064984573
+    },
+    "fetch_slide": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.0,
+      "official_return_mean": -24.03866008016311,
+      "plan_ms_per_block": 34.858081353013404,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 17.690765345003456
+    },
+    "ogbench_single": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.0,
+      "official_return_mean": 0.0,
+      "plan_ms_per_block": 34.628215713382815,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 64.62171390498406
+    },
+    "ogbench_double": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.0,
+      "official_return_mean": 0.0,
+      "plan_ms_per_block": 32.330033835123686,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 153.89927180600353
+    },
+    "pusht": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.06996710825217178,
+      "official_return_mean": 20.990129368754797,
+      "plan_ms_per_block": 34.35719271572756,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 93.21765886800131
+    },
+    "cw_pushing": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.08307908590274268,
+      "official_return_mean": -6.273669400438397,
+      "plan_ms_per_block": 81.08455121568113,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 168.99042847400415
+    },
+    "cw_picking": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.034308128403931555,
+      "official_return_mean": -7.180118011956206,
+      "plan_ms_per_block": 79.41845141001977,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 164.89068454800872
+    },
+    "cw_stacking2": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.1712568144366612,
+      "official_return_mean": -5.6731944357027535,
+      "plan_ms_per_block": 81.93925358233173,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 344.1967633010063
+    }
+  }
+}
