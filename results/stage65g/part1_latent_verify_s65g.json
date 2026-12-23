@@ -1,0 +1,299 @@
+{
+  "seed": 6501,
+  "device": "cpu",
+  "horizon_sampler_audit": {
+    "dt1": 0.2015,
+    "dt2": 0.19995,
+    "dt3": 0.1943,
+    "dt4": 0.20165,
+    "dt5": 0.2026
+  },
+  "identity_zero_err": {
+    "fetch_push": {
+      "in_dim": 25,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.029823685064911842
+    },
+    "fetch_slide": {
+      "in_dim": 25,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.04715177044272423
+    },
+    "ogbench_single": {
+      "in_dim": 25,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.12908338010311127
+    },
+    "ogbench_double": {
+      "in_dim": 48,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.08069770038127899
+    },
+    "pusht": {
+      "in_dim": 25,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.0179126039147377
+    },
+    "cw_pushing": {
+      "in_dim": 45,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.05586225166916847
+    },
+    "cw_picking": {
+      "in_dim": 45,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.08191517740488052
+    },
+    "cw_stacking2": {
+      "in_dim": 76,
+      "self_raw": 0.0,
+      "self_valw": 0.0,
+      "diff_mean": 0.037485528737306595
+    }
+  },
+  "b1_obj_xy_blindness_proof": {
+    "domain": "fetch_push",
+    "shift_scaled": 1.5,
+    "obj_xy_shift_con_enc_diff": 0.0,
+    "ee_xy_shift_con_enc_diff": 1.5977861881256104,
+    "note": "B1 node encoders mask passive object XY (not EE XY), so B1 internal node embeddings are blind to absolute object XY."
+  },
+  "jepa_noncircular_bypass_all8": {
+    "fork_jepa_canon": {
+      "fetch_push": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "fetch_slide": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "ogbench_single": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "ogbench_double": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "pusht": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "cw_pushing": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "cw_picking": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "cw_stacking2": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      }
+    },
+    "lewm_canon": {
+      "fetch_push": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "fetch_slide": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "ogbench_single": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "ogbench_double": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "pusht": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "cw_pushing": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "cw_picking": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      },
+      "cw_stacking2": {
+        "full_111": 0.0,
+        "part_011": 0.0
+      }
+    }
+  },
+  "jepa_val_local_calibration_all8": {
+    "fork_jepa_canon": {
+      "fetch_push": {
+        "kl_parity_scale": 15.006787800304858,
+        "val_local_spearman_vs_phys": 0.5858828671328671,
+        "val_local_kendall_vs_phys": 0.500591856060606,
+        "latent_dim": 192
+      },
+      "fetch_slide": {
+        "kl_parity_scale": 49.15084702820882,
+        "val_local_spearman_vs_phys": 0.7780539772727273,
+        "val_local_kendall_vs_phys": 0.6909327651515151,
+        "latent_dim": 192
+      },
+      "ogbench_single": {
+        "kl_parity_scale": 17.67633874409455,
+        "val_local_spearman_vs_phys": 0.5450721153846154,
+        "val_local_kendall_vs_phys": 0.4431258520119778,
+        "latent_dim": 192
+      },
+      "ogbench_double": {
+        "kl_parity_scale": 3.0863065113609904,
+        "val_local_spearman_vs_phys": 0.5175917832167832,
+        "val_local_kendall_vs_phys": 0.4212831439393939,
+        "latent_dim": 192
+      },
+      "pusht": {
+        "kl_parity_scale": 1.8390033984464984,
+        "val_local_spearman_vs_phys": 0.8290264423076923,
+        "val_local_kendall_vs_phys": 0.7168414918414918,
+        "latent_dim": 192
+      },
+      "cw_pushing": {
+        "kl_parity_scale": 10.12189863190931,
+        "val_local_spearman_vs_phys": 0.6587631118881119,
+        "val_local_kendall_vs_phys": 0.536813446969697,
+        "latent_dim": 192
+      },
+      "cw_picking": {
+        "kl_parity_scale": 2.47115145497361,
+        "val_local_spearman_vs_phys": 0.6910511363636362,
+        "val_local_kendall_vs_phys": 0.568655303030303,
+        "latent_dim": 192
+      },
+      "cw_stacking2": {
+        "kl_parity_scale": 6.127191617931562,
+        "val_local_spearman_vs_phys": 0.6792231206293706,
+        "val_local_kendall_vs_phys": 0.5458096590909091,
+        "latent_dim": 192
+      }
+    },
+    "lewm_canon": {
+      "fetch_push": {
+        "kl_parity_scale": 0.7926225353674091,
+        "val_local_spearman_vs_phys": 0.6177338286713286,
+        "val_local_kendall_vs_phys": 0.5187026515151515,
+        "latent_dim": 192
+      },
+      "fetch_slide": {
+        "kl_parity_scale": 1.369792947409344,
+        "val_local_spearman_vs_phys": 0.7931053321678321,
+        "val_local_kendall_vs_phys": 0.7001657196969697,
+        "latent_dim": 192
+      },
+      "ogbench_single": {
+        "kl_parity_scale": 1.2758640008258346,
+        "val_local_spearman_vs_phys": 0.6064521416083917,
+        "val_local_kendall_vs_phys": 0.5143029503340909,
+        "latent_dim": 192
+      },
+      "ogbench_double": {
+        "kl_parity_scale": 1.2442226763381266,
+        "val_local_spearman_vs_phys": 0.6487106643356644,
+        "val_local_kendall_vs_phys": 0.5484138257575758,
+        "latent_dim": 192
+      },
+      "pusht": {
+        "kl_parity_scale": 1.010443813136341,
+        "val_local_spearman_vs_phys": 0.700912368881119,
+        "val_local_kendall_vs_phys": 0.5858082022144522,
+        "latent_dim": 192
+      },
+      "cw_pushing": {
+        "kl_parity_scale": 1.1822240035449019,
+        "val_local_spearman_vs_phys": 0.6081184440559442,
+        "val_local_kendall_vs_phys": 0.497750946969697,
+        "latent_dim": 192
+      },
+      "cw_picking": {
+        "kl_parity_scale": 0.9772568828798097,
+        "val_local_spearman_vs_phys": 0.6768192744755245,
+        "val_local_kendall_vs_phys": 0.5665246212121212,
+        "latent_dim": 192
+      },
+      "cw_stacking2": {
+        "kl_parity_scale": 1.3670796911475653,
+        "val_local_spearman_vs_phys": 0.6983719405594406,
+        "val_local_kendall_vs_phys": 0.5756392045454546,
+        "latent_dim": 192
+      }
+    }
+  },
+  "val_episode_split_audit": {
+    "fetch_push": {
+      "n_fit_roots": 128,
+      "n_eval_roots": 128,
+      "n_fit_eps": 46,
+      "n_eval_eps": 46,
+      "ep_overlap": 0
+    },
+    "fetch_slide": {
+      "n_fit_roots": 128,
+      "n_eval_roots": 128,
+      "n_fit_eps": 46,
+      "n_eval_eps": 46,
+      "ep_overlap": 0
+    },
+    "ogbench_single": {
+      "n_fit_roots": 134,
+      "n_eval_roots": 122,
+      "n_fit_eps": 20,
+      "n_eval_eps": 20,
+      "ep_overlap": 0
+    },
+    "ogbench_double": {
+      "n_fit_roots": 124,
+      "n_eval_roots": 132,
+      "n_fit_eps": 20,
+      "n_eval_eps": 20,
+      "ep_overlap": 0
+    },
+    "pusht": {
+      "n_fit_roots": 91,
+      "n_eval_roots": 165,
+      "n_fit_eps": 3,
+      "n_eval_eps": 4,
+      "ep_overlap": 0
+    },
+    "cw_pushing": {
+      "n_fit_roots": 130,
+      "n_eval_roots": 126,
+      "n_fit_eps": 26,
+      "n_eval_eps": 26,
+      "ep_overlap": 0
+    },
+    "cw_picking": {
+      "n_fit_roots": 129,
+      "n_eval_roots": 127,
+      "n_fit_eps": 26,
+      "n_eval_eps": 26,
+      "ep_overlap": 0
+    },
+    "cw_stacking2": {
+      "n_fit_roots": 128,
+      "n_eval_roots": 128,
+      "n_fit_eps": 26,
+      "n_eval_eps": 26,
+      "ep_overlap": 0
+    }
+  },
+  "physical_tol_identical": true
+}

@@ -1,0 +1,479 @@
+"""Stage 65g Polite GPU-Coordinated Detached Background Queue (`gpu_queue_s65g.py`).
+
+Coordination & Safety Guarantees:
+  1. Strictly restricts to healthy GPUs `{0, 2, 5, 6}` (GPUs `4, 8` permanently excluded).
+  2. Strict priority to existing `agy_b1_acmpc_1798012391` (`stage65f`) workers: before launching on GPU `g`,
+     inspects all compute PIDs on GPU `g` via `nvidia-smi` + `/proc/<pid>/cmdline`; if ANY `whatif`/`stage65*`
+     process is running on GPU `g`, that GPU is strictly yielded (zero concurrent same-card contention!).
+  3. Enforces minimum free VRAM threshold (`min_free_mib`) AND per-GPU Stage 65g lock.
+  4. Enforces hard dependency gates:
+       - Part 1 control jobs (`part1_*`) require verified Claude PASS gate file `results/stage65g/claude_part1_gate.json`.
+       - Part 2 5x-data jobs (`part2_5x_*` / `part2_oldphys_*`) require `results/stage65g/dataset_5x_manifest_s65g.json`
+         with verified exact total `n_roots == 327,680` (40,960/domain x 8 domains; 1M training permanently disabled!).
+  5. Runs detached (`--daemon`), logs every job to `results/stage65g/logs/`, and updates public progress JSON/MD!
+"""
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from whatif.effects.collect import ROOT
+from whatif.stage54.official_envs_s54 import OFFICIAL_DOMAINS_S54
+from whatif.stage62.official_rewards_s62 import dump_strict_json
+from whatif.stage65g.collect_physrand_1m_s65g import (
+    SHARDS_PER_DOM_S65G,
+    TRAIN_5X_PER_DOM_S65G,
+    TRAIN_5X_TOTAL_S65G,
+)
+
+RES_S65G = ROOT / 'results/stage65g'
+RUNROOT = Path('/home/kailais/whatif_review_20261124')
+PYTHON_BIN = '/tmp/whatif-s65-venv/bin/python'
+PY310_BIN = '/tmp/whatif-py310-venv/bin/python'
+
+HEALTHY_GPU_UUIDS = {
+    0: 'GPU-6df20086-cca1-dced-616d-455161fbe4f3',
+    2: 'GPU-05d41226-e888-3593-3ffb-26be0ea49d95',
+    5: 'GPU-7f3d7620-e87d-6784-603e-20fef856e737',
+    6: 'GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0',
+}
+BLOCKED_GPUS = (4, 8)
+CONFLICT_TOKENS = (
+    'whatif.stage65', 'whatif/stage65', 'b1_ablations_s65f', 'ac_mpc_eval_s65f',
+    'canonical_baselines_s65e', 'eval_expB', 'unified_contact_eval', 'train_scale_phys_s65g',
+    'latent_subgoal_s65g', 'eval_scale_phys_s65g',
+)
+
+
+def _read_cmdline(pid: int) -> str:
+    try:
+        raw = Path(f'/proc/{int(pid)}/cmdline').read_bytes()
+        return raw.replace(b'\x00', b' ').decode('utf-8', errors='ignore')
+    except Exception:
+        return ''
+
+
+def probe_healthy_gpus_s65g() -> dict:
+    """Return live status of healthy GPUs `{0, 2, 5, 6}` including any conflicting `whatif` workers."""
+    gpu_info = {}
+    out = subprocess.check_output(
+        ['nvidia-smi', '--query-gpu=index,uuid,memory.used,memory.free,utilization.gpu', '--format=csv,noheader,nounits'],
+        text=True,
+    )
+    uuid_to_idx = {}
+    for line in out.strip().splitlines():
+        parts = [p.strip() for p in line.split(',')]
+        idx = int(parts[0])
+        if idx not in HEALTHY_GPU_UUIDS:
+            continue
+        uuid = parts[1]
+        uuid_to_idx[uuid] = idx
+        gpu_info[idx] = dict(
+            index=idx, uuid=uuid, mem_used_mib=int(parts[2]), mem_free_mib=int(parts[3]),
+            util_pct=int(parts[4]), whatif_pids=[], all_pids=[],
+        )
+
+    apps = subprocess.check_output(
+        ['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,used_memory', '--format=csv,noheader,nounits'],
+        text=True,
+    )
+    for line in apps.strip().splitlines():
+        if not line.strip():
+            continue
+        parts = [p.strip() for p in line.split(',')]
+        uuid, pid = parts[0], int(parts[1])
+        if uuid not in uuid_to_idx:
+            continue
+        idx = uuid_to_idx[uuid]
+        cmd = _read_cmdline(pid)
+        gpu_info[idx]['all_pids'].append(pid)
+        if any(tok in cmd for tok in CONFLICT_TOKENS):
+            gpu_info[idx]['whatif_pids'].append(dict(pid=pid, cmd=cmd[:160]))
+    return gpu_info
+
+
+def default_job_specs_s65g(seed: int = 6501) -> list:
+    """Ordered single-seed 6501 Stage 65g GPU experiment queue (GPU-essential Part 2 5x training first; Part 1 paired P1)."""
+    jobs = [
+        # ---- Part 2: Baseline Eval + Controlled Factorial 5x Scaling & Physics-Randomization Training ----
+        dict(
+            id='P2_eval_b1_canon_baseline', group='part2_eval', requires_gate='eval_splits', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.eval_scale_phys_s65g',
+                 '--arms', 'b1_canon', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'part2_scale_phys_eval_s{seed}.json'),
+        ),
+        dict(
+            id='P2_train_b1_nodom_oldphys_5k', group='part2_train', arm_name='b1_nodom_oldphys_5k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_nodom_oldphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_oldphys_5k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_oldphys_5k', group='part2_train', arm_name='b1_oldphys_5k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_oldphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_oldphys_5k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_nodom_5xphys_5k', group='part2_train', arm_name='b1_nodom_5xphys_5k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_nodom_5xphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_5xphys_5k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_5xphys_5k', group='part2_train', arm_name='b1_5xphys_5k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_5xphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_5xphys_5k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_nodom_5xphys_20k', group='part2_train', arm_name='b1_nodom_5xphys_20k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_nodom_5xphys_20k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_5xphys_20k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_5xphys_20k', group='part2_train', arm_name='b1_5xphys_20k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_5xphys_20k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_5xphys_20k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_nodom_oldfixed_20k', group='part2_train', arm_name='b1_nodom_oldfixed_20k', requires_gate='eval_splits', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_nodom_oldfixed_20k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_oldfixed_20k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_oldfixed_20k', group='part2_train', arm_name='b1_oldfixed_20k', requires_gate='eval_splits', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_oldfixed_20k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_oldfixed_20k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_eval_all_trained_arms', group='part2_eval_final', requires_gate='all_p2_train_done', min_free_mib=2500,
+            skip_if_artifact_exists=False,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.eval_scale_phys_s65g',
+                 '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'part2_scale_phys_eval_s{seed}.json'),
+        ),
+        # ---- Part 1: Paired Physical vs Terminal Latent Distance on P1 (50 eps x 8 domains; auto-completes when CPU finishes!) ----
+        dict(
+            id='P1_b1_phys_term', group='part1', cpu_key='b1_canon:phys_term', requires_gate='claude_part1', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'b1_canon', '--score-mode', 'phys_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_phys_term_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_b1_crl_latent_term', group='part1', cpu_key='b1_canon:crl_latent_term', requires_gate='claude_part1_and_encoders', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'b1_canon', '--score-mode', 'crl_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_crl_latent_term_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_b1_crl_latent_valw', group='part1', cpu_key='b1_canon:crl_latent_valw', requires_gate='claude_part1_and_encoders', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'b1_canon', '--score-mode', 'crl_latent_valw', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_crl_latent_valw_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_b1_metric_latent_term', group='part1', cpu_key='b1_canon:metric_latent_term', requires_gate='claude_part1_and_encoders', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'b1_canon', '--score-mode', 'metric_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_metric_latent_term_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_b1_phys_s65f', group='part1', cpu_key='b1_canon:phys_s65f', requires_gate='claude_part1', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'b1_canon', '--score-mode', 'phys_s65f', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_phys_s65f_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_forkjepa_phys_term', group='part1', cpu_key='fork_jepa_canon:phys_term', requires_gate='claude_part1', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'fork_jepa_canon', '--score-mode', 'phys_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_fork_jepa_canon_phys_term_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_forkjepa_native_latent', group='part1', cpu_key='fork_jepa_canon:native_latent_term', requires_gate='claude_part1', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'fork_jepa_canon', '--score-mode', 'native_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_fork_jepa_canon_native_latent_term_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_lewm_phys_term', group='part1', cpu_key='lewm_canon:phys_term', requires_gate='claude_part1', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'lewm_canon', '--score-mode', 'phys_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_lewm_canon_phys_term_paired_ep50_s{seed}.json'),
+        ),
+        dict(
+            id='P1_lewm_native_latent', group='part1', cpu_key='lewm_canon:native_latent_term', requires_gate='claude_part1', min_free_mib=2500,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
+                 '--model', 'lewm_canon', '--score-mode', 'native_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / f'p1_s65g_lewm_canon_native_latent_term_paired_ep50_s{seed}.json'),
+        ),
+    ]
+    return jobs
+
+
+def _is_cpu_part1_running(cpu_key: str) -> bool:
+    if not cpu_key:
+        return False
+    try:
+        out = subprocess.check_output(['ps', '-eo', 'args'], text=True)
+        for ln in out.splitlines():
+            if 'run_p1_cpu_parallel_s65g' in ln and cpu_key in ln:
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _gate_satisfied(gate: str, state: dict) -> bool:
+    if gate is None:
+        return True
+    if gate == 'claude_part1':
+        gp = RES_S65G / 'claude_part1_gate.json'
+        if not gp.exists():
+            return False
+        d = json.loads(gp.read_text(encoding='utf-8'))
+        return bool(d.get('passed', False)) and bool(d.get('smoke_verified', False))
+    if gate == 'claude_part1_and_encoders':
+        if not _gate_satisfied('claude_part1', state):
+            return False
+        seed = int(state.get('seed', 6501))
+        return (
+            (RES_S65G / f'subgoal_latent_crl_d64_h192_st1500_bs256_lr2em03_s{seed}.pt').exists()
+            and (RES_S65G / f'subgoal_latent_metric_d64_h192_st1500_bs256_lr2em03_s{seed}.pt').exists()
+        )
+    if gate == 'eval_splits':
+        return (ROOT / 'data/stage65g/eval_splits/cw_stacking2_test_phys_ood.pt').exists()
+    if gate == 'data_5x':
+        mp = RES_S65G / 'dataset_5x_manifest_s65g.json'
+        if not mp.exists():
+            return False
+        try:
+            man = json.loads(mp.read_text(encoding='utf-8'))
+            if int(man.get('totals', {}).get('n_roots', -1)) != int(TRAIN_5X_TOTAL_S65G):
+                return False
+            doms = man.get('domains', {})
+            return all(
+                int(doms.get(d, {}).get('domain_train_dedup', {}).get('n_roots', -1)) == int(TRAIN_5X_PER_DOM_S65G)
+                and len(doms.get(d, {}).get('train_shards', [])) == int(SHARDS_PER_DOM_S65G)
+                for d in OFFICIAL_DOMAINS_S54
+            )
+        except Exception:
+            return False
+    if gate == 'all_p2_train_done':
+        return all(j['status'] == 'completed' for j in state['jobs'] if j['group'] == 'part2_train')
+    return False
+
+
+def run_queue_loop(seed: int = 6501, poll_sec: int = 20):
+    RES_S65G.mkdir(parents=True, exist_ok=True)
+    log_dir = RES_S65G / 'logs'
+    log_dir.mkdir(parents=True, exist_ok=True)
+    state_p = RES_S65G / 'queue_state_s65g.json'
+    lock_p = RES_S65G / 'queue_runner.lock'
+    pause_p = RES_S65G / 'queue_pause.flag'
+
+    if lock_p.exists():
+        old_pid = int(lock_p.read_text().strip() or '0')
+        if old_pid > 0 and Path(f'/proc/{old_pid}').exists():
+            print(f'[QUEUE-S65G] Already running under PID {old_pid}', flush=True)
+            return
+    lock_p.write_text(str(os.getpid()))
+
+    specs = default_job_specs_s65g(seed=seed)
+    prev_map = {}
+    if state_p.exists():
+        prev = json.loads(state_p.read_text(encoding='utf-8'))
+        prev_map = {j['id']: j for j in prev.get('jobs', [])}
+
+    jobs = []
+    for sp in specs:
+        j = dict(sp)
+        old = prev_map.get(j['id'])
+        if old and old.get('status') == 'completed' and Path(j['expected_artifact']).exists():
+            j.update(status='completed', finished_at=old.get('finished_at'), gpu=old.get('gpu'), wall_sec=old.get('wall_sec'))
+        else:
+            j.update(status='pending', gpu=None, pid=None, started_at=None, finished_at=None, exit_code=None)
+        jobs.append(j)
+
+    state = dict(
+        runner_pid=os.getpid(), seed=int(seed), allowed_gpus=list(HEALTHY_GPU_UUIDS.keys()),
+        blocked_gpus=list(BLOCKED_GPUS),
+        scale_policy='5x_total_327680_roots_40960_per_domain_x_8_domains',
+        target_train_roots_total=int(TRAIN_5X_TOTAL_S65G),
+        target_train_roots_per_domain=int(TRAIN_5X_PER_DOM_S65G),
+        updated_at=time.strftime('%Y-%m-%d %H:%M:%S +08'),
+        jobs=jobs,
+    )
+    active_procs = {}  # gpu_idx -> (job_dict, Popen, log_fp)
+
+    def _save():
+        state['updated_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
+        dump_strict_json(state_p, state)
+
+    _save()
+    print(f'[QUEUE-S65G] Started PID={os.getpid()} with {len(jobs)} jobs (healthy GPUs={list(HEALTHY_GPU_UUIDS.keys())})', flush=True)
+
+    try:
+        while True:
+            # 1. Reap finished active jobs
+            done_gpus = []
+            for g, (j, proc, lfp) in active_procs.items():
+                rc = proc.poll()
+                if rc is not None:
+                    lfp.close()
+                    j['exit_code'] = int(rc)
+                    j['finished_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
+                    j['wall_sec'] = float(time.monotonic() - j['_t0'])
+                    j.pop('_t0', None)
+                    j['status'] = 'completed' if rc == 0 else 'failed'
+                    print(f'[QUEUE-S65G] {j["status"].upper()} {j["id"]} on GPU {g} rc={rc} ({j["wall_sec"]:.1f}s)', flush=True)
+                    done_gpus.append(g)
+            for g in done_gpus:
+                j_done, _, _ = active_procs.pop(g)
+                # Immediately evaluate each newly trained Part 2 arm on the same GPU so results land progressively!
+                if j_done.get('group') == 'part2_train' and j_done.get('status') == 'completed' and j_done.get('arm_name'):
+                    arm_n = j_done['arm_name']
+                    ev_env = os.environ.copy()
+                    ev_env['CUDA_VISIBLE_DEVICES'] = HEALTHY_GPU_UUIDS[g]
+                    ev_env['WHATIF_PY310_PYTHON'] = PY310_BIN
+                    ev_env['OMP_NUM_THREADS'] = '4'
+                    ev_env['MKL_NUM_THREADS'] = '4'
+                    ev_env['PYTHONPATH'] = f'/tmp/whatif-s65d-sim-overlay:{ROOT}'
+                    ev_log = log_dir / f'eval_after_{arm_n}.log'
+                    print(f'[QUEUE-S65G] AUTO-EVAL {arm_n} on GPU {g}', flush=True)
+                    with ev_log.open('ab', buffering=0) as efp:
+                        subprocess.run(
+                            [PYTHON_BIN, '-u', '-m', 'whatif.stage65g.eval_scale_phys_s65g',
+                             '--arms', arm_n, '--seed', str(seed), '--device', 'cuda:0'],
+                            cwd=str(ROOT), env=ev_env, stdin=subprocess.DEVNULL, stdout=efp, stderr=efp,
+                        )
+            if done_gpus:
+                _save()
+
+            # Auto-complete jobs whose artifacts already exist (e.g., produced by CPU-parallel Part 1 runners!)
+            auto_changed = False
+            for j in jobs:
+                if j['status'] == 'pending' and j.get('skip_if_artifact_exists', True) and Path(j['expected_artifact']).exists():
+                    j['status'] = 'completed'
+                    j['finished_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
+                    print(f'[QUEUE-S65G] AUTO-COMPLETE (artifact exists) {j["id"]}', flush=True)
+                    auto_changed = True
+            if auto_changed:
+                _save()
+
+            # Check termination
+            remaining = [j for j in jobs if j['status'] in ('pending', 'running')]
+            if not remaining:
+                print('[QUEUE-S65G] All jobs finished! Exiting cleanly.', flush=True)
+                _save()
+                break
+
+            if not pause_p.exists():
+                gpus = probe_healthy_gpus_s65g()
+                for g_idx in HEALTHY_GPU_UUIDS:
+                    if g_idx in active_procs:
+                        continue
+                    gi = gpus.get(g_idx)
+                    if gi is None or len(gi['whatif_pids']) > 0:
+                        continue  # Strictly yield to existing Stage 65f/65e/65g workers!
+                    # Find highest-priority eligible pending job fitting free VRAM
+                    cand = None
+                    for j in jobs:
+                        if j['status'] != 'pending':
+                            continue
+                        if j.get('skip_if_artifact_exists', True) and Path(j['expected_artifact']).exists():
+                            j['status'] = 'completed'
+                            j['finished_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
+                            print(f'[QUEUE-S65G] AUTO-COMPLETE (artifact exists) {j["id"]}', flush=True)
+                            _save()
+                            continue
+                        if not _gate_satisfied(j.get('requires_gate'), state):
+                            continue
+                        if _is_cpu_part1_running(j.get('cpu_key')):
+                            continue
+                        if gi['mem_free_mib'] < int(j.get('min_free_mib', 5000)):
+                            continue
+                        cand = j
+                        break
+                    if cand is None:
+                        continue
+
+                    launch_cmd = list(cand['cmd'])
+                    # VRAM-aware identical eff_bs=128 fallback when free VRAM is 6000..9499 MiB!
+                    if cand.get('group') == 'part2_train':
+                        if gi['mem_free_mib'] < 9500:
+                            launch_cmd.extend(['--bs-per-dom', '2', '--grad-accum', '8'])
+                        else:
+                            launch_cmd.extend(['--bs-per-dom', '4', '--grad-accum', '4'])
+
+                    env = os.environ.copy()
+                    env['CUDA_VISIBLE_DEVICES'] = HEALTHY_GPU_UUIDS[g_idx]
+                    env['WHATIF_PY310_PYTHON'] = PY310_BIN
+                    env['OMP_NUM_THREADS'] = '4'
+                    env['MKL_NUM_THREADS'] = '4'
+                    env['PYTHONPATH'] = f'/tmp/whatif-s65d-sim-overlay:{ROOT}'
+                    log_p = log_dir / f'{cand["id"]}.log'
+                    lfp = log_p.open('ab', buffering=0)
+                    proc = subprocess.Popen(
+                        launch_cmd, cwd=str(ROOT), env=env,
+                        stdin=subprocess.DEVNULL, stdout=lfp, stderr=lfp,
+                        start_new_session=True,
+                    )
+                    cand['status'] = 'running'
+                    cand['gpu'] = int(g_idx)
+                    cand['pid'] = int(proc.pid)
+                    cand['launch_cmd'] = launch_cmd
+                    cand['started_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
+                    cand['log_path'] = str(log_p)
+                    cand['_t0'] = time.monotonic()
+                    active_procs[g_idx] = (cand, proc, lfp)
+                    print(
+                        f'[QUEUE-S65G] LAUNCH {cand["id"]} on GPU {g_idx} (free={gi["mem_free_mib"]}MiB, pid={proc.pid})',
+                        flush=True,
+                    )
+                    _save()
+
+            time.sleep(max(5, int(poll_sec)))
+    finally:
+        if lock_p.exists() and lock_p.read_text().strip() == str(os.getpid()):
+            lock_p.unlink()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('action', choices=['status', 'probe', 'run', 'daemon'])
+    ap.add_argument('--seed', type=int, default=6501)
+    ap.add_argument('--poll-sec', type=int, default=20)
+    args = ap.parse_args()
+
+    if args.action == 'probe':
+        print(json.dumps(probe_healthy_gpus_s65g(), indent=2))
+    elif args.action == 'status':
+        sp = RES_S65G / 'queue_state_s65g.json'
+        print(sp.read_text() if sp.exists() else '{"status":"not_initialized"}')
+    elif args.action == 'daemon':
+        RES_S65G.mkdir(parents=True, exist_ok=True)
+        log_p = RES_S65G / 'queue_runner_s65g.log'
+        with log_p.open('ab', buffering=0) as fp:
+            p = subprocess.Popen(
+                [PYTHON_BIN, '-u', '-m', 'whatif.stage65g.gpu_queue_s65g', 'run',
+                 '--seed', str(args.seed), '--poll-sec', str(args.poll_sec)],
+                cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=fp, stderr=fp,
+                start_new_session=True,
+            )
+        print(json.dumps({'daemon_pid': p.pid, 'log': str(log_p)}))
+    else:
+        run_queue_loop(seed=args.seed, poll_sec=args.poll_sec)
+
+
+if __name__ == '__main__':
+    main()
