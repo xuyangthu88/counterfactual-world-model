@@ -1,0 +1,358 @@
+{
+  "summary": {
+    "protocol": "Protocol3_TwoStageSimple_DirectedGraph_BlockCFCAPPO_OfficialMetrics_S65D",
+    "arm": "ab_v92_no_inv_simple_full",
+    "spec": {
+      "wm_key": "ab_v92_no_inv",
+      "graph_mode": "full_directed",
+      "use_a0_credit": true
+    },
+    "wm_identity": {
+      "wm_key": "ab_v92_no_inv",
+      "steps": 5000,
+      "best_step": 3200,
+      "batch_sha256": "29104094e928ec55fcfcee93e33b8785f1fec093be986c16f5c7803fdb94199b",
+      "model_weights_sha256": "e897b9ac18b35211fe6cbf9e2f6adecd2bdb499557eebc720e9b009524e07f88",
+      "readout_weights_sha256": null
+    },
+    "merge_signature": {
+      "arm_name": "ab_v92_no_inv_simple_full",
+      "spec": {
+        "wm_key": "ab_v92_no_inv",
+        "graph_mode": "full_directed",
+        "use_a0_credit": true
+      },
+      "seed": 6501,
+      "offline_steps": 600,
+      "online_episodes": 128,
+      "updates_per_ep": 24,
+      "eval_episodes": 32,
+      "wm_identity": {
+        "wm_key": "ab_v92_no_inv",
+        "steps": 5000,
+        "best_step": 3200,
+        "batch_sha256": "29104094e928ec55fcfcee93e33b8785f1fec093be986c16f5c7803fdb94199b",
+        "model_weights_sha256": "e897b9ac18b35211fe6cbf9e2f6adecd2bdb499557eebc720e9b009524e07f88",
+        "readout_weights_sha256": null
+      },
+      "eval_manifest_sha256": "68ef94d3904fec64c8ad7670f20f153803e3c12e5a25ba23884e3c48a7d456ca",
+      "native_max_steps_map": {
+        "fetch_push": 50,
+        "fetch_slide": 50,
+        "ogbench_single": 200,
+        "ogbench_double": 500,
+        "pusht": 300,
+        "cw_pushing": 250,
+        "cw_picking": 250,
+        "cw_stacking2": 500
+      }
+    },
+    "is_model_free": false,
+    "n_domains": 4,
+    "official_native_budget_and_metrics": {
+      "fetch_push": {
+        "native_max_steps": 50,
+        "primary_metric": "official_final_is_success (binary, step 50)",
+        "trunc_rule": "TimeLimit=50"
+      },
+      "fetch_slide": {
+        "native_max_steps": 50,
+        "primary_metric": "official_final_is_success (binary, step 50)",
+        "trunc_rule": "TimeLimit=50"
+      },
+      "ogbench_single": {
+        "native_max_steps": 200,
+        "primary_metric": "official_episode_success (binary, term@goal)",
+        "trunc_rule": "TimeLimit=200 (ogbench 1.2.2)"
+      },
+      "ogbench_double": {
+        "native_max_steps": 500,
+        "primary_metric": "official_episode_success (binary, term@goal)",
+        "trunc_rule": "TimeLimit=500 (ogbench 1.2.2)"
+      },
+      "pusht": {
+        "native_max_steps": 300,
+        "primary_metric": "official_max_substep_reward (pusht_keypoints_runner mean_score) + binary coverage>0.95",
+        "trunc_rule": "300 native steps (pusht_lowdim.yaml)"
+      },
+      "cw_pushing": {
+        "native_max_steps": 250,
+        "primary_metric": "official_final_fractional_success + binary >0.9",
+        "trunc_rule": "fixed 250 steps = 50 blocks (CausalWorld native done triggers at _episode_length > 250)"
+      },
+      "cw_picking": {
+        "native_max_steps": 250,
+        "primary_metric": "official_final_fractional_success + binary >0.9",
+        "trunc_rule": "fixed 250 steps = 50 blocks (CausalWorld native done triggers at _episode_length > 250)"
+      },
+      "cw_stacking2": {
+        "native_max_steps": 500,
+        "primary_metric": "official_final_fractional_success + binary >0.9",
+        "trunc_rule": "fixed 500 steps = 100 blocks (CausalWorld native done triggers at _episode_length > 500)"
+      }
+    },
+    "budget": {
+      "offline_critic_updates": 600,
+      "offline_actor_updates": 600,
+      "online_episodes": 128,
+      "updates_per_ep": 24,
+      "online_critic_updates": 3072,
+      "online_actor_updates": 3072,
+      "eval_episodes_per_domain": 32,
+      "mppi_horizon": 3,
+      "mppi_samples": 128,
+      "mppi_elites": 16,
+      "mppi_iters": 4,
+      "online_mppi_exploration_enabled": true,
+      "cf_k_on": 8,
+      "cf_k_wide": 8,
+      "cf_includes_explicit_a0": true,
+      "cf_local_credit_enabled": true,
+      "cf_ablation_note": "Full reference-anchored A^0 advantage + local credit/pruning",
+      "extra_a0_graph_query_on_decision": true
+    },
+    "pure_mean_final_success": 0.0,
+    "pure_mean_native_primary_score_note": "Heterogeneous per-domain native metric (binary Fetch/OGB, PushT substep max reward, CW final frac)",
+    "pure_mean_native_primary_score": 0.03522362022913679,
+    "pure_mean_return": 2.585389107292009,
+    "pure_mean_substep_any_success": 0.0,
+    "pure_mean_hold_rate": 0.0,
+    "pure_mean_ms_per_block": 220.37963750302404,
+    "mppi_mean_final_success": 0.0,
+    "mppi_mean_native_primary_score_note": "Heterogeneous per-domain native metric (binary Fetch/OGB, PushT substep max reward, CW final frac)",
+    "mppi_mean_native_primary_score": 0.08806735991006245,
+    "mppi_mean_return": 6.725165809818807,
+    "mppi_mean_substep_any_success": 0.015625,
+    "mppi_mean_ms_per_block": 2472.5245907288145
+  },
+  "per_domain": {
+    "pusht": {
+      "seed": 6501,
+      "online_episodes": 128,
+      "online_last32_final_success": 0.0,
+      "eval_episodes": 32,
+      "native_max_steps_budget": 300,
+      "budget_counters": {
+        "offline_actor_updates": 600,
+        "offline_critic_updates": 600,
+        "online_actor_updates": 3072,
+        "online_critic_updates": 3072,
+        "online_cf_actor_updates": 1536,
+        "online_real_actor_updates": 1536,
+        "online_mppi_expl_blocks": 1680,
+        "online_native_steps_collected": 38400,
+        "cf_candidate_rollouts_total": 1130496
+      },
+      "pure_policy": {
+        "official_native_primary_score": 0.11292061010919952,
+        "official_native_metric_spec": {
+          "native_max_steps": 300,
+          "primary_metric": "official_max_substep_reward (pusht_keypoints_runner mean_score) + binary coverage>0.95",
+          "trunc_rule": "300 native steps (pusht_lowdim.yaml)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 7.1923079212525725,
+        "official_final_frac_mean": 0.017100922618198604,
+        "official_pusht_max_substep_reward_mean": 0.11292061010919952,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "mean_native_steps_used": 300.0,
+        "native_max_steps_budget": 300,
+        "hold_intent_rate": 0.0,
+        "intent_entropy_mean": 0.8254298768937588,
+        "plan_ms_per_block": 150.97218189883202
+      },
+      "graph_cf_mppi": {
+        "official_native_primary_score": 0.3264025343814865,
+        "official_native_metric_spec": {
+          "native_max_steps": 300,
+          "primary_metric": "official_max_substep_reward (pusht_keypoints_runner mean_score) + binary coverage>0.95",
+          "trunc_rule": "300 native steps (pusht_lowdim.yaml)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 20.7592729172257,
+        "official_final_frac_mean": 0.03434088087185741,
+        "official_pusht_max_substep_reward_mean": 0.3264025343814865,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "mean_native_steps_used": 300.0,
+        "native_max_steps_budget": 300,
+        "hold_intent_rate": 0.0026041666666666665,
+        "intent_entropy_mean": 0.8256824198489388,
+        "plan_ms_per_block": 1842.458985732291
+      },
+      "wall_sec": 10221.917726132997
+    },
+    "cw_pushing": {
+      "seed": 6501,
+      "online_episodes": 128,
+      "online_last32_final_success": 0.0,
+      "eval_episodes": 32,
+      "native_max_steps_budget": 250,
+      "budget_counters": {
+        "offline_actor_updates": 600,
+        "offline_critic_updates": 600,
+        "online_actor_updates": 3072,
+        "online_critic_updates": 3072,
+        "online_cf_actor_updates": 1536,
+        "online_real_actor_updates": 1536,
+        "online_mppi_expl_blocks": 1400,
+        "online_native_steps_collected": 32000,
+        "cf_candidate_rollouts_total": 1179648
+      },
+      "pure_policy": {
+        "official_native_primary_score": 0.00782579013119693,
+        "official_native_metric_spec": {
+          "native_max_steps": 250,
+          "primary_metric": "official_final_fractional_success + binary >0.9",
+          "trunc_rule": "fixed 250 steps = 50 blocks (CausalWorld native done triggers at _episode_length > 250)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": -1.405685003953649,
+        "official_final_frac_mean": 0.00782579013119693,
+        "official_pusht_max_substep_reward_mean": null,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "mean_native_steps_used": 250.0,
+        "native_max_steps_budget": 250,
+        "hold_intent_rate": 0.0,
+        "intent_entropy_mean": 0.3421371945179999,
+        "plan_ms_per_block": 162.14703531868508
+      },
+      "graph_cf_mppi": {
+        "official_native_primary_score": 0.014937546781173199,
+        "official_native_metric_spec": {
+          "native_max_steps": 250,
+          "primary_metric": "official_final_fractional_success + binary >0.9",
+          "trunc_rule": "fixed 250 steps = 50 blocks (CausalWorld native done triggers at _episode_length > 250)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 0.8168009566350976,
+        "official_final_frac_mean": 0.014937546781173199,
+        "official_pusht_max_substep_reward_mean": null,
+        "official_block_any_success_rate": 0.03125,
+        "official_substep_any_success_rate": 0.03125,
+        "mean_native_steps_used": 250.0,
+        "native_max_steps_budget": 250,
+        "hold_intent_rate": 0.0,
+        "intent_entropy_mean": 0.32584344391711056,
+        "plan_ms_per_block": 2275.4618530796506
+      },
+      "wall_sec": 9358.813396866004
+    },
+    "cw_picking": {
+      "seed": 6501,
+      "online_episodes": 128,
+      "online_last32_final_success": 0.0,
+      "eval_episodes": 32,
+      "native_max_steps_budget": 250,
+      "budget_counters": {
+        "offline_actor_updates": 600,
+        "offline_critic_updates": 600,
+        "online_actor_updates": 3072,
+        "online_critic_updates": 3072,
+        "online_cf_actor_updates": 1536,
+        "online_real_actor_updates": 1536,
+        "online_mppi_expl_blocks": 1400,
+        "online_native_steps_collected": 32000,
+        "cf_candidate_rollouts_total": 1179648
+      },
+      "pure_policy": {
+        "official_native_primary_score": 0.0,
+        "official_native_metric_spec": {
+          "native_max_steps": 250,
+          "primary_metric": "official_final_fractional_success + binary >0.9",
+          "trunc_rule": "fixed 250 steps = 50 blocks (CausalWorld native done triggers at _episode_length > 250)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 2.2847206405087412,
+        "official_final_frac_mean": 0.0,
+        "official_pusht_max_substep_reward_mean": null,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "mean_native_steps_used": 250.0,
+        "native_max_steps_budget": 250,
+        "hold_intent_rate": 0.0,
+        "intent_entropy_mean": 0.5424239847064019,
+        "plan_ms_per_block": 198.66091513485117
+      },
+      "graph_cf_mppi": {
+        "official_native_primary_score": 0.0,
+        "official_native_metric_spec": {
+          "native_max_steps": 250,
+          "primary_metric": "official_final_fractional_success + binary >0.9",
+          "trunc_rule": "fixed 250 steps = 50 blocks (CausalWorld native done triggers at _episode_length > 250)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 2.5508248138914444,
+        "official_final_frac_mean": 0.0,
+        "official_pusht_max_substep_reward_mean": null,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "mean_native_steps_used": 250.0,
+        "native_max_steps_budget": 250,
+        "hold_intent_rate": 0.000625,
+        "intent_entropy_mean": 0.47412884898483754,
+        "plan_ms_per_block": 1782.3927157193975
+      },
+      "wall_sec": 11781.928228955003
+    },
+    "cw_stacking2": {
+      "seed": 6501,
+      "online_episodes": 128,
+      "online_last32_final_success": 0.0,
+      "eval_episodes": 32,
+      "native_max_steps_budget": 500,
+      "budget_counters": {
+        "offline_actor_updates": 600,
+        "offline_critic_updates": 600,
+        "online_actor_updates": 3072,
+        "online_critic_updates": 3072,
+        "online_cf_actor_updates": 1536,
+        "online_real_actor_updates": 1536,
+        "online_mppi_expl_blocks": 2800,
+        "online_native_steps_collected": 64000,
+        "cf_candidate_rollouts_total": 1179648
+      },
+      "pure_policy": {
+        "official_native_primary_score": 0.020148080676150724,
+        "official_native_metric_spec": {
+          "native_max_steps": 500,
+          "primary_metric": "official_final_fractional_success + binary >0.9",
+          "trunc_rule": "fixed 500 steps = 100 blocks (CausalWorld native done triggers at _episode_length > 500)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 2.270212871360372,
+        "official_final_frac_mean": 0.020148080676150724,
+        "official_pusht_max_substep_reward_mean": null,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.0,
+        "mean_native_steps_used": 500.0,
+        "native_max_steps_budget": 500,
+        "hold_intent_rate": 0.0,
+        "intent_entropy_mean": 0.3570316735841334,
+        "plan_ms_per_block": 369.73841765972793
+      },
+      "graph_cf_mppi": {
+        "official_native_primary_score": 0.010929358477590138,
+        "official_native_metric_spec": {
+          "native_max_steps": 500,
+          "primary_metric": "official_final_fractional_success + binary >0.9",
+          "trunc_rule": "fixed 500 steps = 100 blocks (CausalWorld native done triggers at _episode_length > 500)"
+        },
+        "official_final_success_rate": 0.0,
+        "official_return_mean": 2.7737645515229845,
+        "official_final_frac_mean": 0.010929358477590138,
+        "official_pusht_max_substep_reward_mean": null,
+        "official_block_any_success_rate": 0.0,
+        "official_substep_any_success_rate": 0.03125,
+        "mean_native_steps_used": 500.0,
+        "native_max_steps_budget": 500,
+        "hold_intent_rate": 0.0003125,
+        "intent_entropy_mean": 0.3427198616298847,
+        "plan_ms_per_block": 3989.78480838392
+      },
+      "wall_sec": 23459.104827388
+    }
+  }
+}
