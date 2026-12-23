@@ -6,8 +6,11 @@ Coordination & Safety Guarantees:
      inspects all compute PIDs on GPU `g` via `nvidia-smi` + `/proc/<pid>/cmdline`; if ANY `whatif`/`stage65*`
      process is running on GPU `g`, that GPU is strictly yielded (zero concurrent same-card contention!).
   3. Enforces minimum free VRAM threshold (`min_free_mib`) AND per-GPU Stage 65g lock.
-  4. Enforces hard dependency gates:
-       - Part 1 control jobs (`part1_*`) require verified Claude PASS gate file `results/stage65g/claude_part1_gate.json`.
+  4. Enforces hard dependency gates (NO future Claude dependency; AGY functional self-verification retained):
+       - Part 1 control jobs (`part1_*`) require verified functional self-verification (`results/stage65g/part1_latent_verify_s65g.json`
+         invariants passing + verified empirical smoke artifacts / `results/stage65g/part1_functional_gate.json`).
+         Completed historical Claude audit `results/stage65g/claude_part1_gate.json` is preserved read-only as an archival
+         record and is NOT required for future runs.
        - Part 2 5x-data jobs (`part2_5x_*` / `part2_oldphys_*`) require `results/stage65g/dataset_5x_manifest_s65g.json`
          with verified exact total `n_roots == 327,680` (40,960/domain x 8 domains; 1M training permanently disabled!).
   5. Runs detached (`--daemon`), logs every job to `results/stage65g/logs/`, and updates public progress JSON/MD!
@@ -163,55 +166,55 @@ def default_job_specs_s65g(seed: int = 6501) -> list:
         ),
         # ---- Part 1: Paired Physical vs Terminal Latent Distance on P1 (50 eps x 8 domains; auto-completes when CPU finishes!) ----
         dict(
-            id='P1_b1_phys_term', group='part1', cpu_key='b1_canon:phys_term', requires_gate='claude_part1', min_free_mib=2500,
+            id='P1_b1_phys_term', group='part1', cpu_key='b1_canon:phys_term', requires_gate='part1_verified', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'b1_canon', '--score-mode', 'phys_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_phys_term_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_b1_crl_latent_term', group='part1', cpu_key='b1_canon:crl_latent_term', requires_gate='claude_part1_and_encoders', min_free_mib=2500,
+            id='P1_b1_crl_latent_term', group='part1', cpu_key='b1_canon:crl_latent_term', requires_gate='part1_verified_and_encoders', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'b1_canon', '--score-mode', 'crl_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_crl_latent_term_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_b1_crl_latent_valw', group='part1', cpu_key='b1_canon:crl_latent_valw', requires_gate='claude_part1_and_encoders', min_free_mib=2500,
+            id='P1_b1_crl_latent_valw', group='part1', cpu_key='b1_canon:crl_latent_valw', requires_gate='part1_verified_and_encoders', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'b1_canon', '--score-mode', 'crl_latent_valw', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_crl_latent_valw_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_b1_metric_latent_term', group='part1', cpu_key='b1_canon:metric_latent_term', requires_gate='claude_part1_and_encoders', min_free_mib=2500,
+            id='P1_b1_metric_latent_term', group='part1', cpu_key='b1_canon:metric_latent_term', requires_gate='part1_verified_and_encoders', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'b1_canon', '--score-mode', 'metric_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_metric_latent_term_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_b1_phys_s65f', group='part1', cpu_key='b1_canon:phys_s65f', requires_gate='claude_part1', min_free_mib=2500,
+            id='P1_b1_phys_s65f', group='part1', cpu_key='b1_canon:phys_s65f', requires_gate='part1_verified', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'b1_canon', '--score-mode', 'phys_s65f', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_b1_canon_phys_s65f_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_forkjepa_phys_term', group='part1', cpu_key='fork_jepa_canon:phys_term', requires_gate='claude_part1', min_free_mib=2500,
+            id='P1_forkjepa_phys_term', group='part1', cpu_key='fork_jepa_canon:phys_term', requires_gate='part1_verified', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'fork_jepa_canon', '--score-mode', 'phys_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_fork_jepa_canon_phys_term_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_forkjepa_native_latent', group='part1', cpu_key='fork_jepa_canon:native_latent_term', requires_gate='claude_part1', min_free_mib=2500,
+            id='P1_forkjepa_native_latent', group='part1', cpu_key='fork_jepa_canon:native_latent_term', requires_gate='part1_verified', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'fork_jepa_canon', '--score-mode', 'native_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_fork_jepa_canon_native_latent_term_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_lewm_phys_term', group='part1', cpu_key='lewm_canon:phys_term', requires_gate='claude_part1', min_free_mib=2500,
+            id='P1_lewm_phys_term', group='part1', cpu_key='lewm_canon:phys_term', requires_gate='part1_verified', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'lewm_canon', '--score-mode', 'phys_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_lewm_canon_phys_term_paired_ep50_s{seed}.json'),
         ),
         dict(
-            id='P1_lewm_native_latent', group='part1', cpu_key='lewm_canon:native_latent_term', requires_gate='claude_part1', min_free_mib=2500,
+            id='P1_lewm_native_latent', group='part1', cpu_key='lewm_canon:native_latent_term', requires_gate='part1_verified', min_free_mib=2500,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.latent_subgoal_s65g', 'eval_p1',
                  '--model', 'lewm_canon', '--score-mode', 'native_latent_term', '--seed', str(seed), '--n-episodes', '50', '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / f'p1_s65g_lewm_canon_native_latent_term_paired_ep50_s{seed}.json'),
@@ -233,17 +236,95 @@ def _is_cpu_part1_running(cpu_key: str) -> bool:
     return False
 
 
+def verify_part1_functional_gate_s65g(res_dir: Path = RES_S65G, root_dir: Path = ROOT) -> tuple[bool, dict]:
+    """Verify Part 1 functional correctness, split/interface invariants, & empirical smoke WITHOUT requiring Claude."""
+    details = dict(
+        verify_json_ok=False,
+        smoke_ok=False,
+        no_claude_dependency=True,
+        failures=[],
+    )
+    vp = res_dir / 'part1_latent_verify_s65g.json'
+    if not vp.exists():
+        details['failures'].append(f'missing:{vp}')
+        return False, details
+    try:
+        rep = json.loads(vp.read_text(encoding='utf-8'))
+        if rep.get('physical_tol_identical') is not True:
+            details['failures'].append('physical_tol_identical!=True')
+        ha = rep.get('horizon_sampler_audit', {})
+        if not all(float(ha.get(f'dt{h}', 0.0)) > 0.17 for h in range(1, 6)):
+            details['failures'].append('horizon_sampler_audit_failed')
+        iz = rep.get('identity_zero_err', {})
+        for d in OFFICIAL_DOMAINS_S54:
+            rec = iz.get(d, {})
+            if float(rec.get('self_raw', 1.0)) != 0.0 or float(rec.get('self_valw', 1.0)) != 0.0 or not (float(rec.get('diff_mean', 0.0)) > 0.0):
+                details['failures'].append(f'identity_zero_err:{d}')
+        vs = rep.get('val_episode_split_audit', {})
+        for d in OFFICIAL_DOMAINS_S54:
+            rec = vs.get(d, {})
+            if int(rec.get('ep_overlap', -1)) != 0 or int(rec.get('n_fit_roots', 0)) <= 0 or int(rec.get('n_eval_roots', 0)) <= 0:
+                details['failures'].append(f'val_episode_split_audit:{d}')
+        b1p = rep.get('b1_obj_xy_blindness_proof', {})
+        if float(b1p.get('obj_xy_shift_con_enc_diff', 1.0)) != 0.0 or not (float(b1p.get('ee_xy_shift_con_enc_diff', 0.0)) > 1e-3):
+            details['failures'].append('b1_obj_xy_blindness_proof_failed')
+        jb = rep.get('jepa_noncircular_bypass_all8', {})
+        jc = rep.get('jepa_val_local_calibration_all8', {})
+        for jm in ('fork_jepa_canon', 'lewm_canon'):
+            for d in OFFICIAL_DOMAINS_S54:
+                b_rec = jb.get(jm, {}).get(d, {})
+                if float(b_rec.get('full_111', 1.0)) != 0.0 or float(b_rec.get('part_011', 1.0)) != 0.0:
+                    details['failures'].append(f'jepa_bypass:{jm}:{d}')
+                c_rec = jc.get(jm, {}).get(d, {})
+                if not (float(c_rec.get('kl_parity_scale', 0.0)) > 0.0):
+                    details['failures'].append(f'jepa_cal:{jm}:{d}')
+        details['verify_json_ok'] = len(details['failures']) == 0
+    except Exception as e:
+        details['failures'].append(f'verify_json_error:{e!r}')
+        return False, details
+
+    # Check empirical smoke verification via functional gate JSON or existing verified smoke artifacts (never requiring Claude!)
+    smoke_candidates = []
+    fgp = res_dir / 'part1_functional_gate.json'
+    if fgp.exists():
+        try:
+            fg = json.loads(fgp.read_text(encoding='utf-8'))
+            if fg.get('functional_verified') is True and fg.get('smoke_verified') is True:
+                for sp in fg.get('smoke_artifacts', []):
+                    p = Path(sp) if Path(sp).is_absolute() else (root_dir / sp)
+                    smoke_candidates.append(p)
+            else:
+                details['failures'].append('part1_functional_gate_not_verified')
+        except Exception as e:
+            details['failures'].append(f'functional_gate_error:{e!r}')
+    if not smoke_candidates:
+        smoke_candidates = sorted(res_dir.glob('p1_s65g_*smoke*.json'))
+
+    valid_smoke = 0
+    for sp in smoke_candidates:
+        if not sp.exists():
+            continue
+        try:
+            sd = json.loads(sp.read_text(encoding='utf-8'))
+            if isinstance(sd.get('summary'), dict) and isinstance(sd.get('per_domain'), dict) and len(sd['per_domain']) >= 2:
+                valid_smoke += 1
+        except Exception:
+            continue
+    details['valid_smoke_count'] = valid_smoke
+    details['smoke_ok'] = valid_smoke >= 1
+    if not details['smoke_ok']:
+        details['failures'].append('missing_valid_smoke_artifact')
+    return bool(details['verify_json_ok'] and details['smoke_ok']), details
+
+
 def _gate_satisfied(gate: str, state: dict) -> bool:
     if gate is None:
         return True
-    if gate == 'claude_part1':
-        gp = RES_S65G / 'claude_part1_gate.json'
-        if not gp.exists():
-            return False
-        d = json.loads(gp.read_text(encoding='utf-8'))
-        return bool(d.get('passed', False)) and bool(d.get('smoke_verified', False))
-    if gate == 'claude_part1_and_encoders':
-        if not _gate_satisfied('claude_part1', state):
+    if gate in ('part1_verified', 'claude_part1'):
+        ok, _ = verify_part1_functional_gate_s65g(RES_S65G, ROOT)
+        return ok
+    if gate in ('part1_verified_and_encoders', 'claude_part1_and_encoders'):
+        if not _gate_satisfied('part1_verified', state):
             return False
         seed = int(state.get('seed', 6501))
         return (
@@ -310,6 +391,8 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 20):
         scale_policy='5x_total_327680_roots_40960_per_domain_x_8_domains',
         target_train_roots_total=int(TRAIN_5X_TOTAL_S65G),
         target_train_roots_per_domain=int(TRAIN_5X_PER_DOM_S65G),
+        no_claude_policy=True,
+        verification_policy='agy_self_verification_and_existing_codex_scope_only_no_future_claude',
         updated_at=time.strftime('%Y-%m-%d %H:%M:%S +08'),
         jobs=jobs,
     )

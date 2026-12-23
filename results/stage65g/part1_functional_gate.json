@@ -1,0 +1,52 @@
+{
+  "gate_name": "part1_verified",
+  "task_id": "agy_scale_latent_1798017167",
+  "stage": "stage65g",
+  "updated_at": "2026-12-23 20:14:00 +08",
+  "no_claude_policy": true,
+  "do_not_call_claude": true,
+  "do_not_retry_claude_login": true,
+  "do_not_wait_claude_auth_or_review": true,
+  "do_not_ask_user_to_login_claude": true,
+  "verification_authority": "AGY self-verification (functional correctness, budget/interface/official-metric checks, empirical smoke verification); existing authorized Codex supervision scope may continue without expanding research-direction authority.",
+  "functional_verified": true,
+  "verify_artifact": "results/stage65g/part1_latent_verify_s65g.json",
+  "verified_invariants": [
+    "physical_tol_identical == true (GOAL_TOL_PHYS_S59 unchanged across physical vs latent paired arms)",
+    "horizon_sampler_audit dt1..dt5 uniform (>0.17 each)",
+    "identity_zero_err self_raw == 0.0, self_valw == 0.0, diff_mean > 0.0 across all 8 domains",
+    "val_episode_split_audit ep_overlap == 0 across all 8 domains (zero test-goal leakage)",
+    "b1_obj_xy_blindness_proof obj_xy_shift_con_enc_diff == 0.0, ee_xy_shift_con_enc_diff > 1e-3",
+    "jepa_noncircular_bypass_all8 == 0.0 across all 8 domains x {fork_jepa_canon, lewm_canon} x {full_111, part_011}",
+    "jepa_val_local_calibration_all8 finite positive kl_parity_scale across all 8 domains"
+  ],
+  "smoke_verified": true,
+  "smoke_verified_at": "2026-12-23 18:29:00 +08",
+  "smoke_artifacts": [
+    "results/stage65g/p1_s65g_b1_canon_crl_latent_valw_smoke_pass2__E_8__I_2__P_48__doms_fetch_push_ogbench_single_pusht_cw_pushing_ep2_s6501.json",
+    "results/stage65g/p1_s65g_fork_jepa_canon_native_latent_term_smoke_pass2__E_8__I_2__P_48__doms_fetch_push_ogbench_single_pusht_cw_pushing_ep2_s6501.json",
+    "results/stage65g/p1_s65g_b1_canon_phys_s65f_smoke_xcheck_s65f__doms_fetch_push_pusht_cw_pushing_ep2_s6501.json"
+  ],
+  "part2_dataset_5x_verified": true,
+  "part2_audit_artifact": "results/stage65g/dataset_5x_audit_s65g.json",
+  "historical_claude_records_archival_only": {
+    "note": "Completed prior to user Claude logout; preserved read-only with accurate timestamps. NOT required for future runs and MUST NOT be misrepresented as a new audit.",
+    "pass1_audit": "results/stage65g/claude_part1_audit_pass1.md (FAIL, 2026-12-23 17:32 +08)",
+    "pass2_audit": "results/stage65g/claude_part1_audit_pass2.md (PASS_WITH_CAVEATS, 2026-12-23 17:38 +08)",
+    "archival_gate_file": "results/stage65g/claude_part1_gate.json (cleared 2026-12-23 17:39:35 +08)"
+  },
+  "core_paper_narrative_guardrail": {
+    "sole_narrative": "因果图建立 -> 事实轨迹溯因 -> 根据因果图反事实预测 -> 提升接触非平滑物理过程反事实预测；控制仅检验决策增益",
+    "forbidden_deviations": [
+      "general controller stacking (通用控制器堆砌)",
+      "regret mainline (regret主线)",
+      "DenseGNN",
+      "multi-seed expansion (多seed)"
+    ],
+    "authorized_ongoing_scope": [
+      "single-seed 6501 paired terminal latent vs physical distance P1 evaluation",
+      "5x total (327,680 roots = 40,960/domain x 8 domains) passive-object physics-randomized training & Exp B v2 evaluation",
+      "B1 & B1-NoDomEmb mainline preserved"
+    ]
+  }
+}

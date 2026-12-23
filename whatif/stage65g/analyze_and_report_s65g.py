@@ -178,6 +178,7 @@ def make_figures_s65g(seed: int = 6501):
                 ax1.set_xticks(xd)
                 ax1.set_xticklabels([d.replace('_', '\n') for d in doms], fontsize=7.5)
                 ax1.set_ylabel('Strict Final Delta (Latent - Phys, pp)')
+                ax1.set_ylim(top=max(24.0, ax1.get_ylim()[1] * 1.38))
                 ax1.set_title('Per-Domain Strict-Final Paired Delta (pp)')
                 ax1.legend(fontsize=7.5, loc='upper right')
                 ax1.grid(axis='y', alpha=0.3)
