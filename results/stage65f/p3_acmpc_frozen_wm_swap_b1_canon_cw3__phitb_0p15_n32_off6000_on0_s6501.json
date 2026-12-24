@@ -1,0 +1,70 @@
+{
+  "protocol": {
+    "controller": "AC-MPC (Stage 65f unified; NO intent head, NO GAT, NO PPO)",
+    "mode": "frozen_wm_swap",
+    "model_name": "b1_canon",
+    "seed": 6501,
+    "tag": "cw3",
+    "effective_tag": "cw3__phitb_0p15",
+    "eval_manifest_seeds_sha256": "eee6784ade68779f8f989ac82a679b3403745f55c415fe4c06753eda8a7a3803",
+    "offline_steps": 6000,
+    "online_native_steps": 20000,
+    "batch_size": 256,
+    "n_eval": 32,
+    "num_samples": 128,
+    "num_elites": 16,
+    "n_iters": 4,
+    "kl_lambda": 0.02,
+    "use_anchors": true,
+    "cw_centroid_squeeze": true,
+    "force_zero_contact": false,
+    "p3_phi_tiebreak": 0.15,
+    "finite_horizon_note": "Zero intermediate shaping in J_P3; W_psi(s,g,tau)=clip(Phi+min(U1,U2),0,1) with hard W(s,g,0)=S_d(s,g) trained via gamma=1 n=3 TD targets with balanced positive + decoupled/cross-episode negative goals. When p3_phi_tiebreak > 0, adds eta * 1[tau_end_raw > 0] * Phi_d(x_end, g) strictly at the rollout tail to break dead-zero clamp plateaus on far sparse goals while preserving exact J=S_d at tau_end_raw=0 (zero terminal mismatch). In frozen_wm_swap (trained solely on Stage 65 T<=5 offline segments), tau queries >0 are clamped to 5 to avoid OOD tau extrapolation (so frozen W acts as an in-distribution 5-block value-to-go; full long-tau support comes from online_closed_loop). PushT official primary metric is episode-max substep reward.",
+    "frozen_tau_query_cap": 5
+  },
+  "summary": {
+    "official_final_success_rate": 0.041666666666666664,
+    "official_substep_any_success_rate": 0.14583333333333334,
+    "official_native_primary_score": 0.21397194138405093,
+    "official_return_mean": 0.6793824562509524,
+    "plan_ms_per_block": 7841.092173259276
+  },
+  "per_domain": {
+    "cw_pushing": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.125,
+      "official_substep_any_success_rate": 0.4375,
+      "official_native_primary_score": 0.3855752862187909,
+      "official_return_mean": 2.456126975266356,
+      "plan_ms_per_block": 6955.334606520664,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 11317.131223370001
+    },
+    "cw_picking": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.019258968936226695,
+      "official_return_mean": -0.2073969082294048,
+      "plan_ms_per_block": 8267.746890411981,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 13412.115540547005
+    },
+    "cw_stacking2": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.23708156899713523,
+      "official_return_mean": -0.21058269828409393,
+      "plan_ms_per_block": 8300.195022845182,
+      "online_native_steps": 0,
+      "online_episodes": 0,
+      "online_updates": 0,
+      "wall_sec": 26962.908485274995
+    }
+  }
+}

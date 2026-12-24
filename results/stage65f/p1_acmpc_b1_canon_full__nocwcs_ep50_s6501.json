@@ -1,0 +1,63 @@
+{
+  "protocol": {
+    "controller": "AC-MPC (Stage 65f unified)",
+    "model_name": "b1_canon",
+    "seed": 6501,
+    "tag": "full",
+    "n_episodes": 50,
+    "num_samples": 300,
+    "num_elites": 30,
+    "n_iters": 6,
+    "use_delta_param": true,
+    "cw_centroid_squeeze": false,
+    "use_anchors": true,
+    "shrinking_horizon": true,
+    "use_hold_tail": true,
+    "kl_lambda": 0.02,
+    "kappa_gate": 0.0,
+    "force_zero_contact": false,
+    "no_history": false,
+    "effective_tag": "full__nocwcs",
+    "kappa_honest_note": "kappa_gate is a fixed uncalibrated predicted-gain safety filter (NOT val-calibrated and NOT a guarantee of positive true gain)."
+  },
+  "summary": {
+    "early_stop_subgoal_success": 0.49333333333333335,
+    "strict_final_subgoal_success": 0.22666666666666668,
+    "best_dist_reduction_pct": 64.33453704068737,
+    "final_dist_reduction_pct": 20.518662518747785,
+    "official_final_success": 0.0,
+    "anchor_exec_rate": 0.004
+  },
+  "per_domain": {
+    "cw_pushing": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.6,
+      "strict_final_subgoal_success": 0.34,
+      "best_dist_reduction_pct": 73.4256679006547,
+      "final_dist_reduction_pct": 40.7200043121285,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.006000000000000001,
+      "wall_sec": 4230.854493148974
+    },
+    "cw_picking": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.46,
+      "strict_final_subgoal_success": 0.18,
+      "best_dist_reduction_pct": 59.76368727384648,
+      "final_dist_reduction_pct": 8.05974446814345,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.002,
+      "wall_sec": 4651.203176780022
+    },
+    "cw_stacking2": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.42,
+      "strict_final_subgoal_success": 0.16,
+      "best_dist_reduction_pct": 59.81425594756092,
+      "final_dist_reduction_pct": 12.776238775971404,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.004,
+      "wall_sec": 4650.259117307025
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "protocol": {
+    "controller": "AC-MPC (Stage 65f unified)",
+    "model_name": "b1_canon",
+    "seed": 6501,
+    "tag": "full",
+    "n_episodes": 50,
+    "num_samples": 300,
+    "num_elites": 30,
+    "n_iters": 6,
+    "use_delta_param": false,
+    "cw_centroid_squeeze": false,
+    "use_anchors": true,
+    "shrinking_horizon": true,
+    "use_hold_tail": true,
+    "kl_lambda": 0.02,
+    "kappa_gate": 0.0,
+    "force_zero_contact": false,
+    "no_history": false,
+    "effective_tag": "full__nocwcs__nodelta",
+    "kappa_honest_note": "kappa_gate is a fixed uncalibrated predicted-gain safety filter (NOT val-calibrated and NOT a guarantee of positive true gain)."
+  },
+  "summary": {
+    "early_stop_subgoal_success": 0.41500000000000004,
+    "strict_final_subgoal_success": 0.17500000000000002,
+    "best_dist_reduction_pct": 58.75256085537163,
+    "final_dist_reduction_pct": 6.823299182748755,
+    "official_final_success": 0.0,
+    "anchor_exec_rate": 0.0015000000000000002
+  },
+  "per_domain": {
+    "pusht": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.38,
+      "strict_final_subgoal_success": 0.2,
+      "best_dist_reduction_pct": 61.65251692437478,
+      "final_dist_reduction_pct": 25.507990980799217,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 5379.124527184002
+    },
+    "cw_pushing": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.56,
+      "strict_final_subgoal_success": 0.26,
+      "best_dist_reduction_pct": 68.87522841981064,
+      "final_dist_reduction_pct": 18.225883370576216,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.006000000000000001,
+      "wall_sec": 4167.667066294001
+    },
+    "cw_picking": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.36,
+      "strict_final_subgoal_success": 0.2,
+      "best_dist_reduction_pct": 50.700938366634844,
+      "final_dist_reduction_pct": -5.79912138955176,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 4563.581717993948
+    },
+    "cw_stacking2": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.36,
+      "strict_final_subgoal_success": 0.04,
+      "best_dist_reduction_pct": 53.781559710666286,
+      "final_dist_reduction_pct": -10.641556230828654,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 4492.657872590993
+    }
+  }
+}
