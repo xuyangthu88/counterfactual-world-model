@@ -1,0 +1,3634 @@
+{
+  "protocol": {
+    "dataset": "Stage 65 frozen 8-way-disjoint test split (2,048 roots = 256/domain)",
+    "seed": 6501,
+    "contact_gt_boundary": "Simulator ground-truth `gt_contact_fut` is an UNDIRECTED (symmetric) 5-substep OR/max contact indicator (MuJoCo data.contact, PyBullet getContactPoints, Pymunk agent-block contact excluding walls). Consequently, directed EE->OBJ vs OBJ->EE cannot be separated by GT alone; we report directed EE->OBJ, directed OBJ->EE, symmetric EE<->OBJ, symmetric OBJ<->OBJ (2-object domains), and All-Legal-Contact, using BOTH `e_prob_mean` (legacy) and `e_prob_max` (aligned to 5-substep OR/max GT), plus zero-parameter predicted-pose proximity `-d(x_hat)` for non-graph canonical JEPA/WM families.",
+    "horizons": [
+      "H1",
+      "H5"
+    ]
+  },
+  "meta": {
+    "b1_simple_gate_noprior": {
+      "family": "whatif_b1_s65f",
+      "n_params": 2337037,
+      "best_step": 3600,
+      "has_native_contact_gate": true,
+      "model_cfg": {
+        "use_dom_emb": true,
+        "single_abduct_gru": false,
+        "use_prior_graph": false,
+        "fixed_kin_graph": true,
+        "simple_gate": true,
+        "simple_gate_thresh": 0.05,
+        "contact_dropout": 0.0,
+        "use_static_parts": true,
+        "use_imp_geom_shortcut": true,
+        "use_dual_clamp_symlog": true,
+        "use_v_carry_ema": true,
+        "use_vel_damp_heads": true,
+        "use_action_triplet": true,
+        "use_graph_hist_abd": false,
+        "use_hist_res_abd": false,
+        "loss_mode": "b1_legacy",
+        "train_gain_aug_prob": 0.0,
+        "train_hist_drop_prob": 0.0
+      }
+    }
+  },
+  "proximity_reference": {
+    "per_domain": {
+      "fetch_push": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.8997083615707357,
+          "gt_pose_ee_obj_ap": 0.8149165777089016,
+          "root_pose_ee_obj_auroc": 0.6987519702726781,
+          "root_pose_ee_obj_ap": 0.44326383914495887
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.9582302690297079,
+          "gt_pose_ee_obj_ap": 0.8254791564720201,
+          "root_pose_ee_obj_auroc": 0.32278464873135276,
+          "root_pose_ee_obj_ap": 0.05143987304772946
+        }
+      },
+      "fetch_slide": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.8595286195286195,
+          "gt_pose_ee_obj_ap": 0.585679839910617,
+          "root_pose_ee_obj_auroc": 0.8226262626262626,
+          "root_pose_ee_obj_ap": 0.4191071338822386
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.9915435557819664,
+          "gt_pose_ee_obj_ap": 0.839176478654641,
+          "root_pose_ee_obj_auroc": 0.5478349465104433,
+          "root_pose_ee_obj_ap": 0.1188204507305539
+        }
+      },
+      "ogbench_single": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.924412451150673,
+          "gt_pose_ee_obj_ap": 0.9240497384952882,
+          "root_pose_ee_obj_auroc": 0.909845853234911,
+          "root_pose_ee_obj_ap": 0.8808962453832307
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.9678720238095238,
+          "gt_pose_ee_obj_ap": 0.932046473973211,
+          "root_pose_ee_obj_auroc": 0.523671875,
+          "root_pose_ee_obj_ap": 0.3739156828956556
+        }
+      },
+      "ogbench_double": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.9659399869339951,
+          "gt_pose_ee_obj_ap": 0.8958689431158177,
+          "root_pose_ee_obj_auroc": 0.9626238952649746,
+          "root_pose_ee_obj_ap": 0.8589557732402655,
+          "gt_pose_obj_obj_auroc": 0.9915472565844102,
+          "gt_pose_obj_obj_ap": 0.9403247908526771,
+          "root_pose_obj_obj_auroc": 0.9824770583601251,
+          "root_pose_obj_obj_ap": 0.8937427369101847
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.979849820110065,
+          "gt_pose_ee_obj_ap": 0.9095485367440777,
+          "root_pose_ee_obj_auroc": 0.7546827794561934,
+          "root_pose_ee_obj_ap": 0.4308068318090816,
+          "gt_pose_obj_obj_auroc": 0.9909179213210295,
+          "gt_pose_obj_obj_ap": 0.9324918073107819,
+          "root_pose_obj_obj_auroc": 0.8719038368139873,
+          "root_pose_obj_obj_ap": 0.5678627066939014
+        }
+      },
+      "pusht": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.5966181766765642,
+          "gt_pose_ee_obj_ap": 0.7756320736969107,
+          "root_pose_ee_obj_auroc": 0.5632906654689722,
+          "root_pose_ee_obj_ap": 0.7522923161717108
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.7132302966044097,
+          "gt_pose_ee_obj_ap": 0.6812345891297615,
+          "root_pose_ee_obj_auroc": 0.43701574096729473,
+          "root_pose_ee_obj_ap": 0.44184560593675104
+        }
+      },
+      "cw_pushing": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.8564153910806612,
+          "gt_pose_ee_obj_ap": 0.6595752472951468,
+          "root_pose_ee_obj_auroc": 0.7853306548149657,
+          "root_pose_ee_obj_ap": 0.3912759014027584
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.9046839472487493,
+          "gt_pose_ee_obj_ap": 0.3786252346521339,
+          "root_pose_ee_obj_auroc": 0.7027999740141624,
+          "root_pose_ee_obj_ap": 0.09717642996513234
+        }
+      },
+      "cw_picking": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.8597075869336143,
+          "gt_pose_ee_obj_ap": 0.6376311598455532,
+          "root_pose_ee_obj_auroc": 0.7948404335390639,
+          "root_pose_ee_obj_ap": 0.4692320580755833
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.9976066144473456,
+          "gt_pose_ee_obj_ap": 0.7179038281979458,
+          "root_pose_ee_obj_auroc": 0.6185813751087903,
+          "root_pose_ee_obj_ap": 0.004199600972615263
+        }
+      },
+      "cw_stacking2": {
+        "H1": {
+          "gt_pose_ee_obj_auroc": 0.9137271571593802,
+          "gt_pose_ee_obj_ap": 0.6123634223857168,
+          "root_pose_ee_obj_auroc": 0.8128353739352212,
+          "root_pose_ee_obj_ap": 0.35222457704624605,
+          "gt_pose_obj_obj_auroc": 0.9732426303854875,
+          "gt_pose_obj_obj_ap": 0.7134212712518196,
+          "root_pose_obj_obj_auroc": 0.9548546691403834,
+          "root_pose_obj_obj_ap": 0.6219877784200254
+        },
+        "H5": {
+          "gt_pose_ee_obj_auroc": 0.9007951787059513,
+          "gt_pose_ee_obj_ap": 0.6967403795198032,
+          "root_pose_ee_obj_auroc": 0.7356156357244497,
+          "root_pose_ee_obj_ap": 0.00927613090532844,
+          "gt_pose_obj_obj_auroc": 0.9846029609690445,
+          "gt_pose_obj_obj_ap": 0.753433766312827,
+          "root_pose_obj_obj_auroc": 0.9390578734858681,
+          "root_pose_obj_obj_ap": 0.49124656101870723
+        }
+      }
+    },
+    "summary": {
+      "H1": {
+        "gt_pose_ee_obj_auroc": 0.8595072163792804,
+        "gt_pose_ee_obj_ap": 0.738214625306744,
+        "root_pose_ee_obj_auroc": 0.7937681386446311,
+        "root_pose_ee_obj_ap": 0.570905980543374,
+        "gt_pose_obj_obj_auroc": 0.9823949434849488,
+        "gt_pose_obj_obj_ap": 0.8268730310522483,
+        "root_pose_obj_obj_auroc": 0.9686658637502543,
+        "root_pose_obj_obj_ap": 0.757865257665105
+      },
+      "H5": {
+        "gt_pose_ee_obj_auroc": 0.926726463217215,
+        "gt_pose_ee_obj_ap": 0.7475943346679492,
+        "root_pose_ee_obj_auroc": 0.5803733719390858,
+        "root_pose_ee_obj_ap": 0.19093507578285596,
+        "gt_pose_obj_obj_auroc": 0.987760441145037,
+        "gt_pose_obj_obj_ap": 0.8429627868118044,
+        "root_pose_obj_obj_auroc": 0.9054808551499277,
+        "root_pose_obj_obj_ap": 0.5295546338563043
+      }
+    }
+  },
+  "models": {
+    "b1_simple_gate_noprior": {
+      "has_native_contact_gate": true,
+      "dynamics_summary": {
+        "H1": {
+          "n_valid_branches": 768.0,
+          "n_valid_pairs": 768.0,
+          "Passive_PosEff_R2": 0.5456111750145368,
+          "Passive_PosEff_RMSE": 0.15326296482613788,
+          "Passive_PosEff_GT_RMS": 0.25591770745813847,
+          "Passive_PosEff_Pred_RMS": 0.1893472382798791,
+          "Passive_PosEff_nRMSE": 0.6298651737930301,
+          "Passive_PosAmpRatio": 0.7190502140459729,
+          "Passive_PosCT_RMSE": 0.03591180055020885,
+          "Passive_ContactPosEff_R2": 0.5573356152616522,
+          "Fork01_02_Passive_PosEff_R2": 0.5585410854662323,
+          "Passive_PosDisp_R2": 0.6778744842696067,
+          "Passive_PosDisp_RMSE": 0.12079726041075371,
+          "Passive_PosDisp_GT_RMS": 0.2663925550878048,
+          "Passive_PosDisp_Pred_RMS": 0.2216624366119504,
+          "Passive_ContactPosDisp_R2": 0.6906663003644777,
+          "All_PosEff_R2": 0.8951493340074747,
+          "All_PosEff_RMSE": 0.2370993304840983,
+          "All_PosDisp_R2": 0.9108199268639832,
+          "All_PosDisp_RMSE": 0.18322299253436047,
+          "Robot_PosEff_R2": 0.9250561403226021,
+          "Robot_PosDisp_R2": 0.9331335807220018,
+          "Passive_RotEff_R2": 0.05667351299575381,
+          "Passive_RotErr_deg": 8.925293455575217,
+          "Passive_VelEff_R2": 0.23306837650397458,
+          "Passive_VelEff_RMSE": 1.1697126424925743,
+          "Passive_VelDisp_R2": 0.5830689240046177,
+          "Passive_VelDisp_RMSE": 0.8413131554090713,
+          "Proprio_Eff_R2": 0.8361168916860634,
+          "Proprio_Disp_R2": 0.8941086440907913,
+          "graph_proxy": {
+            "ep_ee_to_obj": 0.1279290405800566,
+            "ep_ee_to_obj_contact_motion": 0.26730931154452264,
+            "ep_ee_to_obj_noncontact_motion": 0.026408345089294016,
+            "motion_proxy_auroc": 0.8651576325667638,
+            "motion_proxy_ap": 0.8477324971092524,
+            "gt_sim_edge_auroc": 0.9202922313877535,
+            "gt_sim_edge_ap": 0.7633646017120626,
+            "gt_sim_obj_auroc": 0.9015507775599665,
+            "gt_sim_obj_ap": 0.805627529201601,
+            "ep_pro_to_obj": 0.0,
+            "ep_pro_to_ee": 0.875
+          }
+        },
+        "H5": {
+          "n_valid_branches": 767.0,
+          "n_valid_pairs": 766.125,
+          "Passive_PosEff_R2": 0.4103374246858195,
+          "Passive_PosEff_RMSE": 0.3568276405876698,
+          "Passive_PosEff_GT_RMS": 0.4900694563984871,
+          "Passive_PosEff_Pred_RMS": 0.2951721362769604,
+          "Passive_PosEff_nRMSE": 0.7465445981398577,
+          "Passive_PosAmpRatio": 0.5816143189467861,
+          "Passive_PosCT_RMSE": 0.05421286200237111,
+          "Passive_ContactPosEff_R2": 0.4150226030051094,
+          "Fork01_02_Passive_PosEff_R2": 0.42190449118469825,
+          "Passive_PosDisp_R2": 0.6092306063040609,
+          "Passive_PosDisp_RMSE": 0.27157722281729446,
+          "Passive_PosDisp_GT_RMS": 0.5882538743317127,
+          "Passive_PosDisp_Pred_RMS": 0.4768880186602473,
+          "Passive_ContactPosDisp_R2": 0.6150019340578549,
+          "All_PosEff_R2": 0.43697508331139556,
+          "All_PosEff_RMSE": 0.29263276275445316,
+          "All_PosDisp_R2": 0.922656292133203,
+          "All_PosDisp_RMSE": 0.24556542608744136,
+          "Robot_PosEff_R2": -310841.5087351557,
+          "Robot_PosDisp_R2": 0.9587956713282548,
+          "Passive_RotEff_R2": 0.03273432960880286,
+          "Passive_RotErr_deg": 18.23736995839938,
+          "Passive_VelEff_R2": 0.017455370443989128,
+          "Passive_VelEff_RMSE": 0.19750369587143074,
+          "Passive_VelDisp_R2": 0.8845914345274231,
+          "Passive_VelDisp_RMSE": 0.16827291082701243,
+          "Proprio_Eff_R2": 0.4858112328050839,
+          "Proprio_Disp_R2": 0.8999929649872487,
+          "graph_proxy": {
+            "ep_ee_to_obj": 0.06719038149640255,
+            "ep_ee_to_obj_contact_motion": 0.11061305458133575,
+            "ep_ee_to_obj_noncontact_motion": 0.015618403975167894,
+            "motion_proxy_auroc": 0.6166042004545095,
+            "motion_proxy_ap": 0.7065250770161697,
+            "gt_sim_edge_auroc": 0.88528199525222,
+            "gt_sim_edge_ap": 0.485152690665959,
+            "gt_sim_obj_auroc": 0.8669470583959207,
+            "gt_sim_obj_ap": 0.5017761354114997,
+            "ep_pro_to_obj": 0.0,
+            "ep_pro_to_ee": 0.875
+          }
+        }
+      },
+      "dynamics_per_domain": {
+        "fetch_push": {
+          "H1": {
+            "Passive_PosEff_R2": 0.8045754027907507,
+            "Passive_PosDisp_R2": 0.934155736196969,
+            "Passive_RotEff_R2": 0.041606956850909094,
+            "Passive_PosEff_RMSE": 0.07683844920953194,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.4855005053132677,
+            "Passive_PosDisp_R2": 0.751063697475796,
+            "Passive_RotEff_R2": 0.033815681966586686,
+            "Passive_PosEff_RMSE": 0.4728501876171347,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "fetch_slide": {
+          "H1": {
+            "Passive_PosEff_R2": 0.7161760013213616,
+            "Passive_PosDisp_R2": 0.95784081618799,
+            "Passive_RotEff_R2": 0.07855213513217019,
+            "Passive_PosEff_RMSE": 0.04629107874955092,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.518774392237708,
+            "Passive_PosDisp_R2": 0.9030148343204035,
+            "Passive_RotEff_R2": 0.03929933224114435,
+            "Passive_PosEff_RMSE": 0.26940305208627574,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "ogbench_single": {
+          "H1": {
+            "Passive_PosEff_R2": 0.8748058516254619,
+            "Passive_PosDisp_R2": 0.9165224033432959,
+            "Passive_RotEff_R2": -0.0019407846449253086,
+            "Passive_PosEff_RMSE": 0.14861393559704322,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.7638403946375996,
+            "Passive_PosDisp_R2": 0.9481484840417256,
+            "Passive_RotEff_R2": 0.001373622166222277,
+            "Passive_PosEff_RMSE": 0.318250034428668,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "ogbench_double": {
+          "H1": {
+            "Passive_PosEff_R2": 0.8818516261047005,
+            "Passive_PosDisp_R2": 0.9145991677456946,
+            "Passive_RotEff_R2": 0.0001876321033351669,
+            "Passive_PosEff_RMSE": 0.10317157543297209,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.7437121306427845,
+            "Passive_PosDisp_R2": 0.9430218115749297,
+            "Passive_RotEff_R2": -0.002450540161585746,
+            "Passive_PosEff_RMSE": 0.22883941108058062,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "pusht": {
+          "H1": {
+            "Passive_PosEff_R2": 0.6160894302727657,
+            "Passive_PosDisp_R2": 0.6761030558803381,
+            "Passive_RotEff_R2": 0.33580670314003047,
+            "Passive_PosEff_RMSE": 0.260332719520444,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.43671349891440236,
+            "Passive_PosDisp_R2": 0.6465753369765042,
+            "Passive_RotEff_R2": 0.18792597060114946,
+            "Passive_PosEff_RMSE": 0.3609521851207582,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "cw_pushing": {
+          "H1": {
+            "Passive_PosEff_R2": 0.06750632944616419,
+            "Passive_PosDisp_R2": 0.3152031212923294,
+            "Passive_RotEff_R2": 0.00568691482464212,
+            "Passive_PosEff_RMSE": 0.19568972781714555,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.06946945079138533,
+            "Passive_PosDisp_R2": 0.21790527724637776,
+            "Passive_RotEff_R2": 0.004421297300975957,
+            "Passive_PosEff_RMSE": 0.3799295646953244,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "cw_picking": {
+          "H1": {
+            "Passive_PosEff_R2": 0.1693063373293867,
+            "Passive_PosDisp_R2": 0.310427317475674,
+            "Passive_RotEff_R2": -0.017129781721795467,
+            "Passive_PosEff_RMSE": 0.22983378650141267,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.10554273175190076,
+            "Passive_PosDisp_R2": 0.21268283825297574,
+            "Passive_RotEff_R2": -0.0005411707244908914,
+            "Passive_PosEff_RMSE": 0.4772946495598893,
+            "Actuated_PosEff_R2": null
+          }
+        },
+        "cw_stacking2": {
+          "H1": {
+            "Passive_PosEff_R2": 0.2345784212257035,
+            "Passive_PosDisp_R2": 0.39814425603456294,
+            "Passive_RotEff_R2": 0.010618328281664202,
+            "Passive_PosEff_RMSE": 0.16533244578100248,
+            "Actuated_PosEff_R2": null
+          },
+          "H5": {
+            "Passive_PosEff_R2": 0.15914629319750784,
+            "Passive_PosDisp_R2": 0.25143257054377455,
+            "Passive_RotEff_R2": -0.0019695565195791964,
+            "Passive_PosEff_RMSE": 0.3471020401127271,
+            "Actuated_PosEff_R2": null
+          }
+        }
+      },
+      "contact_native_mean": {
+        "per_domain": {
+          "fetch_push": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9250953726194918,
+              "ee_to_obj_ap": 0.8408863355246818,
+              "obj_to_ee_auroc": 0.4561552460651656,
+              "obj_to_ee_ap": 0.3239788309616578,
+              "sym_ee_obj_auroc": 0.9247603310819558,
+              "sym_ee_obj_ap": 0.8406971021053791,
+              "ee_obj_n_pos": 257,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.3346354067325592,
+              "exact_zero_ee_obj_frac": 0.26953125,
+              "near_zero_1e4_ee_obj_frac": 0.2708333333333333,
+              "all_legal_sym_auroc": 0.9247603310819558,
+              "all_legal_sym_ap": 0.8406971021053791,
+              "branch_rewire_acc": 0.8951612710952759
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9317608058141018,
+              "ee_to_obj_ap": 0.6687642413573192,
+              "obj_to_ee_auroc": 0.5,
+              "obj_to_ee_ap": 0.07161458333333333,
+              "sym_ee_obj_auroc": 0.9317608058141018,
+              "sym_ee_obj_ap": 0.6687642413573192,
+              "ee_obj_n_pos": 55,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.0716145858168602,
+              "exact_zero_ee_obj_frac": 0.6744791666666666,
+              "near_zero_1e4_ee_obj_frac": 0.6796875,
+              "all_legal_sym_auroc": 0.9317608058141018,
+              "all_legal_sym_ap": 0.6687642413573192,
+              "branch_rewire_acc": 0.71875
+            }
+          },
+          "fetch_slide": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9188936988936989,
+              "ee_to_obj_ap": 0.7081733159410909,
+              "obj_to_ee_auroc": 0.4287157287157287,
+              "obj_to_ee_ap": 0.09635037981042081,
+              "sym_ee_obj_auroc": 0.9073112073112072,
+              "sym_ee_obj_ap": 0.6730041934081582,
+              "ee_obj_n_pos": 75,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.09765625,
+              "exact_zero_ee_obj_frac": 0.6354166666666666,
+              "near_zero_1e4_ee_obj_frac": 0.6432291666666666,
+              "all_legal_sym_auroc": 0.9073112073112072,
+              "all_legal_sym_ap": 0.6730041934081582,
+              "branch_rewire_acc": 0.875
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9171676006113092,
+              "ee_to_obj_ap": 0.1586643909634414,
+              "obj_to_ee_auroc": 0.4986754966887417,
+              "obj_to_ee_ap": 0.016927083333333332,
+              "sym_ee_obj_auroc": 0.9171676006113092,
+              "sym_ee_obj_ap": 0.1586643909634414,
+              "ee_obj_n_pos": 13,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.01692708395421505,
+              "exact_zero_ee_obj_frac": 0.8020833333333334,
+              "near_zero_1e4_ee_obj_frac": 0.8072916666666666,
+              "all_legal_sym_auroc": 0.9171676006113092,
+              "all_legal_sym_ap": 0.1586643909634414,
+              "branch_rewire_acc": 0.8500000238418579
+            }
+          },
+          "ogbench_single": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9766032077724707,
+              "ee_to_obj_ap": 0.9781204983207865,
+              "obj_to_ee_auroc": 0.7476355568823275,
+              "obj_to_ee_ap": 0.6915520034584993,
+              "sym_ee_obj_auroc": 0.9766032077724706,
+              "sym_ee_obj_ap": 0.9781204983207864,
+              "ee_obj_n_pos": 392,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.5104166865348816,
+              "exact_zero_ee_obj_frac": 0.18229166666666666,
+              "near_zero_1e4_ee_obj_frac": 0.18489583333333334,
+              "all_legal_sym_auroc": 0.9766032077724706,
+              "all_legal_sym_ap": 0.9781204983207864,
+              "branch_rewire_acc": 0.9166666865348816
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.958392857142857,
+              "ee_to_obj_ap": 0.9392405877728722,
+              "obj_to_ee_auroc": 0.5,
+              "obj_to_ee_ap": 0.3684210526315789,
+              "sym_ee_obj_auroc": 0.958392857142857,
+              "sym_ee_obj_ap": 0.9392405877728722,
+              "ee_obj_n_pos": 280,
+              "ee_obj_n_total": 760,
+              "ee_obj_pos_rate": 0.3684210479259491,
+              "exact_zero_ee_obj_frac": 0.2131578947368421,
+              "near_zero_1e4_ee_obj_frac": 0.21710526315789475,
+              "all_legal_sym_auroc": 0.958392857142857,
+              "all_legal_sym_ap": 0.9392405877728722,
+              "branch_rewire_acc": 0.9023255705833435
+            }
+          },
+          "ogbench_double": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9881069170049956,
+              "ee_to_obj_ap": 0.970883823027854,
+              "obj_to_ee_auroc": 0.7844626659393401,
+              "obj_to_ee_ap": 0.5651347689240295,
+              "sym_ee_obj_auroc": 0.9881069170049958,
+              "sym_ee_obj_ap": 0.9708838230278543,
+              "ee_obj_n_pos": 413,
+              "ee_obj_n_total": 1536,
+              "ee_obj_pos_rate": 0.2688802182674408,
+              "exact_zero_ee_obj_frac": 0.5579427083333334,
+              "near_zero_1e4_ee_obj_frac": 0.560546875,
+              "obj_obj_sym_auroc": 0.9291417378159132,
+              "obj_obj_sym_ap": 0.4832173071845504,
+              "obj_obj_n_pos": 67,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.0872395858168602,
+              "all_legal_sym_auroc": 0.971504363121345,
+              "all_legal_sym_ap": 0.9226895784811743,
+              "branch_rewire_acc": 0.9404761791229248
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9734464905792831,
+              "ee_to_obj_ap": 0.9258794012221794,
+              "obj_to_ee_auroc": 0.5045317220543807,
+              "obj_to_ee_ap": 0.222605110775428,
+              "sym_ee_obj_auroc": 0.9734464905792831,
+              "sym_ee_obj_ap": 0.9258794012221794,
+              "ee_obj_n_pos": 331,
+              "ee_obj_n_total": 1536,
+              "ee_obj_pos_rate": 0.2154947966337204,
+              "exact_zero_ee_obj_frac": 0.5638020833333334,
+              "near_zero_1e4_ee_obj_frac": 0.56640625,
+              "obj_obj_sym_auroc": 0.6298688683827102,
+              "obj_obj_sym_ap": 0.26300694443098427,
+              "obj_obj_n_pos": 58,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.0755208358168602,
+              "all_legal_sym_auroc": 0.9156933155241732,
+              "all_legal_sym_ap": 0.8316211822768177,
+              "branch_rewire_acc": 0.85537189245224
+            }
+          },
+          "pusht": {
+            "H1": {
+              "ee_to_obj_auroc": 0.8066846320832397,
+              "ee_to_obj_ap": 0.9078168157978319,
+              "obj_to_ee_auroc": 0.3794570451880131,
+              "obj_to_ee_ap": 0.641426283568223,
+              "sym_ee_obj_auroc": 0.7330638520847369,
+              "sym_ee_obj_ap": 0.8822217611384724,
+              "ee_obj_n_pos": 549,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.71484375,
+              "exact_zero_ee_obj_frac": 0.0,
+              "near_zero_1e4_ee_obj_frac": 0.0026041666666666665,
+              "all_legal_sym_auroc": 0.7330638520847369,
+              "all_legal_sym_ap": 0.8822217611384724,
+              "branch_rewire_acc": 0.8814814686775208
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.7575068645841829,
+              "ee_to_obj_ap": 0.6938814522726446,
+              "obj_to_ee_auroc": 0.5,
+              "obj_to_ee_ap": 0.4765625,
+              "sym_ee_obj_auroc": 0.7575068645841829,
+              "sym_ee_obj_ap": 0.6938814522726446,
+              "ee_obj_n_pos": 366,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.4765625,
+              "exact_zero_ee_obj_frac": 0.026041666666666668,
+              "near_zero_1e4_ee_obj_frac": 0.029947916666666668,
+              "all_legal_sym_auroc": 0.7575068645841829,
+              "all_legal_sym_ap": 0.6938814522726446,
+              "branch_rewire_acc": 0.7180451154708862
+            }
+          },
+          "cw_pushing": {
+            "H1": {
+              "ee_to_obj_auroc": 0.8915351284924738,
+              "ee_to_obj_ap": 0.5725856223828849,
+              "obj_to_ee_auroc": 0.7269893092733617,
+              "obj_to_ee_ap": 0.3271712516920715,
+              "sym_ee_obj_auroc": 0.7746447036650281,
+              "sym_ee_obj_ap": 0.3908901321913075,
+              "ee_obj_n_pos": 316,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.1371527761220932,
+              "exact_zero_ee_obj_frac": 0.3988715277777778,
+              "near_zero_1e4_ee_obj_frac": 0.4092881944444444,
+              "all_legal_sym_auroc": 0.7746447036650281,
+              "all_legal_sym_ap": 0.3908901321913075,
+              "branch_rewire_acc": 0.8867924809455872
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.8461421858420495,
+              "ee_to_obj_ap": 0.3233186087976887,
+              "obj_to_ee_auroc": 0.5105632430325473,
+              "obj_to_ee_ap": 0.05336061507936508,
+              "sym_ee_obj_auroc": 0.8485783581281535,
+              "sym_ee_obj_ap": 0.32358437031657306,
+              "ee_obj_n_pos": 105,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.0455729179084301,
+              "exact_zero_ee_obj_frac": 0.7526041666666666,
+              "near_zero_1e4_ee_obj_frac": 0.7612847222222222,
+              "all_legal_sym_auroc": 0.8485783581281535,
+              "all_legal_sym_ap": 0.32358437031657306,
+              "branch_rewire_acc": 0.4878048896789551
+            }
+          },
+          "cw_picking": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9100359400873099,
+              "ee_to_obj_ap": 0.5800791607625237,
+              "obj_to_ee_auroc": 0.7885066987806713,
+              "obj_to_ee_ap": 0.3584745050810034,
+              "sym_ee_obj_auroc": 0.8494166792111997,
+              "sym_ee_obj_ap": 0.45046937209987226,
+              "ee_obj_n_pos": 260,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.1128472238779068,
+              "exact_zero_ee_obj_frac": 0.4809027777777778,
+              "near_zero_1e4_ee_obj_frac": 0.4908854166666667,
+              "all_legal_sym_auroc": 0.8494166792111997,
+              "all_legal_sym_ap": 0.45046937209987226,
+              "branch_rewire_acc": 0.8443113565444946
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9034305192921382,
+              "ee_to_obj_ap": 0.11497599476220001,
+              "obj_to_ee_auroc": 0.4949956483899043,
+              "obj_to_ee_ap": 0.0026041666666666665,
+              "sym_ee_obj_auroc": 0.9026327241079201,
+              "sym_ee_obj_ap": 0.1149759947622,
+              "ee_obj_n_pos": 6,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.0026041667442768812,
+              "exact_zero_ee_obj_frac": 0.9444444444444444,
+              "near_zero_1e4_ee_obj_frac": 0.9474826388888888,
+              "all_legal_sym_auroc": 0.9026327241079201,
+              "all_legal_sym_ap": 0.1149759947622,
+              "branch_rewire_acc": 0.3333333432674408
+            }
+          },
+          "cw_stacking2": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9453829541483482,
+              "ee_to_obj_ap": 0.5483712419388467,
+              "obj_to_ee_auroc": 0.7980480749406765,
+              "obj_to_ee_ap": 0.2645521672505999,
+              "sym_ee_obj_auroc": 0.9044753937720846,
+              "sym_ee_obj_ap": 0.42070042431806054,
+              "ee_obj_n_pos": 291,
+              "ee_obj_n_total": 4608,
+              "ee_obj_pos_rate": 0.0631510391831398,
+              "exact_zero_ee_obj_frac": 0.6458333333333334,
+              "near_zero_1e4_ee_obj_frac": 0.65234375,
+              "obj_obj_sym_auroc": 0.6706864564007422,
+              "obj_obj_sym_ap": 0.26192873023715413,
+              "obj_obj_n_pos": 33,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.04296875,
+              "all_legal_sym_auroc": 0.8565648734641214,
+              "all_legal_sym_ap": 0.38701937124174757,
+              "branch_rewire_acc": 0.8815165758132935
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.7944086381518373,
+              "ee_to_obj_ap": 0.05649684817932689,
+              "obj_to_ee_auroc": 0.49651795429815015,
+              "obj_to_ee_ap": 0.0028211805555555555,
+              "sym_ee_obj_auroc": 0.792332803214196,
+              "sym_ee_obj_ap": 0.0524665026618876,
+              "ee_obj_n_pos": 13,
+              "ee_obj_n_total": 4608,
+              "ee_obj_pos_rate": 0.0028211805038154125,
+              "exact_zero_ee_obj_frac": 0.9657118055555556,
+              "near_zero_1e4_ee_obj_frac": 0.9678819444444444,
+              "obj_obj_sym_auroc": 0.5,
+              "obj_obj_sym_ap": 0.032552083333333336,
+              "obj_obj_n_pos": 25,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.0325520820915699,
+              "all_legal_sym_auroc": 0.5897093332807478,
+              "all_legal_sym_ap": 0.023158215875140328,
+              "branch_rewire_acc": 0.4615384638309479
+            }
+          }
+        },
+        "summary": {
+          "H1": {
+            "ee_to_obj_auroc": 0.9202922313877535,
+            "ee_to_obj_ap": 0.7633646017120626,
+            "ee_to_obj_ap_n_valid_doms": 8,
+            "obj_to_ee_auroc": 0.6387462907231606,
+            "obj_to_ee_ap": 0.40858002384331316,
+            "sym_ee_obj_auroc": 0.8822977864879598,
+            "sym_ee_obj_ap": 0.7008734133262363,
+            "obj_obj_sym_auroc": 0.7999140971083277,
+            "obj_obj_sym_ap": 0.37257301871085224,
+            "obj_obj_sym_ap_n_valid_doms": 2,
+            "all_legal_sym_auroc": 0.8742336522140081,
+            "all_legal_sym_ap": 0.6906390011233623,
+            "all_legal_sym_ap_n_valid_doms": 8,
+            "branch_rewire_acc": 0.8901757523417473,
+            "exact_zero_ee_obj_frac": 0.3963487413194444,
+            "near_zero_1e4_ee_obj_frac": 0.40182834201388895
+          },
+          "H5": {
+            "ee_to_obj_auroc": 0.88528199525222,
+            "ee_to_obj_ap": 0.485152690665959,
+            "ee_to_obj_ap_n_valid_doms": 8,
+            "obj_to_ee_auroc": 0.5006605080579656,
+            "obj_to_ee_ap": 0.1518645365469076,
+            "sym_ee_obj_auroc": 0.8852273130227504,
+            "sym_ee_obj_ap": 0.48468211766613967,
+            "obj_obj_sym_auroc": 0.5649344341913551,
+            "obj_obj_sym_ap": 0.1477795138821588,
+            "obj_obj_sym_ap_n_valid_doms": 2,
+            "all_legal_sym_auroc": 0.8526802323991807,
+            "all_legal_sym_ap": 0.46923630444962605,
+            "all_legal_sym_ap_n_valid_doms": 8,
+            "branch_rewire_acc": 0.6658961623907089,
+            "exact_zero_ee_obj_frac": 0.6177905701754386,
+            "near_zero_1e4_ee_obj_frac": 0.6221359877558479
+          }
+        }
+      },
+      "contact_native_max": {
+        "per_domain": {
+          "fetch_push": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9102393262619263,
+              "ee_to_obj_ap": 0.7950049616247197,
+              "obj_to_ee_auroc": 0.45635322515552784,
+              "obj_to_ee_ap": 0.32414463008702904,
+              "sym_ee_obj_auroc": 0.9083737540642822,
+              "sym_ee_obj_ap": 0.7936902871683141,
+              "ee_obj_n_pos": 257,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.3346354067325592,
+              "exact_zero_ee_obj_frac": 0.26953125,
+              "near_zero_1e4_ee_obj_frac": 0.26953125,
+              "all_legal_sym_auroc": 0.9083737540642822,
+              "all_legal_sym_ap": 0.7936902871683141,
+              "branch_rewire_acc": 0.8790322542190552
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9251051893408135,
+              "ee_to_obj_ap": 0.5914179409717952,
+              "obj_to_ee_auroc": 0.5,
+              "obj_to_ee_ap": 0.07161458333333333,
+              "sym_ee_obj_auroc": 0.9251051893408135,
+              "sym_ee_obj_ap": 0.5914179409717952,
+              "ee_obj_n_pos": 55,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.0716145858168602,
+              "exact_zero_ee_obj_frac": 0.6744791666666666,
+              "near_zero_1e4_ee_obj_frac": 0.6744791666666666,
+              "all_legal_sym_auroc": 0.9251051893408135,
+              "all_legal_sym_ap": 0.5914179409717952,
+              "branch_rewire_acc": 0.703125
+            }
+          },
+          "fetch_slide": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9206734006734006,
+              "ee_to_obj_ap": 0.7185583796379477,
+              "obj_to_ee_auroc": 0.4291967291967292,
+              "obj_to_ee_ap": 0.09632438111502165,
+              "sym_ee_obj_auroc": 0.895074555074555,
+              "sym_ee_obj_ap": 0.5985829824188085,
+              "ee_obj_n_pos": 75,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.09765625,
+              "exact_zero_ee_obj_frac": 0.6354166666666666,
+              "near_zero_1e4_ee_obj_frac": 0.6354166666666666,
+              "all_legal_sym_auroc": 0.895074555074555,
+              "all_legal_sym_ap": 0.5985829824188085,
+              "branch_rewire_acc": 0.90625
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9115129903209374,
+              "ee_to_obj_ap": 0.1445828306257597,
+              "obj_to_ee_auroc": 0.4986754966887417,
+              "obj_to_ee_ap": 0.016927083333333332,
+              "sym_ee_obj_auroc": 0.9115129903209374,
+              "sym_ee_obj_ap": 0.1445828306257597,
+              "ee_obj_n_pos": 13,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.01692708395421505,
+              "exact_zero_ee_obj_frac": 0.8020833333333334,
+              "near_zero_1e4_ee_obj_frac": 0.8020833333333334,
+              "all_legal_sym_auroc": 0.9115129903209374,
+              "all_legal_sym_ap": 0.1445828306257597,
+              "branch_rewire_acc": 0.800000011920929
+            }
+          },
+          "ogbench_single": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9504348947025619,
+              "ee_to_obj_ap": 0.9312707483579964,
+              "obj_to_ee_auroc": 0.7541759389926184,
+              "obj_to_ee_ap": 0.7025580677376047,
+              "sym_ee_obj_auroc": 0.9504213254450719,
+              "sym_ee_obj_ap": 0.9312643479483702,
+              "ee_obj_n_pos": 392,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.5104166865348816,
+              "exact_zero_ee_obj_frac": 0.18229166666666666,
+              "near_zero_1e4_ee_obj_frac": 0.18229166666666666,
+              "all_legal_sym_auroc": 0.9504213254450719,
+              "all_legal_sym_ap": 0.9312643479483702,
+              "branch_rewire_acc": 0.8125
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9577157738095239,
+              "ee_to_obj_ap": 0.9390511014643923,
+              "obj_to_ee_auroc": 0.5,
+              "obj_to_ee_ap": 0.3684210526315789,
+              "sym_ee_obj_auroc": 0.9577157738095239,
+              "sym_ee_obj_ap": 0.9390511014643923,
+              "ee_obj_n_pos": 280,
+              "ee_obj_n_total": 760,
+              "ee_obj_pos_rate": 0.3684210479259491,
+              "exact_zero_ee_obj_frac": 0.2131578947368421,
+              "near_zero_1e4_ee_obj_frac": 0.2131578947368421,
+              "all_legal_sym_auroc": 0.9577157738095239,
+              "all_legal_sym_ap": 0.9390511014643923,
+              "branch_rewire_acc": 0.9116278886795044
+            }
+          },
+          "ogbench_double": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9834658979428589,
+              "ee_to_obj_ap": 0.9460314627615679,
+              "obj_to_ee_auroc": 0.7945931319386199,
+              "obj_to_ee_ap": 0.5990449023969306,
+              "sym_ee_obj_auroc": 0.9834594296236085,
+              "sym_ee_obj_ap": 0.9460230594943777,
+              "ee_obj_n_pos": 413,
+              "ee_obj_n_total": 1536,
+              "ee_obj_pos_rate": 0.2688802182674408,
+              "exact_zero_ee_obj_frac": 0.5579427083333334,
+              "near_zero_1e4_ee_obj_frac": 0.5579427083333334,
+              "obj_obj_sym_auroc": 0.9432473864628357,
+              "obj_obj_sym_ap": 0.5954368579782311,
+              "obj_obj_n_pos": 67,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.0872395858168602,
+              "all_legal_sym_auroc": 0.9705729166666667,
+              "all_legal_sym_ap": 0.9038580318753291,
+              "branch_rewire_acc": 0.9047619104385376
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9719459452683306,
+              "ee_to_obj_ap": 0.9259786177282655,
+              "obj_to_ee_auroc": 0.5045317220543807,
+              "obj_to_ee_ap": 0.222605110775428,
+              "sym_ee_obj_auroc": 0.9719459452683306,
+              "sym_ee_obj_ap": 0.9259786177282655,
+              "ee_obj_n_pos": 331,
+              "ee_obj_n_total": 1536,
+              "ee_obj_pos_rate": 0.2154947966337204,
+              "exact_zero_ee_obj_frac": 0.5638020833333334,
+              "near_zero_1e4_ee_obj_frac": 0.5638020833333334,
+              "obj_obj_sym_auroc": 0.6298810101991259,
+              "obj_obj_sym_ap": 0.2632108138925043,
+              "obj_obj_n_pos": 58,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.0755208358168602,
+              "all_legal_sym_auroc": 0.9148509601508856,
+              "all_legal_sym_ap": 0.8316427817390366,
+              "branch_rewire_acc": 0.8471074104309082
+            }
+          },
+          "pusht": {
+            "H1": {
+              "ee_to_obj_auroc": 0.7862448120700984,
+              "ee_to_obj_ap": 0.89927822769802,
+              "obj_to_ee_auroc": 0.472719182240853,
+              "obj_to_ee_ap": 0.6852489627577676,
+              "sym_ee_obj_auroc": 0.6753707446498823,
+              "sym_ee_obj_ap": 0.8463595059178075,
+              "ee_obj_n_pos": 549,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.71484375,
+              "exact_zero_ee_obj_frac": 0.0,
+              "near_zero_1e4_ee_obj_frac": 0.0,
+              "all_legal_sym_auroc": 0.6753707446498823,
+              "all_legal_sym_ap": 0.8463595059178075,
+              "branch_rewire_acc": 0.8925926089286804
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.7452253758529754,
+              "ee_to_obj_ap": 0.6782071750943962,
+              "obj_to_ee_auroc": 0.5,
+              "obj_to_ee_ap": 0.4765625,
+              "sym_ee_obj_auroc": 0.7452253758529754,
+              "sym_ee_obj_ap": 0.6782071750943962,
+              "ee_obj_n_pos": 366,
+              "ee_obj_n_total": 768,
+              "ee_obj_pos_rate": 0.4765625,
+              "exact_zero_ee_obj_frac": 0.026041666666666668,
+              "near_zero_1e4_ee_obj_frac": 0.026041666666666668,
+              "all_legal_sym_auroc": 0.7452253758529754,
+              "all_legal_sym_ap": 0.6782071750943962,
+              "branch_rewire_acc": 0.6992481350898743
+            }
+          },
+          "cw_pushing": {
+            "H1": {
+              "ee_to_obj_auroc": 0.8817135407380995,
+              "ee_to_obj_ap": 0.531951459771858,
+              "obj_to_ee_auroc": 0.7371300588340167,
+              "obj_to_ee_ap": 0.32527792713875425,
+              "sym_ee_obj_auroc": 0.7594793444209562,
+              "sym_ee_obj_ap": 0.3402523673139763,
+              "ee_obj_n_pos": 316,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.1371527761220932,
+              "exact_zero_ee_obj_frac": 0.3988715277777778,
+              "near_zero_1e4_ee_obj_frac": 0.3988715277777778,
+              "all_legal_sym_auroc": 0.7594793444209562,
+              "all_legal_sym_ap": 0.3402523673139763,
+              "branch_rewire_acc": 0.8655660152435303
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.8470885034322961,
+              "ee_to_obj_ap": 0.3156289880414246,
+              "obj_to_ee_auroc": 0.5105632430325472,
+              "obj_to_ee_ap": 0.05298646541950113,
+              "sym_ee_obj_auroc": 0.8492431624764503,
+              "sym_ee_obj_ap": 0.3149918681225806,
+              "ee_obj_n_pos": 105,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.0455729179084301,
+              "exact_zero_ee_obj_frac": 0.7526041666666666,
+              "near_zero_1e4_ee_obj_frac": 0.7526041666666666,
+              "all_legal_sym_auroc": 0.8492431624764503,
+              "all_legal_sym_ap": 0.3149918681225806,
+              "branch_rewire_acc": 0.4390243887901306
+            }
+          },
+          "cw_picking": {
+            "H1": {
+              "ee_to_obj_auroc": 0.907159792262532,
+              "ee_to_obj_ap": 0.5653893519227056,
+              "obj_to_ee_auroc": 0.7882884239048623,
+              "obj_to_ee_ap": 0.35735964379722707,
+              "sym_ee_obj_auroc": 0.8216920066235135,
+              "sym_ee_obj_ap": 0.38058896715695517,
+              "ee_obj_n_pos": 260,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.1128472238779068,
+              "exact_zero_ee_obj_frac": 0.4809027777777778,
+              "near_zero_1e4_ee_obj_frac": 0.4809027777777778,
+              "all_legal_sym_auroc": 0.8216920066235135,
+              "all_legal_sym_ap": 0.38058896715695517,
+              "branch_rewire_acc": 0.817365288734436
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.9032854656222803,
+              "ee_to_obj_ap": 0.08766439000814001,
+              "obj_to_ee_auroc": 0.4949956483899043,
+              "obj_to_ee_ap": 0.0026041666666666665,
+              "sym_ee_obj_auroc": 0.9020162460110241,
+              "sym_ee_obj_ap": 0.08425221217735752,
+              "ee_obj_n_pos": 6,
+              "ee_obj_n_total": 2304,
+              "ee_obj_pos_rate": 0.0026041667442768812,
+              "exact_zero_ee_obj_frac": 0.9444444444444444,
+              "near_zero_1e4_ee_obj_frac": 0.9444444444444444,
+              "all_legal_sym_auroc": 0.9020162460110241,
+              "all_legal_sym_ap": 0.08425221217735752,
+              "branch_rewire_acc": 0.3333333432674408
+            }
+          },
+          "cw_stacking2": {
+            "H1": {
+              "ee_to_obj_auroc": 0.9421045383590966,
+              "ee_to_obj_ap": 0.5173194344405687,
+              "obj_to_ee_auroc": 0.803016445014396,
+              "obj_to_ee_ap": 0.26655697843535564,
+              "sym_ee_obj_auroc": 0.8739857687222338,
+              "sym_ee_obj_ap": 0.30965935878076317,
+              "ee_obj_n_pos": 291,
+              "ee_obj_n_total": 4608,
+              "ee_obj_pos_rate": 0.0631510391831398,
+              "exact_zero_ee_obj_frac": 0.6458333333333334,
+              "near_zero_1e4_ee_obj_frac": 0.6458333333333334,
+              "obj_obj_sym_auroc": 0.6699855699855701,
+              "obj_obj_sym_ap": 0.2270802453886693,
+              "obj_obj_n_pos": 33,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.04296875,
+              "all_legal_sym_auroc": 0.8331476105295056,
+              "all_legal_sym_ap": 0.28688976519354564,
+              "branch_rewire_acc": 0.8744075894355774
+            },
+            "H5": {
+              "ee_to_obj_auroc": 0.7946597472168745,
+              "ee_to_obj_ap": 0.05578984108528414,
+              "obj_to_ee_auroc": 0.49651795429815015,
+              "obj_to_ee_ap": 0.0028211805555555555,
+              "sym_ee_obj_auroc": 0.7923662844228676,
+              "sym_ee_obj_ap": 0.04905181098598106,
+              "ee_obj_n_pos": 13,
+              "ee_obj_n_total": 4608,
+              "ee_obj_pos_rate": 0.0028211805038154125,
+              "exact_zero_ee_obj_frac": 0.9657118055555556,
+              "near_zero_1e4_ee_obj_frac": 0.9657118055555556,
+              "obj_obj_sym_auroc": 0.5,
+              "obj_obj_sym_ap": 0.032552083333333336,
+              "obj_obj_n_pos": 25,
+              "obj_obj_n_total": 768,
+              "obj_obj_pos_rate": 0.0325520820915699,
+              "all_legal_sym_auroc": 0.5897191930744808,
+              "all_legal_sym_ap": 0.02199003188075125,
+              "branch_rewire_acc": 0.4615384638309479
+            }
+          }
+        },
+        "summary": {
+          "H1": {
+            "ee_to_obj_auroc": 0.9102545253763217,
+            "ee_to_obj_ap": 0.738100503276923,
+            "ee_to_obj_ap_n_valid_doms": 8,
+            "obj_to_ee_auroc": 0.6544341419097028,
+            "obj_to_ee_ap": 0.4195644366832113,
+            "sym_ee_obj_auroc": 0.858482116078013,
+            "sym_ee_obj_ap": 0.6433026095249216,
+            "obj_obj_sym_auroc": 0.8066164782242029,
+            "obj_obj_sym_ap": 0.4112585516834502,
+            "obj_obj_sym_ap_n_valid_doms": 2,
+            "all_legal_sym_auroc": 0.8517665321843042,
+            "all_legal_sym_ap": 0.6351857818741383,
+            "all_legal_sym_ap_n_valid_doms": 8,
+            "branch_rewire_acc": 0.8690594583749771,
+            "exact_zero_ee_obj_frac": 0.3963487413194444,
+            "near_zero_1e4_ee_obj_frac": 0.3963487413194444
+          },
+          "H5": {
+            "ee_to_obj_auroc": 0.8820673738580039,
+            "ee_to_obj_ap": 0.4672901106274322,
+            "ee_to_obj_ap_n_valid_doms": 8,
+            "obj_to_ee_auroc": 0.5006605080579656,
+            "obj_to_ee_ap": 0.1518177678394246,
+            "sym_ee_obj_auroc": 0.8818913709378653,
+            "sym_ee_obj_ap": 0.465941694646316,
+            "obj_obj_sym_auroc": 0.564940505099563,
+            "obj_obj_sym_ap": 0.1478814486129188,
+            "obj_obj_sym_ap_n_valid_doms": 2,
+            "all_legal_sym_auroc": 0.8494236113796364,
+            "all_legal_sym_ap": 0.45076699275950866,
+            "all_legal_sym_ap_n_valid_doms": 8,
+            "branch_rewire_acc": 0.6493755802512169,
+            "exact_zero_ee_obj_frac": 0.6177905701754386,
+            "near_zero_1e4_ee_obj_frac": 0.6177905701754386
+          }
+        }
+      },
+      "contact_pred_prox": {
+        "per_domain": {
+          "fetch_push": {
+            "H1": {
+              "ee_obj_auroc": 0.9092951182925065,
+              "ee_obj_ap": 0.8253636283222692,
+              "ee_obj_pos_rate": 0.3346354067325592,
+              "all_legal_auroc": 0.9092951182925065,
+              "all_legal_ap": 0.8253636283222692
+            },
+            "H5": {
+              "ee_obj_auroc": 0.9414254749458115,
+              "ee_obj_ap": 0.716657438555167,
+              "ee_obj_pos_rate": 0.0716145858168602,
+              "all_legal_auroc": 0.9414254749458115,
+              "all_legal_ap": 0.716657438555167
+            }
+          },
+          "fetch_slide": {
+            "H1": {
+              "ee_obj_auroc": 0.8653968253968253,
+              "ee_obj_ap": 0.5514188177831425,
+              "ee_obj_pos_rate": 0.09765625,
+              "all_legal_auroc": 0.8653968253968253,
+              "all_legal_ap": 0.5514188177831425
+            },
+            "H5": {
+              "ee_obj_auroc": 0.9377483443708609,
+              "ee_obj_ap": 0.3260055790976985,
+              "ee_obj_pos_rate": 0.01692708395421505,
+              "all_legal_auroc": 0.9377483443708609,
+              "all_legal_ap": 0.3260055790976985
+            }
+          },
+          "ogbench_single": {
+            "H1": {
+              "ee_obj_auroc": 0.9018942683456361,
+              "ee_obj_ap": 0.8745010485011704,
+              "ee_obj_pos_rate": 0.5104166865348816,
+              "all_legal_auroc": 0.9018942683456361,
+              "all_legal_ap": 0.8745010485011704
+            },
+            "H5": {
+              "ee_obj_auroc": 0.9266592261904762,
+              "ee_obj_ap": 0.8616652278813502,
+              "ee_obj_pos_rate": 0.3684210479259491,
+              "all_legal_auroc": 0.9266592261904762,
+              "all_legal_ap": 0.8616652278813502
+            }
+          },
+          "ogbench_double": {
+            "H1": {
+              "ee_obj_auroc": 0.9619684389142711,
+              "ee_obj_ap": 0.860735138359001,
+              "ee_obj_pos_rate": 0.2688802182674408,
+              "obj_obj_auroc": 0.9936338280068985,
+              "obj_obj_ap": 0.9379426890342147,
+              "obj_obj_pos_rate": 0.0872395858168602,
+              "all_legal_auroc": 0.9700600785818714,
+              "all_legal_ap": 0.8537789615036903
+            },
+            "H5": {
+              "ee_obj_auroc": 0.9509119855586616,
+              "ee_obj_ap": 0.8073071850923641,
+              "ee_obj_pos_rate": 0.2154947966337204,
+              "obj_obj_auroc": 0.9598591549295775,
+              "obj_obj_ap": 0.7386270655329111,
+              "obj_obj_pos_rate": 0.0755208358168602,
+              "all_legal_auroc": 0.9554028203803017,
+              "all_legal_ap": 0.7947820137767942
+            }
+          },
+          "pusht": {
+            "H1": {
+              "ee_obj_auroc": 0.6679891209421863,
+              "ee_obj_ap": 0.8365255077596683,
+              "ee_obj_pos_rate": 0.71484375,
+              "all_legal_auroc": 0.6679891209421863,
+              "all_legal_ap": 0.8365255077596683
+            },
+            "H5": {
+              "ee_obj_auroc": 0.705910339015306,
+              "ee_obj_ap": 0.6533244188547418,
+              "ee_obj_pos_rate": 0.4765625,
+              "all_legal_auroc": 0.705910339015306,
+              "all_legal_ap": 0.6533244188547418
+            }
+          },
+          "cw_pushing": {
+            "H1": {
+              "ee_obj_auroc": 0.8475186562412449,
+              "ee_obj_ap": 0.5884239136569837,
+              "ee_obj_pos_rate": 0.1371527761220932,
+              "all_legal_auroc": 0.8475186562412449,
+              "all_legal_ap": 0.5884239136569837
+            },
+            "H5": {
+              "ee_obj_auroc": 0.886836007709132,
+              "ee_obj_ap": 0.3198376261630821,
+              "ee_obj_pos_rate": 0.0455729179084301,
+              "all_legal_auroc": 0.886836007709132,
+              "all_legal_ap": 0.3198376261630821
+            }
+          },
+          "cw_picking": {
+            "H1": {
+              "ee_obj_auroc": 0.8437565858798736,
+              "ee_obj_ap": 0.5432324941321645,
+              "ee_obj_pos_rate": 0.1128472238779068,
+              "all_legal_auroc": 0.8437565858798736,
+              "all_legal_ap": 0.5432324941321645
+            },
+            "H5": {
+              "ee_obj_auroc": 0.8957064113722077,
+              "ee_obj_ap": 0.19315056516143472,
+              "ee_obj_pos_rate": 0.0026041667442768812,
+              "all_legal_auroc": 0.8957064113722077,
+              "all_legal_ap": 0.19315056516143472
+            }
+          },
+          "cw_stacking2": {
+            "H1": {
+              "ee_obj_auroc": 0.8798612056387,
+              "ee_obj_ap": 0.45256471562321177,
+              "ee_obj_pos_rate": 0.0631510391831398,
+              "obj_obj_auroc": 0.9774479488765203,
+              "obj_obj_ap": 0.7403150781935129,
+              "obj_obj_pos_rate": 0.04296875,
+              "all_legal_auroc": 0.8945528234753622,
+              "all_legal_ap": 0.4670355120499511
+            },
+            "H5": {
+              "ee_obj_auroc": 0.804386038335984,
+              "ee_obj_ap": 0.07297359076238524,
+              "ee_obj_pos_rate": 0.0028211805038154125,
+              "obj_obj_auroc": 0.9407267833109016,
+              "obj_obj_ap": 0.349275267150249,
+              "obj_obj_pos_rate": 0.0325520820915699,
+              "all_legal_auroc": 0.8998097059809509,
+              "all_legal_ap": 0.23716535240583575
+            }
+          }
+        },
+        "summary": {
+          "H1": {
+            "ee_obj_auroc": 0.8597100274564056,
+            "ee_obj_ap": 0.6915956580172014,
+            "obj_obj_auroc": 0.9855408884417094,
+            "obj_obj_ap": 0.8391288836138638,
+            "all_legal_auroc": 0.8625579346444383,
+            "all_legal_ap": 0.69253498546363
+          },
+          "H5": {
+            "ee_obj_auroc": 0.881197978437305,
+            "ee_obj_ap": 0.49386520394602795,
+            "obj_obj_auroc": 0.9502929691202395,
+            "obj_obj_ap": 0.54395116634158,
+            "all_legal_auroc": 0.8936872912456308,
+            "all_legal_ap": 0.512823527737013
+          }
+        }
+      },
+      "contact_switch_strata": {
+        "per_domain": {
+          "fetch_push": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 258,
+                "n_moving_objs": 68,
+                "n_nearzero_objs": 190,
+                "pos_eff_r2": 0.743499583021099,
+                "pos_eff_rmse_scaled": 0.047894617744953474,
+                "pos_eff_rmse_phys": 0.9578923548990694,
+                "rot_eff_rmse": 0.14019316574363086,
+                "rot_eff_r2": 0.04292449984696234,
+                "dir_cos": 0.8074256102387111,
+                "amp_ratio_rms": 0.8211747509727267,
+                "amp_ratio_median": 0.8310517139752426,
+                "false_trigger_rms_scaled": 0.013475576463699708,
+                "false_trigger_rms_phys": 0.2695115292739942,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 48,
+                "n_moving_objs": 47,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.5500259064094377,
+                "pos_eff_rmse_scaled": 0.09743123825387287,
+                "pos_eff_rmse_phys": 1.9486247650774575,
+                "rot_eff_rmse": 0.3410458664431971,
+                "rot_eff_r2": -0.015355978463212905,
+                "dir_cos": 0.7259136331203553,
+                "amp_ratio_rms": 0.5935329523184142,
+                "amp_ratio_median": 0.5983300229492139,
+                "false_trigger_rms_scaled": 0.0019067038347845566,
+                "false_trigger_rms_phys": 0.03813407669569113,
+                "edge_auroc": 0.7328559027777778,
+                "edge_ap": 0.6564867983851808
+              },
+              "contact_removal": {
+                "n_pairs": 100,
+                "n_moving_objs": 100,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.8927158982389256,
+                "pos_eff_rmse_scaled": 0.08673865877137382,
+                "pos_eff_rmse_phys": 1.7347731754274764,
+                "rot_eff_rmse": 0.31356401921366456,
+                "rot_eff_r2": 0.02565127335324857,
+                "dir_cos": 0.8348751482522733,
+                "amp_ratio_rms": 0.8620992224184273,
+                "amp_ratio_median": 0.8494565827347498,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.85355,
+                "edge_ap": 0.8287905012769282
+              },
+              "persistent_contact": {
+                "n_pairs": 106,
+                "n_moving_objs": 105,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.7935899900172152,
+                "pos_eff_rmse_scaled": 0.08493662926786878,
+                "pos_eff_rmse_phys": 1.6987325853573756,
+                "rot_eff_rmse": 0.3457971201906025,
+                "rot_eff_r2": 0.049458685989332896,
+                "dir_cos": 0.7165618197349216,
+                "amp_ratio_rms": 0.9027688966501681,
+                "amp_ratio_median": 0.8431754528403986,
+                "false_trigger_rms_scaled": 0.05919906470462339,
+                "false_trigger_rms_phys": 1.1839812940924679,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 106,
+                "n_moving_objs": 105,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.7935899900172152,
+                "pos_eff_rmse_scaled": 0.08493662926786878,
+                "pos_eff_rmse_phys": 1.6987325853573756,
+                "rot_eff_rmse": 0.3457971201906025,
+                "rot_eff_r2": 0.049458685989332896,
+                "dir_cos": 0.7165618197349216,
+                "amp_ratio_rms": 0.9027688966501681,
+                "amp_ratio_median": 0.8431754528403986,
+                "false_trigger_rms_scaled": 0.05919906470462339,
+                "false_trigger_rms_phys": 1.1839812940924679,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 148,
+                "n_moving_objs": 147,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.8496733017539704,
+                "pos_eff_rmse_scaled": 0.09034528770502162,
+                "pos_eff_rmse_phys": 1.8069057541004323,
+                "rot_eff_rmse": 0.32273356301861644,
+                "rot_eff_r2": 0.015124386951251512,
+                "dir_cos": 0.8000371128019321,
+                "amp_ratio_rms": 0.8331626740392366,
+                "amp_ratio_median": 0.8181274255197413,
+                "false_trigger_rms_scaled": 0.0019067038347845566,
+                "false_trigger_rms_phys": 0.03813407669569113,
+                "edge_auroc": 0.8174306062819576,
+                "edge_ap": 0.7827713370670434
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 320,
+                "n_nearzero_objs": 192,
+                "pos_eff_r2": 0.8177028871963696,
+                "pos_eff_rmse_scaled": 0.07077347987354968,
+                "pos_eff_rmse_phys": 1.4154695974709934,
+                "rot_eff_rmse": 0.25449479535860847,
+                "rot_eff_r2": 0.03309652294504395,
+                "dir_cos": 0.7742168379696348,
+                "amp_ratio_rms": 0.8501990707996373,
+                "amp_ratio_median": 0.8319668684790142,
+                "false_trigger_rms_scaled": 0.014070226650798455,
+                "false_trigger_rms_phys": 0.2814045330159691,
+                "edge_auroc": 0.913058483935743,
+                "edge_ap": 0.8200695906922262
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 451,
+                "n_moving_objs": 302,
+                "n_nearzero_objs": 149,
+                "pos_eff_r2": 0.48936441894655847,
+                "pos_eff_rmse_scaled": 0.5289852047578794,
+                "pos_eff_rmse_phys": 10.579704095157588,
+                "rot_eff_rmse": 0.45232817174679946,
+                "rot_eff_r2": 0.02986097652999764,
+                "dir_cos": 0.6395166560768744,
+                "amp_ratio_rms": 0.5847351155243723,
+                "amp_ratio_median": 0.7734508685087695,
+                "false_trigger_rms_scaled": 0.024545236116151455,
+                "false_trigger_rms_phys": 0.49090472232302906,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 15,
+                "n_moving_objs": 15,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.4638870428430051,
+                "pos_eff_rmse_scaled": 0.518672970013857,
+                "pos_eff_rmse_phys": 10.373459400277142,
+                "rot_eff_rmse": 0.47362053601420195,
+                "rot_eff_r2": 0.028543646560482028,
+                "dir_cos": 0.4900920696717213,
+                "amp_ratio_rms": 0.7930311710940529,
+                "amp_ratio_median": 0.710193518264738,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.711111111111111,
+                "edge_ap": 0.6787351537351537
+              },
+              "contact_removal": {
+                "n_pairs": 29,
+                "n_moving_objs": 29,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.7246330023465495,
+                "pos_eff_rmse_scaled": 0.18563470003266225,
+                "pos_eff_rmse_phys": 3.712694000653245,
+                "rot_eff_rmse": 0.47161183103838095,
+                "rot_eff_r2": -0.02867178878803478,
+                "dir_cos": 0.7213389527109367,
+                "amp_ratio_rms": 0.6946391057098613,
+                "amp_ratio_median": 1.188933312246532,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.8133174791914387,
+                "edge_ap": 0.7606936808261762
+              },
+              "persistent_contact": {
+                "n_pairs": 17,
+                "n_moving_objs": 17,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.21363468398991692,
+                "pos_eff_rmse_scaled": 0.1465737782558097,
+                "pos_eff_rmse_phys": 2.9314755651161937,
+                "rot_eff_rmse": 0.45244746360786775,
+                "rot_eff_r2": 0.018081052657688113,
+                "dir_cos": 0.5795509841785813,
+                "amp_ratio_rms": 0.6675636861666159,
+                "amp_ratio_median": 0.8361190009333098,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 17,
+                "n_moving_objs": 17,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.21363468398991692,
+                "pos_eff_rmse_scaled": 0.1465737782558097,
+                "pos_eff_rmse_phys": 2.9314755651161937,
+                "rot_eff_rmse": 0.45244746360786775,
+                "rot_eff_r2": 0.018081052657688113,
+                "dir_cos": 0.5795509841785813,
+                "amp_ratio_rms": 0.6675636861666159,
+                "amp_ratio_median": 0.8361190009333098,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 44,
+                "n_moving_objs": 44,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.22102474158861918,
+                "pos_eff_rmse_scaled": 0.3382666968658421,
+                "pos_eff_rmse_phys": 6.765333937316842,
+                "rot_eff_rmse": 0.4722975766039293,
+                "rot_eff_r2": -0.008002292499271535,
+                "dir_cos": 0.642504788038477,
+                "amp_ratio_rms": 0.7378835033440045,
+                "amp_ratio_median": 0.9457351308321901,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.777892561983471,
+                "edge_ap": 0.7009764112263102
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 363,
+                "n_nearzero_objs": 149,
+                "pos_eff_r2": 0.4820358424277892,
+                "pos_eff_rmse_scaled": 0.5069846695163298,
+                "pos_eff_rmse_phys": 10.139693390326595,
+                "rot_eff_rmse": 0.4540827326180852,
+                "rot_eff_r2": 0.029004156848225215,
+                "dir_cos": 0.637070544187176,
+                "amp_ratio_rms": 0.5893250641757569,
+                "amp_ratio_median": 0.806072185582429,
+                "false_trigger_rms_scaled": 0.024545236116151455,
+                "false_trigger_rms_phys": 0.49090472232302906,
+                "edge_auroc": 0.9376660161543882,
+                "edge_ap": 0.5975985155756303
+              }
+            }
+          },
+          "fetch_slide": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 439,
+                "n_moving_objs": 11,
+                "n_nearzero_objs": 428,
+                "pos_eff_r2": 0.7540262358752053,
+                "pos_eff_rmse_scaled": 0.01999100332921964,
+                "pos_eff_rmse_phys": 0.499775083230491,
+                "rot_eff_rmse": 0.05138748732884481,
+                "rot_eff_r2": 0.044545075084021724,
+                "dir_cos": 0.7729100348125919,
+                "amp_ratio_rms": 0.8017678025567422,
+                "amp_ratio_median": 0.7945275611891158,
+                "false_trigger_rms_scaled": 0.008620351397118555,
+                "false_trigger_rms_phys": 0.21550878492796388,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 15,
+                "n_moving_objs": 14,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.24543022866029018,
+                "pos_eff_rmse_scaled": 0.15284211795049593,
+                "pos_eff_rmse_phys": 3.8210529487623983,
+                "rot_eff_rmse": 0.21939930284991416,
+                "rot_eff_r2": 0.11763148193640982,
+                "dir_cos": 0.4844862304051764,
+                "amp_ratio_rms": 0.422510128267038,
+                "amp_ratio_median": 0.5754682158928653,
+                "false_trigger_rms_scaled": 0.0,
+                "false_trigger_rms_phys": 0.0,
+                "edge_auroc": 0.731111111111111,
+                "edge_ap": 0.669672590910981
+              },
+              "contact_removal": {
+                "n_pairs": 27,
+                "n_moving_objs": 27,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.8641182229845257,
+                "pos_eff_rmse_scaled": 0.08755388814530234,
+                "pos_eff_rmse_phys": 2.1888472036325584,
+                "rot_eff_rmse": 0.2865316261968383,
+                "rot_eff_r2": 0.08461435573808151,
+                "dir_cos": 0.6977012492244213,
+                "amp_ratio_rms": 0.951626212818722,
+                "amp_ratio_median": 0.9025875733903349,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.8751714677640604,
+                "edge_ap": 0.8473778481575752
+              },
+              "persistent_contact": {
+                "n_pairs": 31,
+                "n_moving_objs": 25,
+                "n_nearzero_objs": 6,
+                "pos_eff_r2": 0.4460048546216778,
+                "pos_eff_rmse_scaled": 0.11792251090156844,
+                "pos_eff_rmse_phys": 2.948062772539211,
+                "rot_eff_rmse": 0.3354014958189948,
+                "rot_eff_r2": 0.04750423010551297,
+                "dir_cos": 0.6658041740220656,
+                "amp_ratio_rms": 0.863559634666437,
+                "amp_ratio_median": 0.6958638660944171,
+                "false_trigger_rms_scaled": 0.0005110700177661478,
+                "false_trigger_rms_phys": 0.012776750444153695,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 31,
+                "n_moving_objs": 25,
+                "n_nearzero_objs": 6,
+                "pos_eff_r2": 0.4460048546216778,
+                "pos_eff_rmse_scaled": 0.11792251090156844,
+                "pos_eff_rmse_phys": 2.948062772539211,
+                "rot_eff_rmse": 0.3354014958189948,
+                "rot_eff_r2": 0.04750423010551297,
+                "dir_cos": 0.6658041740220656,
+                "amp_ratio_rms": 0.863559634666437,
+                "amp_ratio_median": 0.6958638660944171,
+                "false_trigger_rms_scaled": 0.0005110700177661478,
+                "false_trigger_rms_phys": 0.012776750444153695,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 42,
+                "n_moving_objs": 41,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.7222012269342324,
+                "pos_eff_rmse_scaled": 0.11520004807235094,
+                "pos_eff_rmse_phys": 2.8800012018087737,
+                "rot_eff_rmse": 0.2645189198950459,
+                "rot_eff_r2": 0.09589407588445875,
+                "dir_cos": 0.6248961208471182,
+                "amp_ratio_rms": 0.8612646397041145,
+                "amp_ratio_median": 0.7563088907850057,
+                "false_trigger_rms_scaled": 0.0,
+                "false_trigger_rms_phys": 0.0,
+                "edge_auroc": 0.816609977324263,
+                "edge_ap": 0.7690250872925677
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 77,
+                "n_nearzero_objs": 435,
+                "pos_eff_r2": 0.6736009932649674,
+                "pos_eff_rmse_scaled": 0.04767860080540389,
+                "pos_eff_rmse_phys": 1.1919650201350973,
+                "rot_eff_rmse": 0.12171725179182676,
+                "rot_eff_r2": 0.06676759168813529,
+                "dir_cos": 0.6593228011457403,
+                "amp_ratio_rms": 0.8502320730152221,
+                "amp_ratio_median": 0.7552149900505459,
+                "false_trigger_rms_scaled": 0.008550921610499458,
+                "false_trigger_rms_phys": 0.21377304026248645,
+                "edge_auroc": 0.9242840719063545,
+                "edge_ap": 0.7345572439741012
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 497,
+                "n_moving_objs": 191,
+                "n_nearzero_objs": 306,
+                "pos_eff_r2": 0.4461787983107025,
+                "pos_eff_rmse_scaled": 0.27874472323785954,
+                "pos_eff_rmse_phys": 6.968618080946489,
+                "rot_eff_rmse": 0.20632414695883894,
+                "rot_eff_r2": 0.053407248457958856,
+                "dir_cos": 0.29965959903985023,
+                "amp_ratio_rms": 0.6944037578745175,
+                "amp_ratio_median": 0.277972740213425,
+                "false_trigger_rms_scaled": 0.04464715350536149,
+                "false_trigger_rms_phys": 1.1161788376340374,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 7,
+                "n_moving_objs": 7,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.28062464841010903,
+                "pos_eff_rmse_scaled": 0.18053394763511654,
+                "pos_eff_rmse_phys": 4.513348690877914,
+                "rot_eff_rmse": 0.38812985968593827,
+                "rot_eff_r2": 0.062450894189743256,
+                "dir_cos": 0.5480786072454673,
+                "amp_ratio_rms": 0.8773346085220036,
+                "amp_ratio_median": 0.3996299160700437,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.7142857142857142,
+                "edge_ap": 0.7375850340136054
+              },
+              "contact_removal": {
+                "n_pairs": 6,
+                "n_moving_objs": 6,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.9728346209871093,
+                "pos_eff_rmse_scaled": 0.5513536915432973,
+                "pos_eff_rmse_phys": 13.783842288582433,
+                "rot_eff_rmse": 0.3425167947803754,
+                "rot_eff_r2": -0.24286521798720195,
+                "dir_cos": 0.3880562480691996,
+                "amp_ratio_rms": 0.8744798485589133,
+                "amp_ratio_median": 0.40674837301514943,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.5833333333333333,
+                "edge_ap": 0.711111111111111
+              },
+              "persistent_contact": {
+                "n_pairs": 2,
+                "n_moving_objs": 2,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.1472254042082901,
+                "pos_eff_rmse_scaled": 0.11365177687386407,
+                "pos_eff_rmse_phys": 2.8412944218466016,
+                "rot_eff_rmse": 0.3091007040495647,
+                "rot_eff_r2": -0.2239333654187099,
+                "dir_cos": 0.4486130184930247,
+                "amp_ratio_rms": 0.4327647406373,
+                "amp_ratio_median": 0.4262238704519462,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 2,
+                "n_moving_objs": 2,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.1472254042082901,
+                "pos_eff_rmse_scaled": 0.11365177687386407,
+                "pos_eff_rmse_phys": 2.8412944218466016,
+                "rot_eff_rmse": 0.3091007040495647,
+                "rot_eff_r2": -0.2239333654187099,
+                "dir_cos": 0.4486130184930247,
+                "amp_ratio_rms": 0.4327647406373,
+                "amp_ratio_median": 0.4262238704519462,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 13,
+                "n_moving_objs": 13,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.6221701921430576,
+                "pos_eff_rmse_scaled": 0.39730756375417015,
+                "pos_eff_rmse_phys": 9.932689093854254,
+                "rot_eff_rmse": 0.36778129413453087,
+                "rot_eff_r2": -0.0397968633437038,
+                "dir_cos": 0.4742221337794976,
+                "amp_ratio_rms": 0.8752390704397311,
+                "amp_ratio_median": 0.40674837301514943,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.6449704142011834,
+                "edge_ap": 0.6897074079766388
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 206,
+                "n_nearzero_objs": 306,
+                "pos_eff_r2": 0.4269725515131356,
+                "pos_eff_rmse_scaled": 0.28192329429636825,
+                "pos_eff_rmse_phys": 7.048082357409206,
+                "rot_eff_rmse": 0.21243852227834809,
+                "rot_eff_r2": 0.04652619824355719,
+                "dir_cos": 0.3121218310326744,
+                "amp_ratio_rms": 0.6979681967267874,
+                "amp_ratio_median": 0.30676777778013886,
+                "false_trigger_rms_scaled": 0.04464715350536149,
+                "false_trigger_rms_phys": 1.1161788376340374,
+                "edge_auroc": 0.8865003796950757,
+                "edge_ap": 0.12490868757419155
+              }
+            }
+          },
+          "ogbench_single": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 208,
+                "n_moving_objs": 19,
+                "n_nearzero_objs": 189,
+                "pos_eff_r2": -0.6441822890925459,
+                "pos_eff_rmse_scaled": 0.04615322026431103,
+                "pos_eff_rmse_phys": 0.46153220264311035,
+                "rot_eff_rmse": 0.09923001852184832,
+                "rot_eff_r2": 0.008442433318931575,
+                "dir_cos": 0.5080191161176851,
+                "amp_ratio_rms": 0.9418092446564653,
+                "amp_ratio_median": 0.7661763704608862,
+                "false_trigger_rms_scaled": 0.031553135683764534,
+                "false_trigger_rms_phys": 0.3155313568376453,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 40,
+                "n_moving_objs": 38,
+                "n_nearzero_objs": 2,
+                "pos_eff_r2": 0.8400182917614802,
+                "pos_eff_rmse_scaled": 0.07928294746546401,
+                "pos_eff_rmse_phys": 0.79282947465464,
+                "rot_eff_rmse": 0.20838325670485905,
+                "rot_eff_r2": -0.008389841856148994,
+                "dir_cos": 0.7452261848435306,
+                "amp_ratio_rms": 0.9145343380437949,
+                "amp_ratio_median": 0.8099262774885315,
+                "false_trigger_rms_scaled": 0.016389644770603246,
+                "false_trigger_rms_phys": 0.16389644770603246,
+                "edge_auroc": 0.7659374999999999,
+                "edge_ap": 0.8253949595526311
+              },
+              "contact_removal": {
+                "n_pairs": 44,
+                "n_moving_objs": 43,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.9127561269392246,
+                "pos_eff_rmse_scaled": 0.23459777492521722,
+                "pos_eff_rmse_phys": 2.3459777492521723,
+                "rot_eff_rmse": 0.3612543929970684,
+                "rot_eff_r2": -0.009332387751919802,
+                "dir_cos": 0.700604526316002,
+                "amp_ratio_rms": 0.8604423496206741,
+                "amp_ratio_median": 0.9340406754935797,
+                "false_trigger_rms_scaled": 0.018674339642167265,
+                "false_trigger_rms_phys": 0.18674339642167265,
+                "edge_auroc": 0.6371384297520661,
+                "edge_ap": 0.6525118367454785
+              },
+              "persistent_contact": {
+                "n_pairs": 220,
+                "n_moving_objs": 220,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.8913321968929091,
+                "pos_eff_rmse_scaled": 0.15558747866459216,
+                "pos_eff_rmse_phys": 1.5558747866459215,
+                "rot_eff_rmse": 0.21433003494590613,
+                "rot_eff_r2": -7.313478600612378e-05,
+                "dir_cos": 0.9300878134571373,
+                "amp_ratio_rms": 0.9983444224864233,
+                "amp_ratio_median": 0.9886492607134972,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 220,
+                "n_moving_objs": 220,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.8913321968929091,
+                "pos_eff_rmse_scaled": 0.15558747866459216,
+                "pos_eff_rmse_phys": 1.5558747866459215,
+                "rot_eff_rmse": 0.21433003494590613,
+                "rot_eff_r2": -7.313478600612378e-05,
+                "dir_cos": 0.9300878134571373,
+                "amp_ratio_rms": 0.9983444224864233,
+                "amp_ratio_median": 0.9886492607134972,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 84,
+                "n_moving_objs": 81,
+                "n_nearzero_objs": 3,
+                "pos_eff_r2": 0.9124224421197469,
+                "pos_eff_rmse_scaled": 0.17838630280358875,
+                "pos_eff_rmse_phys": 1.7838630280358876,
+                "rot_eff_rmse": 0.298391554665192,
+                "rot_eff_r2": -0.0069971183300541195,
+                "dir_cos": 0.7215381438968178,
+                "amp_ratio_rms": 0.8631916130850258,
+                "amp_ratio_median": 0.8872883061876561,
+                "false_trigger_rms_scaled": 0.017184992216894217,
+                "false_trigger_rms_phys": 0.17184992216894218,
+                "edge_auroc": 0.6616354875283447,
+                "edge_ap": 0.6390612302438863
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 320,
+                "n_nearzero_objs": 192,
+                "pos_eff_r2": 0.8954405061283162,
+                "pos_eff_rmse_scaled": 0.12840462941763645,
+                "pos_eff_rmse_phys": 1.2840462941763644,
+                "rot_eff_rmse": 0.19582290215637446,
+                "rot_eff_r2": -0.001452257956644054,
+                "dir_cos": 0.8522383494451515,
+                "amp_ratio_rms": 0.9478016225213367,
+                "amp_ratio_median": 0.9713219338341766,
+                "false_trigger_rms_scaled": 0.031379269470616505,
+                "false_trigger_rms_phys": 0.31379269470616505,
+                "edge_auroc": 0.9630629770992367,
+                "edge_ap": 0.948684082019036
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 222,
+                "n_moving_objs": 150,
+                "n_nearzero_objs": 72,
+                "pos_eff_r2": 0.7800312715555117,
+                "pos_eff_rmse_scaled": 0.12240602437544439,
+                "pos_eff_rmse_phys": 1.2240602437544439,
+                "rot_eff_rmse": 0.24652471194942263,
+                "rot_eff_r2": -0.004877347704841606,
+                "dir_cos": 0.8057546489140263,
+                "amp_ratio_rms": 0.9657658535247244,
+                "amp_ratio_median": 0.9555324698537196,
+                "false_trigger_rms_scaled": 0.05355128957466758,
+                "false_trigger_rms_phys": 0.5355128957466758,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 18,
+                "n_moving_objs": 11,
+                "n_nearzero_objs": 7,
+                "pos_eff_r2": 0.7598137135872127,
+                "pos_eff_rmse_scaled": 0.07968025334891136,
+                "pos_eff_rmse_phys": 0.7968025334891137,
+                "rot_eff_rmse": 0.195462132409259,
+                "rot_eff_r2": -0.009499695220428928,
+                "dir_cos": 0.1362436047064278,
+                "amp_ratio_rms": 0.8415194248838593,
+                "amp_ratio_median": 0.5810116205888979,
+                "false_trigger_rms_scaled": 0.006185744293184439,
+                "false_trigger_rms_phys": 0.06185744293184439,
+                "edge_auroc": 0.43518518518518523,
+                "edge_ap": 0.496764656450329
+              },
+              "contact_removal": {
+                "n_pairs": 134,
+                "n_moving_objs": 132,
+                "n_nearzero_objs": 2,
+                "pos_eff_r2": 0.876104205294312,
+                "pos_eff_rmse_scaled": 0.408201810875682,
+                "pos_eff_rmse_phys": 4.08201810875682,
+                "rot_eff_rmse": 0.345328303922071,
+                "rot_eff_r2": 0.0030394325148221935,
+                "dir_cos": 0.9345984009625973,
+                "amp_ratio_rms": 0.8613691045544478,
+                "amp_ratio_median": 0.9399856896971809,
+                "false_trigger_rms_scaled": 0.03686260224495314,
+                "false_trigger_rms_phys": 0.3686260224495314,
+                "edge_auroc": 0.9714858543105369,
+                "edge_ap": 0.9678823231391899
+              },
+              "persistent_contact": {
+                "n_pairs": 128,
+                "n_moving_objs": 128,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.11198111436791325,
+                "pos_eff_rmse_scaled": 0.3008588124972116,
+                "pos_eff_rmse_phys": 3.008588124972116,
+                "rot_eff_rmse": 0.10298011260812524,
+                "rot_eff_r2": 0.01182430274019286,
+                "dir_cos": 0.6941922487165367,
+                "amp_ratio_rms": 1.357885748219068,
+                "amp_ratio_median": 1.067315084128617,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 128,
+                "n_moving_objs": 128,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.11198111436791325,
+                "pos_eff_rmse_scaled": 0.3008588124972116,
+                "pos_eff_rmse_phys": 3.008588124972116,
+                "rot_eff_rmse": 0.10298011260812524,
+                "rot_eff_r2": 0.01182430274019286,
+                "dir_cos": 0.6941922487165367,
+                "amp_ratio_rms": 1.357885748219068,
+                "amp_ratio_median": 1.067315084128617,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 152,
+                "n_moving_objs": 143,
+                "n_nearzero_objs": 9,
+                "pos_eff_r2": 0.8767817934926714,
+                "pos_eff_rmse_scaled": 0.3842502031967101,
+                "pos_eff_rmse_phys": 3.842502031967101,
+                "rot_eff_rmse": 0.33114054733251075,
+                "rot_eff_r2": 0.002530033734268633,
+                "dir_cos": 0.8731864935582766,
+                "amp_ratio_rms": 0.8613204493492254,
+                "amp_ratio_median": 0.9123419617243129,
+                "false_trigger_rms_scaled": 0.01821338615098459,
+                "false_trigger_rms_phys": 0.1821338615098459,
+                "edge_auroc": 0.9231518351800554,
+                "edge_ap": 0.9335956898458564
+              },
+              "all_pairs": {
+                "n_pairs": 502,
+                "n_moving_objs": 421,
+                "n_nearzero_objs": 81,
+                "pos_eff_r2": 0.8273202755662084,
+                "pos_eff_rmse_scaled": 0.2727857563428642,
+                "pos_eff_rmse_phys": 2.727857563428642,
+                "rot_eff_rmse": 0.2505641815528936,
+                "rot_eff_r2": 0.00017737403291140375,
+                "dir_cos": 0.7947398426405088,
+                "amp_ratio_rms": 0.9061362087511582,
+                "amp_ratio_median": 0.9750502693860813,
+                "false_trigger_rms_scaled": 0.05085234874501764,
+                "false_trigger_rms_phys": 0.5085234874501764,
+                "edge_auroc": 0.9697637024608501,
+                "edge_ap": 0.9619335270224445
+              }
+            }
+          },
+          "ogbench_double": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 205,
+                "n_moving_objs": 24,
+                "n_nearzero_objs": 386,
+                "pos_eff_r2": -0.2433314534858706,
+                "pos_eff_rmse_scaled": 0.040418003404230574,
+                "pos_eff_rmse_phys": 0.40418003404230574,
+                "rot_eff_rmse": 0.09172453828577376,
+                "rot_eff_r2": 0.009311165197479654,
+                "dir_cos": 0.6579543336782723,
+                "amp_ratio_rms": 0.9250236178424652,
+                "amp_ratio_median": 0.5691677687872998,
+                "false_trigger_rms_scaled": 0.015448147449450634,
+                "false_trigger_rms_phys": 0.15448147449450633,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 47,
+                "n_moving_objs": 47,
+                "n_nearzero_objs": 47,
+                "pos_eff_r2": 0.678485141083284,
+                "pos_eff_rmse_scaled": 0.0761263017326533,
+                "pos_eff_rmse_phys": 0.7612630173265331,
+                "rot_eff_rmse": 0.13238927021032196,
+                "rot_eff_r2": -0.004362665375507335,
+                "dir_cos": 0.63014574072789,
+                "amp_ratio_rms": 0.7969839462846637,
+                "amp_ratio_median": 0.8022639833827175,
+                "false_trigger_rms_scaled": 0.01035315934564638,
+                "false_trigger_rms_phys": 0.1035315934564638,
+                "edge_auroc": 0.8763768115942029,
+                "edge_ap": 0.7484133861418962
+              },
+              "contact_removal": {
+                "n_pairs": 37,
+                "n_moving_objs": 37,
+                "n_nearzero_objs": 37,
+                "pos_eff_r2": 0.8972997509418856,
+                "pos_eff_rmse_scaled": 0.17699187685088805,
+                "pos_eff_rmse_phys": 1.7699187685088804,
+                "rot_eff_rmse": 0.31271490545267955,
+                "rot_eff_r2": -0.0014310292442978323,
+                "dir_cos": 0.8487554229914793,
+                "amp_ratio_rms": 0.8222345644639302,
+                "amp_ratio_median": 0.7927074514268156,
+                "false_trigger_rms_scaled": 0.0027311189026220984,
+                "false_trigger_rms_phys": 0.027311189026220983,
+                "edge_auroc": 0.9130382775119616,
+                "edge_ap": 0.7648577773255602
+              },
+              "persistent_contact": {
+                "n_pairs": 213,
+                "n_moving_objs": 220,
+                "n_nearzero_objs": 206,
+                "pos_eff_r2": 0.9173059443284793,
+                "pos_eff_rmse_scaled": 0.0962464194068665,
+                "pos_eff_rmse_phys": 0.962464194068665,
+                "rot_eff_rmse": 0.13934711453657206,
+                "rot_eff_r2": -0.0003280493317918687,
+                "dir_cos": 0.9037451682821855,
+                "amp_ratio_rms": 1.0046154059208345,
+                "amp_ratio_median": 0.9785359352731766,
+                "false_trigger_rms_scaled": 0.004115123996855172,
+                "false_trigger_rms_phys": 0.041151239968551724,
+                "edge_auroc": 0.9998071327808147,
+                "edge_ap": 0.9998071681934374
+              },
+              "contact_rewiring": {
+                "n_pairs": 10,
+                "n_moving_objs": 18,
+                "n_nearzero_objs": 2,
+                "pos_eff_r2": 0.7736146976728104,
+                "pos_eff_rmse_scaled": 0.1450584001300928,
+                "pos_eff_rmse_phys": 1.450584001300928,
+                "rot_eff_rmse": 0.24867849869498734,
+                "rot_eff_r2": -0.01729356651113978,
+                "dir_cos": 0.7139869613191521,
+                "amp_ratio_rms": 0.8682110261994173,
+                "amp_ratio_median": 0.8868304971643298,
+                "false_trigger_rms_scaled": 0.12668316499607118,
+                "false_trigger_rms_phys": 1.2668316499607117,
+                "edge_auroc": 0.86,
+                "edge_ap": 0.9564147414476363
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 10,
+                "n_moving_objs": 18,
+                "n_nearzero_objs": 2,
+                "pos_eff_r2": 0.7736146976728104,
+                "pos_eff_rmse_scaled": 0.1450584001300928,
+                "pos_eff_rmse_phys": 1.450584001300928,
+                "rot_eff_rmse": 0.24867849869498734,
+                "rot_eff_r2": -0.01729356651113978,
+                "dir_cos": 0.7139869613191521,
+                "amp_ratio_rms": 0.8682110261994173,
+                "amp_ratio_median": 0.8868304971643298,
+                "false_trigger_rms_scaled": 0.12668316499607118,
+                "false_trigger_rms_phys": 1.2668316499607117,
+                "edge_auroc": 0.86,
+                "edge_ap": 0.9564147414476363
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 213,
+                "n_moving_objs": 220,
+                "n_nearzero_objs": 206,
+                "pos_eff_r2": 0.9173059443284793,
+                "pos_eff_rmse_scaled": 0.0962464194068665,
+                "pos_eff_rmse_phys": 0.962464194068665,
+                "rot_eff_rmse": 0.13934711453657206,
+                "rot_eff_r2": -0.0003280493317918687,
+                "dir_cos": 0.9037451682821855,
+                "amp_ratio_rms": 1.0046154059208345,
+                "amp_ratio_median": 0.9785359352731766,
+                "false_trigger_rms_scaled": 0.004115123996855172,
+                "false_trigger_rms_phys": 0.041151239968551724,
+                "edge_auroc": 0.9998071327808147,
+                "edge_ap": 0.9998071681934374
+              },
+              "any_contact_switch": {
+                "n_pairs": 94,
+                "n_moving_objs": 102,
+                "n_nearzero_objs": 86,
+                "pos_eff_r2": 0.8796111748622788,
+                "pos_eff_rmse_scaled": 0.13216129125756512,
+                "pos_eff_rmse_phys": 1.3216129125756513,
+                "rot_eff_rmse": 0.23202227954482985,
+                "rot_eff_r2": -0.0036031271928735897,
+                "dir_cos": 0.7242408408690225,
+                "amp_ratio_rms": 0.8239013825666658,
+                "amp_ratio_median": 0.8248028664307386,
+                "false_trigger_rms_scaled": 0.020856950118851247,
+                "false_trigger_rms_phys": 0.20856950118851247,
+                "edge_auroc": 0.8743430561030088,
+                "edge_ap": 0.7225227484423985
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 346,
+                "n_nearzero_objs": 678,
+                "pos_eff_r2": 0.8963695290161331,
+                "pos_eff_rmse_scaled": 0.08783252247307194,
+                "pos_eff_rmse_phys": 0.8783252247307194,
+                "rot_eff_rmse": 0.14604904486373937,
+                "rot_eff_r2": -0.00025187485865751924,
+                "dir_cos": 0.833778632367051,
+                "amp_ratio_rms": 0.9424838878183902,
+                "amp_ratio_median": 0.9480506806670672,
+                "false_trigger_rms_scaled": 0.01400677187982928,
+                "false_trigger_rms_phys": 0.1400677187982928,
+                "edge_auroc": 0.9870319427576417,
+                "edge_ap": 0.9588356720311396
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 219,
+                "n_moving_objs": 153,
+                "n_nearzero_objs": 285,
+                "pos_eff_r2": 0.6655608146747531,
+                "pos_eff_rmse_scaled": 0.11317864856828734,
+                "pos_eff_rmse_phys": 1.1317864856828734,
+                "rot_eff_rmse": 0.23058054666308528,
+                "rot_eff_r2": -0.004951020990332955,
+                "dir_cos": 0.682124844820675,
+                "amp_ratio_rms": 0.8430931592378565,
+                "amp_ratio_median": 0.9240790551199906,
+                "false_trigger_rms_scaled": 0.031552603213928845,
+                "false_trigger_rms_phys": 0.3155260321392884,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 27,
+                "n_moving_objs": 29,
+                "n_nearzero_objs": 25,
+                "pos_eff_r2": 0.10214160974454711,
+                "pos_eff_rmse_scaled": 0.09478511217549145,
+                "pos_eff_rmse_phys": 0.9478511217549145,
+                "rot_eff_rmse": 0.18635276457889,
+                "rot_eff_r2": -0.007905388093942811,
+                "dir_cos": 0.002137961299925866,
+                "amp_ratio_rms": 0.6594428698373236,
+                "amp_ratio_median": 0.308458725890961,
+                "false_trigger_rms_scaled": 0.0027689818243626335,
+                "false_trigger_rms_phys": 0.027689818243626336,
+                "edge_auroc": 0.7205357142857143,
+                "edge_ap": 0.385251200074183
+              },
+              "contact_removal": {
+                "n_pairs": 109,
+                "n_moving_objs": 119,
+                "n_nearzero_objs": 99,
+                "pos_eff_r2": 0.895828177168345,
+                "pos_eff_rmse_scaled": 0.2780197496406697,
+                "pos_eff_rmse_phys": 2.7801974964066973,
+                "rot_eff_rmse": 0.2302740489064259,
+                "rot_eff_r2": 0.0023323970095145974,
+                "dir_cos": 0.8811182264536309,
+                "amp_ratio_rms": 0.8648460186602485,
+                "amp_ratio_median": 0.9497678822234831,
+                "false_trigger_rms_scaled": 0.01955186650679578,
+                "false_trigger_rms_phys": 0.1955186650679578,
+                "edge_auroc": 0.9855317096696407,
+                "edge_ap": 0.9598008426999841
+              },
+              "persistent_contact": {
+                "n_pairs": 143,
+                "n_moving_objs": 156,
+                "n_nearzero_objs": 130,
+                "pos_eff_r2": 0.023295574068554425,
+                "pos_eff_rmse_scaled": 0.24840860054687264,
+                "pos_eff_rmse_phys": 2.4840860054687264,
+                "rot_eff_rmse": 0.13784581354826672,
+                "rot_eff_r2": -0.007076809278632412,
+                "dir_cos": 0.6718594752421715,
+                "amp_ratio_rms": 1.3631227911322006,
+                "amp_ratio_median": 0.9849234539159459,
+                "false_trigger_rms_scaled": 0.031950841389824104,
+                "false_trigger_rms_phys": 0.31950841389824103,
+                "edge_auroc": 0.992499266431925,
+                "edge_ap": 0.9930358440846278
+              },
+              "contact_rewiring": {
+                "n_pairs": 14,
+                "n_moving_objs": 24,
+                "n_nearzero_objs": 4,
+                "pos_eff_r2": 0.9434485998272072,
+                "pos_eff_rmse_scaled": 0.11660136725124465,
+                "pos_eff_rmse_phys": 1.1660136725124466,
+                "rot_eff_rmse": 0.3227308239741632,
+                "rot_eff_r2": 9.838194230293862e-05,
+                "dir_cos": 0.5445139788033295,
+                "amp_ratio_rms": 0.9288900037186381,
+                "amp_ratio_median": 0.8591889874759293,
+                "false_trigger_rms_scaled": 0.010941736518785281,
+                "false_trigger_rms_phys": 0.1094173651878528,
+                "edge_auroc": 0.8114035087719298,
+                "edge_ap": 0.9051567413353856
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 14,
+                "n_moving_objs": 24,
+                "n_nearzero_objs": 4,
+                "pos_eff_r2": 0.9434485998272072,
+                "pos_eff_rmse_scaled": 0.11660136725124465,
+                "pos_eff_rmse_phys": 1.1660136725124466,
+                "rot_eff_rmse": 0.3227308239741632,
+                "rot_eff_r2": 9.838194230293862e-05,
+                "dir_cos": 0.5445139788033295,
+                "amp_ratio_rms": 0.9288900037186381,
+                "amp_ratio_median": 0.8591889874759293,
+                "false_trigger_rms_scaled": 0.010941736518785281,
+                "false_trigger_rms_phys": 0.1094173651878528,
+                "edge_auroc": 0.8114035087719298,
+                "edge_ap": 0.9051567413353856
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 4,
+                "n_moving_objs": 8,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.9808198537384002,
+                "pos_eff_rmse_scaled": 0.11162656400696695,
+                "pos_eff_rmse_phys": 1.1162656400696696,
+                "rot_eff_rmse": 0.4363888554674273,
+                "rot_eff_r2": 0.011932614049549484,
+                "dir_cos": 0.5487464747099471,
+                "amp_ratio_rms": 0.938539018101933,
+                "amp_ratio_median": 0.43264192869518164,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.75,
+                "edge_ap": 0.7826704545454546
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 143,
+                "n_moving_objs": 156,
+                "n_nearzero_objs": 130,
+                "pos_eff_r2": 0.023295574068554425,
+                "pos_eff_rmse_scaled": 0.24840860054687264,
+                "pos_eff_rmse_phys": 2.4840860054687264,
+                "rot_eff_rmse": 0.13784581354826672,
+                "rot_eff_r2": -0.007076809278632412,
+                "dir_cos": 0.6718594752421715,
+                "amp_ratio_rms": 1.3631227911322006,
+                "amp_ratio_median": 0.9849234539159459,
+                "false_trigger_rms_scaled": 0.031950841389824104,
+                "false_trigger_rms_phys": 0.31950841389824103,
+                "edge_auroc": 0.992499266431925,
+                "edge_ap": 0.9930358440846278
+              },
+              "any_contact_switch": {
+                "n_pairs": 150,
+                "n_moving_objs": 172,
+                "n_nearzero_objs": 128,
+                "pos_eff_r2": 0.8964174890553054,
+                "pos_eff_rmse_scaled": 0.2430098643512193,
+                "pos_eff_rmse_phys": 2.430098643512193,
+                "rot_eff_rmse": 0.23346177577444513,
+                "rot_eff_r2": 0.0008523484582266816,
+                "dir_cos": 0.6859500309125572,
+                "amp_ratio_rms": 0.8668202666876808,
+                "amp_ratio_median": 0.9026318061681737,
+                "false_trigger_rms_scaled": 0.017346613684041935,
+                "false_trigger_rms_phys": 0.17346613684041934,
+                "edge_auroc": 0.9417253082779677,
+                "edge_ap": 0.888468411425408
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 481,
+                "n_nearzero_objs": 543,
+                "pos_eff_r2": 0.80417167386385,
+                "pos_eff_rmse_scaled": 0.20003616002000144,
+                "pos_eff_rmse_phys": 2.0003616002000144,
+                "rot_eff_rmse": 0.20980146941080924,
+                "rot_eff_r2": -0.0026128078796217036,
+                "dir_cos": 0.6801633777802534,
+                "amp_ratio_rms": 0.9191323680411627,
+                "amp_ratio_median": 0.9427054000339997,
+                "false_trigger_rms_scaled": 0.028945992914512015,
+                "false_trigger_rms_phys": 0.28945992914512014,
+                "edge_auroc": 0.9779500166270175,
+                "edge_ap": 0.9461996943338622
+              }
+            }
+          },
+          "pusht": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 70,
+                "n_moving_objs": 0,
+                "n_nearzero_objs": 70,
+                "pos_eff_r2": 0.0,
+                "pos_eff_rmse_scaled": 0.07469787065727158,
+                "pos_eff_rmse_phys": 7.469787065727158,
+                "rot_eff_rmse": 0.03992644096159521,
+                "rot_eff_r2": 0.0,
+                "dir_cos": null,
+                "amp_ratio_rms": null,
+                "amp_ratio_median": null,
+                "false_trigger_rms_scaled": 0.07469787065727158,
+                "false_trigger_rms_phys": 7.469787065727158,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 128,
+                "n_moving_objs": 125,
+                "n_nearzero_objs": 3,
+                "pos_eff_r2": 0.6746544409161639,
+                "pos_eff_rmse_scaled": 0.2596222178064161,
+                "pos_eff_rmse_phys": 25.96222178064161,
+                "rot_eff_rmse": 0.23082067412684257,
+                "rot_eff_r2": 0.40678438253552274,
+                "dir_cos": 0.8094060815157051,
+                "amp_ratio_rms": 0.6854812347681873,
+                "amp_ratio_median": 0.5960150267855756,
+                "false_trigger_rms_scaled": 0.04761981877425786,
+                "false_trigger_rms_phys": 4.761981877425786,
+                "edge_auroc": 0.8497314453125,
+                "edge_ap": 0.8630354903749823
+              },
+              "contact_removal": {
+                "n_pairs": 50,
+                "n_moving_objs": 43,
+                "n_nearzero_objs": 7,
+                "pos_eff_r2": 0.24049067909344723,
+                "pos_eff_rmse_scaled": 0.10989349719756084,
+                "pos_eff_rmse_phys": 10.989349719756083,
+                "rot_eff_rmse": 0.08964948268243739,
+                "rot_eff_r2": 0.24715281919647292,
+                "dir_cos": 0.4820097598653614,
+                "amp_ratio_rms": 0.35326649879417427,
+                "amp_ratio_median": 0.3324806083456747,
+                "false_trigger_rms_scaled": 0.04596080004974042,
+                "false_trigger_rms_phys": 4.596080004974042,
+                "edge_auroc": 0.5586,
+                "edge_ap": 0.5627835028603032
+              },
+              "persistent_contact": {
+                "n_pairs": 264,
+                "n_moving_objs": 257,
+                "n_nearzero_objs": 7,
+                "pos_eff_r2": 0.611707179015009,
+                "pos_eff_rmse_scaled": 0.26422184916382574,
+                "pos_eff_rmse_phys": 26.422184916382573,
+                "rot_eff_rmse": 0.2242905388165277,
+                "rot_eff_r2": 0.283034738501978,
+                "dir_cos": 0.5432980432667861,
+                "amp_ratio_rms": 0.7478098610109929,
+                "amp_ratio_median": 0.7313701681753781,
+                "false_trigger_rms_scaled": 0.034591644220480416,
+                "false_trigger_rms_phys": 3.4591644220480418,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 264,
+                "n_moving_objs": 257,
+                "n_nearzero_objs": 7,
+                "pos_eff_r2": 0.611707179015009,
+                "pos_eff_rmse_scaled": 0.26422184916382574,
+                "pos_eff_rmse_phys": 26.422184916382573,
+                "rot_eff_rmse": 0.2242905388165277,
+                "rot_eff_r2": 0.283034738501978,
+                "dir_cos": 0.5432980432667861,
+                "amp_ratio_rms": 0.7478098610109929,
+                "amp_ratio_median": 0.7313701681753781,
+                "false_trigger_rms_scaled": 0.034591644220480416,
+                "false_trigger_rms_phys": 3.4591644220480418,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 178,
+                "n_moving_objs": 168,
+                "n_nearzero_objs": 10,
+                "pos_eff_r2": 0.6620243119847631,
+                "pos_eff_rmse_scaled": 0.2277331145653124,
+                "pos_eff_rmse_phys": 22.77331145653124,
+                "rot_eff_rmse": 0.20141994518441905,
+                "rot_eff_r2": 0.4001749593467139,
+                "dir_cos": 0.7256082134742481,
+                "amp_ratio_rms": 0.6774761163149401,
+                "amp_ratio_median": 0.5175532664561642,
+                "false_trigger_rms_scaled": 0.046464725769948347,
+                "false_trigger_rms_phys": 4.646472576994834,
+                "edge_auroc": 0.7717617725034717,
+                "edge_ap": 0.791522772117168
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 425,
+                "n_nearzero_objs": 87,
+                "pos_eff_r2": 0.6260336912281508,
+                "pos_eff_rmse_scaled": 0.23407383627916778,
+                "pos_eff_rmse_phys": 23.40738362791678,
+                "rot_eff_rmse": 0.20065272554070435,
+                "rot_eff_r2": 0.32649704041028216,
+                "dir_cos": 0.6153641811370298,
+                "amp_ratio_rms": 0.7227874399443914,
+                "amp_ratio_median": 0.6231183339143607,
+                "false_trigger_rms_scaled": 0.06952629635728694,
+                "false_trigger_rms_phys": 6.952629635728694,
+                "edge_auroc": 0.7634338197302545,
+                "edge_ap": 0.8753125586925574
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 166,
+                "n_moving_objs": 153,
+                "n_nearzero_objs": 13,
+                "pos_eff_r2": 0.5836623325284391,
+                "pos_eff_rmse_scaled": 0.26298509431594647,
+                "pos_eff_rmse_phys": 26.298509431594645,
+                "rot_eff_rmse": 0.1953209270685505,
+                "rot_eff_r2": 0.3831341441094258,
+                "dir_cos": 0.5190032241622298,
+                "amp_ratio_rms": 0.7396776607810266,
+                "amp_ratio_median": 0.533334016683307,
+                "false_trigger_rms_scaled": 0.027148435028002564,
+                "false_trigger_rms_phys": 2.714843502800256,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 40,
+                "n_moving_objs": 40,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.4378677722941724,
+                "pos_eff_rmse_scaled": 0.38810218421839304,
+                "pos_eff_rmse_phys": 38.8102184218393,
+                "rot_eff_rmse": 0.49596248950269567,
+                "rot_eff_r2": 0.11000568333290839,
+                "dir_cos": 0.583426620446532,
+                "amp_ratio_rms": 0.5376086451995746,
+                "amp_ratio_median": 0.377878244583667,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.4921875,
+                "edge_ap": 0.5540653552185291
+              },
+              "contact_removal": {
+                "n_pairs": 133,
+                "n_moving_objs": 133,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.38121626537478925,
+                "pos_eff_rmse_scaled": 0.4341020135218383,
+                "pos_eff_rmse_phys": 43.41020135218383,
+                "rot_eff_rmse": 0.3617698089787328,
+                "rot_eff_r2": 0.2853227279484497,
+                "dir_cos": 0.5701925894709575,
+                "amp_ratio_rms": 0.5884902505791144,
+                "amp_ratio_median": 0.49656147793019223,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.6702753123410028,
+                "edge_ap": 0.664254717757486
+              },
+              "persistent_contact": {
+                "n_pairs": 173,
+                "n_moving_objs": 132,
+                "n_nearzero_objs": 41,
+                "pos_eff_r2": 0.32112298990365684,
+                "pos_eff_rmse_scaled": 0.2707243439639512,
+                "pos_eff_rmse_phys": 27.072434396395117,
+                "rot_eff_rmse": 0.23108266661094695,
+                "rot_eff_r2": 0.07425913892285163,
+                "dir_cos": 0.4996773111901751,
+                "amp_ratio_rms": 0.5015993498403788,
+                "amp_ratio_median": 0.4919538265245904,
+                "false_trigger_rms_scaled": 0.05629352903563503,
+                "false_trigger_rms_phys": 5.629352903563503,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 173,
+                "n_moving_objs": 132,
+                "n_nearzero_objs": 41,
+                "pos_eff_r2": 0.32112298990365684,
+                "pos_eff_rmse_scaled": 0.2707243439639512,
+                "pos_eff_rmse_phys": 27.072434396395117,
+                "rot_eff_rmse": 0.23108266661094695,
+                "rot_eff_r2": 0.07425913892285163,
+                "dir_cos": 0.4996773111901751,
+                "amp_ratio_rms": 0.5015993498403788,
+                "amp_ratio_median": 0.4919538265245904,
+                "false_trigger_rms_scaled": 0.05629352903563503,
+                "false_trigger_rms_phys": 5.629352903563503,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "any_contact_switch": {
+                "n_pairs": 173,
+                "n_moving_objs": 173,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.39408297836676376,
+                "pos_eff_rmse_scaled": 0.42391008459381146,
+                "pos_eff_rmse_phys": 42.39100845938115,
+                "rot_eff_rmse": 0.39685064482327376,
+                "rot_eff_r2": 0.23522553298869964,
+                "dir_cos": 0.5732524810260036,
+                "amp_ratio_rms": 0.5779667729258788,
+                "amp_ratio_median": 0.45609454366272634,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.6289217815496675,
+                "edge_ap": 0.6341462491747589
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 458,
+                "n_nearzero_objs": 54,
+                "pos_eff_r2": 0.4339528575821826,
+                "pos_eff_rmse_scaled": 0.3284916700179219,
+                "pos_eff_rmse_phys": 32.84916700179219,
+                "rot_eff_rmse": 0.28918274675475886,
+                "rot_eff_r2": 0.23972894893109087,
+                "dir_cos": 0.5339248419026702,
+                "amp_ratio_rms": 0.6151989676687993,
+                "amp_ratio_median": 0.49309101661338434,
+                "false_trigger_rms_scaled": 0.05082812462946719,
+                "false_trigger_rms_phys": 5.082812462946719,
+                "edge_auroc": 0.7386424769644594,
+                "edge_ap": 0.6963693972085359
+              }
+            }
+          },
+          "cw_pushing": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 254,
+                "n_moving_objs": 20,
+                "n_nearzero_objs": 234,
+                "pos_eff_r2": -0.4626333403161549,
+                "pos_eff_rmse_scaled": 0.059140124292764405,
+                "pos_eff_rmse_phys": 0.3844108079029686,
+                "rot_eff_rmse": 0.034399147889559514,
+                "rot_eff_r2": 0.010051998764179615,
+                "dir_cos": 0.34361172395265066,
+                "amp_ratio_rms": 0.6727047478389078,
+                "amp_ratio_median": 0.41127258722132315,
+                "false_trigger_rms_scaled": 0.0389919389138306,
+                "false_trigger_rms_phys": 0.2534476029398989,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 126,
+                "n_moving_objs": 105,
+                "n_nearzero_objs": 21,
+                "pos_eff_r2": 0.1714908002203691,
+                "pos_eff_rmse_scaled": 0.22178112709747835,
+                "pos_eff_rmse_phys": 1.4415773261336093,
+                "rot_eff_rmse": 0.22033989943881485,
+                "rot_eff_r2": -0.004722774671274799,
+                "dir_cos": 0.31485289563702373,
+                "amp_ratio_rms": 0.48192608579058555,
+                "amp_ratio_median": 0.3911532945349632,
+                "false_trigger_rms_scaled": 0.04046935107849624,
+                "false_trigger_rms_phys": 0.2630507820102255,
+                "edge_auroc": 0.8619975297552211,
+                "edge_ap": 0.603147313863282
+              },
+              "contact_removal": {
+                "n_pairs": 62,
+                "n_moving_objs": 53,
+                "n_nearzero_objs": 9,
+                "pos_eff_r2": 0.33004462440266047,
+                "pos_eff_rmse_scaled": 0.2198928781834478,
+                "pos_eff_rmse_phys": 1.4293037081924107,
+                "rot_eff_rmse": 0.25520430293550006,
+                "rot_eff_r2": 0.06922674769203752,
+                "dir_cos": 0.2996186621598092,
+                "amp_ratio_rms": 0.734564196965823,
+                "amp_ratio_median": 0.6743733181032656,
+                "false_trigger_rms_scaled": 0.03588963049926515,
+                "false_trigger_rms_phys": 0.23328259824522346,
+                "edge_auroc": 0.8331088664421997,
+                "edge_ap": 0.5717313327058097
+              },
+              "persistent_contact": {
+                "n_pairs": 38,
+                "n_moving_objs": 34,
+                "n_nearzero_objs": 4,
+                "pos_eff_r2": -0.2847616220860669,
+                "pos_eff_rmse_scaled": 0.2718745168208766,
+                "pos_eff_rmse_phys": 1.767184359335698,
+                "rot_eff_rmse": 0.31280343701039837,
+                "rot_eff_r2": -0.046586401944738176,
+                "dir_cos": 0.20041515655975736,
+                "amp_ratio_rms": 0.772635684401458,
+                "amp_ratio_median": 0.612888371282057,
+                "false_trigger_rms_scaled": 0.07320447146318013,
+                "false_trigger_rms_phys": 0.4758290645106708,
+                "edge_auroc": 0.8921672077922078,
+                "edge_ap": 0.8045774807295969
+              },
+              "contact_rewiring": {
+                "n_pairs": 32,
+                "n_moving_objs": 31,
+                "n_nearzero_objs": 1,
+                "pos_eff_r2": 0.27932327214133235,
+                "pos_eff_rmse_scaled": 0.3150750300079435,
+                "pos_eff_rmse_phys": 2.0479876950516327,
+                "rot_eff_rmse": 0.31147160487459574,
+                "rot_eff_r2": -0.043998680552212344,
+                "dir_cos": 0.3643352440781401,
+                "amp_ratio_rms": 0.4077679153892932,
+                "amp_ratio_median": 0.6386590936914223,
+                "false_trigger_rms_scaled": 0.007230477081988069,
+                "false_trigger_rms_phys": 0.04699810103292245,
+                "edge_auroc": 0.8437328954570334,
+                "edge_ap": 0.8122001757174672
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 70,
+                "n_moving_objs": 65,
+                "n_nearzero_objs": 5,
+                "pos_eff_r2": 0.10278499120296514,
+                "pos_eff_rmse_scaled": 0.29241632246738414,
+                "pos_eff_rmse_phys": 1.900706096037997,
+                "rot_eff_rmse": 0.312195304448781,
+                "rot_eff_r2": -0.044271795681172454,
+                "dir_cos": 0.27859242906852455,
+                "amp_ratio_rms": 0.5558099241427981,
+                "amp_ratio_median": 0.6386590936914223,
+                "false_trigger_rms_scaled": 0.06555586681243314,
+                "false_trigger_rms_phys": 0.42611313428081543,
+                "edge_auroc": 0.8699941690962099,
+                "edge_ap": 0.8036683545541088
+              },
+              "any_contact_switch": {
+                "n_pairs": 220,
+                "n_moving_objs": 189,
+                "n_nearzero_objs": 31,
+                "pos_eff_r2": 0.24827029833361736,
+                "pos_eff_rmse_scaled": 0.23714338416604103,
+                "pos_eff_rmse_phys": 1.5414319970792667,
+                "rot_eff_rmse": 0.24550261217954253,
+                "rot_eff_r2": 0.010726029141891691,
+                "dir_cos": 0.3186970143004218,
+                "amp_ratio_rms": 0.5462178832271953,
+                "amp_ratio_median": 0.5656577406978122,
+                "false_trigger_rms_scaled": 0.038536955830945456,
+                "false_trigger_rms_phys": 0.2504902129011455,
+                "edge_auroc": 0.8477362558390227,
+                "edge_ap": 0.6150261418155991
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 243,
+                "n_nearzero_objs": 269,
+                "pos_eff_r2": 0.16653567591565555,
+                "pos_eff_rmse_scaled": 0.1771591910059479,
+                "pos_eff_rmse_phys": 1.1515347415386614,
+                "rot_eff_rmse": 0.18370345576716574,
+                "rot_eff_r2": -0.0005172916381361858,
+                "dir_cos": 0.30419788273606785,
+                "amp_ratio_rms": 0.5809003542894432,
+                "amp_ratio_median": 0.5656577406978122,
+                "false_trigger_rms_scaled": 0.03966591284895187,
+                "false_trigger_rms_phys": 0.2578284335181872,
+                "edge_auroc": 0.8843130482704473,
+                "edge_ap": 0.5330244308804043
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 420,
+                "n_moving_objs": 287,
+                "n_nearzero_objs": 133,
+                "pos_eff_r2": 0.14840336075724647,
+                "pos_eff_rmse_scaled": 0.3235882100836316,
+                "pos_eff_rmse_phys": 2.103323365543605,
+                "rot_eff_rmse": 0.26963775728042527,
+                "rot_eff_r2": 0.008949482897362748,
+                "dir_cos": 0.21241084585098424,
+                "amp_ratio_rms": 0.3518311054537102,
+                "amp_ratio_median": 0.38850291427319195,
+                "false_trigger_rms_scaled": 0.036869062296250484,
+                "false_trigger_rms_phys": 0.23964890492562815,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 30,
+                "n_moving_objs": 26,
+                "n_nearzero_objs": 4,
+                "pos_eff_r2": -0.0057608942655487105,
+                "pos_eff_rmse_scaled": 0.47566940738545954,
+                "pos_eff_rmse_phys": 3.091851148005487,
+                "rot_eff_rmse": 0.33918126948659605,
+                "rot_eff_r2": -3.253393313129571e-05,
+                "dir_cos": 0.18482195257682493,
+                "amp_ratio_rms": 0.1149525923275301,
+                "amp_ratio_median": 0.2171464584841169,
+                "false_trigger_rms_scaled": 0.01296164657806595,
+                "false_trigger_rms_phys": 0.08425070275742867,
+                "edge_auroc": 0.7150898462870751,
+                "edge_ap": 0.41016012297199156
+              },
+              "contact_removal": {
+                "n_pairs": 19,
+                "n_moving_objs": 16,
+                "n_nearzero_objs": 3,
+                "pos_eff_r2": 0.054898302493583295,
+                "pos_eff_rmse_scaled": 0.6722821753532436,
+                "pos_eff_rmse_phys": 4.369834139796084,
+                "rot_eff_rmse": 0.3125747876834278,
+                "rot_eff_r2": 0.009883960174313922,
+                "dir_cos": 0.3180062649392523,
+                "amp_ratio_rms": 0.41859314346724336,
+                "amp_ratio_median": 0.160866992572562,
+                "false_trigger_rms_scaled": 0.0109441048536126,
+                "false_trigger_rms_phys": 0.0711366815484819,
+                "edge_auroc": 0.7592797783933518,
+                "edge_ap": 0.37610854495113194
+              },
+              "persistent_contact": {
+                "n_pairs": 43,
+                "n_moving_objs": 35,
+                "n_nearzero_objs": 8,
+                "pos_eff_r2": 0.06753551095060772,
+                "pos_eff_rmse_scaled": 0.1520530236746141,
+                "pos_eff_rmse_phys": 0.9883446538849916,
+                "rot_eff_rmse": 0.15004224496373225,
+                "rot_eff_r2": -0.0012041638612378947,
+                "dir_cos": 0.23832089839231613,
+                "amp_ratio_rms": 0.2134761092643155,
+                "amp_ratio_median": 0.6890910878359134,
+                "false_trigger_rms_scaled": 0.02837450116068773,
+                "false_trigger_rms_phys": 0.18443425754447024,
+                "edge_auroc": 0.9264129259058951,
+                "edge_ap": 0.9060163001786811
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 43,
+                "n_moving_objs": 35,
+                "n_nearzero_objs": 8,
+                "pos_eff_r2": 0.06753551095060772,
+                "pos_eff_rmse_scaled": 0.1520530236746141,
+                "pos_eff_rmse_phys": 0.9883446538849916,
+                "rot_eff_rmse": 0.15004224496373225,
+                "rot_eff_r2": -0.0012041638612378947,
+                "dir_cos": 0.23832089839231613,
+                "amp_ratio_rms": 0.2134761092643155,
+                "amp_ratio_median": 0.6890910878359134,
+                "false_trigger_rms_scaled": 0.02837450116068773,
+                "false_trigger_rms_phys": 0.18443425754447024,
+                "edge_auroc": 0.9264129259058951,
+                "edge_ap": 0.9060163001786811
+              },
+              "any_contact_switch": {
+                "n_pairs": 49,
+                "n_moving_objs": 42,
+                "n_nearzero_objs": 7,
+                "pos_eff_r2": 0.031112907797524958,
+                "pos_eff_rmse_scaled": 0.5601593194711575,
+                "pos_eff_rmse_phys": 3.6410355765625235,
+                "rot_eff_rmse": 0.3291198828517033,
+                "rot_eff_r2": 0.005333659231009924,
+                "dir_cos": 0.2355588334767973,
+                "amp_ratio_rms": 0.32623126419605863,
+                "amp_ratio_median": 0.2171464584841169,
+                "false_trigger_rms_scaled": 0.012138118359704426,
+                "false_trigger_rms_phys": 0.07889776933807877,
+                "edge_auroc": 0.731639344262295,
+                "edge_ap": 0.36362677408525024
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 364,
+                "n_nearzero_objs": 148,
+                "pos_eff_r2": 0.1274873822906084,
+                "pos_eff_rmse_scaled": 0.3433157154946034,
+                "pos_eff_rmse_phys": 2.231552150714922,
+                "rot_eff_rmse": 0.26813745042265386,
+                "rot_eff_r2": 0.008815136920942046,
+                "dir_cos": 0.21757311870601379,
+                "amp_ratio_rms": 0.34414595606766124,
+                "amp_ratio_median": 0.3723795512779265,
+                "false_trigger_rms_scaled": 0.035665755711752546,
+                "false_trigger_rms_phys": 0.23182741212639155,
+                "edge_auroc": 0.8546792354543998,
+                "edge_ap": 0.32243060256209144
+              }
+            }
+          },
+          "cw_picking": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 312,
+                "n_moving_objs": 22,
+                "n_nearzero_objs": 290,
+                "pos_eff_r2": -0.4486810476889702,
+                "pos_eff_rmse_scaled": 0.0665425085538599,
+                "pos_eff_rmse_phys": 0.43252630560008937,
+                "rot_eff_rmse": 0.05625211073334609,
+                "rot_eff_r2": 0.010728475580235597,
+                "dir_cos": 0.526485619993371,
+                "amp_ratio_rms": 0.4970771920107298,
+                "amp_ratio_median": 0.21202948653793308,
+                "false_trigger_rms_scaled": 0.0421199037953309,
+                "false_trigger_rms_phys": 0.27377937466965085,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 90,
+                "n_moving_objs": 78,
+                "n_nearzero_objs": 12,
+                "pos_eff_r2": 0.18472853075042195,
+                "pos_eff_rmse_scaled": 0.28493930792295397,
+                "pos_eff_rmse_phys": 1.8521055014992007,
+                "rot_eff_rmse": 0.22450446085017864,
+                "rot_eff_r2": -0.010781260579259211,
+                "dir_cos": 0.38151051885579584,
+                "amp_ratio_rms": 0.33122977948330645,
+                "amp_ratio_median": 0.3798355233766104,
+                "false_trigger_rms_scaled": 0.08922382139589168,
+                "false_trigger_rms_phys": 0.5799548390732959,
+                "edge_auroc": 0.860202079433456,
+                "edge_ap": 0.5727274980712371
+              },
+              "contact_removal": {
+                "n_pairs": 53,
+                "n_moving_objs": 50,
+                "n_nearzero_objs": 3,
+                "pos_eff_r2": 0.20839369885529468,
+                "pos_eff_rmse_scaled": 0.2552763619192768,
+                "pos_eff_rmse_phys": 1.659296352475299,
+                "rot_eff_rmse": 0.2804955585406163,
+                "rot_eff_r2": -0.01912627113335419,
+                "dir_cos": 0.3717904573673575,
+                "amp_ratio_rms": 0.5000964788877282,
+                "amp_ratio_median": 0.5430061364682471,
+                "false_trigger_rms_scaled": 0.06152013412817062,
+                "false_trigger_rms_phys": 0.399880871833109,
+                "edge_auroc": 0.8031546475758105,
+                "edge_ap": 0.5028300305206961
+              },
+              "persistent_contact": {
+                "n_pairs": 26,
+                "n_moving_objs": 26,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.032050205241397345,
+                "pos_eff_rmse_scaled": 0.3875251650233301,
+                "pos_eff_rmse_phys": 2.5189135726516456,
+                "rot_eff_rmse": 0.3226672378816263,
+                "rot_eff_r2": -0.03133744778094405,
+                "dir_cos": 0.1495650700669547,
+                "amp_ratio_rms": 0.43851487787361854,
+                "amp_ratio_median": 0.4001198809733136,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.8957070707070708,
+                "edge_ap": 0.860136721811625
+              },
+              "contact_rewiring": {
+                "n_pairs": 31,
+                "n_moving_objs": 31,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.17051020262587135,
+                "pos_eff_rmse_scaled": 0.4794605295955467,
+                "pos_eff_rmse_phys": 3.1164934423710533,
+                "rot_eff_rmse": 0.467197873444863,
+                "rot_eff_r2": -0.03995049587574617,
+                "dir_cos": 0.39932261785374823,
+                "amp_ratio_rms": 0.5978248236055071,
+                "amp_ratio_median": 0.5025731446648816,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.802170868347339,
+                "edge_ap": 0.7969057769721619
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 57,
+                "n_moving_objs": 57,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": 0.12667496898778097,
+                "pos_eff_rmse_scaled": 0.4399147440194868,
+                "pos_eff_rmse_phys": 2.8594458361266644,
+                "rot_eff_rmse": 0.4076775740091581,
+                "rot_eff_r2": -0.03738698218334502,
+                "dir_cos": 0.2853981223720529,
+                "amp_ratio_rms": 0.5517415125984722,
+                "amp_ratio_median": 0.4855830215469888,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.8539443076081008,
+                "edge_ap": 0.8212078224397256
+              },
+              "any_contact_switch": {
+                "n_pairs": 174,
+                "n_moving_objs": 159,
+                "n_nearzero_objs": 15,
+                "pos_eff_r2": 0.1895652904201035,
+                "pos_eff_rmse_scaled": 0.32062520033116626,
+                "pos_eff_rmse_phys": 2.084063802152581,
+                "rot_eff_rmse": 0.2981997074338644,
+                "rot_eff_r2": -0.02153804343272414,
+                "dir_cos": 0.38192669492192544,
+                "amp_ratio_rms": 0.4823559160113201,
+                "amp_ratio_median": 0.4728014645259236,
+                "false_trigger_rms_scaled": 0.08441361042046716,
+                "false_trigger_rms_phys": 0.5486884677330366,
+                "edge_auroc": 0.8550365742151783,
+                "edge_ap": 0.6362725682559677
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 207,
+                "n_nearzero_objs": 305,
+                "pos_eff_r2": 0.15480406493291576,
+                "pos_eff_rmse_scaled": 0.21274510869276647,
+                "pos_eff_rmse_phys": 1.382843206502982,
+                "rot_eff_rmse": 0.1934818850227426,
+                "rot_eff_r2": -0.018179688787482773,
+                "dir_cos": 0.36810492731488464,
+                "amp_ratio_rms": 0.4766703854998535,
+                "amp_ratio_median": 0.4001198809733136,
+                "false_trigger_rms_scaled": 0.04513621969412859,
+                "false_trigger_rms_phys": 0.29338542801183587,
+                "edge_auroc": 0.9186980300662704,
+                "edge_ap": 0.5952443045475235
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 507,
+                "n_moving_objs": 238,
+                "n_nearzero_objs": 269,
+                "pos_eff_r2": 0.09785133128963697,
+                "pos_eff_rmse_scaled": 0.4356543511559724,
+                "pos_eff_rmse_phys": 2.8317532825138207,
+                "rot_eff_rmse": 0.28028311979315046,
+                "rot_eff_r2": 0.0007057425263025108,
+                "dir_cos": 0.3268809780435741,
+                "amp_ratio_rms": 0.2820560870765316,
+                "amp_ratio_median": 0.2775102408729889,
+                "false_trigger_rms_scaled": 0.052730238709456013,
+                "false_trigger_rms_phys": 0.3427465516114641,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 3,
+                "n_moving_objs": 3,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.3868485425338932,
+                "pos_eff_rmse_scaled": 0.5173768880200869,
+                "pos_eff_rmse_phys": 3.3629497721305643,
+                "rot_eff_rmse": 0.7119649678822131,
+                "rot_eff_r2": -0.09019895262063393,
+                "dir_cos": 0.44890007056670855,
+                "amp_ratio_rms": 0.1378441668399593,
+                "amp_ratio_median": 0.10576293234756202,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.5999999999999999,
+                "edge_ap": 0.27222222222222225
+              },
+              "contact_removal": {
+                "n_pairs": 0
+              },
+              "persistent_contact": {
+                "n_pairs": 2,
+                "n_moving_objs": 2,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -6.750723501906803,
+                "pos_eff_rmse_scaled": 0.12426079835990574,
+                "pos_eff_rmse_phys": 0.8076951893393873,
+                "rot_eff_rmse": 0.025033791551627434,
+                "rot_eff_r2": 0.31736929904667244,
+                "dir_cos": -0.35928487825630095,
+                "amp_ratio_rms": 1.2158297119792958,
+                "amp_ratio_median": 1.039294833296821,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 1.0,
+                "edge_ap": 1.0
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 2,
+                "n_moving_objs": 2,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -6.750723501906803,
+                "pos_eff_rmse_scaled": 0.12426079835990574,
+                "pos_eff_rmse_phys": 0.8076951893393873,
+                "rot_eff_rmse": 0.025033791551627434,
+                "rot_eff_r2": 0.31736929904667244,
+                "dir_cos": -0.35928487825630095,
+                "amp_ratio_rms": 1.2158297119792958,
+                "amp_ratio_median": 1.039294833296821,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 1.0,
+                "edge_ap": 1.0
+              },
+              "any_contact_switch": {
+                "n_pairs": 3,
+                "n_moving_objs": 3,
+                "n_nearzero_objs": 0,
+                "pos_eff_r2": -0.3868485425338932,
+                "pos_eff_rmse_scaled": 0.5173768880200869,
+                "pos_eff_rmse_phys": 3.3629497721305643,
+                "rot_eff_rmse": 0.7119649678822131,
+                "rot_eff_r2": -0.09019895262063393,
+                "dir_cos": 0.44890007056670855,
+                "amp_ratio_rms": 0.1378441668399593,
+                "amp_ratio_median": 0.10576293234756202,
+                "false_trigger_rms_scaled": null,
+                "false_trigger_rms_phys": null,
+                "edge_auroc": 0.5999999999999999,
+                "edge_ap": 0.27222222222222225
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 243,
+                "n_nearzero_objs": 269,
+                "pos_eff_r2": 0.09764574081229682,
+                "pos_eff_rmse_scaled": 0.4353963663404958,
+                "pos_eff_rmse_phys": 2.8300763812132224,
+                "rot_eff_rmse": 0.28419004885008253,
+                "rot_eff_r2": 0.00021406437043314241,
+                "dir_cos": 0.322739930985836,
+                "amp_ratio_rms": 0.28130861324719697,
+                "amp_ratio_median": 0.2775102408729889,
+                "false_trigger_rms_scaled": 0.052730238709456013,
+                "false_trigger_rms_phys": 0.3427465516114641,
+                "edge_auroc": 0.9155907713819623,
+                "edge_ap": 0.08261281204919597
+              }
+            }
+          },
+          "cw_stacking2": {
+            "H1": {
+              "stable_non_contact": {
+                "n_pairs": 292,
+                "n_moving_objs": 23,
+                "n_nearzero_objs": 561,
+                "pos_eff_r2": -0.4805416310167767,
+                "pos_eff_rmse_scaled": 0.0442771440628911,
+                "pos_eff_rmse_phys": 0.28780143640879213,
+                "rot_eff_rmse": 0.026294213823278303,
+                "rot_eff_r2": 0.0071497987520806605,
+                "dir_cos": 0.47424853132831996,
+                "amp_ratio_rms": 0.6449119257445722,
+                "amp_ratio_median": 0.4121241097766204,
+                "false_trigger_rms_scaled": 0.03437672108616476,
+                "false_trigger_rms_phys": 0.22344868706007096,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 134,
+                "n_moving_objs": 135,
+                "n_nearzero_objs": 133,
+                "pos_eff_r2": 0.23980864023828574,
+                "pos_eff_rmse_scaled": 0.19621938913707426,
+                "pos_eff_rmse_phys": 1.2754260293909827,
+                "rot_eff_rmse": 0.167922085927984,
+                "rot_eff_r2": -0.006606230607440811,
+                "dir_cos": 0.461575058110544,
+                "amp_ratio_rms": 0.44072819485163217,
+                "amp_ratio_median": 0.4071011959406425,
+                "false_trigger_rms_scaled": 0.05463544016392461,
+                "false_trigger_rms_phys": 0.35513036106551,
+                "edge_auroc": 0.9288434903047091,
+                "edge_ap": 0.5656014797872628
+              },
+              "contact_removal": {
+                "n_pairs": 32,
+                "n_moving_objs": 28,
+                "n_nearzero_objs": 36,
+                "pos_eff_r2": 0.18934679000990473,
+                "pos_eff_rmse_scaled": 0.19685188727155734,
+                "pos_eff_rmse_phys": 1.2795372672651226,
+                "rot_eff_rmse": 0.18348889830206344,
+                "rot_eff_r2": -0.024334206357728982,
+                "dir_cos": 0.16501442739594704,
+                "amp_ratio_rms": 0.3057611869219135,
+                "amp_ratio_median": 0.26307768725099695,
+                "false_trigger_rms_scaled": 0.0499179125193871,
+                "false_trigger_rms_phys": 0.32446643137601616,
+                "edge_auroc": 0.873352435530086,
+                "edge_ap": 0.3329027315115908
+              },
+              "persistent_contact": {
+                "n_pairs": 21,
+                "n_moving_objs": 25,
+                "n_nearzero_objs": 17,
+                "pos_eff_r2": 0.0984980563413761,
+                "pos_eff_rmse_scaled": 0.3473517439585588,
+                "pos_eff_rmse_phys": 2.257786335730632,
+                "rot_eff_rmse": 0.3174374647363243,
+                "rot_eff_r2": -0.011640596170037654,
+                "dir_cos": 0.3166993615051854,
+                "amp_ratio_rms": 0.313611274277537,
+                "amp_ratio_median": 0.49686211956926746,
+                "false_trigger_rms_scaled": 0.04684922158858549,
+                "false_trigger_rms_phys": 0.3045199403258057,
+                "edge_auroc": 0.9405162738496071,
+                "edge_ap": 0.7581307796829956
+              },
+              "contact_rewiring": {
+                "n_pairs": 33,
+                "n_moving_objs": 51,
+                "n_nearzero_objs": 15,
+                "pos_eff_r2": 0.407772279712762,
+                "pos_eff_rmse_scaled": 0.26478688800470707,
+                "pos_eff_rmse_phys": 1.721114772030596,
+                "rot_eff_rmse": 0.2708327612677234,
+                "rot_eff_r2": 0.025695698172724102,
+                "dir_cos": 0.3793647597668229,
+                "amp_ratio_rms": 0.5080612332343695,
+                "amp_ratio_median": 0.578710497206798,
+                "false_trigger_rms_scaled": 0.06452379149471743,
+                "false_trigger_rms_phys": 0.4194046447156633,
+                "edge_auroc": 0.890255154547713,
+                "edge_ap": 0.6730304614474549
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 16,
+                "n_moving_objs": 30,
+                "n_nearzero_objs": 2,
+                "pos_eff_r2": 0.49338986523585715,
+                "pos_eff_rmse_scaled": 0.2548197042025948,
+                "pos_eff_rmse_phys": 1.6563280773168663,
+                "rot_eff_rmse": 0.20530654490500008,
+                "rot_eff_r2": 0.09291284096149588,
+                "dir_cos": 0.42059301862468745,
+                "amp_ratio_rms": 0.5913402535634257,
+                "amp_ratio_median": 0.7275789529268557,
+                "false_trigger_rms_scaled": 0.04362280910866633,
+                "false_trigger_rms_phys": 0.28354825920633114,
+                "edge_auroc": 0.8827586206896554,
+                "edge_ap": 0.6821886202616986
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 9,
+                "n_moving_objs": 16,
+                "n_nearzero_objs": 2,
+                "pos_eff_r2": 0.3206747391506406,
+                "pos_eff_rmse_scaled": 0.252031543702335,
+                "pos_eff_rmse_phys": 1.6382050340651775,
+                "rot_eff_rmse": 0.14691426766784826,
+                "rot_eff_r2": 0.15120086267678268,
+                "dir_cos": 0.40915524487732374,
+                "amp_ratio_rms": 0.507951051355117,
+                "amp_ratio_median": 0.578710497206798,
+                "false_trigger_rms_scaled": 0.04362280910866633,
+                "false_trigger_rms_phys": 0.28354825920633114,
+                "edge_auroc": 0.883641975308642,
+                "edge_ap": 0.476723601657738
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 38,
+                "n_moving_objs": 46,
+                "n_nearzero_objs": 30,
+                "pos_eff_r2": 0.18249619636747283,
+                "pos_eff_rmse_scaled": 0.3165807362813133,
+                "pos_eff_rmse_phys": 2.0577747858285362,
+                "rot_eff_rmse": 0.31880730350934366,
+                "rot_eff_r2": 0.002324781511144236,
+                "dir_cos": 0.3184194831955864,
+                "amp_ratio_rms": 0.3497495354003189,
+                "amp_ratio_median": 0.4717050758441639,
+                "false_trigger_rms_scaled": 0.056555677187028947,
+                "false_trigger_rms_phys": 0.36761190171568814,
+                "edge_auroc": 0.9224859550561797,
+                "edge_ap": 0.7196385379578585
+              },
+              "any_contact_switch": {
+                "n_pairs": 199,
+                "n_moving_objs": 214,
+                "n_nearzero_objs": 184,
+                "pos_eff_r2": 0.2914852690290053,
+                "pos_eff_rmse_scaled": 0.2092460140995816,
+                "pos_eff_rmse_phys": 1.3600990916472804,
+                "rot_eff_rmse": 0.19122000703352474,
+                "rot_eff_r2": 0.003575443914903942,
+                "dir_cos": 0.4031805586921398,
+                "amp_ratio_rms": 0.44921470090188415,
+                "amp_ratio_median": 0.40665519382881954,
+                "false_trigger_rms_scaled": 0.054631357877776864,
+                "false_trigger_rms_phys": 0.3551038262055496,
+                "edge_auroc": 0.9179421991007006,
+                "edge_ap": 0.5682936793772864
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 262,
+                "n_nearzero_objs": 762,
+                "pos_eff_r2": 0.23784133604734958,
+                "pos_eff_rmse_scaled": 0.1519352299910567,
+                "pos_eff_rmse_phys": 0.9875789949418685,
+                "rot_eff_rmse": 0.13689094634567128,
+                "rot_eff_r2": 0.006005712393126195,
+                "dir_cos": 0.40116732755075923,
+                "amp_ratio_rms": 0.4339645696421645,
+                "amp_ratio_median": 0.42400643038358926,
+                "false_trigger_rms_scaled": 0.04049307162643088,
+                "false_trigger_rms_phys": 0.26320496557180073,
+                "edge_auroc": 0.9461267788174914,
+                "edge_ap": 0.5139895387413753
+              }
+            },
+            "H5": {
+              "stable_non_contact": {
+                "n_pairs": 498,
+                "n_moving_objs": 316,
+                "n_nearzero_objs": 680,
+                "pos_eff_r2": 0.1744300189299438,
+                "pos_eff_rmse_scaled": 0.30714293509771745,
+                "pos_eff_rmse_phys": 1.9964290781351635,
+                "rot_eff_rmse": 0.20633153471900764,
+                "rot_eff_r2": -0.0035598123108822044,
+                "dir_cos": 0.28545489487693454,
+                "amp_ratio_rms": 0.30784710450968367,
+                "amp_ratio_median": 0.3134039399353589,
+                "false_trigger_rms_scaled": 0.043229195924591554,
+                "false_trigger_rms_phys": 0.2809897735098451,
+                "edge_auroc": null,
+                "edge_ap": null
+              },
+              "contact_onset": {
+                "n_pairs": 8,
+                "n_moving_objs": 11,
+                "n_nearzero_objs": 5,
+                "pos_eff_r2": 0.027587162599441717,
+                "pos_eff_rmse_scaled": 0.43429929627416447,
+                "pos_eff_rmse_phys": 2.822945425782069,
+                "rot_eff_rmse": 0.3697210120701198,
+                "rot_eff_r2": -0.0036097211540815355,
+                "dir_cos": 0.4153426632503398,
+                "amp_ratio_rms": 0.2048899834189474,
+                "amp_ratio_median": 0.22400838449132685,
+                "false_trigger_rms_scaled": 0.0015069090612427555,
+                "false_trigger_rms_phys": 0.00979490889807791,
+                "edge_auroc": 0.7116477272727273,
+                "edge_ap": 0.286525974025974
+              },
+              "contact_removal": {
+                "n_pairs": 6,
+                "n_moving_objs": 7,
+                "n_nearzero_objs": 5,
+                "pos_eff_r2": 0.18725102494146895,
+                "pos_eff_rmse_scaled": 0.6097426070713113,
+                "pos_eff_rmse_phys": 3.963326945963524,
+                "rot_eff_rmse": 0.28646067153160676,
+                "rot_eff_r2": -0.08806761959879905,
+                "dir_cos": 0.3069578611391664,
+                "amp_ratio_rms": 0.22134018014321868,
+                "amp_ratio_median": 0.22326267979825784,
+                "false_trigger_rms_scaled": 0.02430064157362355,
+                "false_trigger_rms_phys": 0.15795417022855307,
+                "edge_auroc": 0.885483870967742,
+                "edge_ap": 0.8055555555555556
+              },
+              "persistent_contact": {
+                "n_pairs": 0
+              },
+              "contact_rewiring": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_obj_only": {
+                "n_pairs": 0
+              },
+              "contact_rewiring_disjoint_obj": {
+                "n_pairs": 0
+              },
+              "persistent_contact_obj_level": {
+                "n_pairs": 0
+              },
+              "any_contact_switch": {
+                "n_pairs": 14,
+                "n_moving_objs": 18,
+                "n_nearzero_objs": 10,
+                "pos_eff_r2": 0.15436564168220757,
+                "pos_eff_rmse_scaled": 0.516833995953287,
+                "pos_eff_rmse_phys": 3.359420973696366,
+                "rot_eff_rmse": 0.33656959714737666,
+                "rot_eff_r2": -0.022859533154420353,
+                "dir_cos": 0.37319301798488347,
+                "amp_ratio_rms": 0.21592370908273112,
+                "amp_ratio_median": 0.22326267979825784,
+                "false_trigger_rms_scaled": 0.017216154562046903,
+                "false_trigger_rms_phys": 0.11190500465330487,
+                "edge_auroc": 0.805185185185185,
+                "edge_ap": 0.5672827903091062
+              },
+              "all_pairs": {
+                "n_pairs": 512,
+                "n_moving_objs": 334,
+                "n_nearzero_objs": 690,
+                "pos_eff_r2": 0.1756496054215151,
+                "pos_eff_rmse_scaled": 0.3147399752557472,
+                "pos_eff_rmse_phys": 2.0458098391623567,
+                "rot_eff_rmse": 0.21096464185308578,
+                "rot_eff_r2": -0.004546390705906234,
+                "dir_cos": 0.29018329672107557,
+                "amp_ratio_rms": 0.301903215108251,
+                "amp_ratio_median": 0.3005111850405965,
+                "false_trigger_rms_scaled": 0.04296481638409341,
+                "false_trigger_rms_phys": 0.2792713064966072,
+                "edge_auroc": 0.8216345630645335,
+                "edge_ap": 0.07788551908885642
+              }
+            }
+          }
+        },
+        "summary": {
+          "H1": {
+            "stable_non_contact": {
+              "n_domains": 8,
+              "total_pairs": 2038,
+              "pos_eff_r2": -0.09773049283800175,
+              "pos_eff_rmse_scaled": 0.04988931153868771,
+              "false_trigger_rms_scaled": 0.03241045568082891,
+              "edge_auroc": null,
+              "edge_ap": null
+            },
+            "contact_onset": {
+              "n_domains": 8,
+              "total_pairs": 628,
+              "pos_eff_r2": 0.44808024750496656,
+              "pos_eff_rmse_scaled": 0.1710305809208011,
+              "false_trigger_rms_scaled": 0.03257474242045057,
+              "edge_auroc": 0.8258819837861222,
+              "edge_ap": 0.6880599396359317
+            },
+            "contact_removal": {
+              "n_domains": 8,
+              "total_pairs": 405,
+              "pos_eff_r2": 0.5668957239332336,
+              "pos_eff_rmse_scaled": 0.17097460290807803,
+              "false_trigger_rms_scaled": 0.03578232262355877,
+              "edge_auroc": 0.793389265572023,
+              "edge_ap": 0.6329731951379928
+            },
+            "persistent_contact": {
+              "n_domains": 8,
+              "total_pairs": 919,
+              "pos_eff_r2": 0.43821585054649964,
+              "pos_eff_rmse_scaled": 0.21570828915093593,
+              "false_trigger_rms_scaled": 0.03641176599858179,
+              "edge_auroc": 0.9320494212824251,
+              "edge_ap": 0.8556630376044136
+            },
+            "contact_rewiring": {
+              "n_domains": 4,
+              "total_pairs": 106,
+              "pos_eff_r2": 0.407805113038194,
+              "pos_eff_rmse_scaled": 0.3010952119345725,
+              "false_trigger_rms_scaled": 0.06614581119092557,
+              "edge_auroc": 0.8490397295880214,
+              "edge_ap": 0.8096377888961801
+            },
+            "contact_rewiring_obj_only": {
+              "n_domains": 2,
+              "total_pairs": 26,
+              "pos_eff_r2": 0.6335022814543338,
+              "pos_eff_rmse_scaled": 0.1999390521663438,
+              "false_trigger_rms_scaled": 0.08515298705236876,
+              "edge_auroc": 0.8713793103448277,
+              "edge_ap": 0.8193016808546674
+            },
+            "contact_rewiring_disjoint_obj": {
+              "n_domains": 1,
+              "total_pairs": 9,
+              "pos_eff_r2": 0.3206747391506406,
+              "pos_eff_rmse_scaled": 0.252031543702335,
+              "false_trigger_rms_scaled": 0.04362280910866633,
+              "edge_auroc": 0.883641975308642,
+              "edge_ap": 0.476723601657738
+            },
+            "persistent_contact_obj_level": {
+              "n_domains": 8,
+              "total_pairs": 999,
+              "pos_eff_r2": 0.5089870401791887,
+              "pos_eff_rmse_scaled": 0.22097833627161323,
+              "false_trigger_rms_scaled": 0.0367547411565312,
+              "edge_auroc": 0.9115578911353264,
+              "edge_ap": 0.8360804707862826
+            },
+            "any_contact_switch": {
+              "n_domains": 8,
+              "total_pairs": 1139,
+              "pos_eff_r2": 0.5944066644297147,
+              "pos_eff_rmse_scaled": 0.18885508037507845,
+              "false_trigger_rms_scaled": 0.032999412008708484,
+              "edge_auroc": 0.8203119911119934,
+              "edge_ap": 0.6905619455764896
+            },
+            "all_pairs": {
+              "n_domains": 8,
+              "total_pairs": 4096,
+              "pos_eff_r2": 0.5585410854662323,
+              "pos_eff_rmse_scaled": 0.1388253248173251,
+              "false_trigger_rms_scaled": 0.03285358626731775,
+              "edge_auroc": 0.9125011440729299,
+              "edge_ap": 0.7474646776972954
+            }
+          },
+          "H5": {
+            "stable_non_contact": {
+              "n_domains": 8,
+              "total_pairs": 2980,
+              "pos_eff_r2": 0.42318529337409905,
+              "pos_eff_rmse_scaled": 0.2965856489490923,
+              "false_trigger_rms_scaled": 0.03928415179605125,
+              "edge_auroc": null,
+              "edge_ap": null
+            },
+            "contact_onset": {
+              "n_domains": 8,
+              "total_pairs": 148,
+              "pos_eff_r2": 0.0939423033741295,
+              "pos_eff_rmse_scaled": 0.33614000738393507,
+              "false_trigger_rms_scaled": 0.005855820439213944,
+              "edge_auroc": 0.6375053498034409,
+              "edge_ap": 0.4776637148389985
+            },
+            "contact_removal": {
+              "n_domains": 7,
+              "total_pairs": 436,
+              "pos_eff_r2": 0.3067280509474198,
+              "pos_eff_rmse_scaled": 0.4484766782912435,
+              "false_trigger_rms_scaled": 0.022914803794746266,
+              "edge_auroc": 0.8098153340295781,
+              "edge_ap": 0.7493438251486619
+            },
+            "persistent_contact": {
+              "n_domains": 7,
+              "total_pairs": 508,
+              "pos_eff_r2": -0.8800541475477778,
+              "pos_eff_rmse_scaled": 0.19379016202460414,
+              "false_trigger_rms_scaled": 0.038872957195382286,
+              "edge_auroc": 0.9729707307792733,
+              "edge_ap": 0.9663507147544363
+            },
+            "contact_rewiring": {
+              "n_domains": 1,
+              "total_pairs": 14,
+              "pos_eff_r2": 0.9434485998272072,
+              "pos_eff_rmse_scaled": 0.11660136725124465,
+              "false_trigger_rms_scaled": 0.010941736518785281,
+              "edge_auroc": 0.8114035087719298,
+              "edge_ap": 0.9051567413353856
+            },
+            "contact_rewiring_obj_only": {
+              "n_domains": 1,
+              "total_pairs": 14,
+              "pos_eff_r2": 0.9434485998272072,
+              "pos_eff_rmse_scaled": 0.11660136725124465,
+              "false_trigger_rms_scaled": 0.010941736518785281,
+              "edge_auroc": 0.8114035087719298,
+              "edge_ap": 0.9051567413353856
+            },
+            "contact_rewiring_disjoint_obj": {
+              "n_domains": 1,
+              "total_pairs": 4,
+              "pos_eff_r2": 0.9808198537384002,
+              "pos_eff_rmse_scaled": 0.11162656400696695,
+              "false_trigger_rms_scaled": null,
+              "edge_auroc": 0.75,
+              "edge_ap": 0.7826704545454546
+            },
+            "persistent_contact_obj_level": {
+              "n_domains": 7,
+              "total_pairs": 508,
+              "pos_eff_r2": -0.8800541475477778,
+              "pos_eff_rmse_scaled": 0.19379016202460414,
+              "false_trigger_rms_scaled": 0.038872957195382286,
+              "edge_auroc": 0.9729707307792733,
+              "edge_ap": 0.9663507147544363
+            },
+            "any_contact_switch": {
+              "n_domains": 8,
+              "total_pairs": 598,
+              "pos_eff_r2": 0.19559585216326766,
+              "pos_eff_rmse_scaled": 0.42263932702578555,
+              "false_trigger_rms_scaled": 0.016228568189194464,
+              "edge_auroc": 0.7566858038299781,
+              "edge_ap": 0.6312532445331939
+            },
+            "all_pairs": {
+              "n_domains": 8,
+              "total_pairs": 4086,
+              "pos_eff_r2": 0.42190449118469825,
+              "pos_eff_rmse_scaled": 0.3354592009105415,
+              "false_trigger_rms_scaled": 0.04139745833947647,
+              "edge_auroc": 0.8878033952253359,
+              "edge_ap": 0.476242344426851
+            }
+          }
+        }
+      }
+    }
+  }
+}
