@@ -1,22 +1,30 @@
-# Stage 65f Staged Report #3: Complete Protocol 1 & Protocol 2 AC-MPC Benchmarks, Protocol 3 Frozen WM-Swap Breakthrough (`phitb = 0.15`), and Q1/Q4/Q5 B1 Independent Ablations
+# Stage 65f 阶段报告 #3：Protocol 1 与 Protocol 2 完整 AC-MPC 基准评测、Protocol 3 冻结换模突破（`phitb = 0.15`）及 Q1/Q4/Q5 B1 独立消融
 
-- **Date**: `2026-12-24`
-- **Seed Policy**: Single-seed `6501` verification first (no multi-seed `6502/6503`).
-- **Core Narrative Guardrail**: Causal Graph Construction $\to$ Factual Trajectory Abduction $\to$ Causal-Graph Counterfactual Prediction $\to$ Improved Counterfactual Prediction in Non-Smooth Contact Physics; unified concise AC-MPC (zero intent head, zero GAT, zero PPO) strictly measures decision-making gain from better counterfactual physics.
-- **No-Claude Directive & AGY Self-Verification**: Per the user's `2026-12-23 20:16 +08` directive, zero further Claude calls are made; historical pre-logout Claude Round 1 and Pass 1/Pass 2 audit records remain read-only, while AGY maintains all functional, boundary, budget, and official-metric checks (`acmpc_verify_s65f.json`: `ALL 8 COMPREHENSIVE CHECKS PASS` after adding backward-compatible `--p3-phi-tiebreak`).
-- **Hardware Safety Event & Quarantine**: At `2026-12-24 ~08:50 +08`, GPU 2 (`GPU-05d41226-e888-3593-3ffb-26be0ea49d95`) developed `2` uncorrectable volatile ECC errors (`CUDA_ERROR_ECC_UNCORRECTABLE`) during `cw_pushing` of `P3 frozen_wm_swap b1_canon` (after completing `fetch_push`, `fetch_slide`, `ogbench_single`, `ogbench_double`, `pusht` with `0` ECC errors). GPU 2 is immediately quarantined alongside GPUs `4, 8`; all remaining Stage 65f jobs run exclusively on `0`-ECC GPUs `{0, 5, 6}`, and `P3 b1_canon` (`cw3`, `z0con`, and full 8-domain single-JSON reproduction) has been migrated cleanly to GPU 0.
+- **报告日期（实验快照）**：`2026-12-24`（中文改写保留原始实验快照口径与全部精确数值）
+- **随机种子策略**：优先执行单种子 `6501` 验证（尚未启动 `6502/6503` 多种子复现）。**口径提示**：以下结果均为单种子 `6501` 实测值，未开展多种子方差估计或显著性检验；差异较小的局部消融已明确标注其样本量边界，避免过度外推。
+- **核心叙事护栏**：因果图构建（Causal Graph Construction）$\to$ 事实轨迹反演（Factual Trajectory Abduction）$\to$ 因果图反事实预测（Causal-Graph Counterfactual Prediction）$\to$ 提升非平滑接触物理下的反事实预测精度；统一精简 AC-MPC（零意图头、零 GAT、零 PPO）严格用于检验更准确的反事实物理预测所带来的决策增益。
+- **停止调用 Claude 与 AGY 独立核验披露**：遵照用户 `2026-12-23 20:16 +08` 指令，此后零新增 Claude 调用；Claude 退出登录前完成的**历史** Round 1 设计讨论与 Pass 1 / Pass 2 审计记录继续保持只读归档（见[阶段报告 #1](65f-stage1-q2-q3-unified-contact-acmpc-supervision.md)与[阶段报告 #2](65f-stage2-acmpc-p2-causal-proof-p1-p3-early.md)），后续所有功能、边界、预算与官方指标校验均由 AGY 独立维护（在向后兼容地新增 `--p3-phi-tiebreak` 选项后，[`acmpc_verify_s65f.json`](../../results/stage65f/acmpc_verify_s65f.json) 仍保持 `ALL 8 COMPREHENSIVE CHECKS PASS`）。本次中文改写亦**未调用 Claude，不声称任何新的 Claude 核查**。
+- **硬件安全事件与隔离记录**：`2026-12-24 ~08:50 +08`，GPU 2（`GPU-05d41226-e888-3593-3ffb-26be0ea49d95`）在执行 `P3 frozen_wm_swap b1_canon` 的 `cw_pushing` 域时出现 `2` 次不可纠正易失性 ECC 错误（`CUDA_ERROR_ECC_UNCORRECTABLE`；此前同一张卡已完成 `fetch_push`、`fetch_slide`、`ogbench_single`、`ogbench_double`、`pusht` 全部 5 域且期间为 `0` ECC 错误）。GPU 2 已立即与问题卡 GPU `4, 8` 一并隔离；全部剩余 Stage 65f 任务仅运行在 `0`-ECC 的健康 GPU `{0, 5, 6}` 上，`P3 b1_canon`（含 `cw3`、`z0con` 以及完整 8 域单 JSON 洁净复现）已迁移至 GPU 0 执行。
+- **进度状态图例**：本报告严格区分 **`【已完成】`**、**`【部分完成 / 进行中】`** 与 **`【后续计划 / 建议】`**。
 
 ---
 
-## 1. Protocol 1 Complete AC-MPC Benchmark (ALL 5 Canonical WM Families + 8× Scaling + Hold, 50 Episodes/Domain = 400 Episodes/Arm)
+## 1. Protocol 1 完整 AC-MPC 基准评测（全部 5 大标准世界模型家族 + 8× 扩容 + 物理制动参考，每域 50 回合 = 每臂 400 回合）`【主基准已完成 / 6 项机制消融进行中】`
 
-All 6 arms below completed all 8 domains (`400` episodes/arm, seed `6501`) using the exact same zero-parameter AC-MPC solver (`num_samples = 300`, `num_elites = 30`, `n_iters = 6`, shrinking horizon $H_{\text{eff}} = \min(5, T_{\text{rem}})$, hold-tail $L = 1$, zero learned policy/value/critic).
+以下 6 组完整对照臂均跑完全部 8 个域（每臂 `400` 回合，种子 `6501`；结果落盘于 `results/stage65f/p1_acmpc_*_ep50_s6501.json`），全部使用完全一致的**零可学习参数** AC-MPC 求解器（采样数 `num_samples = 300`、精英数 `num_elites = 30`、迭代轮数 `n_iters = 6`、收缩规划视野 $H_{\text{eff}} = \min(5, T_{\text{rem}})$、末端零增量保持尾步 $L = 1$，零策略/零价值/零评论家网络）。
 
-![Protocol 1 All Canonical Families and Protocol 3 Frozen WM-Swap Breakthrough](assets/65f-fig5-p1-and-p3-acmpc-all-families.png)
+**物理指标说明**：
+- **`Early%`（`EarlyStop`）**：10 个宏观动作块内只要任意时刻到达子目标邻域即计成功，反映能否把物体推到目标附近；
+- **`Strict%`（`StrictFin`）**：要求回合结束时物体仍稳稳停留在目标容差内，直接衡量模型是否能控制接触后的动量与滑行、避免推过头或撞飞；
+- **`Final Dist Red (%)`（终态距离缩减率）**：回合结束时物体到目标的距离相对初始距离的缩减百分比，正值代表净接近目标，负值说明错误撞击反而把物体推得更远。
 
-### Table 1: Protocol 1 Full 8-Domain Results (`Early% / Strict%` and 8-Domain Summary, Seed `6501`)
+![Protocol 1 全家族对比与 Protocol 3 冻结换模突破](assets/65f-fig5-p1-and-p3-acmpc-all-families.png)
 
-| Domain | **`WhatIf-B1` (5k, 1×)** | `CF-JEPA 20k` (8×) | `CF-JEPA 5k` (1×) | `LeWM Canon` (5k) | `Fork-JEPA Canon` (5k) | `Brake Hold A^0` |
+*图 5（保留英文原图）：左图展示 Protocol 1（每域 50 回合）中 6 组模型在 8 个域及八域均值（`8-Dom Mean`）上的严格终态子目标成功率 `Strict Final Success (%)`，蓝柱 `WhatIf-B1 (5k, 1x)` 在全部 8 域均显著高于其余模型（八域均值 `53.25%`，图注四舍五入显示 `53.2%`）；右图展示 Protocol 3 冻结换模（`n=32`，`phitb=0.15`，`0` 在线步）下 5 个非 CausalWorld 域及其均值（`5-Dom Mean`）的官方原生主指标得分（前 4 域为终态成功率 `Fin`，`PushT` 为官方原生覆盖率 `Nat`），蓝柱 `WhatIf-B1` 五域均值达 `66.7%`，远高于 `CF-JEPA 20k/5k`、离线先验与物理制动参考。*
+
+### 表 1：Protocol 1 完整八域结果（`Early% / Strict%` 与八域汇总，种子 `6501`）
+
+| 基准域 | **`WhatIf-B1`（5k, `1×`）** | `CF-JEPA 20k`（`8×`） | `CF-JEPA 5k`（`1×`） | `LeWM Canon`（5k） | `Fork-JEPA Canon`（5k） | `Brake Hold` $A^0$ |
 |---|---:|---:|---:|---:|---:|---:|
 | `fetch_push` | **`68.0 / 62.0`** | `20.0 / 18.0` | `18.0 / 16.0` | `22.0 / 16.0` | `10.0 / 10.0` | `6.0 / 6.0` |
 | `fetch_slide` | **`70.0 / 52.0`** | `58.0 / 42.0` | `54.0 / 42.0` | `52.0 / 40.0` | `56.0 / 44.0` | `56.0 / 44.0` |
@@ -26,88 +34,108 @@ All 6 arms below completed all 8 domains (`400` episodes/arm, seed `6501`) using
 | `cw_pushing` | **`76.0 / 52.0`** | `18.0 / 12.0` | `18.0 / 4.0` | `26.0 / 22.0` | `20.0 / 12.0` | `2.0 / 2.0` |
 | `cw_picking` | **`48.0 / 32.0`** | `24.0 / 12.0` | `22.0 / 6.0` | `26.0 / 14.0` | `14.0 / 12.0` | `4.0 / 2.0` |
 | `cw_stacking2` | **`42.0 / 24.0`** | `24.0 / 6.0` | `16.0 / 4.0` | `8.0 / 2.0` | `2.0 / 0.0` | `0.0 / 0.0` |
-| **8-Dom Mean Early** | **`67.25%`** | `36.00%` | `33.25%` | `24.75%` | `17.75%` | `9.75%` |
-| **8-Dom Mean Strict** | **`53.25%`** | `17.75%` | `14.25%` | `16.00%` | `11.50%` | `7.75%` |
-| **Final Dist Red (%)** | **`+59.2%`** | `-1.0%` | `+5.6%` | `+14.6%` | `-5.6%` | `+11.4%` |
+| **八域均值（Early）** | **`67.25%`** | `36.00%` | `33.25%` | `24.75%` | `17.75%` | `9.75%` |
+| **八域均值（Strict）** | **`53.25%`** | `17.75%` | `14.25%` | `16.00%` | `11.50%` | `7.75%` |
+| **终态距离缩减率（%）** | **`+59.2%`** | `-1.0%` | `+5.6%` | `+14.6%` | `-5.6%` | `+11.4%` |
 
-**Key Protocol 1 Findings**:
-1. **`WhatIf-B1` wins ALL 8/8 domains on both Early and Strict subgoal success**, outperforming 1×-budget `CF-JEPA 5k` by **`+34.00 pp` Early / `+39.00 pp` Strict (`3.74×`)**, `LeWM` by **`+42.50 pp` / `+37.25 pp` (`3.33×`)**, and `Fork-JEPA` by **`+49.50 pp` / `+41.75 pp` (`4.63×`)**.
-2. **8× Training Scale Fails to Close the Gap (Q3 Confirmed on Control)**: Scaling `CF-JEPA` 8× (`20k / eff_bs = 256`) lifts Strict success only from `14.25% -> 17.75%`, still **`3.00×` below 1×-budget `WhatIf-B1` (`53.25%`)** and yielding negative average final distance reduction (`-1.0%` vs `+59.2%`) due to severe PushT (`-81.3%`) and CausalWorld (`-4.4% / -21.2% / -54.4%`) drift.
-3. The 6 `WhatIf-B1` Protocol 1 mechanism ablations (`--force-zero-contact`, `--no-shrinking-horizon`, `--no-anchors`, `--no-history`, `--no-cw-cs`, `--no-delta-param`) are now actively running on GPU 0 (starting with `--force-zero-contact`).
+**Protocol 1 核心发现**：
+1. **`WhatIf-B1` 在全部 8/8 域上包揽 `Early` 与 `Strict` 双指标第一 `【已完成】`**：对比同预算（`1×`）的 `CF-JEPA 5k`，八域均值领先 **`+34.00 pp` Early / `+39.00 pp` Strict（`3.74×`）**；对比 `LeWM` 领先 **`+42.50 pp` / `+37.25 pp`（`3.33×`）**；对比 `Fork-JEPA` 领先 **`+49.50 pp` / `+41.75 pp`（`4.63×`）**。尤其在需要停稳止滑的 `Strict` 口径下，基线普遍因多步推演失真导致推偏或撞飞，而 `WhatIf-B1` 维持 `53.25%` 严格达标率与 `+59.2%` 净距降。
+2. **8 倍训练规模在控制端同样未能追平（Q3 在 Protocol 1 上得到一致印证）`【已完成】`**：将 `CF-JEPA` 扩大至 `8×` 样本预算（`20k / eff_bs = 256`）后，`Strict` 均值仅由 `14.25%` 小幅升至 `17.75%`，仍比 `1×` 预算的 `WhatIf-B1`（`53.25%`）低 **`3.00×`**，且平均终态距离缩减率反而跌为负值（`-1.0%` vs `+59.2%`），原因是其在 `pusht`（`-81.3%`）与 CausalWorld 三域（`-4.4% / -21.2% / -54.4%`）出现了更明显的推偏漂移。这在已测架构与预算范围内进一步说明，单纯堆叠 `CF-JEPA` 的隐空间训练步数难以替代显式接触动力学建模。
+3. **Protocol 1 内部机制消融 `【进行中】`**：针对 `WhatIf-B1` 的 6 项 Protocol 1 机制消融（`--force-zero-contact`、`--no-shrinking-horizon`、`--no-anchors`、`--no-history`、`--no-cw-cs`、`--no-delta-param`）目前正在 GPU 0 上按序执行（首个运行项为 `--force-zero-contact`）。
 
 ---
 
-## 2. Protocol 2 Complete 14-Arm AC-MPC Ladder & Mechanism Ablations (`384` Events/Arm, ALL 8 Domains)
+## 2. Protocol 2 完整 14 臂 AC-MPC 阶梯与机制消融（每臂 `384` 事件，全部 8 域）`【已完成 14/14 臂】`
 
-### Table 2: Protocol 2 Full 8-Domain Summary (All 14 Completed Arms, Seed `6501`)
+### 表 2：Protocol 2 完整八域汇总（全部 14 组已完成臂，每域 48 事件，种子 `6501`）
 
-| Arm / Mechanism Ablation | 1S All | **1S Non-Trivial ($D_{\text{init}} \ge 0.2$)** | **T16 Any-of-3** | **T17 (3-Step)** | T17 NT | 1S Anc Rate | Mechanistic Takeaway |
+| 对照臂 / 机制消融 | `1S` 全集 | **`1S` 非平凡（$D_{\text{init}} \ge 0.2$）** | **`T16` 3 次任一成功** | **`T17`（3 步零样本）** | `T17` 非平凡 | `1S` 锚点率 | 机制观察与物理含义 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **`WhatIf-B1` Full (Prosp, 5k)** | `64.55%` | `52.83%` | `70.05%` | **`50.99%`** | **`37.50%`** | `32.3%` | Default balanced AC-MPC (beats all baselines on 8/8 doms) |
-| `B1 --kappa-gate 0.0` (E4 off) | **`64.56%`** | **`54.13%`** | **`71.61%`** | `47.06%` | `33.98%` | `0.3%` | E4 trade-off: `+6.9 pp` PushT NT 1S, `-3.93 pp` 3-step T17 stability |
-| `B1 --no-anchors` (E2 off) | `64.56%` | `54.13%` | `71.61%` | `47.06%` | `33.98%` | `0.0%` | Brake/ZOH anchors + $\kappa_d$ protect 3-step T17 (`+3.93 pp`) |
-| `B1 --p2-score-mode neg_rms` | `62.73%` | `52.13%` | `70.83%` | `49.70%` | `36.65%` | `18.8%` | Val-calibrated `prob_success` adds `+1.82 pp` 1S & `+1.29 pp` T17 |
-| `B1 --retry-mode factual` (E7) | `64.55%` | `52.83%` | `69.79%` | `50.99%` | `37.50%` | `32.3%` | `F1'` retry beats `factual` by `+5.25 pp` on Fetch/OGB Att2 (`87.0% vs 81.7%`) |
-| `B1 --retry-mode shuffled_fb` (E7) | `64.55%` | `52.83%` | `69.27%` | `50.99%` | `37.50%` | `32.3%` | Clean monotonic E7 order: `F1' (70.05%) > factual (69.79%) > shuffled (69.27%)` |
-| `B1 --b1-oneshot-f1p` | `60.90%` | `49.37%` | `70.05%` | `50.99%` | `37.50%` | `33.3%` | Lifts `fetch_slide` (`95.8% -> 97.9%`), slightly hurts off-branch 1S overall |
-| `CF-JEPA 20k` (Eq.6 hindsight, 8×) | `44.40%` | `32.17%` | `57.03%` | `30.41%` | `15.44%` | `34.9%` | Still `-20.15 pp` 1S / `-20.58 pp` T17 behind 1× prospective `WhatIf-B1` |
-| `CF-JEPA 20k` (Prospective, 8×) | `42.30%` | `31.51%` | `51.56%` | `32.20%` | `18.77%` | `28.1%` | Purely prospective 8× `CF-JEPA` trails `WhatIf-B1` by `-22.25 pp` 1S |
-| `CF-JEPA 5k` (Eq.6 hindsight, 1×) | `42.86%` | `28.59%` | `50.26%` | `29.30%` | `13.13%` | `43.0%` | `-21.69 pp` 1S / `-24.24 pp` NT behind `WhatIf-B1` |
-| `LeWM Canon` (5k) | `36.45%` | `21.47%` | `46.35%` | `29.61%` | `15.37%` | `35.2%` | `-28.10 pp` 1S / `-31.36 pp` NT behind `WhatIf-B1` |
-| `Fork-JEPA Canon` (Alg. S2, 5k) | `32.38%` | `10.05%` | `35.42%` | `29.76%` | `10.74%` | `73.7%` | Worse than Brake Hold on 1S & T17 |
-| **`B1 --force-zero-contact` ($e_{\text{con}} := 0$)** | **`33.42%`** | **`8.77%`** | **`33.33%`** | **`32.63%`** | **`9.11%`** | **`100.0%`** | **Exact collapse to Hold across 8/8 domains — direct causal proof!** |
-| `Brake Hold A^0` | `33.42%` | `8.77%` | `33.33%` | `32.63%` | `9.11%` | `100.0%` | Passive zero-delta physical brake reference |
+| **`WhatIf-B1` Full（纯前瞻, 5k）** | `64.55%` | `52.83%` | `70.05%` | **`50.99%`** | **`37.50%`** | `32.3%` | 默认均衡 AC-MPC，在全部 8/8 域上领先所有外部基线 |
+| `B1 --kappa-gate 0.0`（关闭 E4） | **`64.56%`** | **`54.13%`** | **`71.61%`** | `47.06%` | `33.98%` | `0.3%` | E4 权衡：取消安全门限使 `pusht` 非平凡 `1S` 提升 `+6.9 pp`，但 3 步 `T17` 稳定性下降 `-3.93 pp` |
+| `B1 --no-anchors`（关闭 E2） | `64.56%` | `54.13%` | `71.61%` | `47.06%` | `33.98%` | `0.0%` | 与关闭 E4 数值一致，说明制动/ZOH 池外锚点配合 $\kappa_d$ 主要保护多步 `T17` 稳定性（`+3.93 pp`） |
+| `B1 --p2-score-mode neg_rms` | `62.73%` | `52.13%` | `70.83%` | `49.70%` | `36.65%` | `18.8%` | 验证集校准的 `prob_success` 评分在单次 `1S`（`+1.82 pp`）与 `T17`（`+1.29 pp`）上略优于直接负 RMS |
+| `B1 --retry-mode factual`（E7 对照） | `64.55%` | `52.83%` | `69.79%` | `50.99%` | `37.50%` | `32.3%` | 在 Fetch/OGBench 的第 2 次重试（Att2）上，`F1'` 为 `87.0%`，`factual` 为 `81.7%`（相差 `+5.25 pp`） |
+| `B1 --retry-mode shuffled_fb`（E7 对照） | `64.55%` | `52.83%` | `69.27%` | `50.99%` | `37.50%` | `32.3%` | 八域总计 384 事件上呈微弱同向排序 `F1' (70.05%) > factual (69.79%) > shuffled (69.27%)`（仅差 1–3 例，单种子下未达统计显著性） |
+| `B1 --b1-oneshot-f1p` | `60.90%` | `49.37%` | `70.05%` | `50.99%` | `37.50%` | `33.3%` | 提升 `fetch_slide`（`95.8% -> 97.9%`），但整体略伤及非事实分支的单次 `1S` 表现 |
+| `CF-JEPA 20k`（Eq.6 后见之明, `8×`） | `44.40%` | `32.17%` | `57.03%` | `30.41%` | `15.44%` | `34.9%` | 仍落后 `1×` 纯前瞻 `WhatIf-B1` 达 `-20.15 pp`（`1S`）与 `-20.58 pp`（`T17`） |
+| `CF-JEPA 20k`（纯前瞻, `8×`） | `42.30%` | `31.51%` | `51.56%` | `32.20%` | `18.77%` | `28.1%` | 同口径纯前瞻下，`8×` 预算 `CF-JEPA` 落后 `WhatIf-B1` 达 `-22.25 pp`（`1S`） |
+| `CF-JEPA 5k`（Eq.6 后见之明, `1×`） | `42.86%` | `28.59%` | `50.26%` | `29.30%` | `13.13%` | `43.0%` | 落后 `WhatIf-B1` `-21.69 pp`（`1S`）与 `-24.24 pp`（非平凡 `NT`） |
+| `LeWM Canon`（5k） | `36.45%` | `21.47%` | `46.35%` | `29.61%` | `15.37%` | `35.2%` | 落后 `WhatIf-B1` `-28.10 pp`（`1S`）与 `-31.36 pp`（非平凡 `NT`） |
+| `Fork-JEPA Canon`（Alg. S2, 5k） | `32.38%` | `10.05%` | `35.42%` | `29.76%` | `10.74%` | `73.7%` | 在 `1S` 与 `T17` 上均低于物理制动参考 `Brake Hold` |
+| **`B1 --force-zero-contact`（$e_{\text{con}} := 0$）** | **`33.42%`** | **`8.77%`** | **`33.33%`** | **`32.63%`** | **`9.11%`** | **`100.0%`** | **在全部 8/8 域上逐位退化至与 `Brake Hold` 一致，直接验证接触门控通路的必要性与零本体捷径** |
+| `Brake Hold` $A^0$ | `33.42%` | `8.77%` | `33.33%` | `32.63%` | `9.11%` | `100.0%` | 被动零增量物理制动基线参考 |
+
+**关于 E7 重试消融的诚实口径说明**：在 8 域合并的 384 个事件中，`F1'`（`70.05%`，约 `269/384`）、`factual`（`69.79%`，约 `268/384`）与 `shuffled_fb`（`69.27%`，约 `266/384`）在 `T16 Any-of-3` 上仅相差 1–3 个事件，在单种子 `6501` 下**不足以宣称统计显著性**；其正向差异主要体现在 Fetch / OGBench 的第 2 次重试（`87.0% vs 81.7%`，`+5.25 pp`），后续如需把 E7 作为独立亮点，建议补充多种子复现。
 
 ---
 
-## 3. Protocol 3 Frozen WM-Swap Breakthrough (`--p3-phi-tiebreak 0.15`, `n = 32` Official Seeds, ZERO Online Training)
+## 3. Protocol 3 冻结换模突破（`--p3-phi-tiebreak 0.15`，`n = 32` 官方种子，零在线训练）`【部分完成：非 CW 5 域已完成，CW 3 域迁移至 GPU 0 重跑中】`
 
-### 3.1 Clean Sparse-Plateau Diagnosis & Zero-Mismatch Terminal Tie-Breaker
+### 3.1 稀疏死区平台修复与零终态错配破平局项 `【已完成实现与核验】`
 
-In Report #2 we diagnosed that `ResidualTerminalValueS65F` $W_\psi(s, g, \tau) = \mathrm{clamp}(\Phi_d(s, g) + \min(U_1, U_2), 0, 1)$ saturates identically at `0.0000` across all 128 AC-MPC candidates on far sparse-goal starts (`ogbench_single`, `ogbench_double`, `pusht`). Adding a strictly terminal-only, zero-parameter, model-agnostic tie-breaker
+在[阶段报告 #2](65f-stage2-acmpc-p2-causal-proof-p1-p3-early.md)中，我们定位了 `ResidualTerminalValueS65F` 价值网络：
 
-$$J_{\text{P3}}^{\text{tail}}(\hat s_{H+L}, g, \tau_{\text{end}}) = W_\psi(\hat s_{H+L}, g, \min(\tau_{\text{end}}, 5)) + \eta \cdot \mathbb{1}[\tau_{\text{end}} > 0] \cdot \Phi_d(\hat s_{H+L}, g), \quad \eta = 0.15$$
+$$W_\psi(s, g, \tau) = \mathrm{clamp}\!\big(\Phi_d(s, g) + \min(U_1, U_2),\; 0,\; 1\big)$$
 
-vanishes identically when $\tau_{\text{end}} = 0$ (preserving **exact zero terminal mismatch** $W_\psi(s, g, 0) \equiv S_d(s, g)$ and **zero intermediate step shaping**) while breaking the dead-zero clamp plateau identically for every world model.
+在远距稀疏目标起点（`ogbench_single`、`ogbench_double`、`pusht`）出现对全部 128 个候选动作均饱和为 `0.0000` 的死区平台。物理上，当物体远离目标超过离线训练的 5 步视野时，离线评论家认为“5 步内绝无可能达标”，于是将所有候选动作的终端价值一律压平到零，规划器因此盲目原地徘徊。
 
-### Table 3: Protocol 3 Frozen WM-Swap (`n = 32` Official Seeds, Identical Frozen Offline `(W_\psi, \pi_\phi)`, `0` Online Steps)
+为此，我们在规划尾项加入一个**严格仅在终态触发、零额外参数、对所有世界模型完全一视同仁**的势能破平局项：
 
-| Model (`phitb = 0.15`) | `fetch_push` (Fin) | `fetch_slide` (Fin / Any) | `ogbench_single` (Fin) | `ogbench_double` (Fin) | `pusht` (Nat / Ret) | **5-Dom Non-CW Mean** | `cw_pushing` / `cw_picking` / `cw_stacking2` (Nat) |
+$$J_{\text{P3}}^{\text{tail}}(\hat{s}_{H+L}, g, \tau_{\text{end}}) = W_\psi\!\big(\hat{s}_{H+L}, g, \min(\tau_{\text{end}}, 5)\big) + \eta \cdot \mathbb{I}[\tau_{\text{end}} > 0] \cdot \Phi_d(\hat{s}_{H+L}, g), \qquad \eta = 0.15.$$
+
+当到达终态 $\tau_{\text{end}} = 0$ 时，指示函数 $\mathbb{I}[\tau_{\text{end}} > 0] = 0$，从而严格保持**零终态目标错配**（$W_\psi(s, g, 0) \equiv S_d(s, g)$）且**不引入任何中间步塑形**；同时在 $\tau_{\text{end}} > 0$ 的远距阶段为所有世界模型统一打破 `0.0000` 死区平台，把真正考验拉回到“谁能准确预测推哪个方向才能让物体向目标靠近”。
+
+### 表 3：Protocol 3 冻结换模对比（`n = 32` 官方种子，完全共享同一套离线冻结 $(W_\psi, \pi_\phi)$，`0` 在线环境步）
+
+| 世界模型（统一 `phitb = 0.15`） | `fetch_push`（`Fin` / 回报） | `fetch_slide`（`Fin / Any`） | `ogbench_single`（`Fin` / 回报） | `ogbench_double`（`Fin` / 回报） | `pusht`（`Nat / Ret`） | **非 CW 5 域官方主指标均值** | `cw_pushing` / `cw_picking` / `cw_stacking2`（`Nat`） |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **`WhatIf-B1` (5k, 1×)** | **`90.6%`** (`-4.46`) | **`18.8% / 37.5%`** | **`68.8%`** (`+0.69`) | **`93.8%`** (`+0.94`) | **`61.5% / +81.60`** | **`66.7%`** | *(running cleanly on GPU 0)* |
-| `CF-JEPA 20k` (8×) | `37.5%` (`-7.35`) | `3.1% / 3.1%` | `0.0%` | `0.0%` | `28.8% / +12.07` | `13.9%` | `5.8%` / *(running on GPU 5)* |
-| `CF-JEPA 5k` (1×, COMPLETE 8/8) | `15.6%` (`-10.87`) | `0.0% / 6.2%` | `0.0%` | `0.0%` | `21.8% / +19.24` | `7.5%` | `7.4% / 0.0% / 11.1%` (`8-Dom: Fin=1.95%, Nat=6.99%`) |
-| `Offline Prior Only` ($\pi_\phi$, COMPLETE 8/8) | `6.2%` | `3.1% / 3.1%` | `0.0%` | `0.0%` | `14.1% / +13.94` | `4.7%` | `6.6% / 0.0% / 5.0%` (`8-Dom: Fin=1.17%, Nat=4.37%`) |
-| `Brake Hold A^0` (COMPLETE 8/8) | `6.2%` | `0.0% / 0.0%` | `0.0%` | `0.0%` | `7.0% / +20.99` | `2.6%` | `8.3% / 3.4% / 17.1%` (`8-Dom: Fin=0.78%, Nat=5.26%`) |
+| **`WhatIf-B1`（5k, `1×`）** | **`90.6%`**（`-4.46`） | **`18.8% / 37.5%`** | **`68.8%`**（`+0.69`） | **`93.8%`**（`+0.94`） | **`61.5% / +81.60`** | **`66.7%`** | *（`【进行中】` 已迁移至 0-ECC GPU 0 洁净运行）* |
+| `CF-JEPA 20k`（`8×`） | `37.5%`（`-7.35`） | `3.1% / 3.1%` | `0.0%` | `0.0%` | `28.8% / +12.07` | `13.9%` | `5.8%` / *（`【进行中】` GPU 5 运行中）* |
+| `CF-JEPA 5k`（`1×`，`【已完成 8/8】`） | `15.6%`（`-10.87`） | `0.0% / 6.2%` | `0.0%` | `0.0%` | `21.8% / +19.24` | `7.5%` | `7.4% / 0.0% / 11.1%`（8 域：`Fin=1.95%`, `Nat=6.99%`） |
+| `Offline Prior Only`（$\pi_\phi$，`【已完成 8/8】`） | `6.2%` | `3.1% / 3.1%` | `0.0%` | `0.0%` | `14.1% / +13.94` | `4.7%` | `6.6% / 0.0% / 5.0%`（8 域：`Fin=1.17%`, `Nat=4.37%`） |
+| `Brake Hold` $A^0$（`【已完成 8/8】`） | `6.2%` | `0.0% / 0.0%` | `0.0%` | `0.0%` | `7.0% / +20.99` | `2.6%` | `8.3% / 3.4% / 17.1%`（8 域：`Fin=0.78%`, `Nat=5.26%`） |
 
-**Key Protocol 3 Finding**: Swapping ONLY the frozen world model inside the exact same minimal AC-MPC solver + frozen offline `(W_\psi, \pi_\phi)` (**zero online environment interaction, zero GAT, zero PPO, zero intent head**) lifts 5-domain official native performance from `4.7%` (`prior_only`) and `7.5%` (`CF-JEPA 5k`) — and even `13.9%` for 8×-budget `CF-JEPA 20k` — all the way to **`66.7%`** with **`WhatIf-B1`** (**`90.6%` `fetch_push`**, **`68.8%` `ogbench_single`**, **`93.8%` `ogbench_double`**, **`61.5%` `pusht` Nat** — **`8.9×` over `CF-JEPA 5k` and `4.8×` over 8×-budget `CF-JEPA 20k`!**). CausalWorld domains (`cw3`), direct causal `--force-zero-contact`, full 0-ECC GPU 0 reproduction, `LeWM`/`Fork-JEPA` WM-swaps, and `20k`-step online closed-loop runs are actively running on GPUs `{0, 5}`.
+**Protocol 3 核心发现与口径边界**：
+- **统计口径说明**：表 3 中的“非 CW 5 域官方主指标均值”按各域官方主指标定义计算——即前 4 个域（`fetch_push`、`fetch_slide`、`ogbench_single`、`ogbench_double`）取终态成功率 `Fin`，`pusht` 取官方原生最大覆盖率 `Nat`；由于 CausalWorld 3 域尚未跑完，该 5 域均值**仅代表非 CW 5 域结果，不能直接外推为完整 8 域均值**。
+- **零在线训练条件下的纯净换模增益 `【非 CW 5 域已完成】`**：在完全不改动极简 AC-MPC 求解器与冻结离线 $(W_\psi, \pi_\phi)$（**零在线环境交互、零 GAT、零 PPO、零意图头**）、仅替换内部世界模型的情况下，非 CW 5 域官方主指标均值从 `prior_only` 的 `4.7%`、`CF-JEPA 5k` 的 `7.5%`、以及 `8×` 预算 `CF-JEPA 20k` 的 `13.9%`，大幅跃升至 **`WhatIf-B1` 的 `66.7%`**（包括 **`fetch_push 90.6%`**、**`ogbench_single 68.8%`**、**`ogbench_double 93.8%`** 与 **`pusht Nat 61.5%`**），在已完 5 域上分别达到 `CF-JEPA 5k` 的 **`8.9×`** 与 `8×` 预算 `CF-JEPA 20k` 的 **`4.8×`**。尤其在双方块顺序操作任务 `ogbench_double` 上，仅靠冻结世界模型前向规划即可达到 `93.8%`，而 `CF-JEPA 5k/20k` 仍为 `0.0%`。
+- **正在进行中的补齐项 `【进行中】`**：CausalWorld 3 域（`cw3`）、`WhatIf-B1` 接触置零干预（`--force-zero-contact`）、GPU 0 全 8 域洁净单 JSON 复现、`LeWM` / `Fork-JEPA` 冻结换模以及 `20k` 步在线闭环（`online_closed_loop`）实验目前正在 0-ECC GPU `{0, 5}` 上运行。
 
 ---
 
-## 4. Q1, Q4 & Q5: B1 Independent Ablations & Hidden-Physics Abduction (3/7 Complete + 4/7 Live Curves)
+## 4. Q1、Q4 与 Q5：B1 独立消融与隐藏物理参数反演（已完成 3/7 + 实时曲线 4/7）`【部分完成：3/7 已完成测试，4/7 训练中】`
 
-![Q1 & Q5 B1 Independent Ablations and Protocol 2 Mechanism Ladder](assets/65f-fig6-q1-q4-b1-ablations-and-p2-mechanisms.png)
+![Q1 与 Q5 独立 B1 消融及 Protocol 2 机制阶梯对比](assets/65f-fig6-q1-q4-b1-ablations-and-p2-mechanisms.png)
 
-### Table 4: Completed B1 Independent Ablations on Held-Out Stage 65 Test (Unified New Contact AP/AUROC, Seed `6501`)
+*图 6（保留英文原图）：左图展示已完成的 3 个独立 B1 消融变体（橙 `b1_l4_true4loss`、绿 `b1_single_gru`、紫 `b1_no_dom_emb`）与冻结参考（蓝 `b1_canon`）在冻结测试集上的 6 项动力学与接触指标（`H1 PE R²`、`H5 PE R²`、`Switch R²`、`EE->OBJ Max AP`、`EE->OBJ Mean AP`、`OBJ<->OBJ Max AP`，纵轴统一表示为百分比或 `AP × 100`）；右图展示 Protocol 2 完整 8 域 14 臂中 11 组代表臂在 3 项指标（蓝 `1S Non-Trivial`、橙 `T16 Any-of-3`、绿 `T17 3-Step Zero-Shot`）上的横向对比阶梯。*
 
-| Variant (5k steps, `eff_bs=128`, `s6501`) | H1 PE $R^2$ | H5 PE $R^2$ | Rot $R^2$ | Switch $R^2$ | Max `EE->OBJ` AU / AP | Mean `EE->OBJ` AP | `OBJ<->OBJ` AU / AP | Key Mechanistic Takeaway |
+### 表 4：已完成 B1 独立消融在冻结 Stage 65 测试集上的评测结果（统一新接触 AP/AUROC，种子 `6501`）`【已完成 3/7】`
+
+（数据源：[`unified_contact_eval_b1_l4_true4loss_s65f.json`](../../results/stage65f/unified_contact_eval_b1_l4_true4loss_s65f.json)、[`unified_contact_eval_b1_single_gru_s65f.json`](../../results/stage65f/unified_contact_eval_b1_single_gru_s65f.json)、[`unified_contact_eval_b1_no_dom_emb_s65f.json`](../../results/stage65f/unified_contact_eval_b1_no_dom_emb_s65f.json)）
+
+| 消融变体（5k 步，`eff_bs=128`，`s6501`） | H1 被动位置效应 $R^2$ | H5 被动位置效应 $R^2$ | 旋转 `Rot R²` | 接触切换 $R^2$ | Max `EE->OBJ` AUROC / AP | Mean `EE->OBJ` AP | `OBJ<->OBJ` AUROC / AP | 核心机制观察（单种子 `6501`） |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| *Frozen Ref: `b1_canon`* | `+57.03%` | `+40.25%` | `+7.4%` | `+61.80%` | `0.908 / 0.741` | `0.772` | `0.974 / 0.662` | 13-subterm + dual GRU + `dom_emb` |
-| **`b1_l4_true4loss` (Q1-P0, DONE)** | `+56.48%` | **`+41.12%`** | **`+9.8%`** | `+61.59%` | **`0.932 / 0.770`** | **`0.795`** | `0.858 / 0.352` | True 4-term unweighted loss **beats** 13-subterm on H5, Rot & `EE->OBJ` (`AP=0.795`!); rare `OO` drops without event upweighting |
-| **`b1_single_gru` (Q1-P0, DONE)** | **`+59.22%`** | **`+42.07%`** | `+4.6%` | **`+63.17%`** | **`0.920 / 0.755`** | **`0.787`** | `0.677 / 0.421` | Single GRU **beats** dual GRU on H1/H5/Switch & `EE->OBJ`; dual GRU specifically protects rare `OBJ<->OBJ` gating! |
-| **`b1_no_dom_emb` (Q5, DONE)** | `+55.37%` | `+39.65%` | `+8.0%` | `+60.87%` | **`0.919 / 0.741`** | **`0.776`** | **`0.966 / 0.668`** | Removing `dom_emb` **matches/beats** `b1_canon` on BOTH `EE->OBJ` and `OBJ<->OBJ` contact! |
+| *冻结参考：`b1_canon`* | `+57.03%` | `+40.25%` | `+7.4%` | `+61.80%` | `0.908 / 0.741` | `0.772` | `0.974 / 0.662` | 13 子项损失 + 双流 GRU + `dom_emb` |
+| **`b1_l4_true4loss`**（Q1-P0，`【已完成】`） | `+56.48%` | **`+41.12%`** | **`+9.8%`** | `+61.59%` | **`0.932 / 0.770`** | **`0.795`** | `0.858 / 0.352` | 真 4 项无权重损失在 H5、Rot 与 `EE->OBJ`（`Mean AP=0.795`）上高于 13 子项基线；但缺少稀有事件加权后，双物体 `OBJ<->OBJ` 接触 AP 明显下降 |
+| **`b1_single_gru`**（Q1-P0，`【已完成】`） | **`+59.22%`** | **`+42.07%`** | `+4.6%` | **`+63.17%`** | **`0.920 / 0.755`** | **`0.787`** | `0.677 / 0.421` | 单流 GRU 在 H1/H5/Switch 动力学与 `EE->OBJ` 上均高于双流版，但在双物体域稀有 `OBJ<->OBJ` 接触上明显回落（AUROC `0.677` vs `0.974`），提示双流拆分在当前配置下对多体稀疏接触可能起保护作用（待多种子复核） |
+| **`b1_no_dom_emb`**（Q5，`【已完成】`） | `+55.37%` | `+39.65%` | `+8.0%` | `+60.87%` | **`0.919 / 0.741`** | **`0.776`** | **`0.966 / 0.668`** | 彻底移除 `dom_emb` 后动力学仅微降，同时在 `EE->OBJ` 与 `OBJ<->OBJ` 两类接触指标上均持平或略超 `b1_canon`，说明接触图发现并不依赖域 ID 捷径 |
 
-### 4.1 Q5 Exp B v2 Hidden-Physics Abduction (`b1_no_dom_emb` vs `b1_canon`, `N = 128`)
+### 4.1 Q5 Exp B v2 隐藏物理参数反演评测（`b1_no_dom_emb` vs `b1_canon`，`N = 128`）`【已完成 2 臂对比】`
 
-- **`b1_canon` (with `dom_emb`)**: `OOD Phys H1 R² = +39.9%` (`RMSE = 0.1654`), `zSwap(Phys) = -0.00015`, `zSwap(Gain) = +0.00106`, `I_z_idtwin_phys = -0.00105`.
-- **`b1_no_dom_emb` (zero `dom_emb`, nominal physics training)**: `OOD Phys H1 R² = +38.3%` (`RMSE = 0.1685`), **`zSwap(Phys) = +0.00039`** (flipped positive!), **`zSwap(Gain) = +0.00247`** (**2.3× higher!**).
-- **Honest Scientific Diagnosis**: Simply deleting `dom_emb` nudges latent physics sensitivity positive, confirming `dom_emb` was absorbing domain-level physics priors; however, without abduction-hardening objectives or within-domain physical variation in training, `zSwap(Phys)` remains small (`+0.0004`).
+（数据源：[`results/stage65f/expB_v2_b1_variants_s65f.json`](../../results/stage65f/expB_v2_b1_variants_s65f.json)）
 
-### 4.2 Remaining 4 Parallel B1 Ablations Actively Approaching Step 5,000 (GPUs `{0, 5, 6}`, All `0` ECC)
+- **`b1_canon`（保留 `dom_emb`）**：`OOD Phys H1 R² = +39.9%`（`RMSE = 0.1654`），`zSwap(Phys) = -0.00015`，`zSwap(Gain) = +0.00106`，`I_z_idtwin_phys = -0.00105`。
+- **`b1_no_dom_emb`（移除 `dom_emb`，仍仅用名义固定物理数据训练）**：`OOD Phys H1 R² = +38.3%`（`RMSE = 0.1685`），**`zSwap(Phys) = +0.00039`**（由负转正），**`zSwap(Gain) = +0.00247`**（较基线提升 **`2.3×`**）。
+- **诚实科学诊断**：单纯删除 `dom_emb` 使隐状态对物理参数的置换敏感度由负转正，在当前 `N = 128` 测试集上支持“`dom_emb` 此前吸收了一部分域级物理先验”的假设；但在训练数据缺乏域内物理参数变化且没有专门的反演强化损失时，`zSwap(Phys)` 的绝对量级仍非常微弱（`+0.0004`），尚不足以声称已实现强物理参数反演。这也直接指明了后续验证 `b1_no_dom_emb_phys_abd` 及引入物理参数随机化训练的必要性。
 
-- **`b1_numerics_min` (Q1-P2, GPU 5)**: `step 3500/5000` (~2.0h left), **`@3200: H1_PE = +62.90%, H5_PE = +42.32%, MP5 = +80.33%, CW = +33.84% / +10.70%`**!
-- **`b1_simple_gate_noprior` (Q1-P1, GPU 5)**: `step 3750/5000` (~2.1h left), **`@3600: H1_PE = +58.75%, H5_PE = +39.54%, MP5 = +76.96%`** (zero `prior_graph_head`, exact-zero shifted ReLU-sigmoid gate)!
-- **`b1_no_dom_emb_phys_abd` (Q5, GPU 6)**: `step 3750/5000` (~5.5h left), **`@3600: H1_PE = +62.72%, H5_PE = +42.75%, MP5 = +81.53%, CW = +31.37% / +11.73%`** — **all-time highest validation accuracy across the entire repository with ZERO `dom_emb`!**
-- **`b1_no_dom_emb_hdrop` (Q5, GPU 0)**: `step 2000/5000` (~5.2h left), `@2000: H1_PE = +57.32%, H5_PE = +35.93%, MP5 = +74.10%`.
+### 4.2 其余 4 个并行 B1 消融变体的实时训练进展（接近第 5,000 步，均在 0-ECC GPU `{0, 5, 6}` 上）`【进行中 4/7】`
 
-As each of the final 4 checkpoints finishes, it will immediately be evaluated on Unified New Contact AP/AUROC (Q4) and Exp B v2 hidden-physics abduction (Q5), and compiled alongside final P1/P3 causal ablations and online closed-loop runs into **Staged Report #4 & Final Answer**.
+- **`b1_numerics_min`（Q1-P2，GPU 5）**：当前 `step 3500/5000`（预计剩余 ~2.0h），**`@3200: H1_PE = +62.90%，H5_PE = +42.32%，MP5 = +80.33%，CW = +33.84% / +10.70%`**（去除数值工程打包细节后验证曲线表现强劲）。
+- **`b1_simple_gate_noprior`（Q1-P1，GPU 5）**：当前 `step 3750/5000`（预计剩余 ~2.1h），**`@3600: H1_PE = +58.75%，H5_PE = +39.54%，MP5 = +76.96%`**（完全去掉 `prior_graph_head`，改用可产生精确零边的移位 ReLU-sigmoid 简洁门控）。
+- **`b1_no_dom_emb_phys_abd`（Q5，GPU 6）**：当前 `step 3750/5000`（预计剩余 ~5.5h），**`@3600: H1_PE = +62.72%，H5_PE = +42.75%，MP5 = +81.53%，CW = +31.37% / +11.73%`**——在零 `dom_emb` 条件下，其中期验证 `H5_PE` 与 `MP5` 达到目前 Stage 65f 各变体已观测最高值（`H1_PE = +62.72%`，紧随 `b1_numerics_min` 的 `@3200 +62.90%`）；由于尚未跑完 5,000 步且未经冻结测试集评测，该读数仅作中期观察，最终结论待测试集评测后确认。
+- **`b1_no_dom_emb_hdrop`（Q5，GPU 0）**：当前 `step 2000/5000`（预计剩余 ~5.2h），`@2000: H1_PE = +57.32%，H5_PE = +35.93%，MP5 = +74.10%`。
+
+### 4.3 后续计划与建议 `【后续计划 / 建议】`
+
+- **近期自动接续计划**：上述 4 个消融检查点完成 5,000 步训练后，将立即在冻结测试集上运行统一新接触 AP/AUROC（Q4）与 Exp B v2 隐藏物理参数反演评测（Q5），并与补齐后的 Protocol 1 机制消融、Protocol 3 完整 8 域（含 CW 3 域与 `--force-zero-contact` 因果干预）以及 `20k` 步在线闭环实验一并汇总至后续 **阶段报告 #4 与最终总结**。
+- **面向论文定稿的建议性验证**：待单种子 `6501` 全部模块收敛定型后，对主模型与关键消融（尤其是差距在 1–3 个事件量级的 E7 重试消融及双物体 `OBJ<->OBJ` 门控差异）补充多种子（`6502 / 6503`）复现与区间统计，以给出严格的统计显著性支撑。
