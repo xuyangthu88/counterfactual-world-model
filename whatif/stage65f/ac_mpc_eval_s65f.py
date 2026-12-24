@@ -964,6 +964,7 @@ def _eval_p3_episodes_s65f(
     kl_lambda: float = 0.02,
     use_anchors: bool = True,
     tau_query_cap: int = None,   # Claude Pass-2 N3: clamp tau to 5 in frozen offline-only mode (no OOD tau extrapolation!)
+    p3_phi_tiebreak: float = 0.0,  # Strictly terminal-only tie-breaker when tau_end_raw > 0 (0 at tau_end=0!) to break flat W_psi==0 plateau
     device: str = 'cuda:0',
 ):
     dev = torch.device(device)
@@ -1023,6 +1024,8 @@ def _eval_p3_episodes_s65f(
                         gb_e = gb_t[None].expand(p_cnt, -1, -1)
                         tau_e = torch.full((p_cnt,), float(tau_end), device=dev, dtype=torch.float32)
                         w_end = critic.value(x_end, p_end, gb_e, tau_e)
+                        if float(p3_phi_tiebreak) > 0.0 and tau_end_raw > 0:
+                            w_end = w_end + float(p3_phi_tiebreak) * task_potential_s65f(dom, x_end, gb_e)
                         if dom in ('ogbench_single', 'ogbench_double', 'pusht') and out_r['pose'].shape[1] > 1:
                             # Capture early absorbing success inside horizon cleanly (native max coverage for PushT!)
                             s_all = native_score_s65f(dom, out_r['pose'], gb_e[:, None].expand(-1, out_r['pose'].shape[1], -1, -1))
@@ -1156,6 +1159,7 @@ def run_p3_acmpc_s65f(
     use_anchors: bool = True,
     cw_centroid_squeeze: bool = True,
     force_zero_contact: bool = False,
+    p3_phi_tiebreak: float = 0.0,
     domains=None,
     device: str = 'cuda:0',
     tag: str = 'full',
@@ -1229,16 +1233,9 @@ def run_p3_acmpc_s65f(
                             h_eff = min(h_base, tau_rem)
                             l_eff = min(l_base, max(0, tau_rem - h_eff))
                             r_ctx = adapter.prepare_root(dom, obs)
-                            tau_end = max(0, tau_rem - h_eff - l_eff)
-                            if warm_k is not None:
-                                if warm_k.shape[0] > h_eff:
-                                    warm_use = warm_k[:h_eff]
-                                elif warm_k.shape[0] < h_eff:
-                                    warm_use = torch.cat([warm_k, torch.zeros((h_eff - warm_k.shape[0], codec.n_knots, codec.knot_dim), device=dev)], dim=0)
-                                else:
-                                    warm_use = warm_k
-                            else:
-                                warm_use = None
+                            tau_end_raw = max(0, tau_rem - h_eff - l_eff)
+                            tau_end = tau_end_raw
+                            warm_use = codec.pad_warm_knots(warm_k, h_eff)
 
                             def _score_on(out_r, _ac, _kn):
                                 x_e = out_r['pose'][:, -1]
@@ -1246,6 +1243,8 @@ def run_p3_acmpc_s65f(
                                 gb_e = gb_t[None].expand(x_e.shape[0], -1, -1)
                                 tau_e = torch.full((x_e.shape[0],), float(tau_end), device=dev, dtype=torch.float32)
                                 w_e = critic.value(x_e, p_e, gb_e, tau_e)
+                                if float(p3_phi_tiebreak) > 0.0 and tau_end_raw > 0:
+                                    w_e = w_e + float(p3_phi_tiebreak) * task_potential_s65f(dom, x_e, gb_e)
                                 if dom in ('ogbench_single', 'ogbench_double', 'pusht') and out_r['pose'].shape[1] > 1:
                                     s_all = native_score_s65f(dom, out_r['pose'], gb_e[:, None].expand(-1, out_r['pose'].shape[1], -1, -1))
                                     return torch.maximum(w_e, s_all.amax(dim=1))
@@ -1306,7 +1305,7 @@ def run_p3_acmpc_s65f(
             dom, adapter, codec, critic, prior, eval_manifest[dom],
             n_eval=n_eval, num_samples=num_samples, num_elites=num_elites,
             n_iters=n_iters, kl_lambda=kl_lambda, use_anchors=use_anchors,
-            tau_query_cap=tau_cap, device=device,
+            tau_query_cap=tau_cap, p3_phi_tiebreak=p3_phi_tiebreak, device=device,
         )
         ev_res['online_native_steps'] = int(n_online_steps_exec)
         ev_res['online_episodes'] = int(n_online_eps)
@@ -1331,6 +1330,7 @@ def run_p3_acmpc_s65f(
         'noanc': (not use_anchors),
         'nocwcs': (not cw_centroid_squeeze),
         'z0con': force_zero_contact,
+        'phitb': (p3_phi_tiebreak if abs(float(p3_phi_tiebreak)) > 1e-9 else None),
         'kl': (kl_lambda if abs(float(kl_lambda) - 0.02) > 1e-9 else None),
     })
     eval_manifest_sha = _manifest_seeds_sha256_s65d(
@@ -1346,9 +1346,12 @@ def run_p3_acmpc_s65f(
             num_elites=num_elites, n_iters=n_iters, kl_lambda=kl_lambda,
             use_anchors=use_anchors, cw_centroid_squeeze=cw_centroid_squeeze,
             force_zero_contact=force_zero_contact,
+            p3_phi_tiebreak=float(p3_phi_tiebreak),
             finite_horizon_note=(
                 'Zero intermediate shaping in J_P3; W_psi(s,g,tau)=clip(Phi+min(U1,U2),0,1) with hard W(s,g,0)=S_d(s,g) '
                 'trained via gamma=1 n=3 TD targets with balanced positive + decoupled/cross-episode negative goals. '
+                'When p3_phi_tiebreak > 0, adds eta * 1[tau_end_raw > 0] * Phi_d(x_end, g) strictly at the rollout tail to '
+                'break dead-zero clamp plateaus on far sparse goals while preserving exact J=S_d at tau_end_raw=0 (zero terminal mismatch). '
                 'In frozen_wm_swap (trained solely on Stage 65 T<=5 offline segments), tau queries >0 are clamped to 5 '
                 'to avoid OOD tau extrapolation (so frozen W acts as an in-distribution 5-block value-to-go; full long-tau '
                 'support comes from online_closed_loop). PushT official primary metric is episode-max substep reward.'
@@ -1660,6 +1663,7 @@ def main():
     ap.add_argument('--force-zero-contact', action='store_true')
     ap.add_argument('--no-history', action='store_true')
     ap.add_argument('--p3-mode', default='frozen_wm_swap', choices=['frozen_wm_swap', 'online_closed_loop'])
+    ap.add_argument('--p3-phi-tiebreak', type=float, default=0.0)
     ap.add_argument('--offline-steps', type=int, default=6000)
     ap.add_argument('--online-native-steps', type=int, default=20000)
     ap.add_argument('--batch-size', type=int, default=256)
@@ -1718,6 +1722,7 @@ def main():
             kl_lambda=(0.02 if args.kl_lambda is None else args.kl_lambda),
             use_anchors=(not args.no_anchors),
             cw_centroid_squeeze=(not args.no_cw_cs), force_zero_contact=args.force_zero_contact,
+            p3_phi_tiebreak=args.p3_phi_tiebreak,
             domains=args.domains, device=args.device, tag=args.tag,
         )
 
