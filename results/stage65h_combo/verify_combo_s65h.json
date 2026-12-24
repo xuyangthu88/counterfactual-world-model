@@ -1,0 +1,421 @@
+{
+  "variant": "b1_numerics_min_no_dom_emb_hdrop",
+  "seed": 6501,
+  "verified_at": "2026-12-24 23:05:28 +08",
+  "wall_sec": 16.70104594604345,
+  "all_checks_pass": true,
+  "no_claude_policy": true,
+  "verification_method": "agy_functional_and_structural_self_verification",
+  "model_cfg": {
+    "use_dom_emb": false,
+    "single_abduct_gru": false,
+    "use_prior_graph": true,
+    "fixed_kin_graph": false,
+    "simple_gate": false,
+    "simple_gate_thresh": 0.05,
+    "contact_dropout": 0.03,
+    "use_static_parts": false,
+    "use_imp_geom_shortcut": false,
+    "use_dual_clamp_symlog": false,
+    "use_v_carry_ema": false,
+    "use_vel_damp_heads": false,
+    "use_action_triplet": false,
+    "use_graph_hist_abd": false,
+    "use_hist_res_abd": false,
+    "loss_mode": "b1_legacy",
+    "train_gain_aug_prob": 0.0,
+    "train_hist_drop_prob": 0.1
+  },
+  "config_sha256": "ebf8616393dd4f00ccaf3153b6c527b2a8e0dfdaacd3201fc51e68850d4463c2",
+  "init_sha256": "9caa84448f51f3dfa4727721e7b4ffa03b4454f24e7717865c198f6d871856c3",
+  "n_params": 2314827,
+  "expected_additive_param_count": 2314827,
+  "param_count_diff_from_additive": 0,
+  "structural_checks": {
+    "dom_emb_is_none": true,
+    "dom_dim_is_zero": true,
+    "zero_dom_emb_keys_in_sd": true,
+    "attr_dim_is_4_role_only": true,
+    "state_feat_dim_is_18_single_symlog": true,
+    "vc_self_dim_is_3_single_symlog": true,
+    "act_terms_is_1_no_triplet": true,
+    "v_carry_ema_disabled": true,
+    "vel_damp_heads_all_none": true,
+    "imp_geom_shortcut_removed": true,
+    "prior_graph_preserved": true,
+    "dual_abduct_gru_preserved": true,
+    "loss_mode_is_b1_legacy": true,
+    "train_hist_drop_prob_is_0p10": true,
+    "train_gain_aug_prob_is_0": true,
+    "contact_dropout_is_0p03": true
+  },
+  "hdrop_functional_check": {
+    "test_batch_size": 256,
+    "newly_dropped_count": 23,
+    "action_seq_untouched": true,
+    "dropped_hist_zeroed_exact": true
+  },
+  "forward_backward_check": {
+    "init_loss": 12.3290433883667,
+    "grad_norm": 11.950702667236328,
+    "n_grads_nonzero": 128,
+    "n_trainable_tensors": 128
+  },
+  "zero_shortcut_check": {
+    "live_obj_cf_diff": 0.00013004429638385773,
+    "live_ee_cf_diff": 0.013042226433753967,
+    "zero_shortcut_max_diff": 0.0,
+    "zero_contact_gate_max": 0.0,
+    "zero_contact_gate_max_sub": 0.0,
+    "zero_ee_cf_diff": 0.013044610619544983,
+    "strict_pass": true
+  },
+  "schedule_hashes": {
+    "steps": 5000,
+    "bs_per_dom": 4,
+    "grad_accum": 4,
+    "eff_bs": 128,
+    "batch_sha256": "98237e4e694683693aa9610f07ce63e5079a86c28905ac335587c3d7e6a5ec98",
+    "tf_sha256": "17bfcac54ea7b193d40bac3fbe3a4788477f597fc489f5ea227a4cef1b1201c6",
+    "hdrop_sha256": "6a9e480d1f7893be55f57cdf7ccec162d2daf6a870eeb917646a1b0025db115a",
+    "hdrop_empirical_rate": 0.099221875,
+    "hdrop_n_dropped": 63502,
+    "hdrop_n_total": 640000
+  },
+  "single_ablation_audit": {
+    "b1_canon": {
+      "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65d/wm_s65d_tierB1_no_eng_geom_no_inv.pt",
+      "file_sha256": "9bfb6ed845a3bfbc4d5f903281bfd2cab4bc06336ae1f2a74dd325ad7963dbc0",
+      "state_dict_sha256": "523a859d6e799a5e343a5c81b8a6b98ad17ebb9304db0d5b118ee1b5d1c4c625",
+      "init_sha256": null,
+      "variant": "tierB1_no_eng_geom_no_inv",
+      "n_params": 2414127,
+      "seed": 6501,
+      "steps": 5000,
+      "actual_optimizer_updates": 5000,
+      "eff_bs": 128,
+      "best_step": 4400,
+      "best_source": "ema",
+      "best_val_score": 0.5462328047263981,
+      "batch_sha256": "29104094e928ec55fcfcee93e33b8785f1fec093be986c16f5c7803fdb94199b",
+      "tf_sha256": "cab34e4b9e3482d9ccba1abdd9278982cd7b48260d4140df44ed88e9f6505ea2",
+      "model_cfg": {
+        "use_switch_msg": false,
+        "use_ee_link_emb": false,
+        "use_pro_to_ee_con": false,
+        "gamma_ee": 1.0,
+        "use_gate_schedule": false,
+        "use_eng_geom": false,
+        "n_substeps": 5,
+        "n_hops": 2,
+        "contact_dropout": 0.03
+      }
+    },
+    "b1_numerics_min": {
+      "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65f/checkpoints/wm_s65f_b1_numerics_min_s6501.pt",
+      "file_sha256": "a4dc0112230a71c4bb8839ac7e7003c4859bf39e7d4ca3d691ade0c7f87f4393",
+      "state_dict_sha256": "462d02c3e849f4b40c4a73edc2c316962821f3e98178a47b12af484101b66526",
+      "init_sha256": "e0e8e40c7814c328095a4a1a10fb06eb6d0c55261f5f41625e4df416012ddfff",
+      "variant": "b1_numerics_min",
+      "n_params": 2352331,
+      "seed": 6501,
+      "steps": 5000,
+      "actual_optimizer_updates": 5000,
+      "eff_bs": 128,
+      "best_step": 4400,
+      "best_source": "ema",
+      "best_val_score": 0.5852705797637278,
+      "batch_sha256": "98237e4e694683693aa9610f07ce63e5079a86c28905ac335587c3d7e6a5ec98",
+      "tf_sha256": "17bfcac54ea7b193d40bac3fbe3a4788477f597fc489f5ea227a4cef1b1201c6",
+      "model_cfg": {
+        "use_dom_emb": true,
+        "single_abduct_gru": false,
+        "use_prior_graph": true,
+        "fixed_kin_graph": false,
+        "simple_gate": false,
+        "simple_gate_thresh": 0.05,
+        "contact_dropout": 0.03,
+        "use_static_parts": false,
+        "use_imp_geom_shortcut": false,
+        "use_dual_clamp_symlog": false,
+        "use_v_carry_ema": false,
+        "use_vel_damp_heads": false,
+        "use_action_triplet": false,
+        "use_graph_hist_abd": false,
+        "use_hist_res_abd": false,
+        "loss_mode": "b1_legacy",
+        "train_gain_aug_prob": 0.0,
+        "train_hist_drop_prob": 0.0
+      }
+    },
+    "b1_no_dom_emb_hdrop": {
+      "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65f/checkpoints/wm_s65f_b1_no_dom_emb_hdrop_s6501.pt",
+      "file_sha256": "70265e14fa45e4c358463316b880d5ae3b717bd73352d45a3a304ef3cb243f62",
+      "state_dict_sha256": "e692cf99a14d391cfa84548cdd4d71c8b1af62a7b89490ddc8ea69cd5c4eada2",
+      "init_sha256": "89729814d057383208780d4fa99cd79c4c910b299c2332224b2acecabc71976a",
+      "variant": "b1_no_dom_emb_hdrop",
+      "n_params": 2376623,
+      "seed": 6501,
+      "steps": 5000,
+      "actual_optimizer_updates": 5000,
+      "eff_bs": 128,
+      "best_step": 4400,
+      "best_source": "ema",
+      "best_val_score": 0.559511801557562,
+      "batch_sha256": "98237e4e694683693aa9610f07ce63e5079a86c28905ac335587c3d7e6a5ec98",
+      "tf_sha256": "17bfcac54ea7b193d40bac3fbe3a4788477f597fc489f5ea227a4cef1b1201c6",
+      "model_cfg": {
+        "use_dom_emb": false,
+        "single_abduct_gru": false,
+        "use_prior_graph": true,
+        "fixed_kin_graph": false,
+        "simple_gate": false,
+        "simple_gate_thresh": 0.05,
+        "contact_dropout": 0.03,
+        "use_static_parts": true,
+        "use_imp_geom_shortcut": true,
+        "use_dual_clamp_symlog": true,
+        "use_v_carry_ema": true,
+        "use_vel_damp_heads": true,
+        "use_action_triplet": true,
+        "use_graph_hist_abd": false,
+        "use_hist_res_abd": false,
+        "loss_mode": "b1_legacy",
+        "train_gain_aug_prob": 0.0,
+        "train_hist_drop_prob": 0.1
+      }
+    }
+  },
+  "data_hashes": {
+    "overall_data_sha256": "74bec42798e5347e04395e462a7e2de5b30c00b5f031a4a9207ed80e8fd38d6d",
+    "stage65_train_sha256": "8843c8e40c10b1ab3d52248e9e688cfe27b3e2ac3a9e54c36ac727831d283900",
+    "stage65_val_sha256": "3f646e85509e248c4094bc07ed1e84bc2d1fa553b66f77c900828df843b2cc38",
+    "stage65_test_sha256": "a43cae746fcd56d47ffc69021f2f376ee006efcaaa64f02d877abfb06c9e1085",
+    "ref_init_sd_v92_sha256": "f5bc6588cb0fc09b4a622263f59e2fdb13045d08edab0e43301baf39714c6f62",
+    "stage65g_test_phys_id_sha256": "8f20df760572693d95a155e86e155ac5186d183d6cc62ad87591f8b84707bab7",
+    "stage65g_test_phys_ood_sha256": "c24f2db40124ab41a19aeaf233d213a2576f81f2d08fb2a81384595ee3847eca",
+    "expB_v2_n128_sha256": "131651695bc183ba5d26b9a18c26a3f53bb5201b65d249a2b3602dded6bc5b76",
+    "files": {
+      "stage65_train": {
+        "fetch_push": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/fetch_push_train.pt",
+          "size_bytes": 392995253,
+          "sha256": "115a02d53b3e6ce87317a7e54c9528346746a78b09aee6a36bbdf2b39eb980dc"
+        },
+        "fetch_slide": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/fetch_slide_train.pt",
+          "size_bytes": 392995285,
+          "sha256": "7067d58db69c01ddc412ab295adab478154bf559de17927c5d3d1bef41d7608c"
+        },
+        "ogbench_single": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/ogbench_single_train.pt",
+          "size_bytes": 394469941,
+          "sha256": "7b577485abb50f931055a01a59d65f54f49b3968995bf4811a5ca2385ab41e27"
+        },
+        "ogbench_double": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/ogbench_double_train.pt",
+          "size_bytes": 394469941,
+          "sha256": "235f7754af165325f9c1f3c57d37079754267a8a5de383ee1bfa7bce7a843e71"
+        },
+        "pusht": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/pusht_train.pt",
+          "size_bytes": 392995093,
+          "sha256": "3fc6b612aef87562ff64801c95496ae38a9030af9985e4f27a96472e1e77f5f0"
+        },
+        "cw_pushing": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_pushing_train.pt",
+          "size_bytes": 392995253,
+          "sha256": "469ae32cd2851787f1e3d1d6de334d8825f6cec95df54d97cf32a969389cc8f2"
+        },
+        "cw_picking": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_picking_train.pt",
+          "size_bytes": 392995253,
+          "sha256": "9b2e153a304c087ca011b36844e98fc5f756285f13abc2804543e17c00e23173"
+        },
+        "cw_stacking2": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_stacking2_train.pt",
+          "size_bytes": 392995317,
+          "sha256": "3bb8c13d1b60baff4db9a9ec55b4a81f5dfadbcea55dc7a40e7808b70ba9c48b"
+        }
+      },
+      "stage65_val": {
+        "fetch_push": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/fetch_push_val.pt",
+          "size_bytes": 12289397,
+          "sha256": "e8ec9adfa0f93231170e9d71ad7165932d44fea888422838785c18b91bd297d2"
+        },
+        "fetch_slide": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/fetch_slide_val.pt",
+          "size_bytes": 12289429,
+          "sha256": "cc8a62d306b15834ea30973823c78dcd6fe27d7fb713404954eed3ef77f4d8f4"
+        },
+        "ogbench_single": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/ogbench_single_val.pt",
+          "size_bytes": 12289525,
+          "sha256": "8df65bc65d11ee8d424de56f4a0f4a2f572d3227b46b8f1c2fdf0a447f693933"
+        },
+        "ogbench_double": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/ogbench_double_val.pt",
+          "size_bytes": 12289525,
+          "sha256": "ec29099e1b85a41cb2ca79f3cb11f81e99cb8543cb027827e7fc06a9411cb154"
+        },
+        "pusht": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/pusht_val.pt",
+          "size_bytes": 12289237,
+          "sha256": "580a9604127c05ff3a99c555ee3e8acf5fa0cb23deabded079d8e0a51772c16d"
+        },
+        "cw_pushing": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_pushing_val.pt",
+          "size_bytes": 12289397,
+          "sha256": "d879a6c8aa3920fa732ae0c908c6e7240eb1ac2c692cf2e7ec90890547d3b0a2"
+        },
+        "cw_picking": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_picking_val.pt",
+          "size_bytes": 12289397,
+          "sha256": "a0297ee02ec154e8f14920bebd2fc544ac43ba0942e4446a7ad96e455e07dd6a"
+        },
+        "cw_stacking2": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_stacking2_val.pt",
+          "size_bytes": 12289461,
+          "sha256": "3b9302e5493dbb059e2d93991e83b035c5dd8022b832d31e20d15a93dd7ddcde"
+        }
+      },
+      "stage65_test": {
+        "fetch_push": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/fetch_push_test.pt",
+          "size_bytes": 12289429,
+          "sha256": "97db8cf0728f0b35fdbc3ed1ed4078f7fd34583497588bdb3ba8d68d7c2c3cc6"
+        },
+        "fetch_slide": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/fetch_slide_test.pt",
+          "size_bytes": 12289461,
+          "sha256": "88394d38d66f06a1c8d438c6b10894d3acd6943367772761e8989f3d28ad0b5a"
+        },
+        "ogbench_single": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/ogbench_single_test.pt",
+          "size_bytes": 12289557,
+          "sha256": "89b23586e821d682b219b14a47307b3bd2ec6eae6b6602e71fd11bacf2cf6855"
+        },
+        "ogbench_double": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/ogbench_double_test.pt",
+          "size_bytes": 12289557,
+          "sha256": "3b23dbc344c3cfc0fb3532d3e91612c966b957592f6cc4858e03cf30cb634f52"
+        },
+        "pusht": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65/pusht_test.pt",
+          "size_bytes": 12289269,
+          "sha256": "8888b8e5befa6d43b66e3ff3b77a397fd631fb993d431001216b6d28b07240b0"
+        },
+        "cw_pushing": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_pushing_test.pt",
+          "size_bytes": 12289429,
+          "sha256": "f9c0c8a8674317d75b4a4095cffcf48ee4dc7412002e904cb12e99b8ecc0ebf8"
+        },
+        "cw_picking": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_picking_test.pt",
+          "size_bytes": 12289429,
+          "sha256": "3f7b16258f9ef1b3931c95a1822260f080b32ad394f4d6cde5405701b6f82b0f"
+        },
+        "cw_stacking2": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage63/cw_stacking2_test.pt",
+          "size_bytes": 12289493,
+          "sha256": "b63b01d299298af5dddb97f45778eb4aa01a3665e6e25767ab74ed4a2146a7b7"
+        }
+      },
+      "ref_init_sd_v92": {
+        "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65/ref_init_sd_v92.pt",
+        "size_bytes": 10605145,
+        "sha256": "f5bc6588cb0fc09b4a622263f59e2fdb13045d08edab0e43301baf39714c6f62"
+      },
+      "stage65g_test_phys_id": {
+        "fetch_push": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/fetch_push_test_phys_id.pt",
+          "size_bytes": 12294213,
+          "sha256": "ab6835d35fa58fdd767937fe8b36a5681c25ec1a7dc04df855e1229d6b1e028e"
+        },
+        "fetch_slide": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/fetch_slide_test_phys_id.pt",
+          "size_bytes": 12294246,
+          "sha256": "e743aea5fc31fed7b61a51c4ff9a3a6b8a30b7ed7abfc9dcd8239c2a0659e088"
+        },
+        "ogbench_single": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/ogbench_single_test_phys_id.pt",
+          "size_bytes": 12294345,
+          "sha256": "b9d4171b0cf52d576d066d596e4fcfb0b6ce78a23c95768bbb94ab23739ec5ff"
+        },
+        "ogbench_double": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/ogbench_double_test_phys_id.pt",
+          "size_bytes": 12294345,
+          "sha256": "7c4717c5964c56fdb561965ba0d87fb6c2e85a26492243dbacfe50388ff70d1e"
+        },
+        "pusht": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/pusht_test_phys_id.pt",
+          "size_bytes": 12293984,
+          "sha256": "32361969ec674a43c6671f358afc9d36ce601d6709c80afd53cb411aef1854d6"
+        },
+        "cw_pushing": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/cw_pushing_test_phys_id.pt",
+          "size_bytes": 12294213,
+          "sha256": "44deabc2fc3b2601a8ad06491ca5f58dcd60f9364638fa4826c3445d9a8e1176"
+        },
+        "cw_picking": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/cw_picking_test_phys_id.pt",
+          "size_bytes": 12294213,
+          "sha256": "6dc563fe6c3367b25e72223a9d53da1fce8edbcd2a2aab54112d01ef184860d7"
+        },
+        "cw_stacking2": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/cw_stacking2_test_phys_id.pt",
+          "size_bytes": 12294279,
+          "sha256": "fa92feffb63cbb4110c1aa6422537867a670cd695f8567209a4e2b0aa4910e46"
+        }
+      },
+      "stage65g_test_phys_ood": {
+        "fetch_push": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/fetch_push_test_phys_ood.pt",
+          "size_bytes": 12294246,
+          "sha256": "8ad0e46249f3cb9750eb1d30c9955a82061e4af76d85bf82560be2f6ee6bc0ce"
+        },
+        "fetch_slide": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/fetch_slide_test_phys_ood.pt",
+          "size_bytes": 12294279,
+          "sha256": "c43a795750b862de38fe2172812250581eb825f75665b194903539c5e114f3f7"
+        },
+        "ogbench_single": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/ogbench_single_test_phys_ood.pt",
+          "size_bytes": 12294378,
+          "sha256": "3e27e353349d403eb7d6ea4da63eac036d232eaefc7d6231aafeb5f180664984"
+        },
+        "ogbench_double": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/ogbench_double_test_phys_ood.pt",
+          "size_bytes": 12294378,
+          "sha256": "ef41fb2c89d8ed1136579a26928ed11c0cf593b9f04bfb1ae7fe2fca4b1d3998"
+        },
+        "pusht": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/pusht_test_phys_ood.pt",
+          "size_bytes": 12294081,
+          "sha256": "c6c13b16998d35f87a53bc24b2f702c0df7bebf6879365d83eb93d5508763c80"
+        },
+        "cw_pushing": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/cw_pushing_test_phys_ood.pt",
+          "size_bytes": 12294246,
+          "sha256": "3dfec2a4dfecbeec3e36727d3d8a5381a900a2ee4be157107b54ba3aaba25da6"
+        },
+        "cw_picking": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/cw_picking_test_phys_ood.pt",
+          "size_bytes": 12294246,
+          "sha256": "7c7935cd8d9483bbbecf65c7b6131a882b4a767c3dc4d3144a708781f6808516"
+        },
+        "cw_stacking2": {
+          "path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65g/eval_splits/cw_stacking2_test_phys_ood.pt",
+          "size_bytes": 12294312,
+          "sha256": "1b80402da7fc671f3392dea97865fc145c2611b3542e7ea024da706dfeaebd1c"
+        }
+      },
+      "expB_v2_n128": {
+        "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65e/expB_datasets_v2_n128_s65e.pt",
+        "size_bytes": 171330563,
+        "sha256": "131651695bc183ba5d26b9a18c26a3f53bb5201b65d249a2b3602dded6bc5b76"
+      }
+    }
+  }
+}
