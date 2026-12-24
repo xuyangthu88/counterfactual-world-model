@@ -61,10 +61,10 @@ def _read_cmdline(pid: int) -> str:
 
 
 def probe_healthy_gpus_s65g() -> dict:
-    """Return live status of healthy GPUs `{0, 2, 5, 6}` including any conflicting `whatif` workers."""
+    """Return live status of healthy GPUs `{0, 2, 5, 6}` including volatile ECC health & conflicting `whatif` workers."""
     gpu_info = {}
     out = subprocess.check_output(
-        ['nvidia-smi', '--query-gpu=index,uuid,memory.used,memory.free,utilization.gpu', '--format=csv,noheader,nounits'],
+        ['nvidia-smi', '--query-gpu=index,uuid,memory.used,memory.free,utilization.gpu,ecc.errors.uncorrected.volatile.total', '--format=csv,noheader,nounits'],
         text=True,
     )
     uuid_to_idx = {}
@@ -74,10 +74,16 @@ def probe_healthy_gpus_s65g() -> dict:
         if idx not in HEALTHY_GPU_UUIDS:
             continue
         uuid = parts[1]
+        ecc_raw = parts[5] if len(parts) > 5 else '0'
+        try:
+            ecc_uncorr_vol = int(ecc_raw)
+        except ValueError:
+            ecc_uncorr_vol = 0
         uuid_to_idx[uuid] = idx
         gpu_info[idx] = dict(
             index=idx, uuid=uuid, mem_used_mib=int(parts[2]), mem_free_mib=int(parts[3]),
-            util_pct=int(parts[4]), whatif_pids=[], all_pids=[],
+            util_pct=int(parts[4]), ecc_uncorr_volatile=ecc_uncorr_vol,
+            ecc_healthy=(ecc_uncorr_vol == 0), whatif_pids=[], all_pids=[],
         )
 
     apps = subprocess.check_output(
@@ -397,8 +403,10 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 20):
         jobs=jobs,
     )
     active_procs = {}  # gpu_idx -> (job_dict, Popen, log_fp)
+    quarantined_gpus = set()
 
     def _save():
+        state['quarantined_gpus'] = sorted(quarantined_gpus)
         state['updated_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
         dump_strict_json(state_p, state)
 
@@ -417,8 +425,20 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 20):
                     j['finished_at'] = time.strftime('%Y-%m-%d %H:%M:%S +08')
                     j['wall_sec'] = float(time.monotonic() - j['_t0'])
                     j.pop('_t0', None)
-                    j['status'] = 'completed' if rc == 0 else 'failed'
-                    print(f'[QUEUE-S65G] {j["status"].upper()} {j["id"]} on GPU {g} rc={rc} ({j["wall_sec"]:.1f}s)', flush=True)
+                    ecc_hit = False
+                    if rc != 0 and j.get('log_path') and Path(j['log_path']).exists():
+                        tail_txt = Path(j['log_path']).read_text(encoding='utf-8', errors='ignore')[-4000:]
+                        if 'CUDA_ERROR_ECC_UNCORRECTABLE' in tail_txt or 'cudaErrorECCUncorrectable' in tail_txt:
+                            ecc_hit = True
+                    if ecc_hit:
+                        quarantined_gpus.add(int(g))
+                        j['status'] = 'pending'
+                        j['gpu'] = None
+                        j['pid'] = None
+                        print(f'[QUEUE-S65G] QUARANTINE GPU {g} (ECC uncorrectable); requeuing {j["id"]} as pending!', flush=True)
+                    else:
+                        j['status'] = 'completed' if rc == 0 else 'failed'
+                        print(f'[QUEUE-S65G] {j["status"].upper()} {j["id"]} on GPU {g} rc={rc} ({j["wall_sec"]:.1f}s)', flush=True)
                     done_gpus.append(g)
             for g in done_gpus:
                 j_done, _, _ = active_procs.pop(g)
@@ -463,10 +483,16 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 20):
             if not pause_p.exists():
                 gpus = probe_healthy_gpus_s65g()
                 for g_idx in HEALTHY_GPU_UUIDS:
-                    if g_idx in active_procs:
+                    if g_idx in active_procs or g_idx in quarantined_gpus:
                         continue
                     gi = gpus.get(g_idx)
-                    if gi is None or len(gi['whatif_pids']) > 0:
+                    if gi is None or (not gi.get('ecc_healthy', True)):
+                        if g_idx not in quarantined_gpus:
+                            quarantined_gpus.add(int(g_idx))
+                            print(f'[QUEUE-S65G] SKIP/QUARANTINE GPU {g_idx} (volatile uncorrected ECC={gi.get("ecc_uncorr_volatile") if gi else "?"})', flush=True)
+                            _save()
+                        continue
+                    if len(gi['whatif_pids']) > 0:
                         continue  # Strictly yield to existing Stage 65f/65e/65g workers!
                     # Find highest-priority eligible pending job fitting free VRAM
                     cand = None

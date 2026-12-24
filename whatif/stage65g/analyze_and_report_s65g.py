@@ -164,11 +164,11 @@ def make_figures_s65g(seed: int = 6501):
 
             if n_panels == 2:
                 ax1 = axes[1]
-                pair_keys = [k for k in pairs.keys() if '__vs__' in k][:4]
+                pair_keys = [k for k in pairs.keys() if '__vs__' in k and 'phys_s65f' not in k]
                 doms = OFFICIAL_DOMAINS_S54
                 xd = np.arange(len(doms))
-                bw = 0.72 / max(1, len(pair_keys))
-                colors = ['#7c3aed', '#0891b2', '#ea580c', '#16a34a']
+                bw = 0.78 / max(1, len(pair_keys))
+                colors = ['#7c3aed', '#0891b2', '#ea580c', '#16a34a', '#dc2626']
                 for pi, pk in enumerate(pair_keys):
                     deltas = [pairs[pk]['per_domain'][d]['strict_final']['delta_mean'] * 100.0 for d in doms]
                     lbl = pk.split('__vs__')[0].replace('__', ': ') + ' - phys'
