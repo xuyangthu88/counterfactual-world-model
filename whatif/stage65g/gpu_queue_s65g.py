@@ -122,22 +122,10 @@ def default_job_specs_s65g(seed: int = 6501) -> list:
             expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_oldphys_5k_s{seed}.pt'),
         ),
         dict(
-            id='P2_train_b1_oldphys_5k', group='part2_train', arm_name='b1_oldphys_5k', requires_gate='data_5x', min_free_mib=6000,
-            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
-                 '--arm', 'b1_oldphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
-            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_oldphys_5k_s{seed}.pt'),
-        ),
-        dict(
             id='P2_train_b1_nodom_5xphys_5k', group='part2_train', arm_name='b1_nodom_5xphys_5k', requires_gate='data_5x', min_free_mib=6000,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
                  '--arm', 'b1_nodom_5xphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_5xphys_5k_s{seed}.pt'),
-        ),
-        dict(
-            id='P2_train_b1_5xphys_5k', group='part2_train', arm_name='b1_5xphys_5k', requires_gate='data_5x', min_free_mib=6000,
-            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
-                 '--arm', 'b1_5xphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
-            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_5xphys_5k_s{seed}.pt'),
         ),
         dict(
             id='P2_train_b1_nodom_5xphys_20k', group='part2_train', arm_name='b1_nodom_5xphys_20k', requires_gate='data_5x', min_free_mib=6000,
@@ -146,16 +134,28 @@ def default_job_specs_s65g(seed: int = 6501) -> list:
             expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_5xphys_20k_s{seed}.pt'),
         ),
         dict(
-            id='P2_train_b1_5xphys_20k', group='part2_train', arm_name='b1_5xphys_20k', requires_gate='data_5x', min_free_mib=6000,
-            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
-                 '--arm', 'b1_5xphys_20k', '--seed', str(seed), '--device', 'cuda:0'],
-            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_5xphys_20k_s{seed}.pt'),
-        ),
-        dict(
             id='P2_train_b1_nodom_oldfixed_20k', group='part2_train', arm_name='b1_nodom_oldfixed_20k', requires_gate='eval_splits', min_free_mib=6000,
             cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
                  '--arm', 'b1_nodom_oldfixed_20k', '--seed', str(seed), '--device', 'cuda:0'],
             expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_nodom_oldfixed_20k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_oldphys_5k', group='part2_train', arm_name='b1_oldphys_5k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_oldphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_oldphys_5k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_5xphys_5k', group='part2_train', arm_name='b1_5xphys_5k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_5xphys_5k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_5xphys_5k_s{seed}.pt'),
+        ),
+        dict(
+            id='P2_train_b1_5xphys_20k', group='part2_train', arm_name='b1_5xphys_20k', requires_gate='data_5x', min_free_mib=6000,
+            cmd=[PYTHON_BIN, '-u', '-m', 'whatif.stage65g.train_scale_phys_s65g',
+                 '--arm', 'b1_5xphys_20k', '--seed', str(seed), '--device', 'cuda:0'],
+            expected_artifact=str(RES_S65G / 'checkpoints' / f'wm_s65g_b1_5xphys_20k_s{seed}.pt'),
         ),
         dict(
             id='P2_train_b1_oldfixed_20k', group='part2_train', arm_name='b1_oldfixed_20k', requires_gate='eval_splits', min_free_mib=6000,

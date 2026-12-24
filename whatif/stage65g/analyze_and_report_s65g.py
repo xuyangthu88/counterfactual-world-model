@@ -194,46 +194,82 @@ def make_figures_s65g(seed: int = 6501):
         p2 = json.loads(p2_p.read_text(encoding='utf-8'))
         models = list(p2.get('models', {}).keys())
         if models:
-            fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.6), dpi=170)
+            fig, axes = plt.subplots(2, 2, figsize=(max(12.6, 2.4 * len(models) + 4.5), 8.6), dpi=170)
             xs = np.arange(len(models))
-            nom_h1 = [p2['models'][m]['nominal_test']['summary']['H1']['Passive_PosEff_R2'] * 100.0 for m in models]
-            pid_h1 = [p2['models'][m]['phys_id_test']['summary']['H1']['Passive_PosEff_R2'] * 100.0 for m in models]
-            pood_h1 = [p2['models'][m]['phys_ood_test']['summary']['H1']['Passive_PosEff_R2'] * 100.0 for m in models]
-            w = 0.22 if len(models) > 1 else 0.18
-            for off, vals, lbl, col in (
-                (-w, nom_h1, 'Nominal Test', '#1d4ed8'),
-                (0.0, pid_h1, 'Phys-ID Test', '#0891b2'),
-                (w, pood_h1, 'Phys-OOD Test', '#d97706'),
-            ):
-                bars = axes[0].bar(xs + off, vals, width=w, label=lbl, color=col)
-                for bar in bars:
-                    h = bar.get_height()
-                    axes[0].text(bar.get_x() + bar.get_width() / 2, h + 0.8, f'{h:.1f}%', ha='center', va='bottom', fontsize=7.5)
-            axes[0].set_xticks(xs)
-            axes[0].set_xticklabels(models, fontsize=8.5, rotation=20 if len(models) > 1 else 0, ha='right' if len(models) > 1 else 'center')
-            if len(models) == 1:
-                axes[0].set_xlim(-0.6, 0.6)
-            axes[0].set_ylim(0, max(nom_h1 + pid_h1 + pood_h1) * 1.18 + 2.0)
-            axes[0].set_ylabel('H1 Passive PosEff R2 (%)')
-            axes[0].set_title('Counterfactual Effect R2 (Nominal vs Phys-ID vs Phys-OOD)')
-            axes[0].legend(fontsize=8)
-            axes[0].grid(axis='y', alpha=0.3)
+            _lbl_map = {
+                'b1_canon': 'b1_canon\n(1x fixed, 5k)',
+                'b1_no_dom_emb': 'b1_nodom\n(1x fixed, 5k)',
+                'b1_no_dom_emb_phys_abd': 'b1_nodom_phys_abd\n(1x fixed, 5k)',
+            }
+            def _fmt_lbl(m_name: str) -> str:
+                if m_name in _lbl_map:
+                    return _lbl_map[m_name]
+                if m_name.startswith('b1_nodom_'):
+                    return 'b1_nodom\n' + m_name[len('b1_nodom_'):]
+                if m_name.startswith('b1_'):
+                    return 'b1_canon\n' + m_name[len('b1_'):]
+                return m_name
+            x_labels = [_fmt_lbl(m) for m in models]
+            w = 0.24 if len(models) > 1 else 0.18
 
-            eb_r2 = [p2['models'][m]['expB_v2']['interaction_summary']['H1']['frozen_phys_mean_full_obj_eff_r2'] * 100.0 for m in models]
-            eb_ip = [p2['models'][m]['expB_v2']['interaction_summary']['H1']['I_hist_phys_obj_eff'] for m in models]
-            w2 = 0.45 if len(models) > 1 else 0.28
-            bars2 = axes[1].bar(xs, eb_r2, width=w2, color='#7c3aed', label='Exp B v2 OOD Phys H1 R2 (%)')
-            for bar, ip in zip(bars2, eb_ip):
-                h = bar.get_height()
-                axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.8, f'{h:.1f}%\n(I_phys={ip:+.4f})', ha='center', va='bottom', fontsize=7.5)
-            axes[1].set_xticks(xs)
-            axes[1].set_xticklabels(models, fontsize=8.5, rotation=20 if len(models) > 1 else 0, ha='right' if len(models) > 1 else 'center')
-            if len(models) == 1:
-                axes[1].set_xlim(-0.6, 0.6)
-            axes[1].set_ylim(0, max(eb_r2) * 1.25 + 2.0)
-            axes[1].set_ylabel('Held-Out Exp B v2 OOD Phys H1 R2 (%)')
-            axes[1].set_title('Held-Out Experiment B v2 (Frozen Unseen Mass/Friction)')
-            axes[1].grid(axis='y', alpha=0.3)
+            # Top row: H1 and H5 Counterfactual Passive PosEff R2 (Nominal / Phys-ID / Phys-OOD)
+            for col_idx, H in enumerate(('H1', 'H5')):
+                ax = axes[0, col_idx]
+                nom_v = [p2['models'][m]['nominal_test']['summary'][H]['Passive_PosEff_R2'] * 100.0 for m in models]
+                pid_v = [p2['models'][m]['phys_id_test']['summary'][H]['Passive_PosEff_R2'] * 100.0 for m in models]
+                pood_v = [p2['models'][m]['phys_ood_test']['summary'][H]['Passive_PosEff_R2'] * 100.0 for m in models]
+                for off, vals, lbl, col in (
+                    (-w, nom_v, 'Nominal Test', '#1d4ed8'),
+                    (0.0, pid_v, 'Phys-ID Test', '#0891b2'),
+                    (w, pood_v, 'Phys-OOD Test (Unseen)', '#d97706'),
+                ):
+                    bars = ax.bar(xs + off, vals, width=w, label=lbl, color=col)
+                    for bar in bars:
+                        h = bar.get_height()
+                        ax.text(bar.get_x() + bar.get_width() / 2, h + 0.8, f'{h:.1f}%', ha='center', va='bottom', fontsize=7.2)
+                ax.set_xticks(xs)
+                ax.set_xticklabels(x_labels, fontsize=8.0)
+                if len(models) == 1:
+                    ax.set_xlim(-0.6, 0.6)
+                ymax = max(nom_v + pid_v + pood_v)
+                ax.set_ylim(0, ymax * 1.24 + 3.0)
+                ax.set_ylabel(f'{H} Passive PosEff R2 (%)')
+                ax.set_title(f'{H} Counterfactual Effect R2 (Nominal vs Phys-ID vs Phys-OOD)')
+                ax.legend(fontsize=7.8, loc='upper right')
+                ax.grid(axis='y', alpha=0.3)
+
+            # Bottom row: Held-Out Exp B v2 (H1 & H5: ID vs Frozen OOD Phys, annotated with I_hist_phys & zSwap_phys)
+            w2 = 0.30 if len(models) > 1 else 0.22
+            gap = 0.04
+            for col_idx, H in enumerate(('H1', 'H5')):
+                ax = axes[1, col_idx]
+                id_r2 = [p2['models'][m]['expB_v2']['interaction_summary'][H]['id_full_obj_eff_r2'] * 100.0 for m in models]
+                ood_r2 = [p2['models'][m]['expB_v2']['interaction_summary'][H]['frozen_phys_mean_full_obj_eff_r2'] * 100.0 for m in models]
+                ip_vals = [p2['models'][m]['expB_v2']['interaction_summary'][H]['I_hist_phys_obj_eff'] for m in models]
+                zs_vals = [p2['models'][m]['expB_v2']['interaction_summary'][H]['zswap_phys_obj_disp'] for m in models]
+                b_id = ax.bar(xs - (w2 / 2 + gap), id_r2, width=w2, color='#0f766e', label=f'Exp B v2 ID {H} R2 (%)')
+                b_ood = ax.bar(xs + (w2 / 2 + gap), ood_r2, width=w2, color='#7c3aed', label=f'Exp B v2 OOD Phys {H} R2 (%)')
+                for bar in b_id:
+                    h = bar.get_height()
+                    ax.text(bar.get_x() + bar.get_width() / 2, h + 0.6, f'{h:.1f}%', ha='center', va='bottom', fontsize=7.2)
+                for bar, ip, zs in zip(b_ood, ip_vals, zs_vals):
+                    h = bar.get_height()
+                    ax.text(
+                        bar.get_x() + bar.get_width() / 2 + 0.02, h + 0.6,
+                        f'{h:.1f}%\nIp={ip:+.3f}\nz={zs:+.4f}',
+                        ha='center', va='bottom', fontsize=6.6,
+                    )
+                ax.set_xticks(xs)
+                ax.set_xticklabels(x_labels, fontsize=8.0)
+                if len(models) == 1:
+                    ax.set_xlim(-0.6, 0.6)
+                ymax = max(id_r2 + ood_r2)
+                ax.set_ylim(0, ymax * 1.40 + 4.0)
+                ax.set_ylabel(f'Held-Out Exp B v2 {H} ObjEff R2 (%)')
+                ax.set_title(f'Held-Out Experiment B v2 {H} (ID vs Frozen Unseen Mass/Friction)')
+                ax.legend(fontsize=7.8, loc='upper right')
+                ax.grid(axis='y', alpha=0.3)
+
             fig.tight_layout()
             fp2 = REP_S65G / 'fig_part2_scale_phys_expB_s65g.png'
             fig.savefig(fp2)
