@@ -4,6 +4,7 @@
     "b1_canon__crl_latent_term",
     "b1_canon__crl_latent_valw",
     "b1_canon__metric_latent_term",
+    "b1_canon__phys_s65f",
     "b1_canon__phys_term",
     "fork_jepa_canon__native_latent_term",
     "fork_jepa_canon__phys_term",
@@ -58,6 +59,22 @@
       "parallel_wall_sec": 18424.071386275988,
       "encoder_params_eval_domains": 463232,
       "encoder_fit_sec_eval_domains": 592.4494374270434
+    },
+    "b1_canon__phys_s65f": {
+      "early_stop_subgoal_success": 0.67,
+      "strict_final_subgoal_success": 0.51,
+      "best_dist_reduction_pct": 75.32796995567975,
+      "final_dist_reduction_pct": 58.262149344838406,
+      "official_final_success_p1_window": 0.01,
+      "official_primary_score_p1_window": 0.07460664264384988,
+      "subgoal_native_final_score": 0.5817473169229924,
+      "anchor_exec_rate": 0.0015,
+      "plan_ms_per_block_incl_goal_enc": 31451.110493336368,
+      "plan_ms_per_block_excl_ep0": 31472.58751262864,
+      "total_wall_sec_sum_domains": 125896.67294548498,
+      "parallel_wall_sec": 20070.664468884002,
+      "encoder_params_eval_domains": 0,
+      "encoder_fit_sec_eval_domains": 0.0
     },
     "b1_canon__phys_term": {
       "early_stop_subgoal_success": 0.6675,
@@ -1447,6 +1464,443 @@
               14,
               8,
               28
+            ]
+          }
+        }
+      }
+    },
+    "b1_canon__phys_s65f__vs__b1_canon__phys_term": {
+      "domains": [
+        "fetch_push",
+        "fetch_slide",
+        "ogbench_single",
+        "ogbench_double",
+        "pusht",
+        "cw_pushing",
+        "cw_picking",
+        "cw_stacking2"
+      ],
+      "pooled_8dom": {
+        "early_stop": {
+          "delta_mean": 0.0025,
+          "ci95": [
+            -0.03977310405112129,
+            0.04519901832962651
+          ],
+          "p_boot_two_sided": 0.9865,
+          "n_episodes": 400,
+          "n_source_clusters": 285,
+          "paired_win_loss_tie": [
+            42,
+            41,
+            317
+          ]
+        },
+        "strict_final": {
+          "delta_mean": -0.045,
+          "ci95": [
+            -0.08968753593193055,
+            0.00266065267395055
+          ],
+          "p_boot_two_sided": 0.0705,
+          "n_episodes": 400,
+          "n_source_clusters": 285,
+          "paired_win_loss_tie": [
+            40,
+            58,
+            302
+          ]
+        },
+        "official_primary_p1_window": {
+          "delta_mean": 0.004050954161422166,
+          "ci95": [
+            -0.005916030127692497,
+            0.014398841641365292
+          ],
+          "p_boot_two_sided": 0.433,
+          "n_episodes": 400,
+          "n_source_clusters": 285,
+          "paired_win_loss_tie": [
+            51,
+            33,
+            316
+          ]
+        }
+      },
+      "per_domain": {
+        "fetch_push": {
+          "early_stop": {
+            "delta_mean": -0.1,
+            "ci95": [
+              -0.24,
+              0.02
+            ],
+            "p_boot_two_sided": 0.152,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              3,
+              8,
+              39
+            ]
+          },
+          "strict_final": {
+            "delta_mean": -0.1,
+            "ci95": [
+              -0.24,
+              0.04
+            ],
+            "p_boot_two_sided": 0.1925,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              4,
+              9,
+              37
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.0,
+            "ci95": [
+              -0.06,
+              0.06
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              1,
+              1,
+              48
+            ]
+          }
+        },
+        "fetch_slide": {
+          "early_stop": {
+            "delta_mean": 0.08,
+            "ci95": [
+              -0.02,
+              0.18
+            ],
+            "p_boot_two_sided": 0.1945,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              6,
+              2,
+              42
+            ]
+          },
+          "strict_final": {
+            "delta_mean": 0.1,
+            "ci95": [
+              0.0,
+              0.2
+            ],
+            "p_boot_two_sided": 0.061,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              6,
+              1,
+              43
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              0,
+              0,
+              50
+            ]
+          }
+        },
+        "ogbench_single": {
+          "early_stop": {
+            "delta_mean": 0.0,
+            "ci95": [
+              -0.05555555555555555,
+              0.058823529411764705
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 15,
+            "paired_win_loss_tie": [
+              1,
+              1,
+              48
+            ]
+          },
+          "strict_final": {
+            "delta_mean": -0.02,
+            "ci95": [
+              -0.13333333333333333,
+              0.10419407894736853
+            ],
+            "p_boot_two_sided": 0.878,
+            "n_episodes": 50,
+            "n_source_clusters": 15,
+            "paired_win_loss_tie": [
+              4,
+              5,
+              41
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 15,
+            "paired_win_loss_tie": [
+              0,
+              0,
+              50
+            ]
+          }
+        },
+        "ogbench_double": {
+          "early_stop": {
+            "delta_mean": -0.02,
+            "ci95": [
+              -0.08333333333333333,
+              0.05
+            ],
+            "p_boot_two_sided": 0.792,
+            "n_episodes": 50,
+            "n_source_clusters": 15,
+            "paired_win_loss_tie": [
+              1,
+              2,
+              47
+            ]
+          },
+          "strict_final": {
+            "delta_mean": 0.0,
+            "ci95": [
+              -0.09259259259259259,
+              0.1111111111111111
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 15,
+            "paired_win_loss_tie": [
+              4,
+              4,
+              42
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 15,
+            "paired_win_loss_tie": [
+              0,
+              0,
+              50
+            ]
+          }
+        },
+        "pusht": {
+          "early_stop": {
+            "delta_mean": 0.0,
+            "ci95": [
+              -0.09090909090909091,
+              0.08695652173913043
+            ],
+            "p_boot_two_sided": 1.0,
+            "n_episodes": 50,
+            "n_source_clusters": 5,
+            "paired_win_loss_tie": [
+              8,
+              8,
+              34
+            ]
+          },
+          "strict_final": {
+            "delta_mean": -0.14,
+            "ci95": [
+              -0.22916666666666666,
+              -0.0847457627118644
+            ],
+            "p_boot_two_sided": 0.0,
+            "n_episodes": 50,
+            "n_source_clusters": 5,
+            "paired_win_loss_tie": [
+              4,
+              11,
+              35
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": -0.0035470931045711042,
+            "ci95": [
+              -0.036814090730838994,
+              0.013281933315422224
+            ],
+            "p_boot_two_sided": 0.6495,
+            "n_episodes": 50,
+            "n_source_clusters": 5,
+            "paired_win_loss_tie": [
+              29,
+              19,
+              2
+            ]
+          }
+        },
+        "cw_pushing": {
+          "early_stop": {
+            "delta_mean": -0.08,
+            "ci95": [
+              -0.2,
+              0.04
+            ],
+            "p_boot_two_sided": 0.2495,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              3,
+              7,
+              40
+            ]
+          },
+          "strict_final": {
+            "delta_mean": -0.12,
+            "ci95": [
+              -0.3,
+              0.06
+            ],
+            "p_boot_two_sided": 0.223,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              8,
+              14,
+              28
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.009015425062673721,
+            "ci95": [
+              -0.026278958460342366,
+              0.04810183228719143
+            ],
+            "p_boot_two_sided": 0.657,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              8,
+              7,
+              35
+            ]
+          }
+        },
+        "cw_picking": {
+          "early_stop": {
+            "delta_mean": 0.1,
+            "ci95": [
+              -0.06,
+              0.26
+            ],
+            "p_boot_two_sided": 0.266,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              11,
+              6,
+              33
+            ]
+          },
+          "strict_final": {
+            "delta_mean": -0.02,
+            "ci95": [
+              -0.14,
+              0.1
+            ],
+            "p_boot_two_sided": 0.874,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              4,
+              5,
+              41
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.0009870799767604985,
+            "ci95": [
+              0.0,
+              0.002957090952434778
+            ],
+            "p_boot_two_sided": 0.258,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              2,
+              0,
+              48
+            ]
+          }
+        },
+        "cw_stacking2": {
+          "early_stop": {
+            "delta_mean": 0.04,
+            "ci95": [
+              -0.12,
+              0.2
+            ],
+            "p_boot_two_sided": 0.702,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              9,
+              7,
+              34
+            ]
+          },
+          "strict_final": {
+            "delta_mean": -0.06,
+            "ci95": [
+              -0.22,
+              0.1
+            ],
+            "p_boot_two_sided": 0.524,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              6,
+              9,
+              35
+            ]
+          },
+          "official_primary_p1_window": {
+            "delta_mean": 0.02595222135651422,
+            "ci95": [
+              -0.012852403764250264,
+              0.06532056222024685
+            ],
+            "p_boot_two_sided": 0.1845,
+            "n_episodes": 50,
+            "n_source_clusters": 50,
+            "paired_win_loss_tie": [
+              11,
+              6,
+              33
             ]
           }
         }
