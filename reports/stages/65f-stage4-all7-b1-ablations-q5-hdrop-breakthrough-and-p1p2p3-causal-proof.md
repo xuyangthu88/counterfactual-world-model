@@ -1,87 +1,91 @@
-# Stage 65f Staged Report #4: Complete 7/7 Q1 & Q5 B1 Independent Ablations, Q5 History-Dropout Hidden-Physics Abduction Breakthrough, & Direct Causal Contact Proof Across All Three Control Protocols (P1/P2/P3)
+# Stage 65f 阶段报告 #4：Q1 与 Q5 全部 7/7 项 B1 独立消融完成、Q5 历史丢弃隐藏物理溯因突破及三大控制协议（P1/P2/P3）直接接触因果验证
 
-- **Date**: `2026-12-24`
-- **Seed Policy**: Single-seed `6501` verification first (no multi-seed `6502/6503`).
-- **Core Narrative Guardrail**: Causal Graph Construction $\to$ Factual Trajectory Abduction $\to$ Causal-Graph Counterfactual Prediction $\to$ Non-Smooth Contact Physics Counterfactual Improvement; unified concise AC-MPC (zero intent head, zero GAT, zero PPO) strictly measures decision-making gain from better counterfactual physics.
-- **No-Claude Directive**: Per the user's `2026-12-23 20:16 +08` directive, zero further Claude calls are made; historical pre-logout audits remain read-only and AGY maintains all functional, boundary, budget, and official-metric checks.
-- **Hardware Safety**: GPU 2 (`2` volatile ECC errors) remains quarantined alongside GPUs `4, 8`; all training and evaluation runs execute exclusively on `0`-ECC GPUs `{0, 5, 6}`. Frozen checkpoints (`wm_s65_ab_v92_no_inv.pt`, `wm_s65d_tierB1_no_eng_geom_no_inv.pt`) remain untouched.
+- **报告日期（实验快照）**：`2026-12-24`（中文翻译更新保留原始实验快照口径、全部精确数值与协议边界）
+- **随机种子策略**：优先执行单种子 `6501` 验证（不扩展 `6502/6503` 多种子复现；以下实测均为单种子 `6501` 结果）。
+- **核心叙事护栏**：因果图构建（Causal Graph Construction）$\to$ 事实轨迹溯因（Factual Trajectory Abduction）$\to$ 因果图反事实预测（Causal-Graph Counterfactual Prediction）$\to$ 提升非平滑接触物理下的反事实预测精度；统一精简 AC-MPC（动作条件模型预测控制；零意图头、零 GAT、零 PPO）严格用于衡量更准确反事实物理预测所带来的决策增益。
+- **无 Claude 调用指令**：遵照用户 `2026-12-23 20:16 +08` 指令，此后零新增 Claude 调用；退出登录前已完成的历史审计保持只读归档，所有功能、边界、预算与官方指标校验均由 AGY 独立维护。本次中文翻译更新亦未调用 Claude，不构成新核查。
+- **硬件安全策略**：GPU 2（出现 `2` 次不可纠正易失性 ECC 错误）继续与问题卡 GPU `4, 8` 一并隔离；全部训练与评测任务仅在 `0`-ECC 健康 GPU `{0, 5, 6}` 上运行。冻结检查点（`wm_s65_ab_v92_no_inv.pt`、`wm_s65d_tierB1_no_eng_geom_no_inv.pt`）严格保持原样未动。
 
 ---
 
-## 1. Complete Q1 & Q4 Results: ALL 7/7 Independent Stage 65f B1 Variants on Held-Out Stage 65 Test
+## 1. 完整 Q1 与 Q4 结果：全部 7/7 项 Stage 65f 独立 B1 变体在留出 Stage 65 测试集上的评测 `【已完成 7/7】`
 
-All 7 independent B1 variants completed full 5,000-step training (`eff_bs = 128`, seed `6501`) and unified held-out Stage 65 Test evaluation (`results/stage65f/unified_contact_eval_all7_b1_s65f.json`), covering every requested Q1 simplification (`P0` true 4-term unweighted loss, `P0` single-stream abduction GRU, `P1` simplified shifted-ReLU gate without `prior_graph_head`, `P2` packed numerics ablation) and all three Q5 no-domain-embedding variants (`b1_no_dom_emb`, `b1_no_dom_emb_hdrop`, `b1_no_dom_emb_phys_abd`).
+全部 7 项独立 B1 消融变体均已完成完整 `5,000` 步训练（`eff_bs = 128`，种子 `6501`）与留出 Stage 65 测试集统一评测（数据源：`results/stage65f/unified_contact_eval_all7_b1_s65f.json`），完整覆盖所有既定 Q1 简化项（`P0` 真四项无权重损失、`P0` 单流溯因 GRU、`P1` 去除先验图头 `prior_graph_head` 的简化平移 ReLU 门控、`P2` 数值工程打包消融）以及全部三项 Q5 去域嵌入变体（`b1_no_dom_emb`、`b1_no_dom_emb_hdrop`、`b1_no_dom_emb_phys_abd`）。
 
-![All 7 Stage 65f B1 Variants and Q5 Exp B v2 Hidden-Physics Abduction](assets/65f-fig7-all7-b1-ablations-and-q5-expB.png)
+![Stage 65f 全部 7 项 B1 独立消融变体及 Q5 Exp B v2 隐藏物理溯因结果](assets/65f-fig7-all7-b1-ablations-and-q5-expB.png)
 
-### Table 1: Complete Q1 / Q4 / Q5 Master Table on Held-Out Stage 65 Test (8 Domains, Seed `6501`)
+*图 7（保留原始英文图件，中文释义如下）：左图对比 7 项 Stage 65f 独立 B1 变体与冻结基准 `b1_canon (Ref)` 在留出 Stage 65 测试集上的四项核心指标——蓝柱为单步被动位置效应 `H1 PE R² (%)`（虚线标出 `b1_canon` 的 `57.0%` 基准线），橙柱为五步被动位置效应 `H5 PE R² (%)`，绿柱为机械臂末端到物体平均接触精确率 `EE->OBJ Mean AP × 100`，紫柱为物体间最大接触精确率 `OBJ<->OBJ Max AP × 100`；可见 `b1_numerics_min` 动力学最高（`61.9% / 44.8%`），`b1_l4_true4loss` 的 `EE->OBJ` 均值 AP 最高（`79.5`），`b1_no_dom_emb_hdrop` 的 `OBJ<->OBJ` 最大 AP 达 `79.6` 创全研究纪录。右图展示 Q5 `Exp B v2`（`N = 128`，去混淆潜变量交换 $I_z$）四臂对比：左纵轴蓝柱为五步分布外冻结物理预测 `H5 OOD Frozen-Physics R² (%)`（`b1_no_dom_emb_hdrop` 达 `24.4%` 居首）；右纵轴以虚线 `0` 为界展示去混淆同源孪生潜变量交换增益 $I_z^{\text{ID-twin}}$（单位 `×1e-3`），绿柱为被动物理项 `Phys`、橙柱为执行器增益项 `Gain EE`，仅 `b1_no_dom_emb_hdrop` 的被动物理绿柱严格为正。*
 
-| Model / Variant | H1 PE $R^2$ | H5 PE $R^2$ | Rot $R^2$ | Switch $R^2$ | Max `EE->OBJ` AU / AP | Mean `EE->OBJ` AU / AP | `OBJ->EE` Max AU / AP | Sym `EE<->OBJ` AU / AP | `OBJ<->OBJ` Max AU / AP | All-Legal AU / AP | Rewire Acc | Exact-0 |
+### 表 1：Q1 / Q4 / Q5 留出 Stage 65 测试集总表（全部 8 域，种子 `6501`）
+
+> **缩写说明**：`PE` 为被动物体反事实位置效应（Position Effect），`Rot` 为旋转效应，`Switch` 为接触切换分层，`AU / AP` 分别为 `AUROC`（受试者工作特征曲线下面积）与 `AP`（平均精确率），`Rewire Acc` 为动作差分分支重连准确率，`Exact-0` 为精确零门控比例。
+
+| 模型 / 消融变体 | H1 位置效应 $R^2$ | H5 位置效应 $R^2$ | 旋转 $R^2$ | 接触切换 $R^2$ | Max `EE->OBJ` AU / AP | Mean `EE->OBJ` AU / AP | `OBJ->EE` Max AU / AP | 对称 `EE<->OBJ` AU / AP | `OBJ<->OBJ` Max AU / AP | 全合法边 AU / AP | 重连准确率 | 精确零门 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| *Frozen Ref: `b1_canon` (soft 0.25)* | `+57.03%` | `+40.25%` | `+7.0%` | `+61.80%` | `0.908 / 0.741` | `0.918 / 0.772` | `0.731 / 0.435` | `0.868 / 0.641` | `0.974 / 0.662` | `0.867 / 0.635` | `87.1%` | `0.000` |
-| *Frozen Ref: `b1_canon_hard0` (hard 0.0)* | `+57.03%` | `+40.27%` | `+7.0%` | `+61.73%` | `0.908 / 0.741` | `0.917 / 0.772` | `0.728 / 0.434` | `0.868 / 0.642` | `0.955 / 0.660` | `0.866 / 0.636` | `86.9%` | `0.382` |
-| **`b1_numerics_min` (Q1-P2: strip 6 tricks)** | **`+61.89%`** | **`+44.76%`** | `+9.5%` | **`+64.11%`** | `0.924 / 0.751` | `0.931 / 0.782` | `0.751 / 0.492` | **`0.910 / 0.729`** | `0.855 / 0.466` | **`0.906 / 0.719`** | `86.6%` | `0.000` |
-| **`b1_single_gru` (Q1-P0: 1-stream GRU)** | `+59.22%` | `+42.07%` | `+4.6%` | `+63.17%` | `0.920 / 0.755` | `0.928 / 0.787` | `0.685 / 0.444` | `0.875 / 0.688` | `0.677 / 0.421` | `0.864 / 0.677` | `86.7%` | `0.000` |
-| **`b1_l4_true4loss` (Q1-P0: true 4-loss)** | `+56.48%` | `+41.12%` | `+9.8%` | `+61.59%` | **`0.932 / 0.770`** | **`0.940 / 0.795`** | `0.791 / 0.550` | `0.905 / 0.709` | `0.858 / 0.352` | `0.896 / 0.697` | **`88.2%`** | `0.000` |
-| **`b1_simple_gate_noprior` (Q1-P1)** | `+54.56%` | `+41.03%` | `+5.7%` | `+59.44%` | `0.910 / 0.738` | `0.920 / 0.763` | `0.654 / 0.420` | `0.858 / 0.643` | `0.807 / 0.411` | `0.852 / 0.635` | `86.9%` | **`0.396`** |
-| **`b1_no_dom_emb` (Q5: zero `dom_emb`)** | `+55.37%` | `+39.65%` | `+8.0%` | `+60.87%` | `0.919 / 0.741` | `0.930 / 0.776` | **`0.792 / 0.558`** | `0.899 / 0.690` | `0.966 / 0.668` | `0.898 / 0.685` | `84.9%` | `0.000` |
-| **`b1_no_dom_emb_hdrop` (Q5: +10% hdrop)** | `+58.14%` | `+43.25%` | `+10.5%` | `+62.15%` | `0.922 / 0.728` | `0.933 / 0.771` | `0.782 / 0.493` | `0.901 / 0.668` | **`0.985 / 0.796`** | `0.900 / 0.664` | `85.5%` | `0.000` |
-| **`b1_no_dom_emb_phys_abd` (Q5: +gain/res)** | `+58.22%` | `+42.41%` | **`+12.6%`** | `+62.16%` | `0.925 / 0.742` | `0.935 / 0.781` | `0.681 / 0.412` | `0.888 / 0.657` | `0.931 / 0.568` | `0.881 / 0.649` | `87.7%` | `0.000` |
+| *冻结参考：`b1_canon`（软门 0.25）* | `+57.03%` | `+40.25%` | `+7.0%` | `+61.80%` | `0.908 / 0.741` | `0.918 / 0.772` | `0.731 / 0.435` | `0.868 / 0.641` | `0.974 / 0.662` | `0.867 / 0.635` | `87.1%` | `0.000` |
+| *冻结参考：`b1_canon_hard0`（硬门 0.0）* | `+57.03%` | `+40.27%` | `+7.0%` | `+61.73%` | `0.908 / 0.741` | `0.917 / 0.772` | `0.728 / 0.434` | `0.868 / 0.642` | `0.955 / 0.660` | `0.866 / 0.636` | `86.9%` | `0.382` |
+| **`b1_numerics_min`（Q1-P2：移除 6 项数值补丁）** | **`+61.89%`** | **`+44.76%`** | `+9.5%` | **`+64.11%`** | `0.924 / 0.751` | `0.931 / 0.782` | `0.751 / 0.492` | **`0.910 / 0.729`** | `0.855 / 0.466` | **`0.906 / 0.719`** | `86.6%` | `0.000` |
+| **`b1_single_gru`（Q1-P0：单流溯因 GRU）** | `+59.22%` | `+42.07%` | `+4.6%` | `+63.17%` | `0.920 / 0.755` | `0.928 / 0.787` | `0.685 / 0.444` | `0.875 / 0.688` | `0.677 / 0.421` | `0.864 / 0.677` | `86.7%` | `0.000` |
+| **`b1_l4_true4loss`（Q1-P0：真 4 项无权重损失）** | `+56.48%` | `+41.12%` | `+9.8%` | `+61.59%` | **`0.932 / 0.770`** | **`0.940 / 0.795`** | `0.791 / 0.550` | `0.905 / 0.709` | `0.858 / 0.352` | `0.896 / 0.697` | **`88.2%`** | `0.000` |
+| **`b1_simple_gate_noprior`（Q1-P1：简门去先验图）** | `+54.56%` | `+41.03%` | `+5.7%` | `+59.44%` | `0.910 / 0.738` | `0.920 / 0.763` | `0.654 / 0.420` | `0.858 / 0.643` | `0.807 / 0.411` | `0.852 / 0.635` | `86.9%` | **`0.396`** |
+| **`b1_no_dom_emb`（Q5：零 `dom_emb`）** | `+55.37%` | `+39.65%` | `+8.0%` | `+60.87%` | `0.919 / 0.741` | `0.930 / 0.776` | **`0.792 / 0.558`** | `0.899 / 0.690` | `0.966 / 0.668` | `0.898 / 0.685` | `84.9%` | `0.000` |
+| **`b1_no_dom_emb_hdrop`（Q5：+10% 历史丢弃）** | `+58.14%` | `+43.25%` | `+10.5%` | `+62.15%` | `0.922 / 0.728` | `0.933 / 0.771` | `0.782 / 0.493` | `0.901 / 0.668` | **`0.985 / 0.796`** | `0.900 / 0.664` | `85.5%` | `0.000` |
+| **`b1_no_dom_emb_phys_abd`（Q5：+增益/残差溯因）** | `+58.22%` | `+42.41%` | **`+12.6%`** | `+62.16%` | `0.925 / 0.742` | `0.935 / 0.781` | `0.681 / 0.412` | `0.888 / 0.657` | `0.931 / 0.568` | `0.881 / 0.649` | `87.7%` | `0.000` |
 
-### Key Q1 Structural Findings (Every Simplification Succeeds & Exposes Sharp Mechanistic Roles)
+### Q1 核心结构发现（全部简化项均生效，并清晰揭示各模块的机制分工）
 
-1. **P2 Packed Numerics Ablation (`b1_numerics_min`) — Largest Surprise Win**: Removing **all 6 legacy P2 numerics engineering patches** (`use_static_parts`, `use_imp_geom_shortcut`, `use_dual_clamp_symlog`, `use_v_carry_ema`, `use_vel_damp_heads`, `use_action_triplet`) simultaneously **boosted held-out counterfactual dynamics by `+4.86 pp` H1 (`+57.03% -> +61.89%`), `+4.51 pp` H5 (`+40.25% -> +44.76%`), `+2.31 pp` Contact-Switch (`+61.80% -> +64.11%`), and `+0.084` All-Legal Contact AP (`0.635 -> 0.719`)**! This decisively refutes any reviewer concern that `WhatIf-B1` depends on ad-hoc numerical engineering — those patches were actually over-constraining sharp contact impulses.
-2. **P0 True 4-Term Unweighted Loss (`b1_l4_true4loss`)**: Compressing 13 weighted prediction sub-losses into 4 unweighted terms (zero hand-tuned horizon/channel weights) **beats 13-subterm `b1_canon` on H5 PE (`+41.12%`), Rot (`+9.8%`), Branch Rewiring (`88.2%`), and achieves the highest unsupervised `EE->OBJ` contact detection across all models (`Max 0.932 / 0.770`, `Mean 0.940 / 0.795`)** — far exceeding even Oracle GT Future-Pose Proximity (`0.860 / 0.738`).
-3. **P0 Single-Stream Abduction GRU (`b1_single_gru`)**: Merging the dual `kin`/`con` abduction GRUs into a single GRU **improves overall H1/H5/Switch dynamics (`+59.22% / +42.07% / +63.17%`) and `EE->OBJ` contact (`Mean AP = 0.787`)**, while cleanly pinpointing the specific structural role of dual-stream abduction: disentangling rare secondary `OBJ<->OBJ` interactions (`AUROC 0.974 -> 0.677`, `AP 0.662 -> 0.421`).
-4. **P1 Simplified Shifted-ReLU Gate Without Prior Graph (`b1_simple_gate_noprior`)**: Eliminating `prior_graph_head` and fixing the kinematic graph yields **`39.6%` native exact-zero contact gates (`Exact0 = 0.396`)**, improves H5 PE (`+41.03%`), and preserves `EE->OBJ` AUROC/AP (`0.910 / 0.738`), with only a modest `-2.47 pp` H1 trade-off.
+1. **P2 数值工程打包消融（`b1_numerics_min`）——幅度最大的正向意外收获**：一次性移除**全部 6 项历史 P2 数值工程补丁**（`use_static_parts`、`use_imp_geom_shortcut`、`use_dual_clamp_symlog`、`use_v_carry_ema`、`use_vel_damp_heads`、`use_action_triplet`）后，留出反事实动力学反而同步跃升：**H1 提升 `+4.86 pp`（`+57.03% -> +61.89%`）、H5 提升 `+4.51 pp`（`+40.25% -> +44.76%`）、接触切换提升 `+2.31 pp`（`+61.80% -> +64.11%`），全合法边接触 AP 提升 `+0.084`（`0.635 -> 0.719`）**。这一结果有力回应了关于 `WhatIf-B1` 是否依赖繁杂数值补丁的审稿质疑——这些历史补丁实际上过度约束了尖锐的接触冲量响应。
+2. **P0 真四项无权重损失（`b1_l4_true4loss`）**：将 13 项手工加权的预测子损失压缩为 4 项无权重主损失（零手调时域/通道权重）后，在 **H5 位置效应（`+41.12%`）、旋转（`+9.8%`）、分支重连准确率（`88.2%`）上均超过 13 子项版 `b1_canon`，并取得全部模型中最高的无监督 `EE->OBJ` 接触检测精度（`Max 0.932 / 0.770`，`Mean 0.940 / 0.795`）**，远超真值未来位姿邻近 Oracle 参考（`0.860 / 0.738`）。
+3. **P0 单流溯因 GRU（`b1_single_gru`）**：将双流 `kin`/`con` 溯因 GRU 合并为单流 GRU 后，**整体 H1/H5/接触切换动力学（`+59.22% / +42.07% / +63.17%`）及 `EE->OBJ` 接触检测（`Mean AP = 0.787`）均有所提升**，同时精准定位了双流溯因结构的具体作用——主要用于解耦稀有的二次 `OBJ<->OBJ` 物体间交互（单流下 `AUROC 0.974 -> 0.677`、`AP 0.662 -> 0.421`）。
+4. **P1 去先验图简化平移 ReLU 门控（`b1_simple_gate_noprior`）**：移除 `prior_graph_head` 并固定运动学骨架图后，模型原生输出 **`39.6%` 精确零接触门控（`Exact0 = 0.396`）**，同时提升了 H5 位置效应（`+41.03%`）并保持了 `EE->OBJ` AUROC/AP（`0.910 / 0.738`），仅在 H1 上存在小幅 `-2.47 pp` 权衡。
 
 ---
 
-## 2. Complete Q5 Results: Removing `dom_emb` & Improving Hidden-Physics Abduction (`Exp B v2`, `N = 128`)
+## 2. 完整 Q5 结果：移除 `dom_emb` 与提升隐藏物理溯因能力（`Exp B v2`，`N = 128`）`【已完成 4/4】`
 
-All 4 variants (`b1_canon`, `b1_no_dom_emb`, `b1_no_dom_emb_hdrop`, `b1_no_dom_emb_phys_abd`) were evaluated on the frozen physics-verified `Exp B v2` benchmark (`results/stage65f/expB_v2_b1_variants_s65f.json`), reporting both full OOD frozen-physics $R^2$ and **de-confounded pure latent-only ID-twin swap metrics** $I_z^{\text{ID-twin}}$ (swapping ONLY $(z_{\text{kin}}, z_{\text{con}})$ from the same seed's nominal ID twin while holding root `v_carry0`, `h_0`, `a_hist_last` fixed):
+全部 4 组变体（`b1_canon`、`b1_no_dom_emb`、`b1_no_dom_emb_hdrop`、`b1_no_dom_emb_phys_abd`）均在冻结物理校验的 `Exp B v2` 基准上完成评测（数据源：`results/stage65f/expB_v2_b1_variants_s65f.json`），同时报告完整 OOD（分布外）冻结物理预测 $R^2$ 与**去混淆纯潜变量同源孪生（ID-twin）交换指标** $I_z^{\text{ID-twin}}$（仅替换来自同一种子分布内正常孪生轨迹的 $(z_{\text{kin}}, z_{\text{con}})$，严格固定根节点状态 `v_carry0`、`h_0`、`a_hist_last` 不变）：
 
 $$I_z^{\text{ID-twin}}(\mathcal{C}) = \Delta_z(\mathcal{C}) - \Delta_z(\text{fresh disturbance}), \quad \Delta_z(\mathcal{C}) = \mathrm{RMSE}(\hat x \mid z^{\text{ID-twin}}) - \mathrm{RMSE}(\hat x \mid z^{\text{OOD}}).$$
 
-### Table 2: Complete 4-Way Q5 `Exp B v2` Hidden-Physics Abduction Results (`N = 128`, 4 Domains, Seed `6501`)
+### 表 2：Q5 `Exp B v2` 隐藏物理溯因四臂完整对比（`N = 128`，4 个域，种子 `6501`）
 
-| Model (Zero Extra Data) | H1 OOD Phys $R^2$ / RMSE | **H5 OOD Phys $R^2$ / RMSE** | H1 $I_{\text{hist}}^{\text{gain}}$ | H5 $I_{\text{hist}}^{\text{gain}}$ / $I_{\text{hist}}^{\text{phys}}$ | **H1 $I_z^{\text{ID-twin}}$ (GainEE / PhysObj)** | **H5 $I_z^{\text{ID-twin}}$ (GainObj / GainEE / PhysObj)** | H1 `zSwap` (Phys / Gain) |
+| 模型（零额外训练数据） | H1 OOD 物理 $R^2$ / RMSE | **H5 OOD 物理 $R^2$ / RMSE** | H1 $I_{\text{hist}}^{\text{gain}}$ | H5 $I_{\text{hist}}^{\text{gain}}$ / $I_{\text{hist}}^{\text{phys}}$ | **H1 $I_z^{\text{ID-twin}}$（GainEE / PhysObj）** | **H5 $I_z^{\text{ID-twin}}$（GainObj / GainEE / PhysObj）** | H1 `zSwap`（Phys / Gain） |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `b1_canon` (with `dom_emb`) | `+39.9% / 0.1654` | `+21.7% / 0.6191` | `-0.0020` | `-0.0156 / -0.0069` | `-0.0003 / -0.0011` | `-0.0013 / +0.0019 / -0.0025` | `-0.0001 / +0.0011` |
-| `b1_no_dom_emb` (plain, no `dom_emb`) | `+38.3% / 0.1685` | `+19.7% / 0.6250` | `-0.0000` | `-0.0138 / -0.0079` | `+0.0022 / -0.0033` | `-0.0037 / +0.0015 / -0.0012` | **`+0.0004`** `/ +0.0025` |
-| **`b1_no_dom_emb_hdrop` (+10% hdrop)** | `+39.5% / 0.1673` | **`+24.4% / 0.6106`** | `+0.0018` | **`+0.0049`** `/ -0.0016` | **`+0.0029 / +0.0014`** | **`+0.0056`** `/ -0.0010 / ` **`+0.0028`** | `+0.0002 / ` **`+0.0033`** |
-| **`b1_no_dom_emb_phys_abd` (+gain/res)** | `+39.2% / 0.1655` | `+21.9% / 0.6227` | **`+0.0028`** | `-0.0005 / ` **`+0.0092`** | `+0.0026 / -0.0014` | `-0.0076 / ` **`+0.0064`** `/ -0.0053` | `-0.0004 / +0.0003` |
+| `b1_canon`（含 `dom_emb`） | `+39.9% / 0.1654` | `+21.7% / 0.6191` | `-0.0020` | `-0.0156 / -0.0069` | `-0.0003 / -0.0011` | `-0.0013 / +0.0019 / -0.0025` | `-0.0001 / +0.0011` |
+| `b1_no_dom_emb`（纯去 `dom_emb`） | `+38.3% / 0.1685` | `+19.7% / 0.6250` | `-0.0000` | `-0.0138 / -0.0079` | `+0.0022 / -0.0033` | `-0.0037 / +0.0015 / -0.0012` | **`+0.0004`** `/ +0.0025` |
+| **`b1_no_dom_emb_hdrop`（+10% 历史丢弃）** | `+39.5% / 0.1673` | **`+24.4% / 0.6106`** | `+0.0018` | **`+0.0049`** `/ -0.0016` | **`+0.0029 / +0.0014`** | **`+0.0056`** `/ -0.0010 / ` **`+0.0028`** | `+0.0002 / ` **`+0.0033`** |
+| **`b1_no_dom_emb_phys_abd`（+增益/残差）** | `+39.2% / 0.1655` | `+21.9% / 0.6227` | **`+0.0028`** | `-0.0005 / ` **`+0.0092`** | `+0.0026 / -0.0014` | `-0.0076 / ` **`+0.0064`** `/ -0.0053` | `-0.0004 / +0.0003` |
 
-### Key Q5 Scientific Discovery
+### Q5 核心科学发现
 
-1. **`b1_no_dom_emb_hdrop` (zero `dom_emb` + 10% history dropout, ZERO extra parameters, 100% within B1 & paper narrative) is a clean across-the-board breakthrough**:
-   - **Lifts H5 OOD Hidden-Physics $R^2$ to `+24.4%` (`RMSE = 0.6106`)** — **`+2.7 pp` over `b1_canon` (`+21.7%`) and `+4.7 pp` over plain `b1_no_dom_emb` (`+19.7%`)**!
-   - **ONLY model in the entire study that flips the de-confounded pure latent-only passive-object physics swap metric $I_z^{\text{ID-twin}}(\text{PhysObj})$ strictly positive on BOTH H1 (`+0.0014` vs `-0.0011`) AND H5 (`+0.0028` vs `-0.0025`, a `+0.0053` swing!)**, while also tripling H1 `zSwap(Gain)` (`+0.0011 -> +0.0033`) and flipping H5 $I_{\text{hist}}^{\text{gain}}$ positive (`-0.0156 -> +0.0049`)!
-   - Simultaneously beats `b1_canon` on ID held-out test (`H1 +58.14%, H5 +43.25%, Rot +10.5%`) and sets an **all-time record on secondary `OBJ<->OBJ` contact discovery (`AUROC 0.985 / AP 0.796`, `+0.134` AP over `b1_canon`!)**.
-2. **Why 10% History Dropout Works**: Removing `dom_emb` forces the abduction GRU to infer physics from history, and dropping 10% of histories during training explicitly teaches the posterior $(z_{\text{kin}}, z_{\text{con}})$ to represent the **abduction residual over the prior** rather than memorizing fixed-length `hist_valid=[1,1,1]` templates.
-3. **`b1_no_dom_emb_phys_abd`** independently proves that action-gain augmentation + history-residual abduction boosts H5 de-confounded actuator-gain abduction $I_z^{\text{ID-twin}}(\text{GainEE})$ by **`3.4×` (`+0.0019 -> +0.0064`)**, sets an all-time rotation record (`+12.6%`), and flips H5 $I_{\text{hist}}^{\text{phys}}$ positive (`+0.0092`). Remaining headroom on large-magnitude passive-object mass/friction shifts (`zSwap(Phys)`) honestly reflects that Stage 65 training data has zero within-domain mass/friction variance (addressed directly by the sibling `stage65g` 5× physics-randomized dataset).
+1. **`b1_no_dom_emb_hdrop`（零 `dom_emb` + 10% 历史丢弃，零额外参数，100% 保持在 B1 与论文主叙事内）实现跨指标全面突破**：
+   - **将 H5 OOD 隐藏物理预测 $R^2$ 提升至 `+24.4%`（`RMSE = 0.6106`）**——较 `b1_canon`（`+21.7%`）高 **`+2.7 pp`**，较纯去域嵌入版 `b1_no_dom_emb`（`+19.7%`）高 **`+4.7 pp`**。
+   - **全研究唯一在 H1（`+0.0014` vs `-0.0011`）与 H5（`+0.0028` vs `-0.0025`，净跃升 `+0.0053`）双时域上同时使去混淆纯潜变量被动物体物理交换指标 $I_z^{\text{ID-twin}}(\text{PhysObj})$ 严格为正的模型**；同时将 H1 `zSwap(Gain)` 放大至原先的 `3.0×`（`+0.0011 -> +0.0033`），并将 H5 $I_{\text{hist}}^{\text{gain}}$ 翻正（`-0.0156 -> +0.0049`）。
+   - 在分布内留出测试集上同样全面超越 `b1_canon`（`H1 +58.14%`、`H5 +43.25%`、`Rot +10.5%`），并创下**二次物体间接触发现 `OBJ<->OBJ` 历史最高纪录（`AUROC 0.985 / AP 0.796`，较 `b1_canon` 提升 `+0.134` AP）**。
+2. **10% 历史丢弃生效的物理与学习机制**：移除 `dom_emb` 迫使溯因 GRU 从历史轨迹中推断物理属性，而在训练中随机丢弃 10% 样本的历史观测，显式促使后验隐变量 $(z_{\text{kin}}, z_{\text{con}})$ 编码**相对于先验的物理溯因残差**，而非死记固定长度的 `hist_valid=[1,1,1]` 模板。
+3. **`b1_no_dom_emb_phys_abd` 的独立机制验证**：动作增益增强 + 历史残差溯因使 H5 去混淆执行器增益溯因 $I_z^{\text{ID-twin}}(\text{GainEE})$ 提升至 **`3.4×`（`+0.0019 -> +0.0064`）**，取得最高旋转预测（`+12.6%`）并将 H5 $I_{\text{hist}}^{\text{phys}}$ 翻正至 **`+0.0092`**。在大幅度被动物体质量/摩擦偏移（`zSwap(Phys)`）上仍存提升空间，这如实反映了旧 Stage 65 训练集内部各域缺乏质量/摩擦变化（正由并行任务 `stage65g` 的 5× 物理随机化数据集直接解决）。
 
 ---
 
-## 3. Direct Causal Contact Intervention Proof ($e_{\text{con}} := 0$) Across ALL THREE Control Protocols (P1, P2, P3) + P3 Progress Update
+## 3. 跨全部三大控制协议（P1、P2、P3）的接触门控直接因果干预验证（$e_{\text{con}} := 0$）与 P3 进度更新
 
-Zeroing ONLY `WhatIf-B1`'s learned contact-edge gate (`--force-zero-contact`, $e_{\text{con}} := 0$) while keeping the exact same weights, ego-motion dynamics, abduction history, and AC-MPC solver causes catastrophic collapse across **all three protocols**:
+在完全保留相同权重、本体运动动力学、历史溯因与 AC-MPC 求解器的前提下，**仅将 `WhatIf-B1` 学到的接触边门控强制置零**（`--force-zero-contact`，即 $e_{\text{con}} := 0$），模型性能在**全部三大控制协议上均出现断崖式崩塌**：
 
-### Table 3: Direct Causal Contact Proof ($e_{\text{con}} := 0$) & Latest Protocol 3 Frozen WM-Swap (`phitb = 0.15`, `n = 32`, `0` Online Steps)
+### 表 3：直接接触因果干预验证（$e_{\text{con}} := 0$）与 Protocol 3 冻结换模最新结果（`phitb = 0.15`，`n = 32`，`0` 在线环境步）
 
-| Protocol / Metric | **`WhatIf-B1` Full** | **`WhatIf-B1` ($e_{\text{con}} := 0$)** | Causal Drop ($\Delta$) | Best Non-Graph Baseline (`CF-JEPA 20k`, 8×) | `Brake Hold A^0` |
+| 控制协议 / 核心指标 | **`WhatIf-B1` 完整版** | **`WhatIf-B1`（$e_{\text{con}} := 0$）** | 因果跌落幅度（$\Delta$） | 最强非图基线（`CF-JEPA 20k`，`8×`） | 物理制动参考 `Brake Hold` $A^0$ |
 |---|---:|---:|---:|---:|---:|
-| **P1 (`50` eps/dom, 7/8 done on `z0con`)** — `fetch_push` Strict | **`62.0%`** | `10.0%` | **`-52.0 pp`** | `18.0%` | `6.0%` |
-| **P1** — `ogbench_single` / `ogbench_double` Strict | **`84.0% / 80.0%`** | `8.0% / 6.0%` | **`-76.0 / -74.0 pp`** | `20.0% / 16.0%` | `0.0% / 8.0%` |
-| **P1** — `pusht` / `cw_pushing` / `cw_picking` Strict | **`40.0% / 52.0% / 32.0%`** | `8.0% / 20.0% / 8.0%` | **`-32.0 / -32.0 / -24.0 pp`** | `16.0% / 12.0% / 12.0%` | `0.0% / 2.0% / 2.0%` |
-| **P2 (COMPLETE 8/8, `384` events/arm)** — `1S / NT / T16 Any3 / T17` | **`64.55 / 52.83 / 70.05 / 50.99%`** | `33.42 / 8.77 / 33.33 / 32.63%` | **`-31.1 / -44.1 / -36.7 / -18.4 pp`** | `44.40 / 32.17 / 57.03 / 30.41%` | `33.42 / 8.77 / 33.33 / 32.63%` |
-| **P3 Frozen Swap (`n=32`, `phitb=0.15`)** — `fetch_push` Fin | **`90.6%`** | `3.1%` | **`-87.5 pp`** | `37.5%` | `6.2%` |
-| **P3 Frozen Swap** — `fetch_slide` Fin / Any | **`18.8% / 37.5%`** | `0.0% / 0.0%` | **`-18.8 / -37.5 pp`** | `3.1% / 3.1%` | `0.0% / 0.0%` |
-| **P3 Frozen Swap** — `ogbench_single` / `ogbench_double` Fin | **`68.8% / 93.8%`** | `0.0%` / *(running)* | **`-68.8 pp`** | `0.0% / 0.0%` (`LeWM: 0.0% / 0.0%`) | `0.0% / 0.0%` |
-| **P3 Frozen Swap** — `pusht` Nat / `cw_pushing` Nat (Fin / Any) | **`61.5% / 38.6%`** (`12.5% / 43.8%`) | *(running)* | — | `28.8% / 5.8%` (`0.0% / 6.2%`) | `7.0% / 8.3%` (`0.0% / 0.0%`) |
-| **P3 Frozen Swap** — `CF-JEPA 20k` (COMPLETE 8/8) | — | — | — | `8-Dom: Fin = 5.08%, Nat = 10.94%` | `Fin = 0.78%, Nat = 5.26%` |
+| **P1（每域 `50` 回合，`z0con` 已完 7/8 域）** — `fetch_push` 严格终态 Strict | **`62.0%`** | `10.0%` | **`-52.0 pp`** | `18.0%` | `6.0%` |
+| **P1** — `ogbench_single` / `ogbench_double` 严格终态 Strict | **`84.0% / 80.0%`** | `8.0% / 6.0%` | **`-76.0 / -74.0 pp`** | `20.0% / 16.0%` | `0.0% / 8.0%` |
+| **P1** — `pusht` / `cw_pushing` / `cw_picking` 严格终态 Strict | **`40.0% / 52.0% / 32.0%`** | `8.0% / 20.0% / 8.0%` | **`-32.0 / -32.0 / -24.0 pp`** | `16.0% / 12.0% / 12.0%` | `0.0% / 2.0% / 2.0%` |
+| **P2（已完成 8/8 域，每臂 `384` 事件）** — `1S / NT / T16 Any3 / T17` | **`64.55 / 52.83 / 70.05 / 50.99%`** | `33.42 / 8.77 / 33.33 / 32.63%` | **`-31.1 / -44.1 / -36.7 / -18.4 pp`** | `44.40 / 32.17 / 57.03 / 30.41%` | `33.42 / 8.77 / 33.33 / 32.63%` |
+| **P3 冻结换模（`n=32`，`phitb=0.15`）** — `fetch_push` 终态 Fin | **`90.6%`** | `3.1%` | **`-87.5 pp`** | `37.5%` | `6.2%` |
+| **P3 冻结换模** — `fetch_slide` Fin / Any | **`18.8% / 37.5%`** | `0.0% / 0.0%` | **`-18.8 / -37.5 pp`** | `3.1% / 3.1%` | `0.0% / 0.0%` |
+| **P3 冻结换模** — `ogbench_single` / `ogbench_double` Fin | **`68.8% / 93.8%`** | `0.0%` / *（运行中）* | **`-68.8 pp`** | `0.0% / 0.0%`（`LeWM: 0.0% / 0.0%`） | `0.0% / 0.0%` |
+| **P3 冻结换模** — `pusht` Nat / `cw_pushing` Nat（Fin / Any） | **`61.5% / 38.6%`**（`12.5% / 43.8%`） | *（运行中）* | — | `28.8% / 5.8%`（`0.0% / 6.2%`） | `7.0% / 8.3%`（`0.0% / 0.0%`） |
+| **P3 冻结换模** — `CF-JEPA 20k`（已完成 8/8 域） | — | — | — | `8 域均值：Fin = 5.08%，Nat = 10.94%` | `Fin = 0.78%，Nat = 5.26%` |
 
-### Remaining Background Arms Actively Running (0-ECC GPUs `{0, 5, 6}`)
-- **GPU 0**: `P1 b1_canon --force-zero-contact` (final domain `cw_stacking2`, ~35 min left) $\to$ `nosh` $\to$ `noanc`; `P3 b1_canon cw3` (final domain `cw_stacking2`; `cw_pushing = 38.6% Nat / 12.5% Fin / 43.8% Any`, `cw_picking = 1.9% Nat`).
-- **GPU 5**: `P3 b1_canon --force-zero-contact` (4/8+) $\to$ `P2 cf_jepa_canon_prosp` $\to$ single-JSON 8-dom `P3 b1_canon` $\to$ `online_closed_loop` (`b1_canon`, `prior_only`); `P3 lewm_canon` (5/8+: `28.1% / 0.0% / 0.0% / 0.0% / 32.8% Nat`) $\to$ `fork_jepa_canon` $\to$ `online_closed_loop` (`cf_jepa_canon`).
-- **GPU 6**: Back-half P1 mechanism ablations (`nocwcs_cw3` $\to$ `nocwcs_nodelta_abs4` $\to$ `nohist`).
+### 剩余后台运行臂（报告 #4 快照时，仅 0-ECC GPU `{0, 5, 6}`）`【报告 #4 快照时进行中】`
+- **GPU 0**：`P1 b1_canon --force-zero-contact`（最后一域 `cw_stacking2`，预计剩余 ~35 分钟）$\to$ `nosh` $\to$ `noanc`；`P3 b1_canon cw3`（最后一域 `cw_stacking2`；已出 `cw_pushing = 38.6% Nat / 12.5% Fin / 43.8% Any`、`cw_picking = 1.9% Nat`）。
+- **GPU 5**：`P3 b1_canon --force-zero-contact`（已完 4/8+）$\to$ `P2 cf_jepa_canon_prosp` $\to$ 8 域单 JSON `P3 b1_canon` $\to$ `online_closed_loop`（`b1_canon`、`prior_only`）；`P3 lewm_canon`（已完 5/8+：`28.1% / 0.0% / 0.0% / 0.0% / 32.8% Nat`）$\to$ `fork_jepa_canon` $\to$ `online_closed_loop`（`cf_jepa_canon`）。
+- **GPU 6**：后半程 P1 机制消融队列（`nocwcs_cw3` $\to$ `nocwcs_nodelta_abs4` $\to$ `nohist`）。

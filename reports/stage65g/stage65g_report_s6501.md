@@ -1,31 +1,33 @@
-# Stage 65g Staged Report (Seed `6501`): Terminal Latent Subgoal Distance & 5× Physics-Randomized Scaling
+# Stage 65g 阶段报告（种子 `6501`）：终态潜空间子目标距离与 5 倍物理随机化扩展
 
-- **Task ID**: `agy_scale_latent_1798017167` (independent Stage 65g addendum to `agy_b1_acmpc_1798012391` / `stage65f`)
-- **Updated**: `2026-12-25 04:28 +08` (**Staged Milestone 5**: **Part 1 100% COMPLETE (`9 / 9` arms, `3,600` paired episodes)**; **Part 2 5× dataset 100% collected & audited**; **ALL 3 frozen 1× baselines + 1st Physics-Randomized Trained Arm `b1_nodom_oldphys_5k` COMPLETED & 4-SUITE EVALUATED**; ECC-safe GPU queue restarted as `PID 2654151` with `B1-NoDomEmb`-first ladder (`b1_nodom_5xphys_5k` #1 next!))
-- **Strict Scope & Narrative Discipline**: Single-seed `6501`; strictly aligned to the core paper narrative (*causal graph discovery $\to$ factual trajectory abduction $\to$ causal-graph counterfactual prediction $\to$ improving counterfactual prediction under non-smooth contact dynamics; control strictly validates decision-making gain*); preserves `B1` & `B1-NoDomEmb` mainline (no multi-seed, no unrelated architectures); healthy ECC-clean GPUs `{0, 5, 6}` only (GPUs `4, 8` excluded; GPU `2` auto-quarantined due to volatile uncorrected ECC fault `= 2`), strictly yielding to running `stage65f` and `stage65h_combo` workers.
-- **Verification Policy**: Historical pre-logout Claude Part 1 audits (`Pass 1 FAIL` at `17:32`, `Pass 2 PASS_WITH_CAVEATS` with zero P0 blockers at `17:38`) are preserved read-only; all ongoing and future verification runs via AGY functional self-verification (`part1_functional_gate.json`, `part1_latent_verify_s65g.json`, `dataset_5x_audit_s65g.json`) with zero Claude dependency.
+- **任务标识**：`agy_scale_latent_1798017167`（独立于 `agy_b1_acmpc_1798012391` / `stage65f` 的 Stage 65g 扩展子课题）
+- **实验快照时间**：`2026-12-25 04:28 +08`（**里程碑 5**；中文翻译更新保留原始快照口径、全部精确数值与协议边界：**第一部分 100% 完成（`9 / 9` 臂，共 `3,600` 配对回合）**；**第二部分 5× 数据集 100% 采集并全量审计通过**；**全部 3 项冻结 1× 固定物理基线 + 首组物理随机化训练臂 `b1_nodom_oldphys_5k` 已完成并跑完 4 套严格隔离评测**；ECC 安全 GPU 队列已重启为 `PID 2654151`，采用 `B1-NoDomEmb` 优先梯度，下一项 #1 为 `b1_nodom_5xphys_5k`）
+- **严格范围与核心叙事纪律**：单种子 `6501`；严格紧扣论文唯一核心叙事（*因果图发现 $\to$ 事实轨迹溯因 $\to$ 因果图反事实预测 $\to$ 提升非平滑接触动力学下的反事实预测精度；控制严格用于检验决策增益*）；坚持 `B1` 与 `B1-NoDomEmb` 主线（不扩多种子、不引入无关架构）；仅使用零 ECC 健康 GPU `{0, 5, 6}`（排除 GPU `4, 8`；GPU `2` 因不可纠正易失性 ECC 错误 `= 2` 自动隔离），并严格礼让运行中的 `stage65f` 与 `stage65h_combo` 任务。
+- **核验与无 Claude 政策**：退出登录前的历史 Claude 第一部分审计记录（`17:32` `Pass 1 FAIL`、`17:38` `Pass 2 PASS_WITH_CAVEATS` 且零 P0 阻塞项）保持只读归档；所有当前与后续核验均由 AGY 功能自检独立执行（`part1_functional_gate.json`、`part1_latent_verify_s65g.json`、`dataset_5x_audit_s65g.json`），零 Claude 依赖。本次中文翻译更新亦未调用 Claude，不构成新核查。
 
 ---
 
-## 1. Part 1 (100% COMPLETE — `9 / 9` Arms, `3,600` Paired Episodes) — Terminal Latent Distance vs. Physical Terminal Cost on Subgoal Reachability (`P1`)
+## 1. 第一部分（100% 完成——`9 / 9` 臂，共 `3,600` 配对回合）：子目标可达性（`P1`）中终态潜空间距离与物理终态代价对比 `【已完成】`
 
-### 1.1 Mathematical Formulation & Paired Control Protocol
+### 1.1 数学形式化与严格配对控制协议
 
-Under identical frozen world models, identical `P1` subgoal manifests (`data/stage65e/manifest_fork25_50ep_s65e.pt`, $50$ episodes $\times$ $8$ domains $= 400$ paired episodes), identical CEM candidate budgets ($P=300$ candidates, $E=30$ elites, $I=6$ iterations, shrinking horizon $H_k = \min(5, 10 - k)$, identical per-episode RNG streams), identical CPU worker configuration (`cpu_8dom_parallel_8t_per_dom`, MuJoCo `3.3.7` overlay), and **identical physical goal tolerances** (`GOAL_TOL_PHYS_S59` / `_subgoal_reached`), we compare terminal physical cost against terminal latent-space distance:
+在完全相同的冻结世界模型、完全相同的 `P1` 子目标清单（`data/stage65e/manifest_fork25_50ep_s65e.pt`，$50$ 回合 $\times$ $8$ 域 $= 400$ 配对回合）、完全相同的 CEM（交叉熵方法）候选预算（候选数 $P=300$、精英数 $E=30$、迭代轮数 $I=6$、收缩规划视野 $H_k = \min(5, 10 - k)$、逐回合一致的随机数流）、完全相同的 CPU 并行工作进程配置（`cpu_8dom_parallel_8t_per_dom`，MuJoCo `3.3.7` 环境层）以及**完全相同的物理目标容差**（`GOAL_TOL_PHYS_S59` / `_subgoal_reached`）下，我们对比物理终态代价与潜空间终态距离：
 
 $$J_{\text{phys\_term}}(\mathbf{a}_{1:H}) = -d_{\text{phys}}\!\left(\hat{x}_{t+H}, g\right), \qquad J_{\text{latent\_term}}(\mathbf{a}_{1:H}) = -\left\|\,W^{1/2}\!\left(\phi(\hat{x}_{t+H}) - \phi(g)\right)\,\right\|_2$$
 
-- **Frozen JEPA models (`fork_jepa_canon`, `lewm_canon`)**: compare `native_latent_term` ($\phi = E_{\text{JEPA}}$, $W = I$, bypassing per-candidate Ridge state decoding) against `phys_term` (Ridge-decoded state scored with exact $d_{\text{phys}}$). Attribution note: JEPA gains jointly reflect latent-space metric geometry and removal of Ridge decoding error.
-- **Frozen `b1_canon` (`AblationWhatIfV92Tier`)**: masks passive-object absolute XY in its internal node encoders (`x[..., 0:2] * (1.0 - is_obj)`, verified `obj_xy_shift_con_enc_diff == 0.0`), so `b1_canon` compares direct physical `phys_term` (plus Stage 65f trajectory-shaping `phys_s65f` as secondary physical reference) against all three strictly Stage 65 `train`/`val_fit`-fitted full-state latent encoders (zero test-goal access): `metric_latent_term` (`OOS-val Spearman = 0.788`), `crl_latent_term` (`Spearman = 0.757`), and `crl_latent_valw` (`val_fit` ridge-calibrated diagonal $W$).
+- **冻结 JEPA 模型（`fork_jepa_canon`、`lewm_canon`）**：对比原生潜空间终态距离 `native_latent_term`（$\phi = E_{\text{JEPA}}$，$W = I$，绕过逐候选动作的 Ridge 线性状态解码）与物理终态代价 `phys_term`（先经 Ridge 解码到物理状态再以精确 $d_{\text{phys}}$ 评分）。归因边界说明：JEPA 的提升同时反映了原生潜空间度量几何特性与免除 Ridge 解码误差两者的联合作用。
+- **冻结 `b1_canon`（`AblationWhatIfV92Tier`）**：其内部节点编码器严格屏蔽被动物体绝对平面坐标 XY（`x[..., 0:2] * (1.0 - is_obj)`，已验证 `obj_xy_shift_con_enc_diff == 0.0`），因此 `b1_canon` 对比直接物理终态代价 `phys_term`（并以 Stage 65f 轨迹塑形版 `phys_s65f` 作为次级物理参考）与三种严格仅在 Stage 65 `train`/`val_fit` 上拟合的全状态潜编码器（零测试目标泄漏）：保物理度量编码器 `metric_latent_term`（`OOS-val Spearman = 0.788`）、对比表征编码器 `crl_latent_term`（`Spearman = 0.757`）以及经 `val_fit` 岭回归标定对角权重 $W$ 的 `crl_latent_valw`。
 
-### 1.2 Final 9-Arm Verified Results (`3,600` Paired Episodes; Source-Clustered Bootstrap across 285 Source Clusters)
+### 1.2 最终 9 臂核验结果（`3,600` 配对回合；跨 `285` 个源回合簇的成对自助法检验）
 
-![Stage 65g Part 1 Paired Results](fig_part1_latent_vs_phys_p1_s65g.png)
+![Stage 65g 第一部分终态潜空间距离与物理终态代价配对结果](fig_part1_latent_vs_phys_p1_s65g.png)
 
-| Frozen Model & Scoring Mode | Ever-Reached (Budget 10 blks) | Strict Final (Block 10) | Best Dist Red. (%) | Final Dist Red. (%) | Official Primary (10-blk P1 window) | Subgoal Native Final | Plan Latency excl. ep0 (ms/blk)* |
+*图 1（保留原始英文图件，中文释义如下）：左图展示全部 9 组冻结模型与评分模式在 8 个域上的子目标到达率均值（`50 eps × 8 doms, s6501`），蓝柱为 10 块预算内曾到达率 `Ever-Reached (Budget 10 blks)`、绿柱为第 10 块严格终态达标率 `Strict Final (Block 10)`；可见物理坐标因果图模型 `b1_canon / phys_term`（图中四舍五入显示 `66.8% / 55.5%`，精确 `66.75% / 55.50%`）与 `phys_s65f`（`67.0% / 51.0%`）大幅领先 `b1_canon` 上全部三种拟合潜编码器（`46.2%–51.0% / 32.2%–39.8%`）以及两类 JEPA 原生潜空间臂（`18.2%–25.5% / 13.8%–19.5%`）。右图展示各域逐项严格终态配对差值 `Strict Final Delta (Latent - Phys, pp)`：在 `b1_canon` 上，三种拟合潜编码器（紫 `crl_latent_term`、青 `crl_latent_valw`、橙 `metric_latent_term`）在 `fetch_push`、`ogbench_single`、`cw_pushing` 等绝大多数域呈显著负差值；而 JEPA 原生潜空间（红 `lewm_canon`、绿 `fork_jepa_canon`）在 `ogbench_single/double` 与 `pusht` 上显著为正，仅 `lewm_canon` 在 `cw_picking` 上回落。*
+
+| 冻结模型与评分模式 | 预算内曾到达（10 块） | 严格终态（第 10 块） | 最佳距离缩减率（`%`） | 终态距离缩减率（`%`） | 官方主指标（10 块 P1 窗口） | 子目标原生终态分 | 规划耗时（不含 ep0，ms/块）* |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`b1_canon / phys_term`** | **66.75%** | **55.50%** | **+75.1%** | **+59.6%** | 0.0706 | **0.5853** | 64,113.1 |
-| `b1_canon / phys_s65f` *(Stage 65f ref)* | **67.00%** | 51.00% | +75.3% | +58.3% | 0.0746 | 0.5817 | 31,472.6 |
+| `b1_canon / phys_s65f` *（Stage 65f 参考）* | **67.00%** | 51.00% | +75.3% | +58.3% | 0.0746 | 0.5817 | 31,472.6 |
 | `b1_canon / metric_latent_term` | 51.00% | 39.75% | +63.9% | +44.5% | 0.0722 | 0.4744 | 29,577.2 |
 | `b1_canon / crl_latent_term` | 50.75% | 37.25% | +64.5% | +41.9% | 0.0771 | 0.4284 | 63,944.4 |
 | `b1_canon / crl_latent_valw` | 46.25% | 32.25% | +62.8% | +43.9% | 0.0708 | 0.4159 | 32,272.7 |
@@ -34,65 +36,67 @@ $$J_{\text{phys\_term}}(\mathbf{a}_{1:H}) = -d_{\text{phys}}\!\left(\hat{x}_{t+H
 | `fork_jepa_canon / phys_term` | 16.00% | 10.00% | +33.1% | -8.9% | 0.0688 | 0.1735 | 3,997.4 |
 | `fork_jepa_canon / native_latent_term` | **18.25%** | **13.75%** | +34.8% | +3.9% | 0.0710 | 0.2111 | **3,647.3** (-8.8%) |
 
-*\*Timing disclosure: All arms ran on `cpu_8dom_parallel_8t_per_dom`. `b1_canon / phys_term` and `crl_latent_term` ran simultaneously under high shared host load (~550/512: `64,113` vs `63,944 ms/blk`, $-0.3\%$); `metric_latent_term`, `crl_latent_valw`, and `phys_s65f` ran under lighter host load (~120/512: `29,577` / `32,273` / `31,473 ms/blk`). JEPA pairs ran consecutively under matched load, demonstrating genuine $8.8\%\text{--}22.1\%$ speedup from bypassing per-candidate Ridge decoding.*
+*\*耗时口径披露：所有臂均运行于 `cpu_8dom_parallel_8t_per_dom`。`b1_canon / phys_term` 与 `crl_latent_term` 在较高共享主机负载下并发运行（约 `550/512`：`64,113` vs `63,944 ms/blk`，$-0.3\%$）；`metric_latent_term`、`crl_latent_valw` 与 `phys_s65f` 在较轻主机负载下运行（约 `120/512`：`29,577` / `32,273` / `31,473 ms/blk`）。JEPA 对照对在匹配负载下连续执行，证明绕过逐候选 Ridge 状态解码带来真实的 $8.8\%\text{--}22.1\%$ 速度提升。*
 
-#### Source-Clustered Paired Bootstrap Contrasts ($N=400$ paired episodes, $285$ unique `source_ep` clusters, $4,000$ resamples)
+#### 源回合簇成对自助法对比检验（$N=400$ 配对回合，$285$ 个独立 `source_ep` 簇，$4,000$ 次重采样）
 
-| Paired Contrast (`Arm A - phys_term`) | $\Delta$ Ever-Reached (95% CI, $p$) | $\Delta$ Strict Final (95% CI, $p$) | $\Delta$ Official Primary (10-blk P1 window) | Paired W / L / T (Strict Final) |
+| 配对对比（`臂 A - phys_term`） | $\Delta$ 预算内曾到达（95% 置信区间，$p$） | $\Delta$ 严格终态（95% 置信区间，$p$） | $\Delta$ 官方主指标（10 块 P1 窗口） | 严格终态配对 胜 / 负 / 平（W / L / T） |
 | :--- | :---: | :---: | :---: | :---: |
-| **`b1_canon`: `metric_latent_term - phys_term`** | **$-15.75\text{ pp}$** ($[-20.73, -10.97]$, **$p<0.0005$**) | **$-15.75\text{ pp}$** ($[-20.73, -10.93]$, **$p<0.0005$**) | $+0.16\text{ pp}$ ($[-1.56, +2.06]$, $p=0.851$) | $36 / 99 / 265$ |
-| **`b1_canon`: `crl_latent_term - phys_term`** | **$-16.00\text{ pp}$** ($[-22.11, -10.24]$, **$p<0.0005$**) | **$-18.25\text{ pp}$** ($[-24.29, -12.57]$, **$p<0.0005$**) | $+0.66\text{ pp}$ ($[-1.04, +2.60]$, $p=0.447$) | $37 / 110 / 253$ |
-| **`b1_canon`: `crl_latent_valw - phys_term`** | **$-20.50\text{ pp}$** ($[-26.70, -14.54]$, **$p<0.0005$**) | **$-23.25\text{ pp}$** ($[-29.31, -17.45]$, **$p<0.0005$**) | $+0.02\text{ pp}$ ($[-1.50, +1.62]$, $p=0.965$) | $29 / 122 / 249$ |
-| `b1_canon`: `phys_s65f - phys_term` *(ref)* | $+0.25\text{ pp}$ ($[-3.98, +4.52]$, $p=0.987$) | $-4.50\text{ pp}$ ($[-8.97, +0.27]$, $p=0.071$) | $+0.41\text{ pp}$ ($[-0.59, +1.44]$, $p=0.433$) | $40 / 58 / 302$ |
-| **`lewm_canon`: `native_latent_term - phys_term`** | **$+4.50\text{ pp}$** ($[+0.26, +8.46]$, **$p=0.0430$**) | **$+6.00\text{ pp}$** ($[+2.51, +9.29]$, **$p<0.0005$**) | $+1.10\text{ pp}$ ($[-0.69, +2.97]$, $p=0.249$) | $44 / 20 / 336$ |
-| **`fork_jepa_canon`: `native_latent_term - phys_term`** | $+2.25\text{ pp}$ ($[-1.74, +6.22]$, $p=0.306$) | **$+3.75\text{ pp}$** ($[+0.78, +6.64]$, **$p=0.0155$**) | $+0.21\text{ pp}$ ($[-1.75, +2.13]$, $p=0.800$) | $27 / 12 / 361$ |
+| **`b1_canon`：`metric_latent_term - phys_term`** | **$-15.75\text{ pp}$**（$[-20.73, -10.97]$，**$p<0.0005$**） | **$-15.75\text{ pp}$**（$[-20.73, -10.93]$，**$p<0.0005$**） | $+0.16\text{ pp}$（$[-1.56, +2.06]$，$p=0.851$） | $36 / 99 / 265$ |
+| **`b1_canon`：`crl_latent_term - phys_term`** | **$-16.00\text{ pp}$**（$[-22.11, -10.24]$，**$p<0.0005$**） | **$-18.25\text{ pp}$**（$[-24.29, -12.57]$，**$p<0.0005$**） | $+0.66\text{ pp}$（$[-1.04, +2.60]$，$p=0.447$） | $37 / 110 / 253$ |
+| **`b1_canon`：`crl_latent_valw - phys_term`** | **$-20.50\text{ pp}$**（$[-26.70, -14.54]$，**$p<0.0005$**） | **$-23.25\text{ pp}$**（$[-29.31, -17.45]$，**$p<0.0005$**） | $+0.02\text{ pp}$（$[-1.50, +1.62]$，$p=0.965$） | $29 / 122 / 249$ |
+| `b1_canon`：`phys_s65f - phys_term` *（参考）* | $+0.25\text{ pp}$（$[-3.98, +4.52]$，$p=0.987$） | $-4.50\text{ pp}$（$[-8.97, +0.27]$，$p=0.071$） | $+0.41\text{ pp}$（$[-0.59, +1.44]$，$p=0.433$） | $40 / 58 / 302$ |
+| **`lewm_canon`：`native_latent_term - phys_term`** | **$+4.50\text{ pp}$**（$[+0.26, +8.46]$，**$p=0.0430$**） | **$+6.00\text{ pp}$**（$[+2.51, +9.29]$，**$p<0.0005$**） | $+1.10\text{ pp}$（$[-0.69, +2.97]$，$p=0.249$） | $44 / 20 / 336$ |
+| **`fork_jepa_canon`：`native_latent_term - phys_term`** | $+2.25\text{ pp}$（$[-1.74, +6.22]$，$p=0.306$） | **$+3.75\text{ pp}$**（$[+0.78, +6.64]$，**$p=0.0155$**） | $+0.21\text{ pp}$（$[-1.75, +2.13]$，$p=0.800$） | $27 / 12 / 361$ |
 
-#### Final Part 1 Conclusions
-1. **Clear Double Dissociation Across World-Model Families**:
-   - **Latent-space JEPA models (`lewm_canon`, `fork_jepa_canon`)** gain significantly on strict terminal subgoal reachability when scored in native latent space (`lewm_canon`: $+6.00\text{ pp}$, $p<0.0005$; `fork_jepa_canon`: $+3.75\text{ pp}$, $p=0.0155$) and run $8.8\%\text{--}22.1\%$ faster by eliminating post-hoc Ridge decoding error — with strong gains on OGBench ($+16\text{--}24\text{ pp}$) and PushT ($+10\text{ pp}$ Strict), though degrading on `cw_picking` ($-14\text{ pp}$ Early, $p=0.036$).
-   - **Physics-space causal-graph `b1_canon`** already achieves **$66.75\%$ Ever-Reached / $55.50\%$ Strict Final** with direct physical terminal cost (`phys_term`, matching Stage 65f `phys_s65f` on Ever-Reached $67.00\%$ and edging it by $+4.50\text{ pp}$ on Strict Final, $p=0.071$) — **$2.85\times\text{--}4.04\times$ higher than JEPA native latent**. Every learned latent encoder on `b1_canon` significantly degrades performance ($p<0.0005$): `metric_latent_term` ($-15.75\text{ pp}$), `crl_latent_term` ($-16.00 / -18.25\text{ pp}$), and `crl_latent_valw` ($-20.50 / -23.25\text{ pp}$). When the world model directly predicts accurate physical contact dynamics, exact physical terminal scoring is strictly superior to learned latent-distance surrogates.
-2. **Official 10-block P1-window task score** shows no statistically significant change across any contrast ($|\Delta| \le 1.10\text{ pp}$, all $p \ge 0.25$).
+#### 第一部分最终结论
+1. **跨世界模型家族呈现清晰的双分离（Double Dissociation）**：
+   - **原生潜空间 JEPA 模型（`lewm_canon`、`fork_jepa_canon`）**：在原生潜空间内评分时，严格终态子目标可达率显著提升（`lewm_canon`：$+6.00\text{ pp}$，$p<0.0005$；`fork_jepa_canon`：$+3.75\text{ pp}$，$p=0.0155$），且因绕过事后 Ridge 状态解码而提速 $8.8\%\text{--}22.1\%$——在 OGBench（$+16\text{--}24\text{ pp}$）与 PushT（严格终态 $+10\text{ pp}$）上增幅显著，但在 `cw_picking` 上出现回落（曾到达率 $-14\text{ pp}$，$p=0.036$）。
+   - **物理坐标因果图世界模型 `b1_canon`**：直接采用物理终态代价（`phys_term`）即已取得 **$66.75\%$ 曾到达率 / $55.50\%$ 严格终态达标率**（曾到达率与 Stage 65f `phys_s65f` 的 $67.00\%$ 持平，严格终态反超 $+4.50\text{ pp}$，$p=0.071$），**高出 JEPA 原生潜空间达 $2.85\times\text{--}4.04\times$**。在 `b1_canon` 上叠加的每一种学习型潜空间编码器均造成显著退化（全部 $p<0.0005$）：`metric_latent_term`（$-15.75\text{ pp}$）、`crl_latent_term`（$-16.00 / -18.25\text{ pp}$）以及 `crl_latent_valw`（$-20.50 / -23.25\text{ pp}$）。这表明当世界模型能够直接高精度预测物理接触动力学时，精确物理终态评分严格优于拟合潜空间替代距离。
+2. **官方 10 块 P1 窗口任务主指标**：在全部配对对比中均无统计显著变化（$|\Delta| \le 1.10\text{ pp}$，全部 $p \ge 0.25$）。
 
 ---
 
-## 2. Part 2 — Verified 5× Physics-Randomized Data Expansion & Controlled Counterfactual / Exp-B Evaluation
+## 2. 第二部分——经全量审计的 5 倍物理随机化数据扩展与受控反事实 / Exp B v2 评测 `【数据审计与前 4 臂已完成 / 5× 与 20k 臂排队中】`
 
-### 2.1 Explicit Budget Accounting (Audited Old Stage 65 vs. Corrected 5× Total Scale)
+### 2.1 显式数据预算核账（旧 Stage 65 实测 vs 纠正后 5× 总规模）
 
-Per the user correction (*"告诉数据不是1M个训练根，在旧集基础上扩大5倍即可"*), Stage 65g expanded total training data to **exact $5.00\times$ of old Stage 65 = $327,680$ independent training roots** ($40,960$ roots/domain $\times$ $8$ domains, `data/stage65g/train_5x/`, $5$ shards $\times$ $8,192$ roots/shard). All 40 shards and 32 isolated eval splits are **100% collected and audited** (`results/stage65g/dataset_5x_manifest_s65g.json`, `results/stage65g/dataset_5x_audit_s65g.json`: `all_checks_pass = true`). Passive-object physical parameters (mass + proportional inertia + friction) are shared identically across sibling factual/counterfactual forks ($k=0,1,2$) and **never fed to any model** (`assert 'phys_params' not in batch`).
+遵照用户纠正（*「告诉数据不是1M个训练根，在旧集基础上扩大5倍即可」*），Stage 65g 将总训练规模精确扩展为**旧 Stage 65 的 $5.00\times$ = $327,680$ 个独立训练根**（每域 $40,960$ 根 $\times$ $8$ 域，存放在 `data/stage65g/train_5x/`，每域 $5$ 个分片 $\times$ $8,192$ 根/分片）。全部 40 个训练分片与 32 个隔离评测切分均已 **100% 采集并全量审计通过**（`results/stage65g/dataset_5x_manifest_s65g.json`、`results/stage65g/dataset_5x_audit_s65g.json`：`all_checks_pass = true`）。被动物体物理参数（质量 + 等比转动惯量 + 摩擦系数）在同源兄弟事实/反事实分叉（$k=0,1,2$）间严格共享且**永不输入任何模型**（`assert 'phys_params' not in batch`）。
 
-| Dataset Split | Training Roots | Source Episodes | Factual Raw Future Steps | Unique Factual (Hist+Fut) Trans | Unique Fork ($k=1,2$) Trans | Total Unique Native Trans | Fork-Expanded Rollout Steps | Total Env Native Steps | Disk Size |
+| 数据切分 | 训练根数（Roots） | 源回合数 | 事实原始未来步 | 唯一事实（历史+未来）转移 | 唯一分叉（$k=1,2$）转移 | 总唯一原生转移 | 分叉展开推演步 | 总环境原生步 | 磁盘占用 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Old Stage 65 Train ($1\times$ fixed phys)** | 65,536 (8,192/dom) | 11,200 | 1,637,535 | 1,571,900 | 3,273,255 | **4,845,155 (4.85M)** | 4,910,790 (4.91M) | — | 3.15 GB |
-| **Stage 65g Matched (`old_phys_65k`, $1\times$)** | 65,536 (8,192/dom) | ~10,855 | ~1.63M | ~1.57M | ~3.27M | ~4.84M | ~4.90M | `shard0` subset | 0.82 GB |
-| **Stage 65g Expanded (`phys_5x`, exact $5\times$)** | **327,680 (40,960/dom)** | **54,277** | **8,154,815** | **7,855,395** | **16,361,635** | **24,217,030 (24.22M)** | **24,516,450 (24.52M)** | **41,799,891** (`31.67M` fresh + `10.13M` Fetch) | **4.12 GB** |
+| **旧 Stage 65 训练集（$1\times$ 固定物理）** | 65,536（每域 8,192） | 11,200 | 1,637,535 | 1,571,900 | 3,273,255 | **4,845,155（4.85M）** | 4,910,790（4.91M） | — | 3.15 GB |
+| **Stage 65g 匹配子集（`old_phys_65k`，$1\times$）** | 65,536（每域 8,192） | ~10,855 | ~1.63M | ~1.57M | ~3.27M | ~4.84M | ~4.90M | `shard0` 子集 | 0.82 GB |
+| **Stage 65g 扩展集（`phys_5x`，精确 $5\times$）** | **327,680（每域 40,960）** | **54,277** | **8,154,815** | **7,855,395** | **16,361,635** | **24,217,030（24.22M）** | **24,516,450（24.52M）** | **41,799,891**（`31.67M` 新采 + `10.13M` Fetch） | **4.12 GB** |
 
-### 2.2 Factorial Results: All 3 Frozen 1× Fixed Baselines + 1st Completed Physics-Randomized Arm (`b1_nodom_oldphys_5k`)
+### 2.2 因子化评测结果：全部 3 项冻结 1× 固定物理基线 + 首组已完成物理随机化训练臂（`b1_nodom_oldphys_5k`）
 
-![Stage 65g Part 2 Results](fig_part2_scale_phys_expB_s65g.png)
+![Stage 65g 第二部分物理泛化与实验 B v2 评测对比](fig_part2_scale_phys_expB_s65g.png)
 
-| Arm (`seed=6501`, `eff_bs=128`) | Data Scale & Physics | Steps (Best) | Nom Test H1 / H5 PosEff $R^2$ | Unified Contact Max EO AU/AP (All-Legal AP) | Phys-ID H1 / H5 PosEff $R^2$ | Phys-OOD H1 / H5 PosEff $R^2$ | Exp B v2 ID H1 / H5 $R^2$ | Exp B v2 OOD Phys H1 / H5 $R^2$ (RMSE) | Exp B v2 H1 / H5 $I_{\text{hist}}^{\text{phys}}$ & $z\text{Swap}^{\text{phys}}$ | Status |
+*图 2（保留原始英文图件，中文释义如下）：2×2 面板对比 3 项冻结 1× 固定物理基线（`b1_canon`、`b1_nodom`、`b1_nodom_phys_abd`）与首组 1× 物理随机化训练臂（`b1_nodom_oldphys_5k`）。左上为 H1 被动物体反事实位置效应 $R^2$（蓝 `Nominal Test`、青 `Phys-ID Test`、橙 `Phys-OOD Test`），右上为对应 H5 $R^2$：可见 `b1_nodom_oldphys_5k` 在 H1/H5 的 `Phys-ID`（`49.5% / 29.0%`）与 `Phys-OOD`（`44.2% / 23.1%`）上均大幅跃居四臂第一。左下与右下分别为留出 `Experiment B v2` 的 H1 与 H5 对比（深绿为 4 域分布内 `ID R²`，紫柱为 3 域冻结未见质量/摩擦 `OOD Phys R²`，柱顶同时标注 $I_p = I_{\text{hist}}^{\text{phys}}$ 与 $z = z\text{Swap}^{\text{phys}}$）：`b1_nodom_oldphys_5k` 在 H1/H5 的 ID $R^2$ 上均居首（`48.7% / 23.3%`），并在 H5 上成为四臂中首个取得正向潜变量物理交换增益（$I_p = +0.008$，$z = +0.0019$）的模型。*
+
+| 实验臂（`seed=6501`，`eff_bs=128`） | 数据规模与物理分布 | 训练步数（最优） | 名义测试 H1 / H5 位置效应 $R^2$ | 统一接触 Max EO AU/AP（全合法 AP） | 物理内插 `Phys-ID` H1 / H5 $R^2$ | 物理外推 `Phys-OOD` H1 / H5 $R^2$ | `Exp B v2` ID H1 / H5 $R^2$ | `Exp B v2` OOD 物理 H1 / H5 $R^2$（RMSE） | `Exp B v2` H1 / H5 $I_{\text{hist}}^{\text{phys}}$ 与 $z\text{Swap}^{\text{phys}}$ | 状态 |
 | :--- | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `b1_canon` (frozen S65d) | 65,536 (1× fixed) | 5k | +57.01% / +40.26% | 0.909 / 0.742 (0.636) | +41.48% / +15.95% | +31.60% / +9.27% | +40.60% / +18.53% | +39.94% / +21.63% (0.1654 / 0.6192) | H1: +0.0013 / -0.0002<br>H5: -0.0068 / 0.0000 | **Completed** |
-| `b1_no_dom_emb` (frozen S65f) | 65,536 (1× fixed) | 5k | +55.37% / +39.67% | 0.919 / 0.742 (0.686) | +40.55% / +16.17% | +30.98% / +9.61% | +41.67% / +18.82% | +38.28% / +19.68% (0.1686 / 0.6252) | H1: -0.0011 / +0.0004<br>H5: -0.0079 / -0.0010 | **Completed** |
-| `b1_no_dom_emb_phys_abd` (S65f) | 65,536 (1× fixed) | 5k | **+58.22% / +42.42%** | **0.925** / 0.744 (0.650) | +43.94% / +18.07% | +35.71% / +9.36% | +47.44% / +19.11% | +39.19% / **+21.86%** (0.1656 / 0.6226) | H1: -0.0012 / -0.0004<br>H5: **+0.0087** / -0.0015 | **Completed** |
-| **`b1_nodom_oldphys_5k`** | **65,536 (1× phys-rand)** | **5k (@4k)** | +51.01% / +26.54%* | 0.914 / **0.754 (0.711)** | **+49.47% / +29.03%** | **+44.20% / +23.07%** | **+48.66% / +23.26%** | +35.28% / +20.66% (0.1677 / 0.6213) | H1: -0.0012 / +0.0004<br>H5: **+0.0081 / +0.0019** | **Completed (45,995s)** |
-| `b1_nodom_5xphys_5k` | 327,680 (5× phys-rand) | 5k | — | — | — | — | — | — | — | **Next #1 (`gpu_queue_s65g`)** |
-| `b1_nodom_5xphys_20k` | 327,680 (5× phys-rand) | 20k | — | — | — | — | — | — | — | Queued #2 |
-| `b1_nodom_oldfixed_20k` | 65,536 (1× fixed) | 20k | — | — | — | — | — | — | — | Queued #3 |
-| `b1_{oldphys_5k, 5xphys_5k, 5xphys_20k, oldfixed_20k}` | Paired `dom_emb=True` | 5k / 20k | — | — | — | — | — | — | — | Queued #4–#7 |
+| `b1_canon`（冻结 S65d） | 65,536（1× 固定） | 5k | +57.01% / +40.26% | 0.909 / 0.742 (0.636) | +41.48% / +15.95% | +31.60% / +9.27% | +40.60% / +18.53% | +39.94% / +21.63% (0.1654 / 0.6192) | H1: +0.0013 / -0.0002<br>H5: -0.0068 / 0.0000 | **已完成** |
+| `b1_no_dom_emb`（冻结 S65f） | 65,536（1× 固定） | 5k | +55.37% / +39.67% | 0.919 / 0.742 (0.686) | +40.55% / +16.17% | +30.98% / +9.61% | +41.67% / +18.82% | +38.28% / +19.68% (0.1686 / 0.6252) | H1: -0.0011 / +0.0004<br>H5: -0.0079 / -0.0010 | **已完成** |
+| `b1_no_dom_emb_phys_abd`（S65f） | 65,536（1× 固定） | 5k | **+58.22% / +42.42%** | **0.925** / 0.744 (0.650) | +43.94% / +18.07% | +35.71% / +9.36% | +47.44% / +19.11% | +39.19% / **+21.86%** (0.1656 / 0.6226) | H1: -0.0012 / -0.0004<br>H5: **+0.0087** / -0.0015 | **已完成** |
+| **`b1_nodom_oldphys_5k`** | **65,536（1× 物理随机化）** | **5k (@4k)** | +51.01% / +26.54%* | 0.914 / **0.754 (0.711)** | **+49.47% / +29.03%** | **+44.20% / +23.07%** | **+48.66% / +23.26%** | +35.28% / +20.66% (0.1677 / 0.6213) | H1: -0.0012 / +0.0004<br>H5: **+0.0081 / +0.0019** | **已完成（45,995s）** |
+| `b1_nodom_5xphys_5k` | 327,680（5× 物理随机化） | 5k | — | — | — | — | — | — | — | **队列 #1 下一项（`gpu_queue_s65g`）** |
+| `b1_nodom_5xphys_20k` | 327,680（5× 物理随机化） | 20k | — | — | — | — | — | — | — | 队列 #2（待跑） |
+| `b1_nodom_oldfixed_20k` | 65,536（1× 固定） | 20k | — | — | — | — | — | — | — | 队列 #3（待跑） |
+| `b1_{oldphys_5k, 5xphys_5k, 5xphys_20k, oldfixed_20k}` | 配对 `dom_emb=True` 四臂 | 5k / 20k | — | — | — | — | — | — | — | 队列 #4–#7（待跑） |
 
-*\*Nominal Test breakdown note: `b1_nodom_oldphys_5k` beats matched `b1_no_dom_emb` on 5/8 nominal domains at H1 (`fetch_push` $+81.6\%$ vs $+78.7\%$, `fetch_slide` $+74.4\%$ vs $+73.4\%$, `pusht` $+62.3\%$ vs $+62.0\%$, `cw_pushing` $+21.9\%$ vs $+5.5\%$ [$+16.4\text{ pp}$], `cw_stacking2` $+29.7\%$ vs $+24.4\%$ [$+5.3\text{ pp}$]). The lower 8-domain Nominal average is concentrated on `ogbench_single/double` ($+56.2\%/+60.9\%$ vs $+87.9\%/+87.8\%$), reflecting an offline-demo vs online contact-play trajectory distribution gap (old Stage 65 OGBench uses offline demos, which cannot be re-simulated with randomized mass/friction).*
+*\*名义固定物理测试分域说明：在 H1 上，`b1_nodom_oldphys_5k` 在 5/8 个名义域上优于匹配基线 `b1_no_dom_emb`（`fetch_push` $+81.6\%$ vs $+78.7\%$、`fetch_slide` $+74.4\%$ vs $+73.4\%$、`pusht` $+62.3\%$ vs $+62.0\%$、`cw_pushing` $+21.9\%$ vs $+5.5\%$ [$+16.4\text{ pp}$]、`cw_stacking2` $+29.7\%$ vs $+24.4\%$ [$+5.3\text{ pp}$]）。8 域名义均值偏低主要集中在 `ogbench_single/double`（$+56.2\%/+60.9\%$ vs $+87.9\%/+87.8\%$），反映的是离线示范轨迹与在线随机物理接触交互轨迹之间的策略分布差异（旧 Stage 65 的 OGBench 采用离线示范数据，无法在随机化质量/摩擦下直接重放原离线轨迹）。*
 
-### 2.3 Key Verified Findings at Matched 1× Scale (`b1_nodom_oldphys_5k` vs. `b1_no_dom_emb`)
-1. **Large Unseen Physics Generalization Gains Even at Matched 1× / 5k Budget**:
-   - **`test_phys_id` (8 domains)**: H1 $+40.55\% \to \mathbf{+49.47\%}$ (**$+8.92\text{ pp}$**), H5 $+16.17\% \to \mathbf{+29.03\%}$ (**$+12.86\text{ pp}$**), outperforming all three 1× fixed-physics baselines.
-   - **`test_phys_ood` (unseen exterior mass & friction shells, 8 domains)**: H1 $+30.98\% \to \mathbf{+44.20\%}$ (**$+13.22\text{ pp}$**), H5 $+9.61\% \to \mathbf{+23.07\%}$ (**$+13.46\text{ pp}$, $2.40\times$**), outperforming all three fixed-physics baselines on every single domain at H5!
-   - **Unified New Contact Detection (Nominal Test)**: achieves the highest `Max EE->OBJ AP = 0.754` ($+1.2\text{ pp}$) and highest `Max All-Legal AP = 0.711` ($+2.5\text{ pp}$ vs `b1_no_dom_emb`, $+7.5\text{ pp}$ vs `b1_canon`).
-2. **Honest Frozen Held-Out Experiment B v2 Breakdown (1× / 5k)**:
-   - **4-Domain ID** (`fetch_push`, `fetch_slide`, `cw_pushing`, `pusht`): achieves the **highest ID counterfactual $R^2$ of all 4 models** at both H1 (**$+48.66\%$**, RMSE $0.1882$, $+7.0\text{ pp}$ vs `b1_no_dom_emb`) and H5 (**$+23.26\%$**, RMSE $0.6056$, $+4.4\text{ pp}$).
-   - **3-Domain Frozen OOD Physics (`×0.5 / ×1.5` friction, `×0.7 / ×1.3` mass)**:
-     - **`cw_pushing`**: highest of all 4 models at both H1 ($+18.45\%$, RMSE $0.3292$, $z\text{Swap}_{\text{disp}} = +0.0023$, $z\text{Swap}_{\text{eff}} = +0.0017$) and H5 ($+2.66\%$, RMSE $1.0780$, $z\text{Swap}_{\text{disp}} = +0.0056$, $z\text{Swap}_{\text{eff}} = +0.0034$).
-     - **H5 3-Domain Mean**: improves over matched `b1_no_dom_emb` ($+20.66\%$ vs $+19.68\%$, RMSE $0.6213$ vs $0.6252$), with $I_{\text{hist}}^{\text{phys}} = \mathbf{+0.0081}$ (vs $-0.0079$) and the **first positive H5 $z\text{Swap}^{\text{phys}} = +0.0019$** across all 4 models.
-     - **H1 3-Domain Mean**: slightly improves RMSE ($0.1677$ vs $0.1686$) but dips in macro $R^2$ ($+35.28\%$ vs $+38.28\%$), driven specifically by `fetch_slide` `frozen_friction_low` ($-14.0\%$ vs $+3.9\%$), where spreading only $8,192$ roots/domain across a wide randomized physics space under-samples extreme low-friction sliding at 5k steps.
-3. **Why the Next Two Arms (`b1_nodom_5xphys_5k` & `b1_nodom_5xphys_20k`) Are Decisive**: The reordered ECC-safe queue (`PID 2654151`) will next run **`b1_nodom_5xphys_5k`** ($327,680$ roots, exact $5\times$ data, isolating pure data scale) and **`b1_nodom_5xphys_20k`** ($5\times$ data + $4\times$ steps), directly testing whether $5\times$ physics-randomized coverage + $20\text{k}$ budget closes the `fetch_slide` H1 gap and amplifies Experiment B v2 hidden-physics abduction ($I_{\text{hist}}^{\text{phys}}$ and $z\text{Swap}^{\text{phys}}$). **No gains for the uncompleted 5× or 20k arms are claimed until their evaluations finish.**
+### 2.3 等规模 1× 对比核心实测发现（`b1_nodom_oldphys_5k` vs `b1_no_dom_emb`）
+1. **即便在同等 1× 数据与 5k 步预算下，未见物理泛化能力已大幅跃升**：
+   - **`test_phys_id`（8 域内插物理测试）**：H1 由 $+40.55\% \to \mathbf{+49.47\%}$（**$+8.92\text{ pp}$**），H5 由 $+16.17\% \to \mathbf{+29.03\%}$（**$+12.86\text{ pp}$**），全面超越全部三项 1× 固定物理基线。
+   - **`test_phys_ood`（8 域未见外推质量与摩擦壳层）**：H1 由 $+30.98\% \to \mathbf{+44.20\%}$（**$+13.22\text{ pp}$**），H5 由 $+9.61\% \to \mathbf{+23.07\%}$（**$+13.46\text{ pp}$，达 $2.40\times$**），且在 H5 全部 8/8 域上均超越三项固定物理基线。
+   - **统一新接触发现（名义测试集）**：取得四臂最高的 `Max EE->OBJ AP = 0.754`（$+1.2\text{ pp}$）与最高的 `Max All-Legal AP = 0.711`（领先 `b1_no_dom_emb` $+2.5\text{ pp}$、领先 `b1_canon` $+7.5\text{ pp}$）。
+2. **留出冻结 `Experiment B v2` 如实拆解（1× / 5k）**：
+   - **4 域分布内 ID**（`fetch_push`、`fetch_slide`、`cw_pushing`、`pusht`）：在 H1（**$+48.66\%$**，RMSE $0.1882$，较 `b1_no_dom_emb` $+7.0\text{ pp}$）与 H5（**$+23.26\%$**，RMSE $0.6056$，$+4.4\text{ pp}$）上均取得**全部 4 组模型中最高的分布内反事实 $R^2$**。
+   - **3 域冻结分布外 OOD 物理（`×0.5 / ×1.5` 摩擦、`×0.7 / ×1.3` 质量）**：
+     - **`cw_pushing`**：在 H1（$+18.45\%$，RMSE $0.3292$，$z\text{Swap}_{\text{disp}} = +0.0023$，$z\text{Swap}_{\text{eff}} = +0.0017$）与 H5（$+2.66\%$，RMSE $1.0780$，$z\text{Swap}_{\text{disp}} = +0.0056$，$z\text{Swap}_{\text{eff}} = +0.0034$）上均居全部 4 组第一。
+     - **H5 三域均值**：优于匹配基线 `b1_no_dom_emb`（$+20.66\%$ vs $+19.68\%$，RMSE $0.6213$ vs $0.6252$），同时取得 $I_{\text{hist}}^{\text{phys}} = \mathbf{+0.0081}$（对比 $-0.0079$）以及全部 4 组中**首个正向 H5 $z\text{Swap}^{\text{phys}} = +0.0019$**。
+     - **H1 三域均值**：RMSE 略有改善（$0.1677$ vs $0.1686$），但宏均 $R^2$ 略降（$+35.28\%$ vs $+38.28\%$），主要受 `fetch_slide` 的 `frozen_friction_low` 切片（$-14.0\%$ vs $+3.9\%$）拖累——在仅每域 $8,192$ 根的 1× 样本与 5k 步下，将有限样本摊薄到宽范围随机物理流形中会导致极端低摩擦滑行样本欠拟合。
+3. **为何紧接排队的两个实验臂（`b1_nodom_5xphys_5k` 与 `b1_nodom_5xphys_20k`）具有决定性意义 `【后续排队项】`**：重排后的 ECC 安全队列（`PID 2654151`）将依次运行 **`b1_nodom_5xphys_5k`**（$327,680$ 根、精确 $5\times$ 数据，严格隔离纯数据规模效应）与 **`b1_nodom_5xphys_20k`**（$5\times$ 数据 + $4\times$ 训练步数），直接检验 $5\times$ 物理随机化覆盖与 $20\text{k}$ 步预算能否补齐 `fetch_slide` 的 H1 缺口并进一步放大 `Experiment B v2` 的隐藏物理溯因增益（$I_{\text{hist}}^{\text{phys}}$ 与 $z\text{Swap}^{\text{phys}}$）。**在未完成的 5× 或 20k 实验臂真实评测结束前，不对其作任何性能增益宣称。**

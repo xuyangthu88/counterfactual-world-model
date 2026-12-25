@@ -1,63 +1,68 @@
-# Stage 65f Staged Report #5: Complete All-Family Protocol 3 Frozen WM-Swap (`n = 32`), Complete 15/15 Protocol 2 Suite, and Protocol 1 Causal & Mechanism Ablations
+# Stage 65f 阶段报告 #5：Protocol 3 全部标准世界模型家族冻结换模完成（`n = 32`）、Protocol 2 全套 15/15 臂完成及 Protocol 1 因果与机制消融
 
-- **Date**: `2026-12-25`
-- **Seed Policy**: Single-seed `6501` verification first (no multi-seed `6502/6503`).
-- **Core Narrative Guardrail**: Causal Graph Construction $\to$ Factual Trajectory Abduction $\to$ Causal-Graph Counterfactual Prediction $\to$ Improved Counterfactual Prediction in Non-Smooth Contact Physics; unified concise AC-MPC (zero intent head, zero GAT, zero PPO) strictly isolates decision-making gain from better counterfactual physics.
-- **No-Claude Directive**: Per the user's `2026-12-23 20:16 +08` directive, zero further Claude calls are made; historical pre-logout audits remain read-only and AGY maintains all verification checks.
-- **Hardware Safety**: Quarantined GPUs `{2, 4, 8}` remain untouched; all jobs execute exclusively on `0`-ECC GPUs `{0, 5, 6}`.
+- **报告日期（实验快照）**：`2026-12-25`（中文翻译更新保留原始实验快照口径、全部精确数值与协议边界）
+- **随机种子策略**：优先执行单种子 `6501` 验证（不扩展 `6502/6503` 多种子复现；以下实测均为单种子 `6501` 结果）。
+- **核心叙事护栏**：因果图构建（Causal Graph Construction）$\to$ 事实轨迹溯因（Factual Trajectory Abduction）$\to$ 因果图反事实预测（Causal-Graph Counterfactual Prediction）$\to$ 提升非平滑接触物理下的反事实预测精度；统一精简 AC-MPC（动作条件模型预测控制；零意图头、零 GAT、零 PPO）严格隔离并检验更准确反事实物理预测带来的决策增益。
+- **无 Claude 调用指令**：遵照用户 `2026-12-23 20:16 +08` 指令，此后零新增 Claude 调用；退出登录前已完成的历史审计保持只读归档，所有功能与指标核验均由 AGY 独立维护。本次中文翻译更新亦未调用 Claude，不构成新核查。
+- **硬件安全策略**：已隔离的 GPU `{2, 4, 8}` 保持完全不触碰；所有任务仅在 `0`-ECC 健康 GPU `{0, 5, 6}` 上执行。
 
 ---
 
-## 1. Protocol 3 Frozen WM-Swap — ALL 5 Canonical WM Families + 8× Scaling + Prior-Only + Hold COMPLETE (`n = 32` Official Seeds × 8 Domains = `256` Episodes/Arm, ZERO Online Training)
+## 1. Protocol 3 冻结换模评测——全部 5 大标准世界模型家族 + 8× 扩容 + 离线先验 + 物理制动全部完成（`n = 32` 官方种子 × 8 域 = 每臂 `256` 回合，零在线训练）`【已完成】`
 
-Every world model below is plugged into the **exact same frozen offline model-agnostic `(W_\psi, \pi_\phi)`** (`st = 6000`, `cwcs = 1`, `seed = 6501`) and **exact same unified AC-MPC solver** (`num_samples = 128`, `num_elites = 16`, `n_iters = 4`, `--p3-phi-tiebreak 0.15`, strictly zero terminal mismatch at $\tau_{\text{end}} = 0$, zero intermediate shaping, zero online environment steps).
+下方所有世界模型均接入**完全一致的冻结离线模型无关组件 $(W_\psi, \pi_\phi)$**（`st = 6000`、`cwcs = 1`、`seed = 6501`）与**完全一致的统一 AC-MPC 求解器**（候选采样数 `num_samples = 128`、精英数 `num_elites = 16`、迭代轮数 `n_iters = 4`、`--p3-phi-tiebreak 0.15`，在 $\tau_{\text{end}} = 0$ 时严格保持零终态目标错配、零中间步塑形、零在线环境交互步）。
 
-![Protocol 3 Frozen WM-Swap All 8 Domains All Families and Protocol 1 Mechanism Ablations](assets/65f-fig8-p3-all8-all-families-and-p1-ablations.png)
+![Protocol 3 冻结换模全八域全家族对比与 Protocol 1 机制消融](assets/65f-fig8-p3-all8-all-families-and-p1-ablations.png)
 
-### Table 1: Protocol 3 Frozen WM-Swap Complete 8-Domain Official Native Primary Score (`%`) & 8-Domain Means (`n = 32` / Domain, Seed `6501`)
+*图 8（保留原始英文图件，中文释义如下）：左图展示 Protocol 3 冻结换模（全 8 域及八域均值 `8-Dom Mean`，`n = 32`，`phitb = 0.15`，`0` 在线步）下 7 组对照臂的官方原生主指标得分 `Official Native Primary Score (%)`——蓝柱 `WhatIf-B1 (5k, 1x)` 在 7/8 域上遥遥领先（`FPush 90.6`、`FSlide 18.8`、`OGB-1 68.8`、`OGB-2 93.8`、`PushT 61.5`、`CW-Push 38.6`、`CW-Stk2 23.7`，八域均值图中四舍五入标为 `49.7`，精确值 `49.71%`），远超 `CF-JEPA 20k (8x)`、`LeWM Canon (5k)`、`CF-JEPA 5k (1x)`、`Fork-JEPA Canon (5k)`、`Offline Prior Only` 与 `Brake Hold A^0`。右图展示 Protocol 1 AC-MPC（每域 `50` 回合）因果与机制消融水平分组柱图（浅蓝为 `EarlyStop Success (%)`，深蓝为 `StrictFinal Success (%)`），分三段呈现全 8 域对照（`B1 Full` 精确 `53.25%`、图中标 `53.2%`，去除收缩视野 `48.0%`，`CF-JEPA 20k` `17.8%` [精确 `17.75%`]，接触置零 `B1 Zero-Contact` 骤降至 `13.0%`，`Brake Hold` `7.8%` [精确 `7.75%`]）、CW3 匹配对照（`36.0% -> 22.7%` [精确 `22.67%`]）及 Abs4 匹配对照（`37.0% -> 17.5%`）。*
 
-| Frozen World Model (`phitb = 0.15`, `0` Online Steps) | `FPush` (Fin) | `FSlide` (Fin) | `OGB-1` (Fin) | `OGB-2` (Fin) | `PushT` (Nat) | `CW-Push` (Nat) | `CW-Pick` (Nat) | `CW-Stk2` (Nat) | **8-Dom Fin** | **8-Dom Any** | **8-Dom Nat** |
+### 表 1：Protocol 3 冻结换模完整八域官方原生主指标得分（`%`）与八域汇总均值（每域 `n = 32`，种子 `6501`）
+
+> **口径说明**：`FPush / FSlide / OGB-1 / OGB-2` 官方原生主指标为终态成功率 `Fin`；`PushT / CW-Push / CW-Pick / CW-Stk2` 官方原生主指标为原生任务得分/覆盖率 `Nat`；右三列分别给出全 8 域平均终态成功率（`8-Dom Fin`）、全 8 域平均任一时刻达标率（`8-Dom Any`）与全 8 域平均官方原生主指标（`8-Dom Nat`）。
+
+| 冻结世界模型（`phitb = 0.15`，`0` 在线步） | `FPush`（Fin） | `FSlide`（Fin） | `OGB-1`（Fin） | `OGB-2`（Fin） | `PushT`（Nat） | `CW-Push`（Nat） | `CW-Pick`（Nat） | `CW-Stk2`（Nat） | **八域 `Fin`** | **八域 `Any`** | **八域 `Nat`** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`WhatIf-B1` (5k, 1×)** *(5 non-CW + `cw3` JSON)* | **`90.6%`** | **`18.8%`** *(37.5% Any)* | **`68.8%`** | **`93.8%`** | **`61.5%`** *(Ret `+81.6`)* | **`38.6%`** *(12.5% Fin / 43.8% Any)* | `1.9%` | **`23.7%`** | **`35.95%`** | **`42.20%`** | **`49.71%`** |
-| `CF-JEPA Canon 20k` (8× budget, 8/8 JSON) | `37.5%` | `3.1%` | `0.0%` | `0.0%` | `28.8%` | `5.8%` | `0.0%` | `12.3%` | `5.08%` | `6.64%` | `10.94%` |
-| `LeWM Canon` (5k, 8/8 JSON) | `28.1%` | `0.0%` | `0.0%` | `0.0%` | `32.8%` | `8.2%` | `0.1%` | `5.2%` | `3.52%` | `5.47%` | `9.30%` |
-| `CF-JEPA Canon 5k` (1× budget, 8/8 JSON) | `15.6%` | `0.0%` | `0.0%` | `0.0%` | `21.8%` | `7.4%` | `0.0%` | `11.1%` | `1.95%` | `2.73%` | `6.99%` |
-| `Fork-JEPA Canon` (Alg. S2, 5k, 8/8 JSON) | `9.4%` | `0.0%` | `0.0%` | `0.0%` | `22.7%` | `3.5%` | `0.7%` | `4.8%` | `1.17%` | `1.56%` | `5.13%` |
-| `Offline Prior Only` ($\pi_\phi$, 8/8 JSON) | `6.2%` | `3.1%` | `0.0%` | `0.0%` | `14.1%` | `6.6%` | `0.0%` | `5.0%` | `1.17%` | `1.95%` | `4.37%` |
-| `Brake Hold A^0` (8/8 JSON) | `6.2%` | `0.0%` | `0.0%` | `0.0%` | `7.0%` | `8.3%` | `3.4%` | `17.1%` | `0.78%` | `0.78%` | `5.26%` |
-| **`WhatIf-B1` ($e_{\text{con}} := 0$, 7/8 done)** | **`3.1%`** | **`0.0%`** | **`0.0%`** | **`0.0%`** | **`10.5%`** | **`5.9%`** | **`0.0%`** | *(running)* | *(7-dom: `0.45%`)* | *(7-dom: `1.34%`)* | *(7-dom: `2.79%`)* |
+| **`WhatIf-B1`（5k, `1×`）** *（5 非 CW 域 + `cw3` JSON）* | **`90.6%`** | **`18.8%`** *（`37.5%` Any）* | **`68.8%`** | **`93.8%`** | **`61.5%`** *（回报 `+81.6`）* | **`38.6%`** *（`12.5%` Fin / `43.8%` Any）* | `1.9%` | **`23.7%`** | **`35.95%`** | **`42.20%`** | **`49.71%`** |
+| `CF-JEPA Canon 20k`（`8×` 预算，8/8 JSON） | `37.5%` | `3.1%` | `0.0%` | `0.0%` | `28.8%` | `5.8%` | `0.0%` | `12.3%` | `5.08%` | `6.64%` | `10.94%` |
+| `LeWM Canon`（5k，8/8 JSON） | `28.1%` | `0.0%` | `0.0%` | `0.0%` | `32.8%` | `8.2%` | `0.1%` | `5.2%` | `3.52%` | `5.47%` | `9.30%` |
+| `CF-JEPA Canon 5k`（`1×` 预算，8/8 JSON） | `15.6%` | `0.0%` | `0.0%` | `0.0%` | `21.8%` | `7.4%` | `0.0%` | `11.1%` | `1.95%` | `2.73%` | `6.99%` |
+| `Fork-JEPA Canon`（Alg. S2，5k，8/8 JSON） | `9.4%` | `0.0%` | `0.0%` | `0.0%` | `22.7%` | `3.5%` | `0.7%` | `4.8%` | `1.17%` | `1.56%` | `5.13%` |
+| 离线先验策略 `Offline Prior Only`（$\pi_\phi$，8/8 JSON） | `6.2%` | `3.1%` | `0.0%` | `0.0%` | `14.1%` | `6.6%` | `0.0%` | `5.0%` | `1.17%` | `1.95%` | `4.37%` |
+| 物理制动参考 `Brake Hold` $A^0$（8/8 JSON） | `6.2%` | `0.0%` | `0.0%` | `0.0%` | `7.0%` | `8.3%` | `3.4%` | `17.1%` | `0.78%` | `0.78%` | `5.26%` |
+| **`WhatIf-B1`（$e_{\text{con}} := 0$，已完 7/8 域）** | **`3.1%`** | **`0.0%`** | **`0.0%`** | **`0.0%`** | **`10.5%`** | **`5.9%`** | **`0.0%`** | *（运行中）* | *（7 域：`0.45%`）* | *（7 域：`1.34%`）* | *（7 域：`2.79%`）* |
 
-**Headline Protocol 3 Findings**:
-1. **Unambiguous Pure WM-Swap Attribution (Zero Confounders)**: Using the identical frozen offline `(W_\psi, \pi_\phi)` and identical solver with **zero online interaction**, swapping ONLY the world model to `WhatIf-B1` lifts 8-domain official final success from `1.17%` (`prior_only`), `1.17%` (`Fork-JEPA`), `1.95%` (`CF-JEPA 5k`), `3.52%` (`LeWM`), and `5.08%` (8×-budget `CF-JEPA 20k`) to **`35.95%` (`7.08×` over 8×-budget `CF-JEPA 20k`, `18.4×` over 1× `CF-JEPA 5k`, `30.7×` over `prior_only`!)** and 8-domain Native Primary score to **`49.71%` (`4.54×` over `CF-JEPA 20k`, `7.11×` over `CF-JEPA 5k`, `11.4×` over `prior_only`!)**.
-2. **Every Single Non-Graph Baseline Scores `0.0%` (`0/32`) on BOTH `ogbench_single` AND `ogbench_double`**, whereas `WhatIf-B1` achieves **`68.8%` (`22/32`)** on `ogbench_single` and **`93.8%` (`30/32`)** on 2-object `ogbench_double`, plus **`38.6%` Nat (`12.5%` Fin / `43.8%` Any)** on 3-finger `cw_pushing` and **`23.7%` Nat** on 2-block `cw_stacking2`.
-3. **Direct Causal Contact Collapse on Protocol 3**: Zeroing ONLY `WhatIf-B1`'s contact gate ($e_{\text{con}} := 0$) collapses its 7-domain native score from **`53.43%` $\to$ `2.79%` (`19.2×` drop)** and 7-domain official final success from **`41.09%` $\to$ `0.45%` (`91×` drop)**! *(Note: single-JSON 0-ECC GPU 5 reproduction of all 8 `b1_canon` domains is queued directly behind `z0con`'s final domain `cw_stacking2`.)*
-
----
-
-## 2. Protocol 2 100% Complete Suite (ALL 15/15 Arms, `384` Events/Arm = `5,760` Total Events)
-
-The 15th and final Protocol 2 arm (`cf_jepa_canon --cf-mode prospective`, `p2_acmpc_cf_jepa_canon_full__cf_prospective_ev48_s6501.json`) completed cleanly at **`1S = 41.24% (NT = 28.64%), T16_Any3 = 45.83%, T17 = 30.90%`**, completing the full prospective-vs-prospective 1×-budget comparison:
-- **1× Prospective `WhatIf-B1`** (`64.55% / 52.83% / 70.05% / 50.99%`) leads **1× Prospective `CF-JEPA 5k`** (`41.24% / 28.64% / 45.83% / 30.90%`) by **`+23.31 pp` 1S, `+24.19 pp` NT, `+24.22 pp` T16 Any3, and `+20.09 pp` T17** — and leads **8× Prospective `CF-JEPA 20k`** (`42.30% / 31.51% / 51.56% / 32.20%`) by **`+22.25 pp` 1S, `+21.32 pp` NT, `+18.49 pp` Any3, and `+18.79 pp` T17**!
+**Protocol 3 核心头条发现**：
+1. **无混淆变量的纯净换模归因（零混杂）**：在完全共享同一套冻结离线 $(W_\psi, \pi_\phi)$ 与同一套极简求解器、且**零在线环境交互**的前提下，仅将世界模型替换为 `WhatIf-B1`，八域官方终态成功率即由 `1.17%`（`prior_only`）、`1.17%`（`Fork-JEPA`）、`1.95%`（`CF-JEPA 5k`）、`3.52%`（`LeWM`）与 `5.08%`（`8×` 预算 `CF-JEPA 20k`）跃升至 **`35.95%`（为 `8×` 预算 `CF-JEPA 20k` 的 `7.08×`、`1×` `CF-JEPA 5k` 的 `18.4×`、`prior_only` 的 `30.7×`）**；八域官方原生主指标均值同步跃升至 **`49.71%`（为 `CF-JEPA 20k` 的 `4.54×`、`CF-JEPA 5k` 的 `7.11×`、`prior_only` 的 `11.4×`）**。
+2. **全部非图基线在 `ogbench_single` 与 `ogbench_double` 上均为 `0.0%`（`0/32`）**：相比之下，`WhatIf-B1` 在 `ogbench_single` 达到 **`68.8%`（`22/32`）**、在双物体顺序操作 `ogbench_double` 达到 **`93.8%`（`30/32`）**，并在三指 `cw_pushing` 上取得 **`38.6%` Nat（`12.5%` Fin / `43.8%` Any）**、在双块 `cw_stacking2` 上取得 **`23.7%` Nat**。
+3. **Protocol 3 上的直接接触因果崩塌**：仅将 `WhatIf-B1` 的接触门控置零（$e_{\text{con}} := 0$），其 7 域原生主指标即从 **`53.43%` $\to$ `2.79%`（骤降 `19.2×`）**，7 域官方终态成功率更从 **`41.09%` $\to$ `0.45%`（骤降 `91×`）**。*（注：在 0-ECC GPU 5 上将全 8 域 `b1_canon` 汇总写入单 JSON 的复现任务已紧接排在 `z0con` 最后一域 `cw_stacking2` 之后。）*
 
 ---
 
-## 3. Protocol 1 Completed Causal & Mechanism Ablations (`50` Episodes/Domain, Seed `6501`)
+## 2. Protocol 2 全套 100% 完成（全部 `15/15` 臂，每臂 `384` 事件 = 共 `5,760` 事件）`【已完成 15/15】`
 
-### Table 2: Protocol 1 Complete Causal & Mechanism Ablation Matrix (Matched Domains, Seed `6501`)
+Protocol 2 第 15 项也是最后一项收尾臂（`cf_jepa_canon --cf-mode prospective`，文件 `p2_acmpc_cf_jepa_canon_full__cf_prospective_ev48_s6501.json`）已洁净完成，实测结果为 **`1S = 41.24%（NT = 28.64%）、T16_Any3 = 45.83%、T17 = 30.90%`**，由此补齐了同为 `1×` 预算、同为纯前瞻（prospective-vs-prospective）口径的完整对照：
+- **`1×` 纯前瞻 `WhatIf-B1`**（`64.55% / 52.83% / 70.05% / 50.99%`）全面领先 **`1×` 纯前瞻 `CF-JEPA 5k`**（`41.24% / 28.64% / 45.83% / 30.90%`）达 **`+23.31 pp`（1S）、`+24.19 pp`（NT）、`+24.22 pp`（T16 Any3）与 `+20.09 pp`（T17）**；
+- 同时也全面领先 **`8×` 预算纯前瞻 `CF-JEPA 20k`**（`42.30% / 31.51% / 51.56% / 32.20%`）达 **`+22.25 pp`（1S）、`+21.32 pp`（NT）、`+18.49 pp`（Any3）与 `+18.79 pp`（T17）**。
 
-| Protocol 1 Arm | Evaluated Domains | EarlyStop (%) | **StrictFinal (%)** | Final Dist Red (%) | Mechanistic Delta vs Matched `WhatIf-B1 Full` |
+---
+
+## 3. Protocol 1 已完成的因果与机制消融（每域 `50` 回合，种子 `6501`）`【已完成】`
+
+### 表 2：Protocol 1 因果与机制消融完整对照矩阵（严格匹配评测域，种子 `6501`）
+
+| Protocol 1 对照臂 | 评测域范围 | 任一时刻达标 `EarlyStop (%)` | **严格终态达标 `StrictFinal (%)`** | 终态距离缩减率（`%`） | 相对匹配 `WhatIf-B1 Full` 的机制变化（$\Delta$） |
 |---|---|---:|---:|---:|---|
-| **`WhatIf-B1 Full`** | All 8 (`400` eps) | **`67.25%`** | **`53.25%`** | **`+59.2%`** | Reference unified AC-MPC |
-| `B1 --no-shrinking-horizon` | All 8 (`400` eps) | `64.25%` | `48.00%` | `+52.6%` | **`-3.00 pp` Early / `-5.25 pp` Strict** (`-24.0 pp` `OGB-1`, `-20.0 pp` `OGB-2` terminal overshoot!) |
-| **`B1 --force-zero-contact` ($e_{\text{con}} := 0$)** | All 8 (`400` eps) | **`18.75%`** | **`13.00%`** | **`+22.4%`** | **`-48.50 pp` Early / `-40.25 pp` Strict (`4.10×` causal collapse!)** |
-| `CF-JEPA 20k` (8× budget) | All 8 (`400` eps) | `36.00%` | `17.75%` | `-1.0%` | `-31.25 pp` Early / `-35.50 pp` Strict (`3.00×` lower) |
-| `Brake Hold A^0` | All 8 (`400` eps) | `9.75%` | `7.75%` | `+11.4%` | Passive baseline |
-| `B1 Full` *(CW3 matched)* | `cw_{push,pick,stk2}` | `55.33%` | `36.00%` | `+38.5%` | Matched 3-CW reference |
-| `B1 --no-cw-cs` | `cw_{push,pick,stk2}` | `49.33%` | `22.67%` | `+20.5%` | **`-6.00 pp` Early / `-13.33 pp` Strict (`1.59×` drop without 8D CW codec!)** |
-| `B1 Full` *(Abs4 matched)* | `pusht` + CW3 | `54.00%` | `37.00%` | `+42.3%` | Matched 4 absolute-target reference |
-| `B1 --no-cw-cs --no-delta-param` | `pusht` + CW3 | `41.50%` | `17.50%` | `+6.8%` | **`-12.50 pp` Early / `-19.50 pp` Strict (`2.11×` drop without E1 $\delta$-param + CW codec!)** |
+| **`WhatIf-B1 Full`** | 全 8 域（`400` 回合） | **`67.25%`** | **`53.25%`** | **`+59.2%`** | 统一精简 AC-MPC 参考基准 |
+| `B1 --no-shrinking-horizon`（关闭收缩视野） | 全 8 域（`400` 回合） | `64.25%` | `48.00%` | `+52.6%` | **`-3.00 pp` Early / `-5.25 pp` Strict**（`OGB-1` `-24.0 pp`、`OGB-2` `-20.0 pp`，出现末端过冲） |
+| **`B1 --force-zero-contact`（$e_{\text{con}} := 0$）** | 全 8 域（`400` 回合） | **`18.75%`** | **`13.00%`** | **`+22.4%`** | **`-48.50 pp` Early / `-40.25 pp` Strict（`4.10×` 因果崩塌）** |
+| `CF-JEPA 20k`（`8×` 预算） | 全 8 域（`400` 回合） | `36.00%` | `17.75%` | `-1.0%` | `-31.25 pp` Early / `-35.50 pp` Strict（低 `3.00×`） |
+| 物理制动参考 `Brake Hold` $A^0$ | 全 8 域（`400` 回合） | `9.75%` | `7.75%` | `+11.4%` | 被动零动作制动基线 |
+| `B1 Full` *（CW3 匹配子集）* | `cw_{push,pick,stk2}` | `55.33%` | `36.00%` | `+38.5%` | 匹配 3 个 CausalWorld 域参考 |
+| `B1 --no-cw-cs`（关闭 8 维 CW 编解码） | `cw_{push,pick,stk2}` | `49.33%` | `22.67%` | `+20.5%` | **`-6.00 pp` Early / `-13.33 pp` Strict（移除 8 维 CW 编解码后跌落 `1.59×`）** |
+| `B1 Full` *（Abs4 匹配子集）* | `pusht` + CW3 | `54.00%` | `37.00%` | `+42.3%` | 匹配 4 个绝对目标域参考 |
+| `B1 --no-cw-cs --no-delta-param`（同时关闭 E1 增量参数化与 CW 编解码） | `pusht` + CW3 | `41.50%` | `17.50%` | `+6.8%` | **`-12.50 pp` Early / `-19.50 pp` Strict（移除 E1 $\delta$-参数化与 CW 编解码后跌落 `2.11×`）** |
 
-### Remaining Background Arms Actively Running (0-ECC GPUs `{0, 5, 6}`)
-- **GPU 0**: `P1 b1_canon --no-anchors` (3/8 done); **`P3 online_closed_loop --p3-phi-tiebreak 0.15 b1_canon`** (`20k` native steps/dom, `4h25m` into `fetch_push`) $\to$ `P3 online_closed_loop prior_only`.
-- **GPU 5**: `P3 b1_canon --force-zero-contact` (final domain `cw_stacking2`, 7/8 done!) $\to$ single-JSON 8-dom 0-ECC `P3 b1_canon`; **`P3 online_closed_loop --p3-phi-tiebreak 0.15 cf_jepa_canon`** (`20k` native steps/dom, started `35m` ago).
-- **GPU 6**: `P1 b1_canon --no-history` (4/8 done: `fetch_push 78/74%`, `fetch_slide 64/50%`, `ogbench_single 96/88%`, `ogbench_double 86/80%`).
+### 剩余后台运行臂（报告 #5 快照时，仅 0-ECC GPU `{0, 5, 6}`）`【报告 #5 快照时进行中】`
+- **GPU 0**：`P1 b1_canon --no-anchors`（已完 3/8 域）；**`P3 online_closed_loop --p3-phi-tiebreak 0.15 b1_canon`**（每域 `20k` 原生步，`fetch_push` 已运行 `4h25m`）$\to$ `P3 online_closed_loop prior_only`。
+- **GPU 5**：`P3 b1_canon --force-zero-contact`（最后一域 `cw_stacking2`，已完 7/8 域）$\to$ 8 域单 JSON 0-ECC `P3 b1_canon`；**`P3 online_closed_loop --p3-phi-tiebreak 0.15 cf_jepa_canon`**（每域 `20k` 原生步，`35m` 前启动）。
+- **GPU 6**：`P1 b1_canon --no-history`（已完 4/8 域：`fetch_push 78/74%`、`fetch_slide 64/50%`、`ogbench_single 96/88%`、`ogbench_double 86/80%`）。
