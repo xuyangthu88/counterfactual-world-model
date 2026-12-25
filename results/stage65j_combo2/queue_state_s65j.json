@@ -15,20 +15,20 @@
   "prefer_gpu": 5,
   "quarantined_gpus": [],
   "min_free_mib": 9500,
-  "status": "training",
-  "active_gpu": 5,
-  "train_pid": 1655211,
+  "status": "completed",
+  "active_gpu": null,
+  "train_pid": null,
   "attempts": 1,
   "gpu5_ecc_snapshot": {
-    "timestamp": "2026-12-25 18:16:40 +08",
+    "timestamp": "2026-12-26 00:42:24 +08",
     "index": 5,
     "uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
     "name": "NVIDIA L40S",
-    "mem_used_mib": 25696,
-    "mem_free_mib": 19762,
+    "mem_used_mib": 31086,
+    "mem_free_mib": 14373,
     "mem_total_mib": 46068,
     "util_pct": 100,
-    "temp_c": 59,
+    "temp_c": 64,
     "ecc_mode_current": "Enabled",
     "ecc_corr_volatile": 0,
     "ecc_uncorr_volatile": 0,
@@ -40,8 +40,11 @@
     "remapped_rows_failure": "No"
   },
   "started_at": "2026-12-25 18:06:03 +08",
-  "updated_at": "2026-12-25 18:16:37 +08",
+  "updated_at": "2026-12-26 00:42:18 +08",
   "events": [
-    "2026-12-25 18:06:07 LAUNCH train on GPU 5 (free=27770MiB, ecc_vol=0, ecc_agg=4)"
-  ]
+    "2026-12-25 18:06:07 LAUNCH train on GPU 5 (free=27770MiB, ecc_vol=0, ecc_agg=4)",
+    "2026-12-26 00:37:13 TRAIN_DONE on GPU 5 rc=0",
+    "2026-12-26 00:42:18 EVAL_6ARM_DONE & REPORT_SYNC"
+  ],
+  "finished_at": "2026-12-26 00:42:18 +08"
 }
