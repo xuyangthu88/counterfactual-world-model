@@ -1,0 +1,38 @@
+You are performing a rigorous ICML-oral-grade technical alignment audit for `/NFS/T5/kailais/others/WM/whatif-pushing` under `gpt-6.3-astra` (`xhigh` reasoning).
+Do NOT modify any files (read-only audit).
+
+Audit Question 2:
+"除了视觉编码器外，现在 CF-JEPA、Fork-JEPA、LeWM（以及项目中纳入比较的其他代表性基线如 GNN-NoCF / MLP-NoStruct 等）是否与基线官方实现严格对齐？如果不对齐，请逐项列出精确的代码位置、差异原因、对结果偏向性的影响方向（偏强/偏弱/结构性不公平），并给出最小、干净、不破坏现有运行的修复设计方案。"
+
+Please inspect the ACTUAL code in this repository:
+1. `whatif/stage65e/canonical_baselines_s65e.py`
+2. `whatif/stage65d/aligned_baselines_s65d.py`
+3. `whatif/stage65/baselines_s65.py`
+4. `whatif/stage63/baselines_s63.py`
+5. `whatif/stage55/fork_jepa_s55.py`
+6. `whatif/stage56/fork_jepa_s56.py`
+7. `whatif/stage59/fork_jepa_s59.py`
+8. `results/stage55/fork_jepa_paper_spec_s55.json`
+9. `results/stage65d/codex_part2_baseline_audit_pass3.md`
+10. `whatif/stage65e/train_cf_jepa_20k_s65e.py` (if present) and any other Stage 65e/65f baseline training/eval files.
+
+Specifically check EVERY non-vision alignment dimension for **LeWM (`arXiv:2603.19312`, `lucas-maes/le-wm@8edfeb33`)**, **Fork-JEPA (`arXiv:2611.28350`, unpublished official code)**, and **CF-JEPA (`arXiv:2611.24778`)**:
+- Upstream code availability (published vs unpublished/paper-spec-only).
+- Architecture: predictor depth/heads/width/MLP ratio/AdaLN-Zero/action embedder/projector (`BatchNorm1d` vs `LayerNorm`)/std floor (`1e-4`)/residual reuse (`u_{t-1}` at `hi==0` vs `hi>=0`)/readout probe (`RidgeCV` fit branches & sample cap).
+- Loss & numerical scaling:
+  * Check `compute_paper_aligned_jepa_loss_s59` (called by `fork_jepa_canon` in `canonical_baselines_s65e.py`) vs `compute_matched_jepa_loss_s65d` (called by `lewm_canon`):
+    - Does `fork_jepa_canon` miss the `128.0 / n_d` SIGReg batch-size scaling that `lewm_canon` applies when batch per domain is `n_d=16`? Quantify exact factor (`8x` weaker SIGReg!).
+    - Does `fork_jepa_canon` mutate `BatchNorm1d` running stats inside `no_grad()` target encoding?
+    - Does `fork_jepa_canon` only use 1 counterfactual pair `(k=0, k=1)` instead of both `(0,1)` and `(0,2)` for `L_fork`?
+    - Check `L_look` weighting/indexing and `lam_sigreg`, `lam_fork`, `lam_look`, `k_fork` vs `Fork-JEPA` paper Table S2 / Alg. S2.
+  * Check `CF-JEPA` (`CFJEPACanonicalS65D` / `train_cf_jepa_canon_s65e`):
+    - Exact width/depth/heads/MLP ratio, loss (NLL vs MSE, variance head, `1e-4` floor), `AdamW` lr/wd (`3e-4`, `wd=0.3`), `grad_clip`, `obs_mask` concatenation, residual reuse (`prospective` Eq. 6), multi-step rollout teacher forcing vs autoregressive rollout, 5k vs 20k training steps, and whether CF-JEPA official code is published or paper-spec re-implementation.
+  * Check `LeWM` (`PaperAlignedJEPA` + `OfficialLeWMSIGReg` + `compute_matched_jepa_loss_s65d`):
+    - Exact `ARPredictor` vs `lucas-maes/le-wm@8edfeb33`, `ActionEmbedder` (`Conv1d(k=1)` + MLP), `BatchNorm1d` projector, `SIGReg` Epps-Pulley slices/knots/integration, `128/n_d` domain-batch scaling, `EMA` / optimizer / LR schedule, multi-domain `dom_emb` conditioning, and Phase-2 `RidgeCV` readout (`use_all_branches=False`, `max_roots=2048`).
+- Action space & controller alignment (briefly cross-check how Fork-JEPA / LeWM / CF-JEPA handle actions and CEM vs our unified AC-MPC).
+- Multi-domain shared model vs single-domain official model structural gap.
+
+Output a crisp, structured Chinese + exact-code-citation markdown report with:
+1. Executive Verdict Table (model | official code status | non-vision alignment grade | critical deviations found | impact direction).
+2. Line-by-line Deep Audit for `LeWM`, `Fork-JEPA`, `CF-JEPA`, and secondary baselines (`GNN-NoCF`, `MLP-NoStruct`).
+3. Prioritized Fix Specification (P0 must-fix bugs vs P1 protocol/hyperparam refinements vs P2 structural multi-domain vs single-domain boundaries), ready for isolated implementation in `whatif/stage65i_audit_ctrl/aligned_baselines_fix_s65i.py` without touching active Stage 65e/65f/65g code.

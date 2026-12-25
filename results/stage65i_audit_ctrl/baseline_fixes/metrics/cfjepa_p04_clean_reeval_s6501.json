@@ -1,0 +1,114 @@
+{
+  "protocol": "Stage 65i P0-4 Clean CF-JEPA Hindsight Re-Evaluation (disp_sl=slice(1,3), excludes observed factual branch b=0)",
+  "seed": 6501,
+  "models": {
+    "cf_jepa_canon": {
+      "prospective": {
+        "disp_slice": "0:3",
+        "n_valid_branches_h1_per_dom": {
+          "fetch_push": 768,
+          "fetch_slide": 768,
+          "ogbench_single": 768,
+          "ogbench_double": 768,
+          "pusht": 768,
+          "cw_pushing": 768,
+          "cw_picking": 768,
+          "cw_stacking2": 768
+        },
+        "clean_H1": {
+          "Passive_PosEff_R2": -0.20635727345514815,
+          "Passive_PosDisp_R2": 0.11662371097775864,
+          "Passive_PosCT_RMSE": 0.10462108422887323,
+          "pred_prox_ee_obj_ap": 0.5848807136803758,
+          "pred_prox_ee_obj_auroc": 0.8158555338741722
+        },
+        "clean_H5": {
+          "Passive_PosEff_R2": -0.07477517018395671,
+          "Passive_PosDisp_R2": 0.2583569172403433
+        },
+        "legacy_s65f_unfiltered_H1_PosDisp_R2": 0.11662371097775864,
+        "hindsight_leakage_inflation_H1_PosDisp_R2": 0.0
+      },
+      "eq6_hindsight": {
+        "disp_slice": "1:3",
+        "n_valid_branches_h1_per_dom": {
+          "fetch_push": 512,
+          "fetch_slide": 512,
+          "ogbench_single": 512,
+          "ogbench_double": 512,
+          "pusht": 512,
+          "cw_pushing": 512,
+          "cw_picking": 512,
+          "cw_stacking2": 512
+        },
+        "clean_H1": {
+          "Passive_PosEff_R2": -0.20635728345668677,
+          "Passive_PosDisp_R2": 0.25155787550398695,
+          "Passive_PosCT_RMSE": 0.10462108618035788,
+          "pred_prox_ee_obj_ap": 0.5728741994973917,
+          "pred_prox_ee_obj_auroc": 0.8193708364235992
+        },
+        "clean_H5": {
+          "Passive_PosEff_R2": -0.048748460176138625,
+          "Passive_PosDisp_R2": 0.28798054073873425
+        },
+        "legacy_s65f_unfiltered_H1_PosDisp_R2": 0.42138260210457307,
+        "hindsight_leakage_inflation_H1_PosDisp_R2": 0.16982472660058612
+      }
+    },
+    "cf_jepa_canon_20k": {
+      "prospective": {
+        "disp_slice": "0:3",
+        "n_valid_branches_h1_per_dom": {
+          "fetch_push": 768,
+          "fetch_slide": 768,
+          "ogbench_single": 768,
+          "ogbench_double": 768,
+          "pusht": 768,
+          "cw_pushing": 768,
+          "cw_picking": 768,
+          "cw_stacking2": 768
+        },
+        "clean_H1": {
+          "Passive_PosEff_R2": -0.4445158642355491,
+          "Passive_PosDisp_R2": 0.0957852855994962,
+          "Passive_PosCT_RMSE": 0.12046595853899744,
+          "pred_prox_ee_obj_ap": 0.5856872284774052,
+          "pred_prox_ee_obj_auroc": 0.8144163616006477
+        },
+        "clean_H5": {
+          "Passive_PosEff_R2": -0.11375646216056143,
+          "Passive_PosDisp_R2": 0.23333399384582126
+        },
+        "legacy_s65f_unfiltered_H1_PosDisp_R2": 0.0957852855994962,
+        "hindsight_leakage_inflation_H1_PosDisp_R2": 0.0
+      },
+      "eq6_hindsight": {
+        "disp_slice": "1:3",
+        "n_valid_branches_h1_per_dom": {
+          "fetch_push": 512,
+          "fetch_slide": 512,
+          "ogbench_single": 512,
+          "ogbench_double": 512,
+          "pusht": 512,
+          "cw_pushing": 512,
+          "cw_picking": 512,
+          "cw_stacking2": 512
+        },
+        "clean_H1": {
+          "Passive_PosEff_R2": -0.4445158402250104,
+          "Passive_PosDisp_R2": 0.22180538285052487,
+          "Passive_PosCT_RMSE": 0.12046595945592961,
+          "pred_prox_ee_obj_ap": 0.5897435443460344,
+          "pred_prox_ee_obj_auroc": 0.8222467309967959
+        },
+        "clean_H5": {
+          "Passive_PosEff_R2": -0.051772674378116,
+          "Passive_PosDisp_R2": 0.2735623142590869
+        },
+        "legacy_s65f_unfiltered_H1_PosDisp_R2": 0.39974603459005315,
+        "hindsight_leakage_inflation_H1_PosDisp_R2": 0.17794065173952828
+      }
+    }
+  }
+}

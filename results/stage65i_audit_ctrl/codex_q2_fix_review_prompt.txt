@@ -1,0 +1,16 @@
+你是 ICML Oral 级基线对齐修复审稿专家（模型：gpt-6.3-astra，reasoning effort: xhigh）。
+请以只读方式严格核查我们依据你的 Q2 审计报告 `results/stage65i_audit_ctrl/codex_q2_baseline_alignment_audit.md` 实现的隔离修复模块及验证产物，不得修改任何仓库文件，不得启动训练。
+
+请核查以下 3 个文件：
+1. `whatif/stage65i_audit_ctrl/aligned_baselines_fix_s65i.py`
+2. `results/stage65i_audit_ctrl/baseline_fixes/verify_aligned_baselines_fix_s65i.json`
+3. `results/stage65i_audit_ctrl/baseline_fixes/metrics/cfjepa_p04_clean_reeval_s65i.json`（若实际文件名含 `_s6501.json` 请读取该文件）
+
+请逐项给出简明、严格的中文技术核验裁决（PASS / PARTIAL / FAIL）并列出任何残留边界：
+1. **P0-1 (SIGReg 统一聚合)**：`compute_domain_sigreg_s65i` 是否真正消除了 Fork-JEPA 与 LeWM 的 8× 训练正则差异？
+2. **P0-2 (BatchNorm 运行统计保护)**：`encode_targets_freeze_bn_s65i` 及根上下文编码保护是否完全消除了单步内目标编码对 `running_mean / running_var / num_batches_tracked` 的污染？是否有边缘情况（如 `n_val == 1` 或异常回滚）？
+3. **P0-3 (CF-JEPA 域均衡损失)**：`compute_cf_jepa_balanced_loss_s65i` 是否真正消除了 PushT(5D) vs cw_stacking2(84D) 的 16.8× 隐式权重失衡？随机窗口边界索引 `max_start_incl` 是否完全越界安全且对 `t_win=1` 和 `t_win=3` 均正确？
+4. **P0-4 (CF-JEPA 事后重评去泄漏)**：`reeval_cfjepa_p04_clean_s65i` 及实测 JSON 是否严格排除了已观测事实分支 `b=0`（每域 H1 有效分支 512 而非 768）？实测的泄漏膨胀幅度是多少？
+5. **P0-5 (CF-JEPA 统一残差传播)**：`rollout_cf_jepa_aligned_s65i` 是否正确地在 `hi==0` 注入残差后再更新自回归上下文 `z_ctx`，并同时支持 `st_i=0` 预热残差及 `k=1`/`k=3`？是否有 `hist_valid` 批内异构长度的残留边界？
+6. **P0-6 & P0-7 (检查点强校验 & 验证 RNG 隔离)**：是否严格可靠？
+7. **P1 官方架构模块 (`LeWMAlignedS65I`, `CFJEPAAlignedS65I`) 与隔离安全性**：是否完全不触碰 Stage 65e/65f/65g 原代码与旧检查点？给出最终签发意见及重训优先顺序。

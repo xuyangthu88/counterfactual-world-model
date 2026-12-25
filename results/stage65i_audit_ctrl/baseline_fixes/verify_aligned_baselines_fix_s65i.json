@@ -1,0 +1,55 @@
+{
+  "P0_1_sigreg_parity": {
+    "fixed_ratio": 1.0,
+    "legacy_bug_ratio": 0.125,
+    "passed": true
+  },
+  "P0_2_bn_freeze": {
+    "n_bn_layers": 2,
+    "max_mean_drift": 0.0,
+    "max_var_drift": 0.0,
+    "max_batches_tracked_drift": 0,
+    "n_val_1_tested": true,
+    "exception_rollback_tested": true,
+    "passed": true
+  },
+  "P0_3_cf_domain_balance": {
+    "balanced_84d_to_5d_weight_ratio": 1.0,
+    "legacy_84d_to_5d_weight_ratio": 16.799999237060547,
+    "real_loss_fn_finite": true,
+    "passed": true
+  },
+  "P0_5_residual_propagation": {
+    "h1_exact_shift": 0.5000001192092896,
+    "h2_to_h5_propagated_delta": 0.6043616533279419,
+    "heterogeneous_hist_1_3_max_diff": 0.0,
+    "eq6_returned_u_norm": 3.239126682281494,
+    "k1_prospective_u_norm": 19.052234649658203,
+    "passed": true
+  },
+  "P0_6_checkpoint_validator": {
+    "mismatch_rejected": true,
+    "rejected_cases": 3,
+    "passed": true
+  },
+  "P0_7_rng_isolation": {
+    "outer_rng_max_abs_diff": 0.0,
+    "python_random_isolated": true,
+    "passed": true
+  },
+  "P1_official_arch_sanity": {
+    "lewm_conv_out_channels": 10,
+    "lewm_pos_emb_std": 1.0621130466461182,
+    "lewm_predict_window_forward_ok": true,
+    "cf_history_size": 1,
+    "cf_linear_in_out": true,
+    "cf_active_params": 12822612,
+    "cf_no_unused_legacy_params": true,
+    "passed": true
+  },
+  "provenance": {
+    "source_file": "/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage65i_audit_ctrl/aligned_baselines_fix_s65i.py",
+    "source_file_sha256": "84f7788efba8e705a6ab959be86b50318f347d52b879ea8e1728832570d3def6",
+    "verified_at_unix": 1798181226.1650941
+  }
+}
