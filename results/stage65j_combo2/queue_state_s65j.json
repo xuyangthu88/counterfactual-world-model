@@ -20,15 +20,15 @@
   "train_pid": null,
   "attempts": 1,
   "gpu5_ecc_snapshot": {
-    "timestamp": "2026-12-26 00:42:24 +08",
+    "timestamp": "2026-12-26 00:42:39 +08",
     "index": 5,
     "uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
     "name": "NVIDIA L40S",
-    "mem_used_mib": 31086,
-    "mem_free_mib": 14373,
+    "mem_used_mib": 31115,
+    "mem_free_mib": 14343,
     "mem_total_mib": 46068,
     "util_pct": 100,
-    "temp_c": 64,
+    "temp_c": 63,
     "ecc_mode_current": "Enabled",
     "ecc_corr_volatile": 0,
     "ecc_uncorr_volatile": 0,
@@ -40,11 +40,19 @@
     "remapped_rows_failure": "No"
   },
   "started_at": "2026-12-25 18:06:03 +08",
-  "updated_at": "2026-12-26 00:42:18 +08",
+  "updated_at": "2026-12-26 00:42:35 +08",
   "events": [
     "2026-12-25 18:06:07 LAUNCH train on GPU 5 (free=27770MiB, ecc_vol=0, ecc_agg=4)",
     "2026-12-26 00:37:13 TRAIN_DONE on GPU 5 rc=0",
     "2026-12-26 00:42:18 EVAL_6ARM_DONE & REPORT_SYNC"
   ],
-  "finished_at": "2026-12-26 00:42:18 +08"
+  "finished_at": "2026-12-26 00:42:18 +08",
+  "final_git_push": {
+    "ok": true,
+    "committed": true,
+    "pushed": true,
+    "message": "stage65j_combo2(final): complete b1_no_dom_emb_hdrop_l4_true4loss 5k training, 6-arm FP32 eval, Chinese plots & report",
+    "note": "",
+    "commit_sha": "d1e2978"
+  }
 }

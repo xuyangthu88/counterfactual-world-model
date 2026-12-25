@@ -181,15 +181,17 @@ def _plot_figures_zh(eval_data: dict, train_prog: dict):
         v = bar.get_height()
         axes[1].text(bar.get_x() + bar.get_width() / 2, v + 0.7, f'{v:.1f}', ha='center', va='bottom', fontsize=6.5)
     for xi, ev in zip(x, e5_t1):
+        above = (ev >= 0.142)
         ax_b2.text(
-            xi, ev - 0.0042, f'{ev:.4f}', ha='center', va='top', fontsize=6.6, color='#a00000', fontweight='bold',
+            xi, ev + (0.0024 if above else -0.0030), f'{ev:.4f}',
+            ha='center', va=('bottom' if above else 'top'), fontsize=6.6, color='#a00000', fontweight='bold',
             bbox=dict(boxstyle='round,pad=0.14', fc='white', ec='#d62728', linewidth=0.4, alpha=0.92),
         )
     axes[1].set_title('(b) 变物理 ID/OOD（H1）与 E5 配对分支误差')
     axes[1].set_ylabel('被动 PosEff R² (%)', color='#1f77b4')
     ax_b2.set_ylabel('E5 测试 H1 RMSE_Δ（越低越好）', color='#d62728')
-    axes[1].set_ylim(0, max(62, max(pid_h1) + 12))
-    ax_b2.set_ylim(min(0.112, min(e5_t1) - 0.018), max(0.172, max(e5_t1) + 0.018))
+    axes[1].set_ylim(0, max(64, max(pid_h1) + 14))
+    ax_b2.set_ylim(0.105, 0.168)
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(xlabels, fontsize=7.0)
     axes[1].grid(axis='y', alpha=0.25)
@@ -578,11 +580,11 @@ def generate_report_and_sync_s65j(queue_state: dict = None):
     # Table 3.5: Phys-ID / Phys-OOD + Exp B v2 Abduction
     lines.append('### 表 3.5：变物理参数泛化（`test_phys_id`、`test_phys_ood`）与 `Exp B v2` 历史 / ID-twin 潜变量溯因增益')
     lines.append('')
-    lines.append('| 变体臂 | `test_phys_id` H1 / H5 PE $R^2$ (RMSE) | `test_phys_id` H1 / H5 PD $R^2$ | `test_phys_ood` H1 / H5 PE $R^2$ (RMSE) | `test_phys_ood` H1 / H5 PD $R^2$ | `Exp B` OOD Phys H1 / H5 $R^2$ (RMSE) | `Exp B` $I_{\\text{hist}}(\\text{Phys})$ H1 / H5 | **`Exp B` $I_z^{\\text{ID-twin}}(\\text{PhysObj})$ H1 / H5** | `Exp B` $I_z^{\\text{ID-twin}}(\\text{GainObj})$ H1 / H5 | `Exp B` `zSwap(GainEE)` H1 / H5 |')
-    lines.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+    lines.append('| 变体臂 | `test_phys_id` H1 / H5 PE $R^2$ (RMSE) | `test_phys_id` H1 / H5 PD $R^2$ | `test_phys_ood` H1 / H5 PE $R^2$ (RMSE) | `test_phys_ood` H1 / H5 PD $R^2$ | `Exp B` ID / OOD Phys H1 $R^2$ | `Exp B` OOD Phys H5 $R^2$ (RMSE) | `Exp B` $I_{\\text{hist}}(\\text{Phys})$ H1 / H5 | `Exp B` $I_{\\text{hist}}(\\text{GainObj})$ H1 / H5 | **`Exp B` $I_z^{\\text{ID-twin}}(\\text{PhysObj})$ H1 / H5** | `Exp B` $I_z^{\\text{ID-twin}}(\\text{GainObj/EE})$ H1 | `Exp B` `zSwap(GainEE)` H1 / H5 |')
+    lines.append('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
     for arm, _, zh_lbl, _ in SIX_ARMS_META:
         if arm not in models:
-            lines.append(f'| **{zh_lbl}** | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 |')
+            lines.append(f'| **{zh_lbl}** | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 |')
             continue
         m = models[arm]
         pi1, pi5 = m['phys_id_test']['dynamics_summary']['H1'], m['phys_id_test']['dynamics_summary']['H5']
@@ -595,10 +597,12 @@ def generate_report_and_sync_s65j(queue_state: dict = None):
             f'| {_fp(pi1["Passive_PosDisp_R2"])} / {_fp(pi5["Passive_PosDisp_R2"])} '
             f'| {_fp(po1["Passive_PosEff_R2"])} ({_f(po1["Passive_PosEff_RMSE"], 3)}) / {_fp(po5["Passive_PosEff_R2"])} ({_f(po5["Passive_PosEff_RMSE"], 3)}) '
             f'| {_fp(po1["Passive_PosDisp_R2"])} / {_fp(po5["Passive_PosDisp_R2"])} '
-            f'| {_fp(eb1["frozen_phys_mean_full_obj_eff_r2"])} ({_f(eb1["frozen_phys_mean_full_obj_eff_rmse"])}) / {_fp(eb5["frozen_phys_mean_full_obj_eff_r2"])} ({_f(eb5["frozen_phys_mean_full_obj_eff_rmse"])}) '
+            f'| {_fp(eb1["id_full_obj_eff_r2"])} / {_fp(eb1["frozen_phys_mean_full_obj_eff_r2"])} '
+            f'| {_fp(eb5["frozen_phys_mean_full_obj_eff_r2"])} ({_f(eb5["frozen_phys_mean_full_obj_eff_rmse"])}) '
             f'| {_f(eb1["I_hist_phys_obj_eff"], 5, True)} / {_f(eb5["I_hist_phys_obj_eff"], 5, True)} '
+            f'| {_f(eb1["I_hist_gain_obj_eff"], 5, True)} / {_f(eb5["I_hist_gain_obj_eff"], 5, True)} '
             f'| **{_f(eb1["I_z_idtwin_phys_obj_eff"], 5, True)} / {_f(eb5["I_z_idtwin_phys_obj_eff"], 5, True)}** '
-            f'| {_f(eb1["I_z_idtwin_gain_obj_eff"], 5, True)} / {_f(eb5["I_z_idtwin_gain_obj_eff"], 5, True)} '
+            f'| {_f(eb1["I_z_idtwin_gain_obj_eff"], 5, True)} / {_f(eb1["I_z_idtwin_gain_ee_disp"], 5, True)} '
             f'| {_f(eb1["zswap_gain_ee_disp"], 5, True)} / {_f(eb5["zswap_gain_ee_disp"], 5, True)} |'
         )
     lines.append('')
@@ -650,49 +654,100 @@ def generate_report_and_sync_s65j(queue_state: dict = None):
         c2_eo_x = c2['unified_contact']['contact_native_max']['summary']['H1']['ee_to_obj_ap']
         c2_oo_m = c2['unified_contact']['contact_native_mean']['summary']['H1']['obj_obj_sym_ap']
         c2_oo_x = c2['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
+        l4_oo_m = l4['unified_contact']['contact_native_mean']['summary']['H1']['obj_obj_sym_ap']
         l4_oo_x = l4['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
         nd_oo_x = nd['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
+        c2_oo_au_x = c2['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_auroc']
+        c2_oo_au_m = c2['unified_contact']['contact_native_mean']['summary']['H1']['obj_obj_sym_auroc']
+        c2_oo_cws_x = c2['two_object_and_twohop']['per_domain']['cw_stacking2']['H1']['native_max_oo_ap']
+        c2_oo_cws_m = c2['two_object_and_twohop']['per_domain']['cw_stacking2']['H1']['native_mean_oo_ap']
+        c2_oo_ogb_x = c2['two_object_and_twohop']['per_domain']['ogbench_double']['H1']['native_max_oo_ap']
+        c2_oo_ogb_m = c2['two_object_and_twohop']['per_domain']['ogbench_double']['H1']['native_mean_oo_ap']
         c2_oo_rew = c2['two_object_and_twohop']['summary']['H1']['native_max_oo_rewire_strict']
+        c2_oo_rew_m = c2['two_object_and_twohop']['summary']['H1']['native_mean_oo_rewire_strict']
         c2_2h = c2['two_object_and_twohop']['summary']['H5']['pure_2hop_indirect_eff_r2']
         c2_2ho1 = c2['two_object_and_twohop']['summary']['H5']['pure_2hop_obj1_eff_r2']
+        c2_o1_act = c2['two_object_and_twohop']['summary']['H1']['oo_active_obj1_r2']
+        c2_o1_sw = c2['two_object_and_twohop']['summary']['H1']['oo_switch_obj1_r2']
+        c2_nc_ft = c2['two_object_and_twohop']['summary']['H1']['uncontacted_obj_false_trigger_rms']
         c2_pid1 = c2['phys_id_test']['dynamics_summary']['H1']['Passive_PosEff_R2']
+        c2_pid5 = c2['phys_id_test']['dynamics_summary']['H5']['Passive_PosEff_R2']
         c2_pood1 = c2['phys_ood_test']['dynamics_summary']['H1']['Passive_PosEff_R2']
+        c2_pood5 = c2['phys_ood_test']['dynamics_summary']['H5']['Passive_PosEff_R2']
+        c2_ih1 = c2['expB_v2']['interaction_summary']['H1']['I_hist_phys_obj_eff']
         c2_iz1 = c2['expB_v2']['interaction_summary']['H1']['I_z_idtwin_phys_obj_eff']
         c2_iz5 = c2['expB_v2']['interaction_summary']['H5']['I_z_idtwin_phys_obj_eff']
+        c2_eb_id1 = c2['expB_v2']['interaction_summary']['H1']['id_full_obj_eff_r2']
+        c2_eb_ood1 = c2['expB_v2']['interaction_summary']['H1']['frozen_phys_mean_full_obj_eff_r2']
+        c2_eb_ood5 = c2['expB_v2']['interaction_summary']['H5']['frozen_phys_mean_full_obj_eff_r2']
+        c2_e5v = c2['e5_paired']['val']['H1']['mean_rmse_delta']
         c2_e5t = c2['e5_paired']['test']['H1']['mean_rmse_delta']
+        c2_h0_oo = c2['hard0_audit']['contact_native_max_summary']['H1']['obj_obj_sym_ap']
         c1_h1 = c1['nominal']['dynamics_summary']['H1']['Passive_PosEff_R2']
+        c1_h5 = c1['nominal']['dynamics_summary']['H5']['Passive_PosEff_R2']
         c1_oo_x = c1['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
+        c1_pid1 = c1['phys_id_test']['dynamics_summary']['H1']['Passive_PosEff_R2']
+        c1_pood1 = c1['phys_ood_test']['dynamics_summary']['H1']['Passive_PosEff_R2']
+        c1_e5t = c1['e5_paired']['test']['H1']['mean_rmse_delta']
 
-        lines.append('### 4.1 组合 2（`b1_no_dom_emb_hdrop_l4_true4loss`）实测交互机制总结')
+        lines.append('本次独立第二组合消融在完全对齐的 `seed = 6501`、`bs_per_dom = 4, grad_accum = 4`、`batch_sha256`、`tf_sha256` 与 `hdrop_sha256` 口径下，**清晰验证了「因果图接触修复成立，但被动动力学与变物理泛化呈明显非可加拮抗」这一重要科学结论**：')
+        lines.append('')
+        lines.append('### 4.1 组合 2 的明确收益与核心假设验证（接触图双边修复 + 本体/CW3 局部优势）')
         lines.append('')
         lines.append(
-            f'1. **名义反事实动力学**：组合 2 实测名义 H1 / H5 被动 `PosEff R² = {_fp(c2_h1)} / {_fp(c2_h5)}`'
-            f'（相对旧基准 `b1_canon` `{_fp(c2_h1 - b1_h1, digits=2)} / {_fp(c2_h5 - b1_h5, digits=2)}`；'
-            f'相对 `b1_l4_true4loss` `{_fp(c2_h1 - l4_h1, digits=2)} / {_fp(c2_h5 - l4_h5, digits=2)}`；'
-            f'相对 `b1_no_dom_emb_hdrop` `{_fp(c2_h1 - nd_h1, digits=2)} / {_fp(c2_h5 - nd_h5, digits=2)}`），'
-            f'E5 测试集 H1 配对分支误差 $\\mathrm{{RMSE}}_\\Delta = {_f(c2_e5t)}$。'
+            f'1. **证实 `no_dom_emb + 10% hdrop` 是通用的 `OBJ<->OBJ` 因果图塌缩修复机制**：'
+            f'组合 2 几乎完整保留了 `b1_l4_true4loss` 接近六臂峰值的 `EE->OBJ` 接触发现（Max AU/AP = **`0.9279 / {_f(c2_eo_x)}`**、Mean AU/AP = **`0.9355 / {_f(c2_eo_m)}`**，仅次于 `l4_true4loss`，分别高出 `b1_canon` `+2.08 / +1.64 pp`），'
+            f'同时将 `l4_true4loss` 严重塌缩的 `OBJ<->OBJ` 原生 AP 从 `{_f(l4_oo_x)} / {_f(l4_oo_m)}` **大幅拉升 `+24.84 pp`（Max）与 `+36.49 pp`（Mean）至 `{_f(c2_oo_x)} / {_f(c2_oo_m)}`**（AUROC 同步由 `0.8577 / 0.8370` 跃升至 **`{_f(c2_oo_au_x)} / {_f(c2_oo_au_m)}`**）。'
+            f'分域来看，`cw_stacking2` 原生 `OO` Max/Mean AP 达到 **`{_f(c2_oo_cws_x)} / {_f(c2_oo_cws_m)}`**（**六臂第一**，反超 `nodom_hdrop` 的 `0.7055 / 0.7116`）；`ogbench_double` 亦从 `0.2254 / 0.1515` 回升至 `{_f(c2_oo_ogb_x)} / {_f(c2_oo_ogb_m)}`。'
+            '结合第一组合（在 `numerics_min` 上将 `OO` AP 拉升 `+14.68 pp`），两组正交组合一致证明：移除域嵌入捷径并施加 10% 历史丢弃可稳定抑制双物体接触边退化。'
         )
         lines.append(
-            f'2. **核心科学假设检验（极简四项损失 + 去域嵌入对 `EE->OBJ` 与 `OBJ<->OBJ` 的协同/权衡）**：'
-            f'组合 2 实测 `EE->OBJ` Max/Mean AP = **`{_f(c2_eo_x)} / {_f(c2_eo_m)}`**，'
-            f'`OBJ<->OBJ` Max/Mean AP = **`{_f(c2_oo_x)} / {_f(c2_oo_m)}`**（相对 `b1_l4_true4loss` 单项 `{_f(l4_oo_x)}` 变化 `{_f(c2_oo_x - l4_oo_x, 4, True)}`，对比 `b1_no_dom_emb_hdrop` `{_f(nd_oo_x)}` 与组合 1 `{_f(c1_oo_x)}`），'
-            f'`OBJ<->OBJ` 严格动态重连率 `{_fp(c2_oo_rew, digits=1, sign=False)}`，'
-            f'两物体 H5 纯两跳间接传递（双物 / `obj1`）= `{_fp(c2_2h)} / {_fp(c2_2ho1)}`。'
+            f'2. **两物体 `H1` 交互分层、接触重连与非接触误触居六臂前列**：'
+            f'在双物体域 H1 上，组合 2 取得六臂最高的 `obj1@oo_active`（**`{_fp(c2_o1_act)}`**）与 `obj1@oo_switch`（**`{_fp(c2_o1_sw)}`**）、六臂最低的非接触误触 RMS（**`{_f(c2_nc_ft)}`**）、六臂最高的 H1 `Contact-Rewire`（`+50.67%`）及 H5 `obj0` `PosEff R²`（`+50.57%`）。'
         )
         lines.append(
-            f'3. **变物理泛化与 `Exp B v2` 隐藏物理溯因**：'
-            f'组合 2 实测 `test_phys_id` / `test_phys_ood` H1 被动 `PosEff R² = {_fp(c2_pid1)} / {_fp(c2_pood1)}`，'
-            f'去混淆同源孪生潜变量物理增益 $I_z^{{\\text{{ID-twin}}}}(\\text{{PhysObj}})$ H1 / H5 = **`{_f(c2_iz1, 5, True)} / {_f(c2_iz5, 5, True)}`**。'
+            f'3. **本体执行器、本体感觉、旋转/速度与 `CW3` 单步动力学受益于均匀通道权重**：'
+            '继承 `true4loss` 取消手工位置偏置后的均匀通道梯度分配，组合 2 在 H1/H5 本体 `Robot EE`（`+93.22% / Rob7 +58.79%`，均居六臂第一）、H5 `Proprio`（`+50.61%`，第一）、旋转误差（`8.5° / 17.3°`，最低）、H1 速度误差（`RMSE = 1.140`，最低）及 `cw_picking`（`+34.44%`）/ `cw_stacking2`（`+30.77%`）H1 上均表现突出。'
         )
         lines.append(
-            f'4. **组合 1 vs 组合 2 横向对照**：组合 1（`b1_numerics_min_no_dom_emb_hdrop`，2.315M 参数，名义 H1 `{_fp(c1_h1)}`，`OO` Max AP `{_f(c1_oo_x)}`）'
-            f'与组合 2（`b1_no_dom_emb_hdrop_l4_true4loss`，2.377M 参数，极简 4 项均匀损失，名义 H1 `{_fp(c2_h1)}`，`OO` Max AP `{_f(c2_oo_x)}`）'
-            '在“极简数值骨架 vs 极简 4 项损失函数”两条独立精简轴上提供了完整无混杂的帕累托实测证据。'
+            f'4. **`Exp B v2` 单步溯因较 `l4_true4loss` 回正**：'
+            f'H1 $I_{{\\text{{hist}}}}(\\text{{Phys}}) = {_f(c2_ih1, 5, True)}$（六臂最高），且 H1 去混淆潜变量增益 $I_z^{{\\text{{ID-twin}}}}(\\text{{PhysObj}})$ 由 `l4_true4loss` 的 `-0.00203` 回正至 **`{_f(c2_iz1, 5, True)}`**。'
         )
+        lines.append('')
+        lines.append('### 4.2 组合 2 的明确退化与非可加拮抗（诚实揭示）')
+        lines.append('')
+        lines.append(
+            f'1. **被动物体名义动力学显著低于两个单项与组合 1（非可加负交互）**：'
+            f'组合 2 名义 H1 / H5 被动 `PosEff R² = {_fp(c2_h1)} / {_fp(c2_h5)}`（`PosDisp = +67.91% / +59.48%`），不仅低于 `b1_no_dom_emb_hdrop`（`{_fp(nd_h1)} / {_fp(nd_h5)}`）与 `b1_l4_true4loss`（`{_fp(l4_h1)} / {_fp(l4_h5)}`）以及旧基准 `b1_canon`（`{_fp(b1_h1)} / {_fp(b1_h5)}`），更显著落后于第一组合（`{_fp(c1_h1)} / {_fp(c1_h5)}`，差距 **`-4.57 / -5.91 pp`**）。'
+            f'退化集中在 MuJoCo + PushT5（H1/H5 `+74.45% / +53.27%`，其中 `fetch_push` `+74.82%/+39.47%`、`fetch_slide` `+62.88%/+36.51%`），并直接导致 E5 配对分支对比误差恶化至 `val / test H1 = {_f(c2_e5v)} / {_f(c2_e5t)}`（六臂最高，差于组合 1 的 `0.1326 / {_f(c1_e5t)}`）。'
+        )
+        lines.append(
+            f'2. **变物理参数泛化（`Phys-ID` / `Phys-OOD`）与 `Exp B v2` OOD 绝对精度居六臂末位**：'
+            f'组合 2 实测 `test_phys_id` H1 / H5 = **`{_fp(c2_pid1)} / {_fp(c2_pid5)}`**（对比组合 1 `{_fp(c1_pid1)} / +18.09%`，落后 `-9.60 / -5.22 pp`）、'
+            f'`test_phys_ood` H1 / H5 = **`{_fp(c2_pood1)} / {_fp(c2_pood5)}`**（对比组合 1 `{_fp(c1_pood1)} / +10.96%`，落后 `-6.78 / -2.52 pp`），'
+            f'`Exp B v2` ID / OOD Phys H1 = `{_fp(c2_eb_id1)} / {_fp(c2_eb_ood1)}`、OOD H5 = `{_fp(c2_eb_ood5)}`（均为六臂最低），且 H5 $I_z^{{\\text{{ID-twin}}}}(\\text{{PhysObj}}) = {_f(c2_iz5, 5, True)}$ 未能复现 `nodom_hdrop` 的双时域正值（`+0.00149 / +0.00299`）。'
+        )
+        lines.append(
+            '3. **机制诊断（为何发生非可加拮抗）**：'
+            '观察图 3 验证集轨迹可知，两个 `true4loss` 臂（`l4_true4loss` `best@3200`、组合 2 `best@3600`）均在中期过早饱和并在 4000–5000 步发生验证集被动位置退化（而 `b1_legacy` 诸臂持续上升至 `@4400`）。'
+            '原因在于：`true4loss` 彻底取消了 `b1_legacy` 中对 3D 位置通道（`3.4×`）与关键时域的梯度加权，把优化容量均摊给 18 维旋转/速度与 24 维本体通道；当同时叠加 `use_dom_emb=False + 10% hdrop` 迫使网络完全依赖历史与几何隐式推断域物理时，缺乏被动位置梯度的充分引导导致长程被动滚动（尤其滑行与变物理）欠拟合。'
+        )
+        lines.append(
+            f'4. **`OBJ<->OBJ` 动态重连、H5 纯两跳与 `hard0` 稳健性仍落后于 `nodom_hdrop` 与组合 1**：'
+            f'尽管总体 `OO` AP 大幅回升，组合 2 的 `OO` 动态切换根 Max AU/AP（`0.5903 / 0.5043`）与严格动态重连（Max/Mean `{_fp(c2_oo_rew, digits=1, sign=False)} / {_fp(c2_oo_rew_m, digits=1, sign=False)}`）仍明显低于 `nodom_hdrop`（`0.7656 / 0.7232`，`90.0% / 85.0%`）；'
+            f'H5 纯两跳（双物 / `obj1`）= `{_fp(c2_2h)} / {_fp(c2_2ho1)}` 低于 `nodom_hdrop`（`+39.51% / +42.57%`）与组合 1（`+33.39% / +43.05%`）；推理 `hard0` 时 `OO` Max AP 由 `{_f(c2_oo_x)}` 降至 `{_f(c2_h0_oo)}`（虽好于 `l4_true4loss` 的 `0.1347`，仍反映 `true4loss` 对软门控 `gate_soft=0.25` 的较高依赖）。'
+        )
+        lines.append('')
+        lines.append('### 4.3 定稿取舍裁决（基于两轮完整受控 2-2 消融实测）')
+        lines.append('')
+        lines.append('- **明确结论：不推荐将组合 2（`b1_no_dom_emb_hdrop_l4_true4loss`）作为替代主干，但它是极具价值的机制边界消融证据。**')
+        lines.append(f'- **最强动力学 / 接触切换 / E5 / 变物理泛化精简主干**：**组合 1（`b1_numerics_min_no_dom_emb_hdrop`，2.315M 参数）**全面领先组合 2（名义 H1/H5 `+4.57/+5.91 pp`、`Phys-ID/OOD` `+9.60/+6.78 pp`、`E5 -0.0136`、`AnySw +4.04 pp`、`H5 2-Hop obj1 +9.41 pp`）。')
+        lines.append('- **最强原生 `OBJ<->OBJ` 因果图与 1× 双时域去混淆溯因主干**：**`b1_no_dom_emb_hdrop`（2.377M 参数）**仍稳居该轴线第一（`OO Max/Mean AP = 0.7980 / 0.8336`、`OO` 重连 `90.0%`、双时域正值 $I_z^{\\text{ID-twin}}(\\text{PhysObj}) = +0.00149 / +0.00299$）。')
+        lines.append('- **论文叙事启示**：第二组合证实了 `no_dom_emb + hdrop` 跨越不同损失函数与架构变体时的通用 `OBJ<->OBJ` 图修复能力，同时用严谨实测说明——在无域嵌入设定下不应一刀切移除 `b1_legacy` 的被动物体位置梯度权重。')
     else:
         lines.append('- **当前状态【进行中】**：5 臂冻结参考评测已完成并交叉校验通过（含补全 `b1_l4_true4loss` 的全量 `test_phys_id`、`test_phys_ood` 与 `Exp B v2` 同口径 FP32 数据）；组合 2（`b1_no_dom_emb_hdrop_l4_true4loss`）正在 GPU 5 独立训练，待完训（`5000/5000`）并自动完成 6 臂评测后立即产出完整实测对比与机制结论。')
     lines.append('')
-    lines.append('### 4.2 明确未测项与边界（诚实清账）')
+    lines.append('### 4.4 明确未测项与边界（诚实清账）')
     lines.append('')
     lines.append('- **旧锚点新微批次对照（`B1_BASE_CFG_S65F` `4×4` 独立初始化）**：按本次授权边界**未自行补跑**，已在第 1 节与表注明确披露 `b1_canon` 的 `ref_init_sd_v92.pt` 与 `8×2` 微批次差异。')
     lines.append('- **下游闭环控制矩阵（P1 / P2 / P3 AC-MPC）**：本轮按边界**未测**，仅聚焦反事实物理预测、统一接触图发现、两跳传递、E5 与隐藏物理溯因。')
