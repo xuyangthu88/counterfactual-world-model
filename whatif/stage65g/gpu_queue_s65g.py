@@ -1,7 +1,9 @@
 """Stage 65g Polite GPU-Coordinated Detached Background Queue (`gpu_queue_s65g.py`).
 
 Coordination & Safety Guarantees:
-  1. Strictly restricts to healthy GPUs `{0, 2, 5, 6}` (GPUs `4, 8` permanently excluded).
+  1. Strictly restricts to user-authorized GPUs `{0, 5, 6}` (GPUs `2, 4, 8` permanently excluded;
+     user directive on 2026-12-25 explicitly authorized GPU 5 while keeping 2/4/8 permanently blocked,
+     with runtime ECC telemetry logged for traceability).
   2. Strict priority to existing `agy_b1_acmpc_1798012391` (`stage65f`) workers: before launching on GPU `g`,
      inspects all compute PIDs on GPU `g` via `nvidia-smi` + `/proc/<pid>/cmdline`; if ANY `whatif`/`stage65*`
      process is running on GPU `g`, that GPU is strictly yielded (zero concurrent same-card contention!).
@@ -40,15 +42,15 @@ PY310_BIN = '/tmp/whatif-py310-venv/bin/python'
 
 HEALTHY_GPU_UUIDS = {
     0: 'GPU-6df20086-cca1-dced-616d-455161fbe4f3',
-    2: 'GPU-05d41226-e888-3593-3ffb-26be0ea49d95',
     5: 'GPU-7f3d7620-e87d-6784-603e-20fef856e737',
     6: 'GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0',
 }
-BLOCKED_GPUS = (4, 8)
+BLOCKED_GPUS = (2, 4, 8)
 CONFLICT_TOKENS = (
     'whatif.stage65', 'whatif/stage65', 'b1_ablations_s65f', 'ac_mpc_eval_s65f',
     'canonical_baselines_s65e', 'eval_expB', 'unified_contact_eval', 'train_scale_phys_s65g',
-    'latent_subgoal_s65g', 'eval_scale_phys_s65g',
+    'latent_subgoal_s65g', 'eval_scale_phys_s65g', 'combo_b1_s65h', 'combo2_b1_s65j',
+    'aligned_baselines_fix_s65i', 'eval_ctrl_ablations_s65i',
 )
 
 
@@ -61,10 +63,17 @@ def _read_cmdline(pid: int) -> str:
 
 
 def probe_healthy_gpus_s65g() -> dict:
-    """Return live status of healthy GPUs `{0, 2, 5, 6}` including volatile ECC health & conflicting `whatif` workers."""
+    """Return live status of user-authorized GPUs `{0, 5, 6}` including volatile & aggregate ECC telemetry and conflicting `whatif` workers."""
     gpu_info = {}
     out = subprocess.check_output(
-        ['nvidia-smi', '--query-gpu=index,uuid,memory.used,memory.free,utilization.gpu,ecc.errors.uncorrected.volatile.total', '--format=csv,noheader,nounits'],
+        [
+            'nvidia-smi',
+            '--query-gpu=index,uuid,memory.used,memory.free,utilization.gpu,'
+            'ecc.errors.corrected.volatile.total,ecc.errors.uncorrected.volatile.total,'
+            'ecc.errors.corrected.aggregate.total,ecc.errors.uncorrected.aggregate.total,'
+            'remapped_rows.uncorrectable,remapped_rows.pending,remapped_rows.failure',
+            '--format=csv,noheader,nounits',
+        ],
         text=True,
     )
     uuid_to_idx = {}
@@ -74,16 +83,31 @@ def probe_healthy_gpus_s65g() -> dict:
         if idx not in HEALTHY_GPU_UUIDS:
             continue
         uuid = parts[1]
-        ecc_raw = parts[5] if len(parts) > 5 else '0'
-        try:
-            ecc_uncorr_vol = int(ecc_raw)
-        except ValueError:
-            ecc_uncorr_vol = 0
+        def _safe_int(pos: int) -> int:
+            try:
+                return int(parts[pos]) if len(parts) > pos else 0
+            except ValueError:
+                return 0
+        ecc_corr_vol = _safe_int(5)
+        ecc_uncorr_vol = _safe_int(6)
+        ecc_corr_agg = _safe_int(7)
+        ecc_uncorr_agg = _safe_int(8)
+        remap_uncorr = _safe_int(9)
+        remap_pending = parts[10] if len(parts) > 10 else 'No'
+        remap_failure = parts[11] if len(parts) > 11 else 'No'
         uuid_to_idx[uuid] = idx
         gpu_info[idx] = dict(
             index=idx, uuid=uuid, mem_used_mib=int(parts[2]), mem_free_mib=int(parts[3]),
-            util_pct=int(parts[4]), ecc_uncorr_volatile=ecc_uncorr_vol,
-            ecc_healthy=(ecc_uncorr_vol == 0), whatif_pids=[], all_pids=[],
+            util_pct=int(parts[4]),
+            ecc_corr_volatile=ecc_corr_vol,
+            ecc_uncorr_volatile=ecc_uncorr_vol,
+            ecc_corr_aggregate=ecc_corr_agg,
+            ecc_uncorr_aggregate=ecc_uncorr_agg,
+            remapped_rows_uncorrectable=remap_uncorr,
+            remapped_rows_pending=remap_pending,
+            remapped_rows_failure=remap_failure,
+            ecc_healthy=(ecc_uncorr_vol == 0 and remap_pending != 'Yes' and remap_failure != 'Yes'),
+            whatif_pids=[], all_pids=[],
         )
 
     apps = subprocess.check_output(
@@ -394,6 +418,8 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 20):
     state = dict(
         runner_pid=os.getpid(), seed=int(seed), allowed_gpus=list(HEALTHY_GPU_UUIDS.keys()),
         blocked_gpus=list(BLOCKED_GPUS),
+        gpu5_user_authorized=True,
+        gpu_policy_updated_at='2026-12-25',
         scale_policy='5x_total_327680_roots_40960_per_domain_x_8_domains',
         target_train_roots_total=int(TRAIN_5X_TOTAL_S65G),
         target_train_roots_per_domain=int(TRAIN_5X_PER_DOM_S65G),

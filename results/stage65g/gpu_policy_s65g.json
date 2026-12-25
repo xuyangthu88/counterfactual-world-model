@@ -1,0 +1,41 @@
+{
+  "policy_version": "2026-12-25-gpu5-user-authorized",
+  "updated_at": "2026-12-25 17:55:00 +08",
+  "user_directive": "GPU5可以使用（覆盖之前不许新增任务于GPU5的调度限制；仅解除GPU5禁用，仍禁2/4/8；记录运行时ECC状态以便结果溯源，不终止其他用户作业，不重启活跃训练）",
+  "allowed_gpus": [0, 5, 6],
+  "allowed_gpu_uuids": {
+    "0": "GPU-6df20086-cca1-dced-616d-455161fbe4f3",
+    "5": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
+    "6": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0"
+  },
+  "blocked_gpus_permanent": [2, 4, 8],
+  "gpu5_user_authorized": true,
+  "gpu5_ecc_logging_required": true,
+  "gpu5_ecc_snapshot_at_sync": {
+    "timestamp": "2026-12-25 17:50:14 +08",
+    "uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
+    "ecc_mode_current": "Enabled",
+    "volatile_corrected_total": 0,
+    "volatile_uncorrected_total": 0,
+    "aggregate_dram_corrected": 1,
+    "aggregate_dram_uncorrected": 4,
+    "aggregate_sram_corrected": 0,
+    "aggregate_sram_uncorrected": 0,
+    "remapped_rows_correctable": 0,
+    "remapped_rows_uncorrectable": 1,
+    "remapped_rows_pending": "No",
+    "remapped_rows_failure": "No",
+    "memory_used_mib": 17693,
+    "memory_free_mib": 27766,
+    "memory_total_mib": 46068
+  },
+  "running_queue_safety": {
+    "active_queue_pid": 2654151,
+    "active_train_pid": 3638866,
+    "active_train_arm": "P2_train_b1_nodom_5xphys_5k",
+    "active_train_gpu": 6,
+    "restarted_queue": false,
+    "restarted_active_training": false,
+    "why_safe_without_restart": "运行中的 PID 2654151 内存配置已包含 GPU 5 (volatile_uncorr == 0) 且已动态隔离 GPU 2 (quarantined_gpus=[2])，同时永久屏蔽 4/8 并自动礼让同卡 whatif.stage65* 任务；磁盘代码 whatif/stage65g/gpu_queue_s65g.py 已同步收紧为 allowed={0,5,6}, blocked=(2,4,8) 并记录完整 ECC 遥测，供后续重启或新进程直接继承，避免干扰 GPU 6 活跃训练及其 AUTO-EVAL 回收链。"
+  }
+}
