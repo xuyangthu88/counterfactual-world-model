@@ -1,0 +1,14 @@
+你是 ICML Oral 级基线对齐与评测接口审稿专家（严格使用模型 `gpt-6.3-astra`，`reasoning effort: xhigh`）。
+你刚刚完成了 Stage 65i v2 复审（`results/stage65i_audit_ctrl/codex_q2_v2_eval_review.md`），指出了 `eval_aligned_baselines_s65i.py` 中的 9 项问题（含 P0-8、P0-9、P0-10、事后 M-ID 信息权限、H5 有效分支数声明、P2 T16 首轮与异常回退计数、自测校准目录隔离、GPU 5 失败关闭逐域 ECC 及扩展自测覆盖）。
+
+我们已全部逐条整改并重新通过了升级版端到端自测，现请你以**严格只读方式**做简明终审签发核验（不修改任何文件，不启动训练，不干涉用户核心方法 WhatIf）：
+请核查以下 2 个最新文件：
+1. `whatif/stage65i_audit_ctrl/eval_aligned_baselines_s65i.py`
+2. `results/stage65i_audit_ctrl/baseline_fixes/verify_eval_aligned_baselines_s65i.json`
+
+请用简洁规范的中文逐项给出 `PASS / PARTIAL / FAIL` 裁决：
+1. **P0-8 与 P0-9**：`_r2_flat(dp_p, dp_t)` 确定性张量异常及 `0.005` 统一近零误差定义是否已完全闭合，且已被 `offline_metric_chain_smoke` 实际运行覆盖？
+2. **P0-4 事后 M-ID 与 H5 样本数口径**：`eq6_hindsight` 是否改用未观测分支 `mid_branch_idx=1`，H5 有效分支数是否按真实 `valid_step_fut` 掩码统计（并如实披露总计 `4,091`）？
+3. **P0-10 分片合并与隔离性**：`merge_control_shards_s65i` 是否取消 `assert` 改用显式 `ValueError` 全字段强校验（预算/校准/清单/读出哈希/源码哈希/逐域样本数）、原子替换落盘、重名域哈希保护、路径隔离约束，并经 2 域合并等价性（`diff=0`）与 2/2 负例实测验证？
+4. **P2 T16/T17 残差语义、自测隔离与 GPU 5 失败关闭逐域 ECC**：T16 `eq6_hindsight` `att==0` 是否对齐官方 `planning.py:153`、T17 `st_i==0` 是否保持预热并显式计数异常回退、自测临时文件是否完全隔离在 `selftest_tmp/`、GPU 5 是否强制 UUID 校验 + 失败关闭 + 逐域同步记录？
+5. **最终签发意见**：是否批准立即放行全量五臂离线预测/接触评测与 P1/P2/P3 分片长评测（在阶段报告中严格披露既有未对齐边界、单种子与来源轨迹聚类边界，绝不宣称全官方复现）？

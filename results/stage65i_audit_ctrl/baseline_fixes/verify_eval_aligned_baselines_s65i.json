@@ -1,0 +1,179 @@
+{
+  "seed": 6501,
+  "gpu_physical_id": 6,
+  "ecc_start": {
+    "timestamp": "2026-12-26 03:09:10 +08",
+    "index": 6,
+    "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+    "name": "NVIDIA L40S",
+    "mem_used_mib": 34715,
+    "mem_free_mib": 10744,
+    "mem_total_mib": 46068,
+    "util_pct": 100,
+    "temp_c": 61,
+    "ecc_mode_current": "Enabled",
+    "ecc_corr_volatile": 0,
+    "ecc_uncorr_volatile": 0,
+    "ecc_corr_aggregate": 0,
+    "ecc_uncorr_aggregate": 0,
+    "remapped_rows_correctable": 0,
+    "remapped_rows_uncorrectable": 0,
+    "remapped_rows_pending": "No",
+    "remapped_rows_failure": "No"
+  },
+  "checkpoints": {
+    "fork_s2_shared_fixed": {
+      "validated": true,
+      "n_params": 13558646,
+      "best_step": 5000,
+      "weight_sha256_prefix": "6a253f7515b0",
+      "readout_sha256_prefix": "dfb05273bfcc",
+      "h5_and_h8_finite": true
+    },
+    "fork_h1_pairmix": {
+      "validated": true,
+      "n_params": 13558646,
+      "best_step": 5000,
+      "weight_sha256_prefix": "02e3053f241b",
+      "readout_sha256_prefix": "003aee7fbeba",
+      "h5_and_h8_finite": true
+    },
+    "lewm_shared_fixed": {
+      "validated": true,
+      "n_params": 13000524,
+      "best_step": 5000,
+      "weight_sha256_prefix": "ab24076a6c3f",
+      "readout_sha256_prefix": "9e72fd61a38a",
+      "h5_and_h8_finite": true
+    },
+    "cf_shared_balanced_5k": {
+      "validated": true,
+      "n_params": 12948820,
+      "best_step": 5000,
+      "weight_sha256_prefix": "97571d5a7d41",
+      "readout_sha256_prefix": null,
+      "h5_and_h8_finite": true
+    },
+    "cf_official_k1_20k": {
+      "validated": true,
+      "n_params": 12822612,
+      "best_step": 20000,
+      "weight_sha256_prefix": "fdc6c42c3b92",
+      "readout_sha256_prefix": null,
+      "h5_and_h8_finite": true
+    }
+  },
+  "cf_offline_vs_control_parity": {
+    "cf_shared_balanced_5k": {
+      "history_size": 3,
+      "fp32_prospective_h1_h5_max_diff": 0.0,
+      "fp32_real_adapter_eq6_h1_h5_max_diff": 9.5367431640625e-07,
+      "bf16_prospective_h1_h5_max_diff": 0.0,
+      "bf16_eq6_u_max_diff": 0.0,
+      "bf16_eq6_h1_max_diff": 0.0,
+      "warmup_st0_u_norm": 0.5253469944000244,
+      "warmup_vs_prospective_max_diff": 0.0,
+      "cached_h1_shift": 0.5,
+      "cached_h2_to_h5_propagated_delta": 1.1802650690078735,
+      "silent_degradation_guards_rejected": 2,
+      "passed": true
+    },
+    "cf_official_k1_20k": {
+      "history_size": 1,
+      "fp32_prospective_h1_h5_max_diff": 0.0,
+      "fp32_real_adapter_eq6_h1_h5_max_diff": 7.152557373046875e-07,
+      "bf16_prospective_h1_h5_max_diff": 0.0,
+      "bf16_eq6_u_max_diff": 0.00010305643081665039,
+      "bf16_eq6_h1_max_diff": 0.00010305643081665039,
+      "warmup_st0_u_norm": 0.43516477942466736,
+      "warmup_vs_prospective_max_diff": 0.0,
+      "cached_h1_shift": 0.5000002384185791,
+      "cached_h2_to_h5_propagated_delta": 1.9758014678955078,
+      "silent_degradation_guards_rejected": 2,
+      "passed": true
+    }
+  },
+  "offline_metric_chain_smoke": {
+    "lewm_shared_fixed": {
+      "mid_branch_idx": 0,
+      "disp_slice": "0:3",
+      "h1_pair12_r2": -5.376988061475117,
+      "h1_pair12_ct_rmse_005": 0.3182610534131527,
+      "h5_clean_total_branches": 384,
+      "passed": true
+    },
+    "cf_official_k1_20k": {
+      "mid_branch_idx": 1,
+      "disp_slice": "1:3",
+      "h1_pair12_r2": -0.42589177533924905,
+      "h1_pair12_ct_rmse_005": 0.11610971903428435,
+      "h5_clean_total_branches": 256,
+      "passed": true
+    }
+  },
+  "shard_merge_equivalence": {
+    "max_summary_diff": 0.0,
+    "p3_disk_sha_merge_verified": true,
+    "negative_guards_rejected": 3,
+    "gpu5_live_ecc_checked": {
+      "ecc_uncorr_volatile": 0,
+      "ecc_uncorr_aggregate": 4,
+      "remapped_rows_pending": "No"
+    },
+    "gpu5_na_fail_closed_rejected": true,
+    "passed": true
+  },
+  "live_sim_smoke": {
+    "lewm_shared_fixed": {
+      "p1_cf_warm_cached": [
+        0,
+        0
+      ],
+      "p2_t17_st0_warm_cached": [
+        0,
+        0
+      ],
+      "p3_cf_cached": 0,
+      "passed": true
+    },
+    "cf_official_k1_20k": {
+      "p1_cf_warm_cached": [
+        1,
+        9
+      ],
+      "p2_t17_st0_warm_cached": [
+        1,
+        2
+      ],
+      "p3_cf_cached": 9,
+      "passed": true
+    }
+  },
+  "ecc_end": {
+    "timestamp": "2026-12-26 03:14:24 +08",
+    "index": 6,
+    "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+    "name": "NVIDIA L40S",
+    "mem_used_mib": 34255,
+    "mem_free_mib": 11204,
+    "mem_total_mib": 46068,
+    "util_pct": 100,
+    "temp_c": 59,
+    "ecc_mode_current": "Enabled",
+    "ecc_corr_volatile": 0,
+    "ecc_uncorr_volatile": 0,
+    "ecc_corr_aggregate": 0,
+    "ecc_uncorr_aggregate": 0,
+    "remapped_rows_correctable": 0,
+    "remapped_rows_uncorrectable": 0,
+    "remapped_rows_pending": "No",
+    "remapped_rows_failure": "No"
+  },
+  "provenance": {
+    "eval_module": "/NFS/T5/kailais/others/WM/whatif-pushing/whatif/stage65i_audit_ctrl/eval_aligned_baselines_s65i.py",
+    "eval_module_sha256": "98e20f37e290164f03b7b31675f73715f425621f089be38550501f45c9650fe5",
+    "fix_module_sha256": "c5574002178d095355f6e765369740f7decd1315f3c8869fcf97e21f51fd6286",
+    "verified_at": "2026-12-26 03:14:24 +08"
+  },
+  "all_passed": true
+}

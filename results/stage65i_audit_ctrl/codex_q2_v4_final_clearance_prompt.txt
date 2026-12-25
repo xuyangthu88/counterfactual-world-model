@@ -1,0 +1,12 @@
+你是 ICML Oral 级基线对齐与评测接口审稿专家（严格使用模型 `gpt-6.3-astra`，`reasoning effort: xhigh`）。
+你刚刚在 v3 复审（`results/stage65i_audit_ctrl/codex_q2_v2_postfix_signoff.md`）中仅保留了两项细微边缘风险（分片合并缺键 `None==None` 与清单/共享权重实盘哈希核验；GPU 5 ECC 非数值 `N/A` 失败关闭），并批准了全量五臂离线评测。
+
+我们已立即闭合上述两项细微边界，更新并通过了 `verify_eval_aligned_baselines_s65i.json`（含 P3 实盘哈希合并、3/3 负例、GPU 5 实盘与模拟 `N/A` 失败关闭实测），且已完成全量五臂离线预测/接触/M-ID/验证残差校准评测（`unified_offline_contact_eval_s65i_s6501.json`）。
+
+请你以**严格只读方式**做简明最终放行核验（不修改文件、不启动训练、不干涉 WhatIf）：
+请核查：
+1. `whatif/stage65i_audit_ctrl/eval_aligned_baselines_s65i.py`
+2. `results/stage65i_audit_ctrl/baseline_fixes/verify_eval_aligned_baselines_s65i.json`
+3. `results/stage65i_audit_ctrl/baseline_fixes/metrics/unified_offline_contact_eval_s65i_s6501.json`（核验 H1=`4,096` / H5=`4,091` 有效分支数、clean vs unfiltered 泄漏膨胀、P0-4 事后 `mid_branch_idx=1`、以及五臂实测口径一致性）
+
+请简洁给出 `P0-10 最终闭合`、`GPU 5 失败关闭最终闭合`、`五臂离线正式产物核验` 的 `PASS / PARTIAL / FAIL` 裁决及最终放行意见。

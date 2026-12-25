@@ -220,6 +220,10 @@ def validate_checkpoint_s65i(ckpt: dict, expected_spec: BaselineSpecS65I) -> dic
         )
     if not (1 <= int(ckpt['best_step']) <= int(expected_spec.steps)):
         raise ValueError(f'Invalid best_step={ckpt["best_step"]} for steps={expected_spec.steps}.')
+    if expected_spec.family in ('lewm', 'fork_jepa'):
+        rs = ckpt.get('readout_state', None)
+        if not isinstance(rs, dict) or len(rs) == 0:
+            raise ValueError(f'Checkpoint for family={expected_spec.family!r} missing non-empty `readout_state`.')
     return ckpt
 
 
@@ -514,7 +518,7 @@ class LeWMAlignedS65I(PaperAlignedJEPAS59):
             self.action_encoder = OfficialActionEmbedS65I(act_in, embed_dim=embed_dim, smoothed_dim=10)
 
     def _act_input(self, a_flat: torch.Tensor, dom_id: torch.Tensor) -> torch.Tensor:
-        a_norm = self.norm_act(a_flat, dom_id)
+        a_norm = self.norm_act(flatten_action_block(a_flat), dom_id)
         if not self.use_dom_emb:
             return a_norm
         de = self.dom_emb(dom_id)[:, None, :].expand(-1, a_norm.size(1), -1)
@@ -758,14 +762,21 @@ def _rollout_cf_jepa_uniform_len_s65i(
     t_eff = max(1, min(t_max, int(n_hist_avail)))
 
     u_res_z = torch.zeros((b, model.obs_dim), device=obs_hist.device, dtype=z_hist.dtype)
-    if mode == 'cached_residual' and custom_u_res_z is not None:
+    if mode == 'cached_residual':
+        if custom_u_res_z is None:
+            raise ValueError('mode="cached_residual" requires explicit `custom_u_res_z` tensor (no silent fallback).')
         u_res_z = custom_u_res_z.to(device=obs_hist.device, dtype=z_hist.dtype) * obs_mask
+    elif mode == 'eq6_hindsight':
+        if obs_fut_b0_h1 is None:
+            raise ValueError('mode="eq6_hindsight" requires explicit `obs_fut_b0_h1` tensor (no silent fallback).')
     elif mode == 'prospective' and n_hist_avail >= 2:
         ctx_prev_len = min(t_max, int(n_hist_avail) - 1)
         z_prev_ctx = z_hist[:, 2 - ctx_prev_len:2]
         a_prev_ctx = a_hist_f[:, 2 - ctx_prev_len:2]
         z_hat_t = model.predict_next_z(z_prev_ctx, a_prev_ctx, obs_mask, dom_id)[:, -1]
         u_res_z = (z_hist[:, 2] - z_hat_t) * obs_mask
+    elif mode not in ('factual', 'prospective'):
+        raise ValueError(f'Unknown CF-JEPA rollout mode={mode!r}')
 
     bk = b * k_cnt
     z_ctx = z_hist[:, 3 - t_eff:3][:, None].expand(b, k_cnt, t_eff, model.obs_dim).reshape(bk, t_eff, model.obs_dim)
@@ -1252,25 +1263,36 @@ def verify_all_p0_p1_fixes_s65i(device: str = 'cpu') -> dict:
     out_k1_prosp = rollout_cf_jepa_aligned_s65i(cf, obs_h, act_h, a_seq, om2, d2, mode='prospective')
     assert abs(h1_diff - 0.5) < 1e-5 and h2_to_h5_diff > 1e-4 and het_diff < 1e-6
     assert float(out_eq6['u_res_z'].norm().item()) > 1e-4 and torch.isfinite(out_k1_prosp['obs_seq']).all()
+    # Verify silent-degradation guards raise explicit ValueError
+    silent_guards_ok = 0
+    for bad_mode in ('cached_residual', 'eq6_hindsight'):
+        try:
+            rollout_cf_jepa_aligned_s65i(cf3, obs_h, act_h, a_seq, om2, d2, mode=bad_mode)
+        except ValueError:
+            silent_guards_ok += 1
+    assert silent_guards_ok == 2
     report['P0_5_residual_propagation'] = dict(
         h1_exact_shift=h1_diff, h2_to_h5_propagated_delta=h2_to_h5_diff,
         heterogeneous_hist_1_3_max_diff=het_diff,
         eq6_returned_u_norm=float(out_eq6['u_res_z'].norm().item()),
         k1_prospective_u_norm=float(out_k1_prosp['u_res_z'].norm().item()),
+        silent_degradation_guards_rejected=silent_guards_ok,
         passed=True,
     )
 
-    # 5) P0-6: Strict checkpoint validator rejects seed/spec mismatch, empty model_state, AND tampered weight_sha256
+    # 5) P0-6: Strict checkpoint validator rejects seed/spec mismatch, empty model_state, tampered weight_sha256, AND missing readout_state
     sp_ok = BASELINE_SPECS_S65I['fork_s2_shared_fixed']
     real_ms = {'w': torch.ones((4, 4))}
+    real_rs = {'W': torch.ones((2, 2))}
     good_ck = dict(
         spec=dataclasses.asdict(sp_ok), spec_hash=sp_ok.spec_hash(),
         steps_completed=sp_ok.steps, best_step=sp_ok.steps,
         weight_sha256=compute_state_dict_sha256_s65i(real_ms), model_state=real_ms,
+        readout_state=real_rs,
     )
     validate_checkpoint_s65i(good_ck, sp_ok)
     rejected_cases = 0
-    for mut in ('seed', 'empty_ms', 'tamper_w'):
+    for mut in ('seed', 'empty_ms', 'tamper_w', 'missing_readout'):
         bad_ck = copy.deepcopy(good_ck)
         if mut == 'seed':
             bad_ck['spec']['seed'] = 9999
@@ -1278,11 +1300,13 @@ def verify_all_p0_p1_fixes_s65i(device: str = 'cpu') -> dict:
             bad_ck['model_state'] = {}
         elif mut == 'tamper_w':
             bad_ck['model_state']['w'] = torch.zeros((4, 4))
+        elif mut == 'missing_readout':
+            bad_ck['readout_state'] = None
         try:
             validate_checkpoint_s65i(bad_ck, sp_ok)
         except ValueError:
             rejected_cases += 1
-    assert rejected_cases == 3
+    assert rejected_cases == 4
     report['P0_6_checkpoint_validator'] = dict(mismatch_rejected=True, rejected_cases=rejected_cases, passed=True)
 
     # 6) P0-7: Isolated validation RNG context leaves Python/NumPy/Torch outer RNG bit-identical

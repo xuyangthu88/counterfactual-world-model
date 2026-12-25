@@ -1,0 +1,598 @@
+{
+  "title": "Stage 65i 基线对齐修复评测与 Codex 监督收尾数据源清单（Seed 6501）",
+  "generated_at": "2026-12-26 07:21:40 +08",
+  "seed": 6501,
+  "code_files": [
+    {
+      "path": "whatif/stage65i_audit_ctrl/aligned_baselines_fix_s65i.py",
+      "role": "baseline_fix_train_verify",
+      "scope": "五臂修复模型/训练规格/检查点校验/CF-JEPA P0-5 闭环rollout核心模块",
+      "bytes": 69102,
+      "mtime": "2026-12-26 02:36:23 +08",
+      "sha256": "c5574002178d095355f6e765369740f7decd1315f3c8869fcf97e21f51fd6286"
+    },
+    {
+      "path": "whatif/stage65i_audit_ctrl/eval_aligned_baselines_s65i.py",
+      "role": "isolated_eval_suite",
+      "scope": "独立评测套件：FrozenBaselineAdapterS65I、离线+P0-4去泄漏+接触+M-ID+E5、P1/P2/P3分片与合并、GPU5 ECC失败关闭守卫",
+      "bytes": 128191,
+      "mtime": "2026-12-26 03:09:04 +08",
+      "sha256": "98e20f37e290164f03b7b31675f73715f425621f089be38550501f45c9650fe5"
+    },
+    {
+      "path": "whatif/stage65i_audit_ctrl/run_aligned_ctrl_queue_s65i.py",
+      "role": "detached_queue_scheduler",
+      "scope": "分离多卡调度器（仅允许GPU 0/5/6，禁2/4/8；49分片零失败、自动合并17份8域JSON与GPU5周期ECC记录）",
+      "bytes": 21442,
+      "mtime": "2026-12-26 03:16:25 +08",
+      "sha256": "bd727fbfe30bd1dd608f527010b6c12cf7e1c620e7ea0cc9433ceb1cab79a25e"
+    },
+    {
+      "path": "whatif/stage65i_audit_ctrl/make_stage65i_alignment_plots_zh.py",
+      "role": "zh_plotting_script",
+      "scope": "数据驱动中文对比图生成脚本（4张PNG+PDF，Noto Sans CJK SC）",
+      "bytes": 29098,
+      "mtime": "2026-12-26 07:18:59 +08",
+      "sha256": "887708b9a5ce8b5e1644e827e9c6ba9314468d50366d6f9691596539c988060a"
+    }
+  ],
+  "verification_artifacts": [
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/verify_aligned_baselines_fix_s65i.json",
+      "role": "fix_module_verify",
+      "scope": "修复训练/模型模块7项结构与单步自检（all_passed=true）",
+      "bytes": 1693,
+      "mtime": "2026-12-26 02:39:50 +08",
+      "sha256": "c175a63c7cf9baf611c14a9f34567a33a7f2844a407524e94ae4dba5b9c67c0a"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/verify_eval_aligned_baselines_s65i.json",
+      "role": "eval_suite_verify",
+      "scope": "评测套件端到端自检：FP32/bf16一致性、H5/H8有限性、离线链冒烟、P1/P2/P3实机冒烟、分片合并零误差、3项负面拦截、GPU5实机与N/A失败关闭（all_passed=true）",
+      "bytes": 5267,
+      "mtime": "2026-12-26 03:14:35 +08",
+      "sha256": "bd4337738f6732490d8b16667cc2fc7690c3a7ca4449bd79b6e47d469d979a05"
+    }
+  ],
+  "codex_supervision_verbatim": [
+    {
+      "path": "results/stage65i_audit_ctrl/codex_q2_baseline_alignment_audit.md",
+      "role": "codex_q2_v1_audit",
+      "scope": "历史只读：Codex Q2基线对齐原始审计报告",
+      "bytes": 59103,
+      "mtime": "2026-12-25 14:21:20 +08",
+      "sha256": "e9654fc89c8f8905988318079366ee2d6c180243f98194d8740f890e687ce932"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/codex_q2_fix_review.md",
+      "role": "codex_q2_v1_fix_review",
+      "scope": "历史只读：Codex Q2首轮修复方案复审",
+      "bytes": 15414,
+      "mtime": "2026-12-25 14:41:19 +08",
+      "sha256": "fd798f6d15eaf4f6f6f02ef8cd81eabebc3783f8c7c0b353dc8954eef35da4ce"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/codex_q2_v2_eval_review.md",
+      "role": "codex_q2_v2_eval_review",
+      "scope": "只读原文：Codex gpt-6.3-astra xhigh（会话 01a2ae84-e942-7422-9d67-85401ed81c66）v2评测接口复审（PARTIAL，列出9项评测层修复）",
+      "bytes": 39775,
+      "mtime": "2026-12-26 02:52:10 +08",
+      "sha256": "a196286f3b8e46c048e54940f6c1d09436318980faad132773e9dbae272ff842"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/codex_q2_v2_postfix_signoff.md",
+      "role": "codex_q2_v3_signoff",
+      "scope": "只读原文：Codex gpt-6.3-astra xhigh（会话 01a2ae94-5c9c-7eb2-9166-8f137921e221）v3复核签收（PARTIAL，批准五臂离线全量，提出2项最终边界护栏）",
+      "bytes": 3300,
+      "mtime": "2026-12-26 03:03:13 +08",
+      "sha256": "8a26acd97dee20d94ce96a6b2ed8a1c5ae22b53604497a68d79997db31f83aa4"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/codex_q2_v4_final_clearance.md",
+      "role": "codex_q2_v4_clearance",
+      "scope": "只读原文：Codex gpt-6.3-astra xhigh（会话 01a2aea0-f889-7562-a521-23ca346782fe）v4最终放行（全项PASS，批准离线报告入表及P1/P2/P3分片控制与GPU5调度）",
+      "bytes": 2266,
+      "mtime": "2026-12-26 03:17:44 +08",
+      "sha256": "a441d8e2db789bd491cf75af18bf3f1b8caa603de4895f88179803708d4395dd"
+    }
+  ],
+  "stage65i_offline_and_calibration": [
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/metrics/unified_offline_contact_eval_s65i_s6501.json",
+      "role": "s65i_offline_primary",
+      "scope": "修复后五臂（7评测模式）8域离线动力学、P0-4 H1/H5去泄漏审计、pair12、接触切换、PredProx接触、M-ID/M-ID-Δ探针与E5 rho正式结果",
+      "bytes": 1042763,
+      "mtime": "2026-12-26 03:06:52 +08",
+      "sha256": "3753961571e102271fb15ed8e60e7d349a8ca6e348947071013bc83784ccd994"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/metrics/cfjepa_p04_clean_reeval_s6501.json",
+      "role": "s65i_legacy_p04_reeval",
+      "scope": "旧版CF-JEPA 5k/20k在P0-4干净事后切片（1:3）下的重评对照",
+      "bytes": 3913,
+      "mtime": "2026-12-25 14:30:55 +08",
+      "sha256": "1b29661d3370404f57f4d7b61ce798d2cbbf693fdf77e009f8c5831160872002"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/calibration/val_calib_fork_s2_shared_fixed_s6501.json",
+      "role": "val_calib",
+      "scope": "fork_s2_shared_fixed 256-root验证集E5残差校准",
+      "bytes": 321891,
+      "mtime": "2026-12-26 03:02:08 +08",
+      "sha256": "818f51c34d51d336bd9e5823723c462e8576bb69171f291b23565a68979e2cae"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/calibration/val_calib_fork_h1_pairmix_s6501.json",
+      "role": "val_calib",
+      "scope": "fork_h1_pairmix 256-root验证集E5残差校准",
+      "bytes": 331603,
+      "mtime": "2026-12-26 03:02:28 +08",
+      "sha256": "e983743f52750324f0b38dc01d96db399df7c9078b57f77f019f283b715871bb"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/calibration/val_calib_lewm_shared_fixed_s6501.json",
+      "role": "val_calib",
+      "scope": "lewm_shared_fixed 256-root验证集E5残差校准",
+      "bytes": 303235,
+      "mtime": "2026-12-26 03:02:47 +08",
+      "sha256": "6c7ac2f6ac463a7d14f19929bf39577f954ca21d13441ac72253b9ac38c570ec"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/calibration/val_calib_cf_shared_balanced_5k_s6501.json",
+      "role": "val_calib",
+      "scope": "cf_shared_balanced_5k 256-root验证集E5残差校准",
+      "bytes": 308711,
+      "mtime": "2026-12-26 03:03:01 +08",
+      "sha256": "c1ee30a691231e01119bdc3047429fd228815aec48a2bcc1cffd5cfc411b2461"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/calibration/val_calib_cf_official_k1_20k_s6501.json",
+      "role": "val_calib",
+      "scope": "cf_official_k1_20k 256-root验证集E5残差校准",
+      "bytes": 310622,
+      "mtime": "2026-12-26 03:03:19 +08",
+      "sha256": "1cd42217178ac94d00da9db05c692a318504bede1df98b0449380b89181d8109"
+    }
+  ],
+  "stage65i_control_merged_all8": [
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p1_aligned_cf_official_k1_20k_merged_all8_ep50_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p1_aligned_cf_official_k1_20k_merged_all8_ep50_s6501.json",
+      "bytes": 19684,
+      "mtime": "2026-12-26 04:00:47 +08",
+      "sha256": "50413e3aacae3a215b8f9f8b1536a01b248f5f6ab51181128f61263c5e16734a"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p1_aligned_cf_shared_balanced_5k_merged_all8_ep50_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p1_aligned_cf_shared_balanced_5k_merged_all8_ep50_s6501.json",
+      "bytes": 19756,
+      "mtime": "2026-12-26 03:57:39 +08",
+      "sha256": "d348bfa76885f8a3482fcb2d8a1469019cb9ef99d40a8bad9bef516ab175c3b9"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p1_aligned_fork_h1_pairmix_merged_all8_ep50_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p1_aligned_fork_h1_pairmix_merged_all8_ep50_s6501.json",
+      "bytes": 19611,
+      "mtime": "2026-12-26 04:35:44 +08",
+      "sha256": "e04fd080eae8f53992e27aca7a44ca48685ba5d148a97052037f033e6ea67468"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p1_aligned_fork_s2_shared_fixed_merged_all8_ep50_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p1_aligned_fork_s2_shared_fixed_merged_all8_ep50_s6501.json",
+      "bytes": 19644,
+      "mtime": "2026-12-26 03:47:58 +08",
+      "sha256": "76da2256a00ac419d717f7ebb9537a51890c8b9734b29b5eca738d0f6da37ac8"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p1_aligned_lewm_shared_fixed_merged_all8_ep50_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p1_aligned_lewm_shared_fixed_merged_all8_ep50_s6501.json",
+      "bytes": 19655,
+      "mtime": "2026-12-26 04:36:01 +08",
+      "sha256": "8bb80f30cdc65c813fedc0d7a637c6fc8748d8a5023dce6cb753b63f7faa481f"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_cf_official_k1_20k__eq6_hindsight_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_cf_official_k1_20k__eq6_hindsight_merged_all8_ev48_s6501.json",
+      "bytes": 32400,
+      "mtime": "2026-12-26 04:50:22 +08",
+      "sha256": "fd2b5afe158da52ba332871347395398c5e4c52b39ced138da4a7f754135d06c"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_cf_official_k1_20k__prospective_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_cf_official_k1_20k__prospective_merged_all8_ev48_s6501.json",
+      "bytes": 32375,
+      "mtime": "2026-12-26 04:56:17 +08",
+      "sha256": "c05aba5e11ceedfa8cd2cf077708ff59a3c90fb9e4c5455f044bffdcd9355d7e"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_cf_shared_balanced_5k__eq6_hindsight_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_cf_shared_balanced_5k__eq6_hindsight_merged_all8_ev48_s6501.json",
+      "bytes": 32125,
+      "mtime": "2026-12-26 04:27:45 +08",
+      "sha256": "1df415bb0be89454d0002829b854dc05c4a353f725fa7230e62a46cc4d5a192c"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_cf_shared_balanced_5k__prospective_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_cf_shared_balanced_5k__prospective_merged_all8_ev48_s6501.json",
+      "bytes": 32356,
+      "mtime": "2026-12-26 04:34:33 +08",
+      "sha256": "1b56786948bbf682b34ddd3b7bf96af3372da7ce22516362601b5ff2405d13f2"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_fork_h1_pairmix_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_fork_h1_pairmix_merged_all8_ev48_s6501.json",
+      "bytes": 32438,
+      "mtime": "2026-12-26 04:24:00 +08",
+      "sha256": "a495f398be38d38fbcf02ce04fa81b03c46168574f9eab413c19df15b4fdbad2"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_fork_s2_shared_fixed_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_fork_s2_shared_fixed_merged_all8_ev48_s6501.json",
+      "bytes": 32471,
+      "mtime": "2026-12-26 04:09:54 +08",
+      "sha256": "bf7b5d0a01afd344afe4616b28bfe3fb0d15caa1ed71d22ad5a53b66aac3cd7f"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p2_aligned_lewm_shared_fixed_merged_all8_ev48_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p2_aligned_lewm_shared_fixed_merged_all8_ev48_s6501.json",
+      "bytes": 32283,
+      "mtime": "2026-12-26 04:14:27 +08",
+      "sha256": "5ce1a0cd6871f9ff1a30108752d421b82c9ea9e4893d47f93de234e4a0af7ad5"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p3_aligned_cf_official_k1_20k_merged_all8_n32_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p3_aligned_cf_official_k1_20k_merged_all8_n32_s6501.json",
+      "bytes": 23304,
+      "mtime": "2026-12-26 07:09:57 +08",
+      "sha256": "e5180fa689157eb95fadd4e35321c4647ad37acc37033b9aaa7fd705b5bd1d2e"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p3_aligned_cf_shared_balanced_5k_merged_all8_n32_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p3_aligned_cf_shared_balanced_5k_merged_all8_n32_s6501.json",
+      "bytes": 23340,
+      "mtime": "2026-12-26 07:11:54 +08",
+      "sha256": "d978ebb8d521f7f35e6b7a7566489e35d360b2505754e9991e479fc9567902c2"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p3_aligned_fork_h1_pairmix_merged_all8_n32_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p3_aligned_fork_h1_pairmix_merged_all8_n32_s6501.json",
+      "bytes": 23218,
+      "mtime": "2026-12-26 07:07:43 +08",
+      "sha256": "0bdc2fadd6a64ce6a97aba795f8d89ff0a84ac2d962a818631d89eb1e3411920"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p3_aligned_fork_s2_shared_fixed_merged_all8_n32_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p3_aligned_fork_s2_shared_fixed_merged_all8_n32_s6501.json",
+      "bytes": 23271,
+      "mtime": "2026-12-26 06:54:37 +08",
+      "sha256": "e745ead94a921e0e040ee434d22fc11ee923b2bca2e0d20c076a83fb61abe3e5"
+    },
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/control/p3_aligned_lewm_shared_fixed_merged_all8_n32_s6501.json",
+      "role": "s65i_control_merged",
+      "scope": "8域完整合并控制结果：p3_aligned_lewm_shared_fixed_merged_all8_n32_s6501.json",
+      "bytes": 23206,
+      "mtime": "2026-12-26 07:18:00 +08",
+      "sha256": "47cf3f5db2c1f06f0ad58709fded0166867f1594ea3cf16ff19a0f5822b7d72b"
+    }
+  ],
+  "queue_and_gpu5_ecc_provenance": [
+    {
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/logs/ctrl_queue_state_s65i.json",
+      "role": "ctrl_queue_state",
+      "scope": "49分片/17合并全量调度状态与244条GPU5周期ECC溯源记录",
+      "bytes": 153160,
+      "mtime": "2026-12-26 07:18:20 +08",
+      "sha256": "9697ac6aae8e3723fa3f4752d0ae0192ce83ebc6c4e1676f3e0ed88fd95f9463"
+    }
+  ],
+  "stage65f_reference_baselines_and_whatif": [
+    {
+      "path": "results/stage65f/unified_contact_eval_all7_b1_s65f.json",
+      "role": "ref_offline_b1",
+      "scope": "Stage 65f WhatIf b1_canon 8域离线与原生接触门控正式参考",
+      "bytes": 1368131,
+      "mtime": "2026-12-24 16:50:54 +08",
+      "sha256": "e4c5e40aaac6cd14be01b3b0e920431d6df78d56fd3dd06cbcdd25be9b71ddb8"
+    },
+    {
+      "path": "results/stage65f/unified_contact_eval_baselines_s65f.json",
+      "role": "ref_offline_legacy_base",
+      "scope": "Stage 65f 旧版LeWM/CF-5k及Oracle GT位姿接近度参考",
+      "bytes": 1406700,
+      "mtime": "2026-12-23 16:20:57 +08",
+      "sha256": "252266b1d032a09add8d6e1b2ff597a588876efd94eedcbeb8631a55f1eedd1a"
+    },
+    {
+      "path": "results/stage65f/unified_contact_eval_delta1_s65f.json",
+      "role": "ref_offline_legacy_fork",
+      "scope": "Stage 65f 旧版Fork-JEPA 8域离线参考",
+      "bytes": 281080,
+      "mtime": "2026-12-23 16:35:26 +08",
+      "sha256": "8b645dd8f943c0d3af5f950bb8b66a6a5608e41cefb7f799f7b06dd69fe37e3b"
+    },
+    {
+      "path": "results/stage65f/unified_contact_eval_cfjepa20k_s65f.json",
+      "role": "ref_offline_legacy_cf20k",
+      "scope": "Stage 65f 旧版CF-JEPA 20k(k=3) 8域离线参考",
+      "bytes": 250272,
+      "mtime": "2026-12-23 17:53:46 +08",
+      "sha256": "6e400c94f4223d4d183b3459688e4d2cbe4643cdaac749f5f2e5de99de20853e"
+    },
+    {
+      "path": "results/stage65f/p1_acmpc_b1_canon_full_ep50_s6501.json",
+      "role": "ref_p1_b1",
+      "scope": "Stage 65f P1 WhatIf b1_canon参考",
+      "bytes": 3756,
+      "mtime": "2026-12-24 00:52:30 +08",
+      "sha256": "31759512a6a5beae3fd6dc2576d96eb98f87903b775ed8101c60faf612bd955e"
+    },
+    {
+      "path": "results/stage65f/p1_acmpc_semantic_hold_a0_full_ep50_s6501.json",
+      "role": "ref_p1_hold",
+      "scope": "Stage 65f P1 semantic_hold_a0参考",
+      "bytes": 3744,
+      "mtime": "2026-12-23 18:14:39 +08",
+      "sha256": "2b902772fc04756d0c642fa55f57b5f672f1cd58080ba69c2293477ee652955e"
+    },
+    {
+      "path": "results/stage65f/p1_acmpc_fork_jepa_canon_full_ep50_s6501.json",
+      "role": "ref_p1_legacy_fork",
+      "scope": "Stage 65f P1 旧版Fork-JEPA参考",
+      "bytes": 3770,
+      "mtime": "2026-12-24 09:08:32 +08",
+      "sha256": "18ae8e099cb050c232cfb64fa997527860412d60b8d10e9a0c060f51de4c6135"
+    },
+    {
+      "path": "results/stage65f/p1_acmpc_lewm_canon_full_ep50_s6501.json",
+      "role": "ref_p1_legacy_lewm",
+      "scope": "Stage 65f P1 旧版LeWM参考",
+      "bytes": 3788,
+      "mtime": "2026-12-24 06:49:15 +08",
+      "sha256": "67eda536581990160014286164faee3dfc502de65d087cfd54965e74bc85f9e5"
+    },
+    {
+      "path": "results/stage65f/p1_acmpc_cf_jepa_canon_full_ep50_s6501.json",
+      "role": "ref_p1_legacy_cf5k",
+      "scope": "Stage 65f P1 旧版CF-5k参考",
+      "bytes": 3791,
+      "mtime": "2026-12-24 02:41:31 +08",
+      "sha256": "2b47fb0ba40cea6b14f3421f0a1f55452d94a769ee0e2c7a5083b85665af03c8"
+    },
+    {
+      "path": "results/stage65f/p1_acmpc_cf_jepa_canon_20k_full_ep50_s6501.json",
+      "role": "ref_p1_legacy_cf20k",
+      "scope": "Stage 65f P1 旧版CF-20k参考",
+      "bytes": 3742,
+      "mtime": "2026-12-24 04:28:20 +08",
+      "sha256": "a5b76287cf349f803564b758f06791f6daa9becc940b80b3cd68d0155bb5380b"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_b1_canon_full_ev48_s6501.json",
+      "role": "ref_p2_b1",
+      "scope": "Stage 65f P2 WhatIf b1_canon（无事后特权）参考",
+      "bytes": 16138,
+      "mtime": "2026-12-23 19:41:22 +08",
+      "sha256": "f41d44aad3eb4c1165a14465f231cf799855af7477e21586449eb4e06f70e64b"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_semantic_hold_a0_full_ev48_s6501.json",
+      "role": "ref_p2_hold",
+      "scope": "Stage 65f P2 semantic_hold_a0参考",
+      "bytes": 16372,
+      "mtime": "2026-12-23 17:46:24 +08",
+      "sha256": "e93f1af68e9e702071acbe37fd0039d71b4c59a89f4af42b46e3e7091cd1b0d1"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_fork_jepa_canon_full_ev48_s6501.json",
+      "role": "ref_p2_legacy_fork",
+      "scope": "Stage 65f P2 旧版Fork-JEPA参考",
+      "bytes": 16148,
+      "mtime": "2026-12-24 00:29:21 +08",
+      "sha256": "a40cc2a3db7d04a3e8a3146297e458d37b315f78ceebdca2f2f637f94969eb3c"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_lewm_canon_full_ev48_s6501.json",
+      "role": "ref_p2_legacy_lewm",
+      "scope": "Stage 65f P2 旧版LeWM参考",
+      "bytes": 16401,
+      "mtime": "2026-12-23 22:52:08 +08",
+      "sha256": "4b5cb9ed3ab04c4a19721045542c9ba1f223d3ccfac3f3ac0b98078a31b3c618"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_cf_jepa_canon_full__cf_prospective_ev48_s6501.json",
+      "role": "ref_p2_legacy_cf5k_prosp",
+      "scope": "Stage 65f P2 旧版CF-5k前瞻参考",
+      "bytes": 16302,
+      "mtime": "2026-12-25 11:19:03 +08",
+      "sha256": "73571ab732f2066792e6da28322557908e8743c0aa64a8ea68d898439338b33c"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_cf_jepa_canon_full_ev48_s6501.json",
+      "role": "ref_p2_legacy_cf5k_eq6",
+      "scope": "Stage 65f P2 旧版CF-5k特权eq6参考",
+      "bytes": 16097,
+      "mtime": "2026-12-23 21:16:46 +08",
+      "sha256": "2da8220272524191e883ade4540e44c56f4520be2746e3ef81c8152eb4915bad"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_cf_jepa_canon_20k_full__cf_prospective_ev48_s6501.json",
+      "role": "ref_p2_legacy_cf20k_prosp",
+      "scope": "Stage 65f P2 旧版CF-20k前瞻参考",
+      "bytes": 16022,
+      "mtime": "2026-12-24 08:59:09 +08",
+      "sha256": "f34382607ee88f7bd8b0ce8b0cb18bad0836e91911dd28f8f7ce16765d0dd1f5"
+    },
+    {
+      "path": "results/stage65f/p2_acmpc_cf_jepa_canon_20k_full_ev48_s6501.json",
+      "role": "ref_p2_legacy_cf20k_eq6",
+      "scope": "Stage 65f P2 旧版CF-20k特权eq6参考",
+      "bytes": 16284,
+      "mtime": "2026-12-23 20:42:16 +08",
+      "sha256": "dca5fdcdeebcbd007910d46270155d500b0cba50bc7ed890ecb56d2f002d0518"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_b1_canon_full__phitb_0p15_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_b1",
+      "scope": "Stage 65f P3 frozen_wm_swap WhatIf b1_canon参考（2026-12-26 06:19完工）",
+      "bytes": 5072,
+      "mtime": "2026-12-26 06:19:52 +08",
+      "sha256": "20af463ffef10dd57026a4a3332ae632a30885b6cd2e7b4c10d5a450babc99a7"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_prior_only_full_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_prior",
+      "scope": "Stage 65f P3 prior_only参考",
+      "bytes": 4764,
+      "mtime": "2026-12-23 20:38:25 +08",
+      "sha256": "666a7b307bf8c3f76037b3ef02c440ed8b28eed1d05e4b5e2f319aa1a5641368"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_semantic_hold_a0_full_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_hold",
+      "scope": "Stage 65f P3 semantic_hold_a0参考",
+      "bytes": 4769,
+      "mtime": "2026-12-23 20:10:28 +08",
+      "sha256": "45a26a02cda1d565ca64c8c904a4cf7b707ff7f99db9b4fb816d02a225d293ea"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_fork_jepa_canon_full__phitb_0p15_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_legacy_fork",
+      "scope": "Stage 65f P3 旧版Fork-JEPA参考",
+      "bytes": 5042,
+      "mtime": "2026-12-25 05:50:25 +08",
+      "sha256": "7e86df1f7438e011db30ac67c3de69c84318b2a0ba3e4a2a317fe3b852ab0dfc"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_lewm_canon_full__phitb_0p15_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_legacy_lewm",
+      "scope": "Stage 65f P3 旧版LeWM参考",
+      "bytes": 5042,
+      "mtime": "2026-12-24 20:51:07 +08",
+      "sha256": "fccd275298909b8f2c4a0eac20774e8980e4f83cb0cd1efb77a6d0ce1051a4c5"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_cf_jepa_canon_full__phitb_0p15_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_legacy_cf5k",
+      "scope": "Stage 65f P3 旧版CF-5k参考",
+      "bytes": 5028,
+      "mtime": "2026-12-24 05:55:21 +08",
+      "sha256": "cb528f64499f4a320507e5aa98e6cf0f29d68c87ed31eea21f8c629937a180af"
+    },
+    {
+      "path": "results/stage65f/p3_acmpc_frozen_wm_swap_cf_jepa_canon_20k_full__phitb_0p15_n32_off6000_on0_s6501.json",
+      "role": "ref_p3_legacy_cf20k",
+      "scope": "Stage 65f P3 旧版CF-20k参考",
+      "bytes": 5038,
+      "mtime": "2026-12-24 11:48:38 +08",
+      "sha256": "a236e893d4284b12ef79794f12129a0dd957867f04202cfcc327d33ce13aaf85"
+    }
+  ],
+  "figures": [
+    {
+      "path": "reports/stage65i_baseline_alignment/assets/fig1_offline_before_after_dynamics_zh.png",
+      "role": "figure_1_png",
+      "scope": "图1：修复前后H1/H5反事实位置效应R²、AnySwitch与近零CT RMSE",
+      "bytes": 361614,
+      "mtime": "2026-12-26 07:19:32 +08",
+      "sha256": "b68b28c65f72130bc253561daab53d906d667774de97e52a72aac75fe8404b54"
+    },
+    {
+      "path": "reports/stage65i_baseline_alignment/assets/fig2_p04_clean_hindsight_and_contact_prox_zh.png",
+      "role": "figure_2_png",
+      "scope": "图2：P0-4事后去泄漏审计与H1接触发现（PredProx vs Oracle vs WhatIf原生门控）",
+      "bytes": 327230,
+      "mtime": "2026-12-26 07:19:34 +08",
+      "sha256": "4b881f2489e45c8f54cd60470f0b7d2198d7eeb8054ccd4ce9691ce31a42f6cf"
+    },
+    {
+      "path": "reports/stage65i_baseline_alignment/assets/fig3_p1_p2_p3_control_comparison_zh.png",
+      "role": "figure_3_png",
+      "scope": "图3：P1/P2/P3统一AC-MPC控制实测对比（修复前 vs 修复后 vs b1_canon）",
+      "bytes": 404373,
+      "mtime": "2026-12-26 07:19:35 +08",
+      "sha256": "cf8bcfa6247936dde10815613cde4082ade9e41c0ab60bcb0f91105af7fade97"
+    },
+    {
+      "path": "reports/stage65i_baseline_alignment/assets/fig4_per_domain_heatmap_and_e5_rho_zh.png",
+      "role": "figure_4_png",
+      "scope": "图4：8物理域H1反事实效应R²分域热力图与独立探针M-ID/M-ID-Δ及E5 rho",
+      "bytes": 369837,
+      "mtime": "2026-12-26 07:19:36 +08",
+      "sha256": "75883d9d4c139376d237e8d23935f321354c0b84df93d2dcb25e1b51a879ff2c"
+    }
+  ],
+  "checkpoints_local_not_committed_to_git": [
+    {
+      "variant": "fork_s2_shared_fixed",
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/checkpoints/fork_s2_shared_fixed_st5000_s6501.pt",
+      "n_params": 13558646,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "best_val_loss": 0.9495507813990116,
+      "spec_hash": "06443877c7c31fd6",
+      "weight_sha256": "6a253f7515b05b8d4ed7520973fdcbbaa2333ba387e3d16f4b923c4e6c004b91",
+      "readout_sha256": "dfb05273bfcc5f62058bce6dc0ca12123096b21dc2c6201f589ed2dd339cbd34"
+    },
+    {
+      "variant": "fork_h1_pairmix",
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/checkpoints/fork_h1_pairmix_st5000_s6501.pt",
+      "n_params": 13558646,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "best_val_loss": 0.9502346627414227,
+      "spec_hash": "c69da7db6f5cd296",
+      "weight_sha256": "02e3053f241ba4ac7dc24ee35835c3895bb1d1b0882f1f9e8debc8cccb455b10",
+      "readout_sha256": "003aee7fbeba78e2cb1783a8fc081223e94f51a00b4d3dec44c96da5e64f9995"
+    },
+    {
+      "variant": "lewm_shared_fixed",
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/checkpoints/lewm_shared_fixed_st5000_s6501.pt",
+      "n_params": 13000524,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "best_val_loss": 0.945811815559864,
+      "spec_hash": "2e2816e2bcf2ca5f",
+      "weight_sha256": "ab24076a6c3f8603c5ef7f3c54d36f793e8f00311b631327f46a8e2508f20b0d",
+      "readout_sha256": "9e72fd61a38ae7e9f263fdf4151ee7aef0cda27ddf8b8ac872d5b3c3a8e1c395"
+    },
+    {
+      "variant": "cf_shared_balanced_5k",
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/checkpoints/cf_shared_balanced_5k_st5000_s6501.pt",
+      "n_params": 12948820,
+      "best_step": 5000,
+      "steps_completed": 5000,
+      "best_val_loss": 0.29190681339241564,
+      "spec_hash": "3aa6b3af93c7b306",
+      "weight_sha256": "97571d5a7d4101f2280fe23a2a778782f4bd2d8be6f38b77af111f7dc5cba22f",
+      "readout_sha256": null
+    },
+    {
+      "variant": "cf_official_k1_20k",
+      "path": "results/stage65i_audit_ctrl/baseline_fixes/checkpoints/cf_official_k1_20k_st20000_s6501.pt",
+      "n_params": 12822612,
+      "best_step": 20000,
+      "steps_completed": 20000,
+      "best_val_loss": 0.23846551233145874,
+      "spec_hash": "83fdf519ed391dcf",
+      "weight_sha256": "fdc6c42c3b92ad37ff33e1d2826afbb621f8e12b6501f1e7ab634bea9f46a8c9",
+      "readout_sha256": null
+    }
+  ]
+}
