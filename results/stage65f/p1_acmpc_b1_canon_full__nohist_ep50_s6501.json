@@ -1,0 +1,113 @@
+{
+  "protocol": {
+    "controller": "AC-MPC (Stage 65f unified)",
+    "model_name": "b1_canon",
+    "seed": 6501,
+    "tag": "full",
+    "n_episodes": 50,
+    "num_samples": 300,
+    "num_elites": 30,
+    "n_iters": 6,
+    "use_delta_param": true,
+    "cw_centroid_squeeze": true,
+    "use_anchors": true,
+    "shrinking_horizon": true,
+    "use_hold_tail": true,
+    "kl_lambda": 0.02,
+    "kappa_gate": 0.0,
+    "force_zero_contact": false,
+    "no_history": true,
+    "effective_tag": "full__nohist",
+    "kappa_honest_note": "kappa_gate is a fixed uncalibrated predicted-gain safety filter (NOT val-calibrated and NOT a guarantee of positive true gain)."
+  },
+  "summary": {
+    "early_stop_subgoal_success": 0.655,
+    "strict_final_subgoal_success": 0.51,
+    "best_dist_reduction_pct": 75.47986482457978,
+    "final_dist_reduction_pct": 57.30825942071355,
+    "official_final_success": 0.0225,
+    "anchor_exec_rate": 0.002
+  },
+  "per_domain": {
+    "fetch_push": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.78,
+      "strict_final_subgoal_success": 0.74,
+      "best_dist_reduction_pct": 82.63965441164424,
+      "final_dist_reduction_pct": 81.32105820828126,
+      "official_final_success": 0.12,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 3912.130100351991
+    },
+    "fetch_slide": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.64,
+      "strict_final_subgoal_success": 0.5,
+      "best_dist_reduction_pct": 85.88931005573784,
+      "final_dist_reduction_pct": 72.11106106111907,
+      "official_final_success": 0.02,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 4273.151601149002
+    },
+    "ogbench_single": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.96,
+      "strict_final_subgoal_success": 0.88,
+      "best_dist_reduction_pct": 93.24097663585158,
+      "final_dist_reduction_pct": 90.7229160233469,
+      "official_final_success": 0.04,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 3587.8620094819926
+    },
+    "ogbench_double": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.86,
+      "strict_final_subgoal_success": 0.8,
+      "best_dist_reduction_pct": 84.49283070286604,
+      "final_dist_reduction_pct": 78.68103307055935,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.0,
+      "wall_sec": 3583.1225465069874
+    },
+    "pusht": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.3,
+      "strict_final_subgoal_success": 0.18,
+      "best_dist_reduction_pct": 55.93454366193678,
+      "final_dist_reduction_pct": 41.218468273739354,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.002,
+      "wall_sec": 4981.15503963799
+    },
+    "cw_pushing": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.76,
+      "strict_final_subgoal_success": 0.46,
+      "best_dist_reduction_pct": 78.75522718368762,
+      "final_dist_reduction_pct": 52.93851367947754,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.004,
+      "wall_sec": 3599.46949660097
+    },
+    "cw_picking": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.52,
+      "strict_final_subgoal_success": 0.38,
+      "best_dist_reduction_pct": 62.515004010390506,
+      "final_dist_reduction_pct": 27.581972848025295,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.006,
+      "wall_sec": 3845.8733875440084
+    },
+    "cw_stacking2": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.42,
+      "strict_final_subgoal_success": 0.14,
+      "best_dist_reduction_pct": 60.37137193452355,
+      "final_dist_reduction_pct": 13.89105220115959,
+      "official_final_success": 0.0,
+      "anchor_exec_rate": 0.004,
+      "wall_sec": 3898.2122118260013
+    }
+  }
+}
