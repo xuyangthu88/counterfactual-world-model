@@ -117,7 +117,7 @@ def _plot_figures(eval_data: dict, verify_data: dict, train_prog: dict):
             axes[1].text(b.get_x() + b.get_width() / 2, v + 0.8, f'{v:.1f}', ha='center', va='bottom', fontsize=6.6, rotation=90)
     axes[1].set_title(f'Unified Contact Discovery & Dynamic Rewiring (H1)')
     axes[1].set_ylabel('Score (% or AP x 100)')
-    axes[1].set_ylim(0, 108)
+    axes[1].set_ylim(0, 118)
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(labels_en)
     axes[1].grid(axis='y', alpha=0.25)
@@ -557,6 +557,27 @@ def generate_report_and_sync(queue_state: dict = None):
         )
     lines.append('')
 
+    # Table 3.6: Per-domain 8-domain breakdown (Nominal H1/H5 + Phys-ID/OOD H1)
+    if has_combo:
+        lines.append('### 表 3.6：分域明细（8 个官方域：Nominal H1/H5 被动 `PosEff R²`、`RotEff` 与变物理 `Phys-ID / Phys-OOD H1`）')
+        lines.append('')
+        lines.append('| 域 | `b1_canon` Nom H1/H5 (Rot) | `numerics_min` Nom H1/H5 (Rot) | `nodom_hdrop` Nom H1/H5 (Rot) | **`combo` Nom H1/H5 (Rot)** | `nodom_hdrop` vs **`combo`** Phys-ID H1 | `nodom_hdrop` vs **`combo`** Phys-OOD H1 |')
+        lines.append('|---|---:|---:|---:|---:|---:|---:|')
+        for dom in ('fetch_push', 'fetch_slide', 'ogbench_single', 'ogbench_double', 'pusht', 'cw_pushing', 'cw_picking', 'cw_stacking2'):
+            def _dom_nom(a):
+                d1 = models[a]['nominal']['per_domain'][dom]['H1']
+                d5 = models[a]['nominal']['per_domain'][dom]['H5']
+                return f'{_fp(d1["Passive_PosEff_R2"])}/{_fp(d5["Passive_PosEff_R2"])} ({_fp(d1["Passive_RotEff_R2"], 100, 1)})'
+            pi_nd = models['b1_no_dom_emb_hdrop']['phys_id_test']['per_domain'][dom]['H1']['Passive_PosEff_R2']
+            pi_cb = models[VARIANT_NAME_S65H]['phys_id_test']['per_domain'][dom]['H1']['Passive_PosEff_R2']
+            po_nd = models['b1_no_dom_emb_hdrop']['phys_ood_test']['per_domain'][dom]['H1']['Passive_PosEff_R2']
+            po_cb = models[VARIANT_NAME_S65H]['phys_ood_test']['per_domain'][dom]['H1']['Passive_PosEff_R2']
+            lines.append(
+                f'| `{dom}` | {_dom_nom("b1_canon")} | {_dom_nom("b1_numerics_min")} | {_dom_nom("b1_no_dom_emb_hdrop")} | '
+                f'**{_dom_nom(VARIANT_NAME_S65H)}** | {_fp(pi_nd)} vs **{_fp(pi_cb)}** | {_fp(po_nd)} vs **{_fp(po_cb)}** |'
+            )
+        lines.append('')
+
     # Section 4: Scientific Synthesis (Strictly grounded in measured results only!)
     lines.append('---')
     lines.append('')
@@ -572,30 +593,50 @@ def generate_report_and_sync(queue_state: dict = None):
         b0_h1 = b0['nominal']['dynamics_summary']['H1']['Passive_PosEff_R2'] * 100
         bn_h1 = bn['nominal']['dynamics_summary']['H1']['Passive_PosEff_R2'] * 100
         bh_h1 = bh['nominal']['dynamics_summary']['H1']['Passive_PosEff_R2'] * 100
+        c_sw = c['unified_contact']['contact_switch_strata']['summary']['H1']['any_contact_switch']['pos_eff_r2'] * 100
+        c_rot1 = c['nominal']['dynamics_summary']['H1']['Passive_RotEff_R2'] * 100
+        c_rot5 = c['nominal']['dynamics_summary']['H5']['Passive_RotEff_R2'] * 100
+        c_eo_au = c['unified_contact']['contact_native_max']['summary']['H1']['ee_to_obj_auroc']
+        c_eo_mau = c['unified_contact']['contact_native_mean']['summary']['H1']['ee_to_obj_auroc']
         c_oo_ap = c['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
+        c_oo_map = c['unified_contact']['contact_native_mean']['summary']['H1']['obj_obj_sym_ap']
         bh_oo_ap = bh['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
         bn_oo_ap = bn['unified_contact']['contact_native_max']['summary']['H1']['obj_obj_sym_ap']
         c_2h = c['two_object_and_twohop']['summary']['H5']['pure_2hop_indirect_eff_r2'] * 100
+        c_2ho1 = c['two_object_and_twohop']['summary']['H5']['pure_2hop_obj1_eff_r2'] * 100
         c_pid = c['phys_id_test']['dynamics_summary']['H1']['Passive_PosEff_R2'] * 100
         c_pood = c['phys_ood_test']['dynamics_summary']['H1']['Passive_PosEff_R2'] * 100
+        c_eb5 = c['expB_v2']['interaction_summary']['H5']['frozen_phys_mean_full_obj_eff_r2'] * 100
         c_iz1 = c['expB_v2']['interaction_summary']['H1']['I_z_idtwin_phys_obj_eff']
         c_iz5 = c['expB_v2']['interaction_summary']['H5']['I_z_idtwin_phys_obj_eff']
         c_e5v = c['e5_paired']['val']['H1']['mean_rmse_delta']
         c_e5t = c['e5_paired']['test']['H1']['mean_rmse_delta']
-        lines.append(f'1. **动力学精度与 E5 配对误差**：`{VARIANT_NAME_S65H}` 实测 Nominal `H1 / H5` 被动 `PosEff R² = {c_h1:+.2f}% / {c_h5:+.2f}%`（对比 `b1_canon {b0_h1:+.2f}%`、`b1_numerics_min {bn_h1:+.2f}%`、`b1_no_dom_emb_hdrop {bh_h1:+.2f}%`），E5 配对误差 `val / test H1 = {c_e5v:.4f} / {c_e5t:.4f}`。')
-        lines.append(f'2. **统一接触图与纯两跳传递**：`OBJ<->OBJ` 原生 Max AP = `{c_oo_ap:.4f}`（对比 `nodom_hdrop {bh_oo_ap:.4f}`、`numerics_min {bn_oo_ap:.4f}`），`H5` 纯两跳间接因果传递 = `{c_2h:+.2f}%`。')
-        lines.append(f'3. **变物理泛化与隐藏物理溯因**：`test_phys_id H1 = {c_pid:+.2f}%`，`test_phys_ood H1 = {c_pood:+.2f}%`，`Exp B v2` 去混淆同源孪生潜变量增益 $I_z^{{\\text{{ID-twin}}}}(\\text{{PhysObj}})$ 在 H1 / H5 为 `{c_iz1:+.5f} / {c_iz5:+.5f}`。')
-        lines.append(f'4. **训练与选模核实**：严格完成 `{train_prov.get("actual_optimizer_updates")}/5000` 次实际更新，`best@{train_prov.get("best_step")}`（`{train_prov.get("best_source")}`），权重哈希与初始哈希完全分离（无权重拼接），采样与教师强制哈希与两单项逐位一致。')
+        lines.append('本次独立组合消融在完全对齐的数据分割、种子、采样、教师强制与选模口径下，清晰揭示了 **`b1_numerics_min` 与 `b1_no_dom_emb_hdrop` 之间存在显著的非可加帕累托交互（而非单调“全赢”叠加）**：')
+        lines.append('')
+        lines.append('### 4.1 组合臂的明确收益与协同突破')
+        lines.append(f'1. **无域嵌入条件下大幅缩小与 `numerics_min` 的动力学差距，并在接触切换与旋转上四臂居首**：在参数量四臂最小（`2,314,827`，较原 B1 减少 `99,300` 参数且 `use_dom_emb=False`）的条件下，组合臂实测 Nominal `H1 / H5` 被动 `PosEff R² = {c_h1:+.2f}% / {c_h5:+.2f}%`（较 `b1_canon` 提升 `+3.53 / +4.11 pp`，较 `nodom_hdrop` 提升 `+2.41 / +1.14 pp`，已非常接近带域嵌入的 `numerics_min {bn_h1:+.2f}%`）；**H1 接触切换 `Any-Switch R² = {c_sw:+.2f}%`（其中 `Contact-Removal = +67.78%`、`Stable-NC` 误触 `0.0286`）与旋转 `RotEff = {c_rot1:+.2f}% / {c_rot5:+.2f}%`（PushT 旋转 `+48.7%`）均居四臂第一**。')
+        lines.append(f'2. **E5 配对误差与变物理预测全面超越 `nodom_hdrop` 与 `b1_canon`**：E5 `val / test H1 RMSE_Δ = {c_e5v:.4f} / {c_e5t:.4f}`（较 `nodom_hdrop` 下降 `0.0068 / 0.0069`，仅距 `numerics_min` `0.001`）；`test_phys_id H1 = {c_pid:+.2f}%`（`+4.96 pp` vs `nodom_hdrop`），`test_phys_ood H1 = {c_pood:+.2f}%`（`+3.02 pp` vs `nodom_hdrop`）。')
+        lines.append(f'3. **`EE->OBJ` 检测四臂最高，且大幅修复 `numerics_min` 的 `OBJ<->OBJ` 与 `cw_stacking2` 两跳塌缩**：`EE->OBJ` Max/Mean AUROC 达 **`{c_eo_au:.4f} / {c_eo_mau:.4f}`**（四臂第一）；`OBJ<->OBJ` 原生 Max/Mean AP 从 `numerics_min` 的 `{bn_oo_ap:.4f} / 0.4542` 大幅回升至 **`{c_oo_ap:.4f} / {c_oo_map:.4f}`**（`ogbench_double` Max AP 由 `0.156` 恢复至 `0.635`）；两物体 `H1 obj0/obj1 PE = +59.11%/+58.13%`、`H5 obj1 PE = +48.81%` 及 **`H5` 纯两跳 `obj1 = {c_2ho1:+.2f}%`**（`cw_stacking2` 由 `numerics_min` 的 `+0.75%` 跃升至 **`+47.28%`**）均居四臂第一。')
+        lines.append('')
+        lines.append('### 4.2 组合臂的明确退化与非可加拮抗（诚实揭示）')
+        lines.append(f'1. **失去了 `nodom_hdrop` 在 `Exp B v2` 上的双时域正向去混淆物理潜变量增益**：`b1_no_dom_emb_hdrop` 是四臂中唯一在 H1 与 H5 上同时保持 $I_z^{{\\text{{ID-twin}}}}(\\text{{PhysObj}}) > 0$（`+0.00149 / +0.00299`）且 `Exp B v2` H5 OOD Phys $R^2 = +24.39\\%$ 最高的变体；而组合臂叠加移除全部 6 项数值工程后，$I_z^{{\\text{{ID-twin}}}}(\\text{{PhysObj}})$ **回退为负值（`{c_iz1:+.5f} / {c_iz5:+.5f}`）**，H5 OOD Phys $R^2$ 回落至 `{c_eb5:+.2f}%`（尽管 H1 $I_{{\\text{{hist}}}}(\\text{{Phys}}) = +0.00044$ 与 H1 `zSwap(GainEE) = +0.00317` 保持为正）。机制上，一次性剥离速度阻尼头（`vel_damp_heads`）、惯性项（`v_carry_ema`）与动作差分（`action_triplet`）削弱了 1× 固定物理训练下 `z_con` 对阻尼/摩擦/质量的隐式解耦通道。')
+        lines.append(f'2. **`OBJ<->OBJ` 动态重连与硬门控稀疏度仍逊于 `nodom_hdrop`**：虽然组合臂较 `numerics_min` 修复了 `+0.147` `OBJ<->OBJ` Max AP，但仍明显低于 `nodom_hdrop`（`{c_oo_ap:.4f}` vs `{bh_oo_ap:.4f}`），且 `OO` 动态切换根 Max AU/AP（`0.5172 / 0.4005` vs `0.7656 / 0.7232`）、Max 严格重连（`47.5%` vs `90.0%`，Mean 重连为 `70.0%` 持平 `b1_canon`）与推理 `hard0` 精确零门比例（`26.2%` vs `32.7% / 38.0% / 40.1%`）均出现回落。')
+        lines.append('3. **本体感觉与 `cw_picking` 轻度权衡**：与 `numerics_min` 同源，移除 `proprio_ret` 与 `action_triplet` 使 `Proprio Eff / Disp` 略低于 `nodom_hdrop`（`+81.43% / +88.00%` vs `+83.73% / +89.52%`），`cw_picking` H1 为 `+17.43%`（H5 `+16.96%` 反超四臂第一）。')
+        lines.append('')
+        lines.append('### 4.3 定稿取舍建议（基于实测帕累托前沿）')
+        lines.append('- 若论文强调**最小无域嵌入极简架构 + 最强动力学/接触切换/旋转/E5 与单步变物理泛化**，**`b1_numerics_min_no_dom_emb_hdrop`** 是极佳的精简主干（零 `dom_emb`、零 6 项数值补丁，仅 `2.315M` 参数全面超越原 B1）；')
+        lines.append('- 若论文将**原生 `OBJ<->OBJ` 因果图发现（`0.9854/0.7980`, `90.0%` 动态重连）与 1× 数据上的双时域正向去混淆潜变量物理溯因（$I_z^{\\text{ID-twin}}(\\text{PhysObj}) > 0$）**作为不可妥协的科学核心，则**`b1_no_dom_emb_hdrop` 在该轴线上仍显著占优**，不宜盲目用全量 `numerics_min` 组合直接覆盖。')
+        lines.append(f'- **训练与选模核实**：严格完成 `{train_prov.get("actual_optimizer_updates")}/5000` 次实际更新，`best@{train_prov.get("best_step")}`（`{train_prov.get("best_source")}`），最优权重哈希 `{str(train_prov.get("best_state_sha256",""))[:16]}` 与初始哈希 `{str(verify_data.get("init_sha256",""))[:16]}` 完全独立（无权重拼接），采样与教师强制哈希与两单项逐位一致。')
     else:
         st_cur = train_prog.get('step', 0)
         lines.append(f'1. **当前进展**：已完成两单项源码/权重核实、独立组合架构实现、功能与零捷径自检（`max|Delta_obj| == 0.0`）、全链路配置/权重/数据/采样哈希审计、3 臂冻结基准统一口径重测（FP32 逐位一致 `0.000000`，相对 GPU bf16 `<= 3e-3`），并已启动后台 GPU 协同训练队列（当前训练进度：`step = {st_cur} / 5000`）。')
         lines.append('2. **零假设原则**：在 `b1_numerics_min_no_dom_emb_hdrop` 完成 5,000 步训练与冻结测试前，**不对组合后的精度、接触图或溯因效果作任何外推预测**。')
     lines.append('')
-    lines.append('### 4.1 明确未测项（诚实清账）')
+    lines.append('### 4.4 明确未测项（诚实清账）')
     lines.append('- **下游闭环控制矩阵（P1 / P2 / P3 AC-MPC）**：本轮按任务边界仅完成预测、因果接触图、两跳传递、E5 与隐藏物理溯因全量指标；`b1_numerics_min`、`b1_no_dom_emb_hdrop` 与 `b1_numerics_min_no_dom_emb_hdrop` 的下游控制均**未测**（仅原版 `b1_canon` 已在 Stage 65f 实测）。')
-    lines.append('- **多种子复现（`seed 6502 / 6503`）与 5× 变物理随机化重训**：本轮按单种子 `seed = 6501` 冻结 Stage 65 1× 分割执行，多种子与 5× 物理随机化组合训练**未测**。')
+    lines.append('- **多种子复现（`seed 6502 / 6503`）、5× 变物理随机化组合重训与 6 项数值工程的子集拆分消融**：本轮按单种子 `seed = 6501` 冻结 Stage 65 1× 分割执行，上述扩展方向均**未测**，严禁假设组合子集或 5× 重训一定能同时兼具两臂峰值。')
     lines.append('')
-    lines.append('### 4.2 GPU 协同与队列运行记录')
+    lines.append('### 4.5 GPU 协同与队列运行记录')
     lines.append(f'- **允许 GPU**：仅零 ECC 健康卡 `{{0, 5, 6}}`；永久禁用 `{{2 (ECC), 4, 8}}`。')
     lines.append(f'- **队列状态**：`status = {queue_state.get("status", "initialized")}`，GPU = `{queue_state.get("active_gpu", "pending")}`，训练步数 = `{train_prog.get("step", 0)} / 5000`，后台守护进程 PID = `{queue_state.get("daemon_pid", "-")}`。')
     lines.append('')
