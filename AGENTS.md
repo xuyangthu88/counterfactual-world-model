@@ -27,11 +27,11 @@
 2. **无 Claude 调用与自主核验**：遵照用户 `2026-12-23` 指令，不再调用 Claude、不重试登录、不等待 Claude 审核；历史已完成 Claude 文档保持只读准确标注，功能、接口、预算与官方指标校验由 AGY 自主完成。
 3. **诚实口径与既有报告保留**：严格区分「已完成」「部分完成 / 进行中」「未测 / 后续计划」，禁止将未完成或计划项冒充为已完成实测；已交付的三份 Stage 65f 中文报告（`reports/stages/65f-stage1..3*.md`）与 Stage 65h 中文报告（`reports/stage65h_combo/stage65h_b1_combo_report_s6501.md`）保持原样保留。
 
-## 3. 硬件与 GPU 调度持久授权（`2026-12-25` 更新）
+## 3. 硬件与 GPU 调度持久授权（`2026-12-26` 更新）
 
-> **用户最新持久指令**：「GPU5可以使用」（覆盖此前“不许在 GPU 5 上新增任务”的临时限制）
+> **用户最新持久指令（`2026-12-26`）**：「除了8号gpu其他都可以用」（覆盖 `2026-12-25` 旧 `{0, 5, 6}` 限制；先查空闲与 ECC 健康情况，不终止他人进程，记录设备 UUID/ECC，异常设备不强行运行并如实说明）
 
-1. **允许调度卡集合**：`{0, 5, 6}`（明确解除对 GPU `5` 新增任务的禁用限制；与在轨作业礼让协调可用显存，严禁终止其他用户作业，不重启既有活跃训练）。
-2. **永久禁用卡集合**：**仍严格禁用 GPU `{2, 4, 8}`**（GPU `2`、`8` 存在活动未纠正 ECC 故障与待重映射行；GPU `4` 存在历史多行重映射，均保持永久隔离）。
-3. **GPU 5 运行时 ECC 溯源要求**：使用 GPU `5`（UUID `GPU-7f3d7620-e87d-6784-603e-20fef856e737`）执行训练或评测时，必须在启动、检查点/阶段同步与结束时记录完整 ECC 状态（`ecc.errors.corrected/uncorrected.volatile.total`、`ecc.errors.corrected/uncorrected.aggregate.total`、`remapped_rows.*`）至结果 JSON 与中文报告，以便实验结果溯源；若运行期间出现活动未纠正 ECC 报错（`volatile uncorrected > 0` 或 `CUDA_ERROR_ECC_UNCORRECTABLE`），须立即暂停并在日志与报告中如实披露。
-4. **队列同步配置**：Stage 65g 队列配置（`whatif/stage65g/gpu_queue_s65g.py` 与 `results/stage65g/gpu_policy_s65g.json`）及运行根目录持久指令文件（`/home/kailais/whatif_review_20261124/USER_GPU5_AUTHORIZED_20261225.md` 与各任务 `*_USER_GPU5_AUTHORIZED.txt`）已同步更新，活跃训练保持零中断。
+1. **允许调度卡集合**：除 GPU `8` 外的所有健康 GPU（`{0, 1, 2, 3, 4, 5, 6, 7, 9}` 中满足运行时 ECC 健康判据 `ecc_uncorr_volatile == 0`、`remapped_rows_pending != 'Yes'`、`remapped_rows_failure != 'Yes'` 的设备）；与在轨作业礼让协调可用显存，严禁终止其他用户作业，不重启既有活跃训练。
+2. **禁止与异常跳过卡**：**严格禁用 GPU `8`**（用户禁令且存在未纠正 ECC 故障与待重映射行）；任何运行前/运行中检出活动未纠正 ECC 错误或待重映射行/重映射失败的异常设备（如当前 GPU `2` 存在 `ecc_uncorr_volatile > 0` 与 `remapped_rows_pending=Yes`）**绝不强行运行**，并如实记录设备 UUID 与 ECC 跳过原因。
+3. **全卡运行时 ECC 溯源与异常阻断要求**：所有 CUDA 验证、训练与评测入口须绑定实际物理 GPU UUID，在启动、检查点与结束时严格解析并记录完整 ECC 状态（`ecc.errors.corrected/uncorrected.volatile.total`、`ecc.errors.corrected/uncorrected.aggregate.total`、`remapped_rows.*`）至结果 JSON 与中文报告；若出现无法解析 ECC 字段或活动未纠正 ECC/待重映射异常，须先将异常轨迹落盘，再立即抛出中断。
+4. **历史配置说明**：Stage 65g 旧队列配置（`whatif/stage65g/gpu_queue_s65g.py`）与活跃训练保持零中断；Stage 65l 及后续任务统一按上述 `2026-12-26` 授权通过 `whatif/stage65l_abduct_ctrl/gpu_health_s65l.py` 执行。
