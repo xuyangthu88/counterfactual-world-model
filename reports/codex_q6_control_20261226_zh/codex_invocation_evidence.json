@@ -1,0 +1,74 @@
+{
+  "task_prefix": "agy_codex_q6_control_20261226",
+  "verified_at": "2026-12-26T20:57:00+08:00",
+  "execution_mode": "read_only_analysis",
+  "requested": {
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "approval_policy": "never",
+    "web_search": "live"
+  },
+  "resolved_verified": {
+    "codex_bin": "/home/kailais/.local/share/fnm/node-versions/v20.20.1/installation/bin/codex",
+    "codex_cli_version": "0.180.0",
+    "provider": "openai",
+    "model_stderr_header": "gpt-6.3-astra",
+    "effort_stderr_header": "xhigh",
+    "sandbox_stderr_header": "read-only",
+    "approval_stderr_header": "never",
+    "session_id": "01a2b25b-2a9f-7322-b4e5-e4b3194d2d83",
+    "session_jsonl_path": "/home/kailais/.codex/sessions/2026/12/26/rollout-2026-12-26T20-37-28-01a2b25b-2a9f-7322-b4e5-e4b3194d2d83.jsonl",
+    "session_jsonl_models_seen": ["gpt-6.3-astra"],
+    "session_jsonl_efforts_seen": ["xhigh"],
+    "session_jsonl_providers_seen": ["openai"],
+    "session_jsonl_model_fields": [
+      ".payload.base_instructions.provenance.model=gpt-6.3-astra",
+      ".payload.model=gpt-6.3-astra",
+      ".payload.state.collaboration_mode.model=gpt-6.3-astra",
+      ".payload.state.model.model=gpt-6.3-astra",
+      ".payload.thread_settings.collaboration_mode.settings.model=gpt-6.3-astra",
+      ".payload.thread_settings.model=gpt-6.3-astra"
+    ],
+    "silent_model_substitution": false
+  },
+  "timing_and_exit": {
+    "started_at": "2026-12-26T20:37:28+08:00",
+    "finished_at": "2026-12-26T20:55:40+08:00",
+    "duration_seconds": 1092,
+    "exit_code": 0
+  },
+  "command_exact": "codex exec -C /NFS/T5/kailais/others/WM/whatif-pushing -m gpt-6.3-astra --effort xhigh -s read-only --web-search live --config 'approval_policy=\"never\"' -o /home/kailais/whatif_review_20261124/agy_codex_q6_control_20261226_codex_answer.md - < /home/kailais/whatif_review_20261124/agy_codex_q6_control_20261226_codex_prompt.txt",
+  "usage_and_activity": {
+    "stderr_tokens_used_summary": 268268,
+    "session_cumulative_input_tokens": 11424726,
+    "session_cumulative_cached_input_tokens": 11215004,
+    "session_cumulative_output_tokens": 58546,
+    "session_cumulative_reasoning_output_tokens": 1860,
+    "session_cumulative_total_tokens": 11483272,
+    "item_completed_counts": {
+      "UserMessage": 1,
+      "AgentMessage": 6,
+      "CommandExecution": 211,
+      "Reasoning": 66,
+      "Extension": 17,
+      "McpToolCall": 16
+    }
+  },
+  "verbatim_answer_integrity": {
+    "path": "/home/kailais/whatif_review_20261124/agy_codex_q6_control_20261226_codex_answer.md",
+    "size_bytes": 122174,
+    "line_count": 3579,
+    "sha256": "67591cac6c0b9c19a663e323323f26c721846a8a04b35b533bde38a2494ed450",
+    "matches_stdout_rstrip": true,
+    "code_fenced_blocks_count": 0,
+    "unaltered_from_codex_o_flag": true
+  },
+  "compliance_checks": {
+    "gpu_used": false,
+    "claude_called": false,
+    "source_code_modified": false,
+    "new_experiments_started": false,
+    "active_tasks_interfered": false
+  }
+}
