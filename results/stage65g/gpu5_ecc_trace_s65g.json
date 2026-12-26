@@ -2,6 +2,7 @@
   "gpu_index": 5,
   "gpu_uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
   "user_authorization_ref": "/home/kailais/whatif_review_20261124/USER_GPU5_AUTHORIZED_20261225.md",
+  "updated_policy_ref": "AGENTS.md (2026-12-26: all healthy GPUs except GPU 8 authorized; Stage 65g legacy queue preserved zero-interruption on {0, 5, 6})",
   "jobs": {
     "P2_train_b1_nodom_5xphys_20k": {
       "pid": 3665575,
@@ -73,7 +74,9 @@
     "P2_train_b1_5xphys_5k": {
       "pid": 1653927,
       "started_at": "2026-12-26 16:26:13 +08",
-      "status": "running_zero_volatile_ecc",
+      "finished_at": "2026-12-26 18:46:11 +08",
+      "auto_eval_finished_at": "2026-12-26 18:50:00 +08",
+      "status": "completed_zero_volatile_ecc",
       "snapshots": [
         {
           "phase": "running_checkpoint_sync",
@@ -89,6 +92,58 @@
           "remapped_rows_failure": "No",
           "memory_used_mib": 34290,
           "memory_free_mib": 11168
+        },
+        {
+          "phase": "post_completion_verified",
+          "timestamp": "2026-12-27 02:44:00 +08",
+          "step": 5000,
+          "volatile_corrected_total": 0,
+          "volatile_uncorrected_total": 0,
+          "aggregate_corrected_total": 1,
+          "aggregate_uncorrected_total": 4,
+          "remapped_rows_correctable": 0,
+          "remapped_rows_uncorrectable": 1,
+          "remapped_rows_pending": "No",
+          "remapped_rows_failure": "No",
+          "memory_used_mib": 31825,
+          "memory_free_mib": 13634
+        }
+      ]
+    },
+    "P2_train_b1_5xphys_20k": {
+      "pid": 2168036,
+      "started_at": "2026-12-26 18:50:00 +08",
+      "finished_at": "2026-12-26 23:40:52 +08",
+      "auto_eval_finished_at": "2026-12-26 23:44:23 +08",
+      "status": "completed_zero_volatile_ecc",
+      "snapshots": [
+        {
+          "phase": "pre_launch_verified",
+          "timestamp": "2026-12-26 18:37:00 +08",
+          "step": 0,
+          "volatile_corrected_total": 0,
+          "volatile_uncorrected_total": 0,
+          "aggregate_corrected_total": 1,
+          "aggregate_uncorrected_total": 4,
+          "remapped_rows_correctable": 0,
+          "remapped_rows_uncorrectable": 1,
+          "remapped_rows_pending": "No",
+          "remapped_rows_failure": "No"
+        },
+        {
+          "phase": "post_completion_and_auto_eval_verified",
+          "timestamp": "2026-12-27 02:44:00 +08",
+          "step": 20000,
+          "volatile_corrected_total": 0,
+          "volatile_uncorrected_total": 0,
+          "aggregate_corrected_total": 1,
+          "aggregate_uncorrected_total": 4,
+          "remapped_rows_correctable": 0,
+          "remapped_rows_uncorrectable": 1,
+          "remapped_rows_pending": "No",
+          "remapped_rows_failure": "No",
+          "memory_used_mib": 31825,
+          "memory_free_mib": 13634
         }
       ]
     }
