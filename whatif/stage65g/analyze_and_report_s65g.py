@@ -206,9 +206,15 @@ def make_figures_s65g(seed: int = 6501):
     p2_p = RES_S65G / f'part2_scale_phys_eval_s{int(seed)}.json'
     if p2_p.exists():
         p2 = json.loads(p2_p.read_text(encoding='utf-8'))
-        models = list(p2.get('models', {}).keys())
+        _canon_order = [
+            'b1_canon', 'b1_no_dom_emb', 'b1_no_dom_emb_phys_abd',
+            'b1_nodom_oldfixed_20k', 'b1_nodom_oldphys_5k', 'b1_nodom_5xphys_5k', 'b1_nodom_5xphys_20k',
+            'b1_oldfixed_20k', 'b1_oldphys_5k', 'b1_5xphys_5k', 'b1_5xphys_20k',
+        ]
+        avail = list(p2.get('models', {}).keys())
+        models = [m for m in _canon_order if m in avail] + [m for m in avail if m not in _canon_order]
         if models:
-            fig, axes = plt.subplots(2, 2, figsize=(max(13.2, 2.35 * len(models) + 3.8), 9.0), dpi=170)
+            fig, axes = plt.subplots(2, 2, figsize=(max(13.8, 2.25 * len(models) + 3.2), 9.2), dpi=170)
             xs = np.arange(len(models))
             _lbl_map = {
                 'b1_canon': 'b1_canon\n(1x固定, 5k)',
