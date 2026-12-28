@@ -1,0 +1,75 @@
+{
+  "protocol": {
+    "controller": "CleanACMPC (Stage 65i)",
+    "protocol": "P1",
+    "model_name": "b1_canon",
+    "tag": "full_E6_notail_tail4",
+    "seed": 6501,
+    "domains": [
+      "fetch_slide",
+      "pusht",
+      "cw_picking",
+      "cw_stacking2"
+    ],
+    "n_episodes": 50,
+    "num_samples": 300,
+    "num_elites": 30,
+    "n_iters": 6,
+    "use_anchors": true,
+    "kl_lambda": 0.02,
+    "kappa_gate": 0.0,
+    "use_hold_tail": false,
+    "sampler_mode": "mppi",
+    "gmm_components": 3
+  },
+  "summary": {
+    "early_stop_subgoal_success": 0.5349999999999999,
+    "strict_final_subgoal_success": 0.385,
+    "best_dist_reduction_pct": 67.95830497213879,
+    "final_dist_reduction_pct": 44.3834525365141,
+    "anchor_exec_rate": 0.0035000000000000005,
+    "gmm_entropy_mean": 0.0
+  },
+  "per_domain": {
+    "fetch_slide": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.7,
+      "strict_final_subgoal_success": 0.54,
+      "best_dist_reduction_pct": 87.93731842677131,
+      "final_dist_reduction_pct": 73.16882368120066,
+      "anchor_exec_rate": 0.0,
+      "gmm_entropy_mean": 0.0,
+      "wall_sec": 5419.659194178064
+    },
+    "pusht": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.52,
+      "strict_final_subgoal_success": 0.4,
+      "best_dist_reduction_pct": 67.2980731540615,
+      "final_dist_reduction_pct": 50.001773091497846,
+      "anchor_exec_rate": 0.0,
+      "gmm_entropy_mean": 0.0,
+      "wall_sec": 811.6992840620223
+    },
+    "cw_picking": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.58,
+      "strict_final_subgoal_success": 0.42,
+      "best_dist_reduction_pct": 61.848032368933794,
+      "final_dist_reduction_pct": 33.95128559184546,
+      "anchor_exec_rate": 0.008,
+      "gmm_entropy_mean": 0.0,
+      "wall_sec": 921.9892413329799
+    },
+    "cw_stacking2": {
+      "n_episodes": 50,
+      "early_stop_subgoal_success": 0.34,
+      "strict_final_subgoal_success": 0.18,
+      "best_dist_reduction_pct": 54.74979593878854,
+      "final_dist_reduction_pct": 20.411927781512404,
+      "anchor_exec_rate": 0.006000000000000001,
+      "gmm_entropy_mean": 0.0,
+      "wall_sec": 705.3754396609729
+    }
+  }
+}

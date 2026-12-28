@@ -1,13 +1,14 @@
 # Stage 65g 终期完结报告（种子 `6501`）：终态潜空间子目标距离与 5 倍物理随机化扩展
 
 - **任务标识**：`agy_scale_latent_1798017167`（独立于 `agy_b1_acmpc_1798012391` / `stage65f` 的 Stage 65g 扩展研究）
-- **完结时间**：`2026-12-27 09:15 +08`（**终期里程碑 9 —— 100% 全量完结**：全部 **`19 / 19`** 队列作业均 `【已完成】`——含**第一部分 `9 / 9` 臂（3,600 配对回合，285 源回合簇）**、**第二部分精确 5× 物理随机化数据集（327,680 独立训练根 / 24.22M 唯一原生转移）全量审计**，以及**完整 `11 / 11` 组模型（3 项冻结 1× 基线 + 全部 `8 / 8` 组双主线 `2×2+1` 因子新训模型）的 5 套件严格隔离实测**）
+- **完结时间**：`2026-12-27 09:15 +08`（`2026-12-28` 终期收尾核查闭环：**100% 全量完结**——全部 **`19 / 19`** 队列作业均 `【已完成】`——含**第一部分 `9 / 9` 臂（3,600 配对回合，285 源回合簇）**、**第二部分精确 5× 物理随机化数据集（327,680 独立训练根 / 24.22M 唯一原生转移）全量审计**，以及**完整 `11 / 11` 组模型（3 项冻结 1× 5k 基线 + 全部 `8 / 8` 组双主线 `2×2+1` 因子新训 5k/20k 模型）的 5 套件严格隔离实测**；本次收尾完成全表逐单元 JSON 复核、修复 `b1_5xphys_5k` 四舍五入误差与 4 处 GitHub 相对链接、重绘消除遮挡的图 1/图 2、并新增图 3 统一接触发现与 8 域 `Phys-OOD` 逐域热力图）
+- **数据源机器索引**：[`SOURCE_MANIFEST.json`](SOURCE_MANIFEST.json)
 - **严格范围与核心叙事纪律**：单种子 `6501`；始终紧扣论文唯一核心叙事（*因果图建立 $\to$ 事实轨迹溯因 $\to$ 根据因果图反事实预测 $\to$ 提升非平滑接触物理过程的反事实预测精度；控制实验严格用于检验更准确反事实物理预测所带来的决策增益*）；严格保持 `B1` 与 `B1-NoDomEmb` 双主线（无多种子、无无关架构）。
-- **核验与无 Claude 政策**：退出登录前的历史 Claude 第一部分审计原稿（`17:32` `Pass 1 FAIL`、`17:38` `Pass 2 PASS_WITH_CAVEATS` 且零 P0 阻塞项）保持只读存档；所有后续功能、数据、预算、指标与全量 11 臂有限性核验均由 AGY 自主完成（[part1_functional_gate.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage65g/part1_functional_gate.json)、[part1_latent_verify_s65g.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage65g/part1_latent_verify_s65g.json)、[dataset_5x_audit_s65g.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage65g/dataset_5x_audit_s65g.json)），零 Claude 依赖。
+- **核验与无 Claude 政策**：退出登录前的历史 Claude 第一部分审计原稿（`17:32` `Pass 1 FAIL`、`17:38` `Pass 2 PASS_WITH_CAVEATS` 且零 P0 阻塞项）保持只读存档；所有后续功能、数据、预算、指标与全量 11 臂有限性核验均由 AGY 自主完成（[`part1_functional_gate.json`](../../results/stage65g/part1_functional_gate.json)、[`part1_latent_verify_s65g.json`](../../results/stage65g/part1_latent_verify_s65g.json)、[`dataset_5x_audit_s65g.json`](../../results/stage65g/dataset_5x_audit_s65g.json)），零 Claude 依赖。
 - **硬件与全卡运行时 ECC 溯源结项披露**：严格遵循用户 `2026-12-25` 与 `2026-12-26` 持久硬件规范（永久禁止活动 ECC 故障卡 GPU `2, 8`，Stage 65g 队列全程保持零中断运行于授权健康卡 `{0, 5, 6}` 并礼让在轨作业）。全部 8 组新训模型硬件 ECC 溯源如下：
   - **GPU 6（UUID `GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0`）**：`b1_nodom_oldphys_5k`、`b1_nodom_5xphys_5k`、`b1_nodom_oldfixed_20k` —— 历史与易失 ECC 均为 `0 / 0 / 0 / 0`，零重映射行。
   - **GPU 0（UUID `GPU-6df20086-cca1-dced-616d-455161fbe4f3`）**：`b1_oldphys_5k` —— 历史与易失 ECC 均为 `0 / 0 / 0 / 0`，零重映射行。
-  - **GPU 5（UUID `GPU-7f3d7620-e87d-6784-603e-20fef856e737`）**：`b1_nodom_5xphys_20k`、`b1_5xphys_5k`、`b1_5xphys_20k`、`b1_oldfixed_20k` —— 全程启动前、中期与结束后全部快照均保持 **`volatile_corrected=0, volatile_uncorrected=0, aggregate_corrected=1, aggregate_uncorrected=4, remapped_correctable=0, remapped_uncorrectable=1, pending=No, failure=No`**，零新增 ECC 错误（完整 JSON 溯源见 [gpu5_ecc_trace_s65g.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage65g/gpu5_ecc_trace_s65g.json)）。
+  - **GPU 5（UUID `GPU-7f3d7620-e87d-6784-603e-20fef856e737`）**：`b1_nodom_5xphys_20k`、`b1_5xphys_5k`、`b1_5xphys_20k`、`b1_oldfixed_20k` —— 全程启动前、中期与结束后全部快照均保持 **`volatile_corrected=0, volatile_uncorrected=0, aggregate_corrected=1, aggregate_uncorrected=4, remapped_correctable=0, remapped_uncorrectable=1, pending=No, failure=No`**，零新增 ECC 错误（完整 JSON 溯源见 [`gpu5_ecc_trace_s65g.json`](../../results/stage65g/gpu5_ecc_trace_s65g.json)）。
 
 ---
 
@@ -61,7 +62,7 @@ $$J_{\text{phys\_term}}(\mathbf{a}_{1:H}) = -d_{\text{phys}}\!\left(\hat{x}_{t+H
 
 ### 2.1 显式数据预算核账（旧 Stage 65 实测 vs 纠正后精确 5× 总规模）
 
-遵照用户纠正（*「告诉数据不是1M个训练根，在旧集基础上扩大5倍即可」*），Stage 65g 精确构建了**旧 Stage 65 的 $5.00\times$ = $327,680$ 个独立训练根**（每域 $40,960$ 根 $\times$ $8$ 域，40 个分片 + 32 个隔离评测集全部审计通过，[dataset_5x_audit_s65g.json](file:///NFS/T5/kailais/others/WM/whatif-pushing/results/stage65g/dataset_5x_audit_s65g.json) `all_checks_pass = true`）。被动物体质量、等比转动惯量与摩擦系数在同源兄弟事实/反事实分叉（$k=0,1,2$）间 100% 持久共享且**永不输入任何模型**（`assert 'phys_params' not in batch`），与 `val/test_phys_{id,ood}`、旧集及冻结留出实验 B v2 严格零重叠。
+遵照用户纠正（*「告诉数据不是1M个训练根，在旧集基础上扩大5倍即可」*），Stage 65g 精确构建了**旧 Stage 65 的 $5.00\times$ = $327,680$ 个独立训练根**（每域 $40,960$ 根 $\times$ $8$ 域，40 个分片 + 32 个隔离评测集全部审计通过，[`dataset_5x_audit_s65g.json`](../../results/stage65g/dataset_5x_audit_s65g.json) `all_checks_pass = true`）。被动物体质量、等比转动惯量与摩擦系数在同源兄弟事实/反事实分叉（$k=0,1,2$）间 100% 持久共享且**永不输入任何模型**（`assert 'phys_params' not in batch`），与 `val/test_phys_{id,ood}`、旧集及冻结留出实验 B v2 严格零重叠。
 
 | 数据切分 | 训练根数（Roots） | 源回合数 | 事实原始未来步 | 唯一事实转移 | 唯一分叉（$k=1,2$）转移 | 总唯一原生转移 | 分叉展开推演步 | 总环境原生步 | 磁盘占用 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -89,10 +90,24 @@ $$J_{\text{phys\_term}}(\mathbf{a}_{1:H}) = -d_{\text{phys}}\!\left(\hat{x}_{t+H
 | **三、`B1 (dom_emb=True)` 完整 4 臂因子梯队** | | | | | | | | | | |
 | `b1_oldfixed_20k` *（负对照）* | 65,536（1× 固定） | 20k (@4k) | +58.49% / +42.32% | 0.914 / 0.746<br>(0.777 / 0.594 / 0.683) | +41.39% / +17.39% | +33.70% / +12.52% | +45.29% / +17.61% | +38.70% / +19.94%<br>(0.1653 / 0.6211) | H1: -0.0000 / -0.0010 / +0.0002<br>H5: -0.0028 / -0.0008 / -0.0002 | GPU 5（0 易失 ECC） |
 | `b1_oldphys_5k` | 65,536（1× 随机物理） | 5k (@4k) | +51.84% / +26.98% | 0.912 / 0.748<br>(0.777 / **0.823** / 0.746) | +50.71% / +29.69% | +44.09% / +23.38% | +51.51% / +23.64% | +37.44% / +19.44%<br>(0.1639 / 0.6259) | H1: -0.0044 / **+0.0028** / -0.0001<br>H5: -0.0132 / -0.0072 / +0.0009 | GPU 0（0 ECC） |
-| `b1_5xphys_5k` | 327,680（5× 随机物理） | 5k (@5k) | +57.89% / +32.30% | 0.924 / 0.774<br>(0.803 / 0.783 / 0.757) | +53.89% / +33.51% | +45.31% / +25.64% | +53.24% / +27.63% | +40.88% / +21.30%<br>(0.1595 / 0.6162) | H1: -0.0036 / -0.0002 / -0.0002<br>H5: -0.0023 / -0.0026 / +0.0013 | GPU 5（0 易失 ECC） |
+| `b1_5xphys_5k` | 327,680（5× 随机物理） | 5k (@5k) | +57.89% / +32.30% | 0.924 / 0.773<br>(0.803 / 0.783 / 0.757) | +53.89% / +33.51% | +45.31% / +25.64% | +53.24% / +27.63% | +40.88% / +21.30%<br>(0.1595 / 0.6162) | H1: -0.0036 / -0.0002 / -0.0002<br>H5: -0.0023 / -0.0026 / +0.0013 | GPU 5（0 易失 ECC） |
 | **`b1_5xphys_20k`** | **327,680（5× 随机物理）** | **20k (@15k)** | **+62.70%** / +38.75% | 0.933 / **0.775**<br>(0.811 / 0.686 / **0.761**) | **+57.22%** / +36.78% | +49.00% / +30.84% | +59.48% / **+40.13%** | **+48.01% / +32.10%**<br>(**0.1475 / 0.5739**) | H1: -0.0003 / -0.0029 / **+0.0009**<br>H5: +0.0078 / -0.0063 / +0.0007 | GPU 5（0 易失 ECC） |
 
-### 2.3 完整 `2×2+1` 因子分解的四大终期结论
+### 2.3 全部 11 臂统一因果接触图发现与 8 域未见物理外推（`Phys-OOD`）逐域解析
+
+![Stage 65g 第二部分全部 11 臂统一接触发现与 8 域 Phys-OOD 逐域热力图](fig_part2_contact_and_per_domain_s65g.png)
+
+*图 3（全中文双面板图件，源 JSON：[`part2_scale_phys_eval_s6501.json`](../../results/stage65g/part2_scale_phys_eval_s6501.json)）：左图 **(a)** 展示全部 11 臂在名义测试集上的无监督统一因果接触发现指标（深蓝 `Mean EE→OBJ AP`、天蓝 `Max EE→OBJ AP`、翠绿全合法边 `All-Legal AP` 与红线 `Max EE→OBJ AUROC`），清晰呈现从 1× 固定物理（`All-Legal AP 63.6%–68.6%`）到 5× 随机物理 20k 步（`74.2%–76.1%`，`AUROC 93.3%`）的系统跃升；右图 **(b)** 展示全部 11 臂在全部 8 个物理域上的未见物理外推 `Phys-OOD` H1 位置效应 $R^2$ 逐域热力图，直观验证 5×/20k 增益覆盖全部 8 域而非单一域驱动。*
+
+| 代表对比臂（`seed=6501`） | `Fetch推箱` | `Fetch滑推` | `OGB单块` | `OGB双块` | `PushT` | `CW推动` | `CW拾取` | `CW双堆叠` | 8 域宏平均 (`Phys-OOD` H1) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `b1_canon`（冻结 1× 固定, 5k） | `+59.9%` | `+75.8%` | `+29.1%` | `+61.2%` | `+29.2%` | `+3.6%` | `-1.4%` | `-4.6%` | `+31.60%` |
+| `b1_nodom_oldfixed_20k`（1× 固定负对照） | `+67.6%` | `+79.3%` | `+30.2%` | `+59.5%` | `+38.5%` | `-5.1%` | `+6.5%` | `-18.7%` | `+32.23%` |
+| **`b1_nodom_5xphys_20k`（5× 随机, 20k）** | **`+72.4%`** | **`+86.5%`** | **`+55.5%`** | **`+71.9%`** | `+76.8%` | `+10.2%` | **`+21.3%`** | **`+8.8%`** | **`+50.42%`** |
+| `b1_oldfixed_20k`（1× 固定负对照） | `+62.8%` | `+72.4%` | `+27.2%` | `+60.6%` | `+40.7%` | `-0.8%` | `+4.5%` | `+2.3%` | `+33.70%` |
+| **`b1_5xphys_20k`（5× 随机, 20k）** | `+71.4%` | `+83.3%` | **`+55.5%`** | `+70.9%` | **`+78.3%`** | **`+15.7%`** | `+12.7%` | `+4.2%` | **`+49.00%`** |
+
+### 2.4 完整 `2×2+1` 因子分解的四大终期结论
 
 1. **双主线负对照一致坐实：单加 4× 训练步数不扩物理随机化数据完全无法提升物理外推与实验 B v2**：
    - 在 `B1-NoDomEmb` 与 `B1 (dom_emb=True)` 两条主线上，旧 1× 固定物理训练从 `5k` 延至 `20k` 步均在早期饱和或过拟合（`b1_oldfixed_20k` 最优点停留在 `best@4000`，后段验证曲线一路下滑至 `@20000` 的 `Nom +54.83%/+31.89%`；`b1_nodom_oldfixed_20k` 在 `Phys-ID`/`Phys-OOD` 与 `Max EO AP` 上反跌）：

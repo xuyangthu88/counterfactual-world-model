@@ -1,0 +1,134 @@
+{
+  "protocol": {
+    "controller": "CleanACMPC (Stage 65i)",
+    "protocol": "P3_frozen_wm_swap",
+    "model_name": "b1_canon",
+    "tag": "full_E3_kl0",
+    "seed": 6501,
+    "domains": [
+      "fetch_push",
+      "fetch_slide",
+      "ogbench_single",
+      "ogbench_double",
+      "pusht",
+      "cw_pushing",
+      "cw_picking",
+      "cw_stacking2"
+    ],
+    "eval_manifest_seeds_sha256": "68ef94d3904fec64c8ad7670f20f153803e3c12e5a25ba23884e3c48a7d456ca",
+    "n_eval": 32,
+    "num_samples": 128,
+    "num_elites": 16,
+    "n_iters": 4,
+    "use_anchors": true,
+    "kl_lambda": 0.0,
+    "kl_center_mode": "zero",
+    "init_center_mode": "zero",
+    "prior_warm_blend": 0.0,
+    "kappa_gate": 0.0,
+    "use_hold_tail": true,
+    "sampler_mode": "mppi",
+    "gmm_components": 3,
+    "p3_phi_tiebreak": 0.15,
+    "offline_steps": 6000
+  },
+  "summary": {
+    "official_final_success_rate": 0.3359375,
+    "official_substep_any_success_rate": 0.3984375,
+    "official_native_primary_score": 0.460237360741203,
+    "official_return_mean": 9.724540751036066,
+    "anchor_exec_rate": 0.16327912414965984,
+    "gmm_entropy_mean": 0.0,
+    "plan_ms_per_block": 1572.3785022176705
+  },
+  "per_domain": {
+    "fetch_push": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.875,
+      "official_substep_any_success_rate": 0.9375,
+      "official_native_primary_score": 0.875,
+      "official_return_mean": -4.498566356538431,
+      "anchor_exec_rate": 0.3375,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1050.3541169011442,
+      "wall_sec": 341.14927104499657
+    },
+    "fetch_slide": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.09375,
+      "official_substep_any_success_rate": 0.21875,
+      "official_native_primary_score": 0.09375,
+      "official_return_mean": -14.052419552297902,
+      "anchor_exec_rate": 0.709375,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1390.3214057465448,
+      "wall_sec": 449.96861030498985
+    },
+    "ogbench_single": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.6875,
+      "official_substep_any_success_rate": 0.6875,
+      "official_native_primary_score": 0.6875,
+      "official_return_mean": 0.6875,
+      "anchor_exec_rate": 0.029687500000000002,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1313.2332910949854,
+      "wall_sec": 1011.3268970859936
+    },
+    "ogbench_double": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.9375,
+      "official_substep_any_success_rate": 0.9375,
+      "official_native_primary_score": 0.9375,
+      "official_return_mean": 0.9375,
+      "anchor_exec_rate": 0.010803571428571428,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1349.291214889263,
+      "wall_sec": 1483.220847914985
+    },
+    "pusht": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0625,
+      "official_substep_any_success_rate": 0.0625,
+      "official_native_primary_score": 0.6197995216934942,
+      "official_return_mean": 93.69738402516586,
+      "anchor_exec_rate": 0.01886692176870748,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1781.4739444204558,
+      "wall_sec": 3367.492594624986
+    },
+    "cw_pushing": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.03125,
+      "official_substep_any_success_rate": 0.34375,
+      "official_native_primary_score": 0.2907030463141588,
+      "official_return_mean": 1.7898474707074417,
+      "anchor_exec_rate": 0.051875000000000004,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1707.8188233030232,
+      "wall_sec": 2788.592437380983
+    },
+    "cw_picking": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.016203671694110723,
+      "official_return_mean": 1.517107910773974,
+      "anchor_exec_rate": 0.12,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 2025.1027139044163,
+      "wall_sec": 3297.8223852550145
+    },
+    "cw_stacking2": {
+      "n_episodes": 32,
+      "official_final_success_rate": 0.0,
+      "official_substep_any_success_rate": 0.0,
+      "official_native_primary_score": 0.16144264622786042,
+      "official_return_mean": -2.2820274895224006,
+      "anchor_exec_rate": 0.028125,
+      "gmm_entropy_mean": 0.0,
+      "plan_ms_per_block": 1961.4325074815313,
+      "wall_sec": 6396.567477152043
+    }
+  }
+}
