@@ -254,6 +254,16 @@ def verify_workstream3_s65l(device: str = 'cuda:0', seed: int = 6501, gpu_uuid: 
     )
     ref_scales = ensure_ref_init_sd_s65(seed=6501)
     val_nom = load_split_all8_s65('val')
+    val_pid_full = load_stage65g_eval_split('val_phys_id')
+    val_nom_tiny = {
+        d: {k: (v[:4] if torch.is_tensor(v) and v.shape[0] >= 4 else v) for k, v in val_nom[d].items()}
+        for d in OFFICIAL_DOMAINS_S54
+    }
+    val_pid_tiny = {
+        d: {k: (v[:4] if torch.is_tensor(v) and v.shape[0] >= 4 else v) for k, v in val_pid_full[d].items()}
+        for d in OFFICIAL_DOMAINS_S54
+    }
+    assert all('phys_params' in val_pid_tiny[d] for d in OFFICIAL_DOMAINS_S54)
 
     # Construct a balanced mini-batch (bs_per_dom=2 => B=16) strictly without phys_params
     from whatif.stage63.train_and_eval_s63 import _sample_balanced_batch_s63
@@ -431,11 +441,22 @@ def verify_workstream3_s65l(device: str = 'cuda:0', seed: int = 6501, gpu_uuid: 
             finally:
                 m.contact_dropout = orig_cd_cg
 
-        # 6. Verify strict online prospective whitelist rejects phys_params & future ground truth
-        val_pid_tiny = {d: {k: (v[:4] if torch.is_tensor(v) and v.shape[0] >= 4 else v) for k, v in load_stage65g_eval_split('val_phys_id')[d].items()} for d in ('fetch_push',)}
-        assert 'phys_params' in val_pid_tiny['fetch_push']
-        pm_chk, _ = predict_whatif_prospective_strict_s65l(m, val_pid_tiny, dev, bs=4)
-        assert pm_chk['fetch_push'].shape[0] == 4
+        # 6. Verify strict online prospective whitelist rejects phys_params & future ground truth,
+        #    AND end-to-end `(pose, proprio, e_prob)` compatibility with `compute_decomposed_metrics_s63` across all 8 domains!
+        pm_nom_chk, ep_nom_chk = predict_whatif_prospective_strict_s65l(m, val_nom_tiny, dev, bs=4)
+        pm_pid_chk, ep_pid_chk = predict_whatif_prospective_strict_s65l(m, val_pid_tiny, dev, bs=4)
+        for dom_k in OFFICIAL_DOMAINS_S54:
+            for pm_d, ep_d in ((pm_nom_chk, ep_nom_chk), (pm_pid_chk, ep_pid_chk)):
+                tup = pm_d[dom_k]
+                assert isinstance(tup, tuple) and len(tup) == 3, f'Expected 3-tuple (pose, pro, ep), got {type(tup)}'
+                assert tup[0].shape[0] == 4 and tup[1].shape[0] == 4 and tup[2].shape[0] == 4
+                assert torch.equal(tup[2], ep_d[dom_k])
+        vr_nom_chk = compute_decomposed_metrics_s63(arm_name, val_nom_tiny, pm_nom_chk)
+        vr_pid_chk = compute_decomposed_metrics_s63(arm_name, val_pid_tiny, pm_pid_chk)
+        for vr_c in (vr_nom_chk, vr_pid_chk):
+            assert math.isfinite(float(vr_c['summary']['H1']['Passive_PosEff_R2']))
+            assert math.isfinite(float(vr_c['summary']['H5']['Passive_PosEff_R2']))
+            assert math.isfinite(float(vr_c['summary']['H1']['Passive_PosDisp_R2']))
 
         report['arms'][arm_name] = dict(
             base_variant=spec['base_variant'],
@@ -705,6 +726,14 @@ def train_arm_s65l(
     )
 
     wall_sec = float(time.monotonic() - t0)
+    # Persist final ECC trace atomically BEFORE publishing final checkpoint so checkpoint never outruns ECC record
+    ecc_p = RES_S65L / f'ecc_trace_{arm_name}_s{int(seed)}.json'
+    ecc_tmp = ecc_p.with_name(f'{ecc_p.name}.pid{os.getpid()}.tmp')
+    from whatif.stage62.official_rewards_s62 import sanitize_strict_json
+    ecc_payload = sanitize_strict_json(dict(arm_name=arm_name, seed=int(seed), gpu_ref=gpu_ref, ecc_trace=ecc_trace))
+    ecc_tmp.write_text(json.dumps(ecc_payload, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    os.replace(ecc_tmp, ecc_p)
+
     tmp_p = out_p.with_suffix('.pt.tmp')
     torch.save(dict(
         arm_name=arm_name,
@@ -731,8 +760,6 @@ def train_arm_s65l(
     os.replace(tmp_p, out_p)
     if resume_p.exists():
         resume_p.unlink()
-    ecc_p = RES_S65L / f'ecc_trace_{arm_name}_s{int(seed)}.json'
-    dump_strict_json(ecc_p, dict(arm_name=arm_name, seed=int(seed), gpu_ref=gpu_ref, ecc_trace=ecc_trace))
     print(f'[SAVED-S65L] {out_p} (best@{best_step}, {wall_sec:.1f}s)', flush=True)
     return out_p
 

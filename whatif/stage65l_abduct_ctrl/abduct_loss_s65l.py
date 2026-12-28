@@ -67,14 +67,15 @@ def predict_whatif_prospective_strict_s65l(
 ) -> Tuple[dict, dict]:
     """Strictly whitelisted online prospective rollout (pre-root `H_t` ONLY; ZERO `phys_params` or future tensors!).
 
-    Matches the return format `(pose_map, eprob_map)` of `predict_whatif_v92_split` while strictly enforcing
-    data-privilege isolation (`assert 'phys_params' not in b` and no future target keys in model batch).
+    Matches the `pred_map[dom] = (pose, proprio, e_prob)` contract expected by `compute_decomposed_metrics_s63`
+    (matching `predict_whatif_v92_split`) while strictly enforcing data-privilege isolation
+    (`assert 'phys_params' not in b` and no future target keys in model batch).
     """
     model.eval()
-    pose_map, ep_map = {}, {}
+    pred_map, ep_map = {}, {}
     for dom, d in split_dict.items():
         n = int(len(d['domain_id']))
-        ps, eps = [], []
+        ps, prs, eps = [], [], []
         for lo in range(0, n, int(bs)):
             hi = min(n, lo + int(bs))
             b = {k: d[k][lo:hi].to(device) for k in PROSPECTIVE_INPUT_WHITELIST_S65L if k in d}
@@ -82,10 +83,14 @@ def predict_whatif_prospective_strict_s65l(
             with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(device.type == 'cuda')):
                 out = model.forward_batch(b, gate_soft=gate_soft, gate_warmup=False, return_inv=False)
             ps.append(out['pose'].float().cpu())
+            prs.append(out['proprio'].float().cpu())
             eps.append(out['e_prob'].float().cpu())
-        pose_map[dom] = torch.cat(ps, dim=0)
-        ep_map[dom] = torch.cat(eps, dim=0)
-    return pose_map, ep_map
+        p_cat = torch.cat(ps, dim=0)
+        pr_cat = torch.cat(prs, dim=0)
+        ep_cat = torch.cat(eps, dim=0)
+        pred_map[dom] = (p_cat, pr_cat, ep_cat)
+        ep_map[dom] = ep_cat
+    return pred_map, ep_map
 
 
 @torch.no_grad()

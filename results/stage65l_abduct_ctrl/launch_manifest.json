@@ -1,8 +1,8 @@
 {
   "created_at": "2026-12-26 23:00:33 +08",
-  "updated_at": "2026-12-26 23:46:35 +08",
+  "updated_at": "2026-12-28 17:22:03 +08",
   "seed": 6501,
-  "queue_pid": 2778751,
+  "queue_pid": 1250407,
   "codex_reviews": {
     "WS3": {
       "verdict": "PASS",
@@ -54,18 +54,36 @@
       "review_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/codex_ws2_cw_p3_r5_review.md",
       "stderr_log": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/codex_ws2_cw_p3_r5_stderr.log",
       "verify_json": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/verify_ws2_cw_p3_s65l.json"
+    },
+    "WS3_resume_fix": {
+      "verdict": "PASS",
+      "approved_at": "2026-12-28 12:42:10 +08",
+      "model_verified": "gpt-6.3-astra / xhigh",
+      "codex_cli_version": "OpenAI Codex v0.180.0",
+      "session_ids": [
+        "01a2bac4-22a0-7073-b2cf-40f36753d82f",
+        "01a2bad6-6453-7051-9273-7a6a6b347868",
+        "01a2badf-df2b-71d2-862b-65fbba17a118",
+        "01a2baea-ec30-7e60-a4c6-08a845325a2a",
+        "01a2baf0-4b31-70d1-a5cd-b0bf4cad95c6",
+        "01a2baf2-ee72-7c93-8d36-4098afdeb81a"
+      ],
+      "rounds": 6,
+      "review_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/codex_ws3_resume_fix_r6_review.md",
+      "stderr_log": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/codex_ws3_resume_fix_r6_stderr.log",
+      "verify_json": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/verify_workstream3_abduct_s65l.json"
     }
   },
   "gpu_snapshot": [
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
+      "timestamp": "2026-12-28 17:22:03 +08",
       "index": 0,
       "name": "NVIDIA L40S",
       "uuid": "GPU-6df20086-cca1-dced-616d-455161fbe4f3",
-      "mem_used_mib": 38700,
-      "mem_free_mib": 6759,
+      "mem_used_mib": 25080,
+      "mem_free_mib": 20378,
       "mem_total_mib": 46068,
-      "util_pct": 100,
+      "util_pct": 2,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -80,14 +98,14 @@
       "skip_reason": null
     },
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
+      "timestamp": "2026-12-28 17:22:03 +08",
       "index": 1,
       "name": "NVIDIA L40S",
       "uuid": "GPU-231f6ab9-a9c4-3ad0-30a7-d67d6db27ae7",
-      "mem_used_mib": 42772,
-      "mem_free_mib": 2687,
+      "mem_used_mib": 14376,
+      "mem_free_mib": 31082,
       "mem_total_mib": 46068,
-      "util_pct": 99,
+      "util_pct": 2,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -102,12 +120,12 @@
       "skip_reason": null
     },
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
+      "timestamp": "2026-12-28 17:22:03 +08",
       "index": 2,
       "name": "NVIDIA L40S",
       "uuid": "GPU-05d41226-e888-3593-3ffb-26be0ea49d95",
-      "mem_used_mib": 467,
-      "mem_free_mib": 44991,
+      "mem_used_mib": 324,
+      "mem_free_mib": 45135,
       "mem_total_mib": 46068,
       "util_pct": 0,
       "ecc_corr_volatile": 0,
@@ -124,78 +142,12 @@
       "skip_reason": "ecc_anomaly(volatile_uncorr=2,pending=Yes,failure=No)"
     },
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
+      "timestamp": "2026-12-28 17:22:03 +08",
       "index": 3,
       "name": "NVIDIA L40S",
       "uuid": "GPU-098268f7-b638-0cf1-f10b-455f44a0e93d",
-      "mem_used_mib": 30799,
-      "mem_free_mib": 14659,
-      "mem_total_mib": 46068,
-      "util_pct": 4,
-      "ecc_corr_volatile": 0,
-      "ecc_uncorr_volatile": 0,
-      "ecc_corr_aggregate": 0,
-      "ecc_uncorr_aggregate": 0,
-      "remapped_rows_correctable": 0,
-      "remapped_rows_uncorrectable": 0,
-      "remapped_rows_pending": "No",
-      "remapped_rows_failure": "No",
-      "user_forbidden": false,
-      "ecc_healthy": true,
-      "usable": true,
-      "skip_reason": null
-    },
-    {
-      "timestamp": "2026-12-26 23:46:35 +08",
-      "index": 4,
-      "name": "NVIDIA L40S",
-      "uuid": "GPU-af5485c9-763e-2037-8573-8f55f0f47dea",
-      "mem_used_mib": 41267,
-      "mem_free_mib": 4191,
-      "mem_total_mib": 46068,
-      "util_pct": 100,
-      "ecc_corr_volatile": 0,
-      "ecc_uncorr_volatile": 0,
-      "ecc_corr_aggregate": 0,
-      "ecc_uncorr_aggregate": 6,
-      "remapped_rows_correctable": 0,
-      "remapped_rows_uncorrectable": 3,
-      "remapped_rows_pending": "No",
-      "remapped_rows_failure": "No",
-      "user_forbidden": false,
-      "ecc_healthy": true,
-      "usable": true,
-      "skip_reason": null
-    },
-    {
-      "timestamp": "2026-12-26 23:46:35 +08",
-      "index": 5,
-      "name": "NVIDIA L40S",
-      "uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
-      "mem_used_mib": 32665,
-      "mem_free_mib": 12793,
-      "mem_total_mib": 46068,
-      "util_pct": 17,
-      "ecc_corr_volatile": 0,
-      "ecc_uncorr_volatile": 0,
-      "ecc_corr_aggregate": 1,
-      "ecc_uncorr_aggregate": 4,
-      "remapped_rows_correctable": 0,
-      "remapped_rows_uncorrectable": 1,
-      "remapped_rows_pending": "No",
-      "remapped_rows_failure": "No",
-      "user_forbidden": false,
-      "ecc_healthy": true,
-      "usable": true,
-      "skip_reason": null
-    },
-    {
-      "timestamp": "2026-12-26 23:46:35 +08",
-      "index": 6,
-      "name": "NVIDIA L40S",
-      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
-      "mem_used_mib": 42995,
-      "mem_free_mib": 2464,
+      "mem_used_mib": 17501,
+      "mem_free_mib": 27957,
       "mem_total_mib": 46068,
       "util_pct": 97,
       "ecc_corr_volatile": 0,
@@ -212,14 +164,58 @@
       "skip_reason": null
     },
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
-      "index": 7,
+      "timestamp": "2026-12-28 17:22:03 +08",
+      "index": 4,
       "name": "NVIDIA L40S",
-      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
-      "mem_used_mib": 32397,
-      "mem_free_mib": 13062,
+      "uuid": "GPU-af5485c9-763e-2037-8573-8f55f0f47dea",
+      "mem_used_mib": 11,
+      "mem_free_mib": 45448,
       "mem_total_mib": 46068,
-      "util_pct": 95,
+      "util_pct": 0,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 6,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 3,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "timestamp": "2026-12-28 17:22:03 +08",
+      "index": 5,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
+      "mem_used_mib": 15432,
+      "mem_free_mib": 30026,
+      "mem_total_mib": 46068,
+      "util_pct": 94,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 1,
+      "ecc_uncorr_aggregate": 4,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 1,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "timestamp": "2026-12-28 17:22:03 +08",
+      "index": 6,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+      "mem_used_mib": 16375,
+      "mem_free_mib": 29083,
+      "mem_total_mib": 46068,
+      "util_pct": 97,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -234,7 +230,29 @@
       "skip_reason": null
     },
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
+      "timestamp": "2026-12-28 17:22:03 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 33101,
+      "mem_free_mib": 12358,
+      "mem_total_mib": 46068,
+      "util_pct": 81,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "timestamp": "2026-12-28 17:22:03 +08",
       "index": 8,
       "name": "NVIDIA L40S",
       "uuid": "GPU-e6dd820a-259e-08f1-2286-f89e9a05386d",
@@ -256,14 +274,14 @@
       "skip_reason": "user_forbidden_gpu8_and_ecc_fault"
     },
     {
-      "timestamp": "2026-12-26 23:46:35 +08",
+      "timestamp": "2026-12-28 17:22:03 +08",
       "index": 9,
       "name": "NVIDIA L40S",
       "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
-      "mem_used_mib": 37406,
-      "mem_free_mib": 8053,
+      "mem_used_mib": 31588,
+      "mem_free_mib": 13871,
       "mem_total_mib": 46068,
-      "util_pct": 100,
+      "util_pct": 3,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -283,12 +301,12 @@
       "id": "WS3_train_abduct_20k",
       "workstream": "WS3",
       "kind": "train",
-      "status": "RUNNING",
-      "gpu_index": 9,
-      "gpu_uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
-      "pid": 2779098,
-      "started_at": "2026-12-26 23:34:36 +08",
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 4,
+      "gpu_uuid": "GPU-af5485c9-763e-2037-8573-8f55f0f47dea",
+      "pid": 1254828,
+      "started_at": "2026-12-28 12:45:12 +08",
+      "finished_at": "2026-12-28 17:12:54 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_train_b1_nodom_hdrop_5xphys_20k_abduct.log",
       "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/checkpoints/wm_s65l_b1_nodom_hdrop_5xphys_20k_abduct_s6501.pt",
       "cmd": [
@@ -308,24 +326,37 @@
         "--grad-accum",
         "4",
         "--gpu-uuid",
-        "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56"
+        "GPU-af5485c9-763e-2037-8573-8f55f0f47dea"
       ],
       "gpu_start_ecc": {
         "ecc_uncorr_volatile": 0,
-        "ecc_uncorr_aggregate": 0,
+        "ecc_uncorr_aggregate": 6,
         "remapped_rows_pending": "No"
-      }
+      },
+      "exit_code": 0,
+      "previous_attempts": [
+        {
+          "pid": 2779098,
+          "gpu_index": 9,
+          "gpu_uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+          "started_at": "2026-12-26 23:34:36 +08",
+          "finished_at": "2026-12-26 23:50:08 +08",
+          "exit_code": 1,
+          "archived_log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_train_b1_nodom_hdrop_5xphys_20k_abduct.failed_20261228_124503.log",
+          "reset_at": "2026-12-28 12:45:03 +08"
+        }
+      ]
     },
     "WS1_eval_expB_preroot_existing": {
       "id": "WS1_eval_expB_preroot_existing",
       "workstream": "WS1",
       "kind": "eval",
-      "status": "RUNNING",
+      "status": "DONE",
       "gpu_index": 1,
       "gpu_uuid": "GPU-231f6ab9-a9c4-3ad0-30a7-d67d6db27ae7",
       "pid": 2792576,
       "started_at": "2026-12-26 23:41:16 +08",
-      "finished_at": null,
+      "finished_at": "2026-12-27 01:14:40 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws1_eval_expB_preroot_existing.log",
       "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws1_expB_v2_preroot_eval_s6501.json",
       "cmd": [
@@ -345,18 +376,19 @@
         "ecc_uncorr_volatile": 0,
         "ecc_uncorr_aggregate": 0,
         "remapped_rows_pending": "No"
-      }
+      },
+      "exit_code": 0
     },
     "WS2_train_cw_official_wp": {
       "id": "WS2_train_cw_official_wp",
       "workstream": "WS2",
       "kind": "train_wp",
-      "status": "RUNNING",
+      "status": "DONE",
       "gpu_index": 5,
       "gpu_uuid": "GPU-7f3d7620-e87d-6784-603e-20fef856e737",
       "pid": 2793585,
       "started_at": "2026-12-26 23:41:57 +08",
-      "finished_at": null,
+      "finished_at": "2026-12-26 23:56:50 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws2_train_cw_official_wp.log",
       "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/cw_official_wp_ckpts/official_cw_wp_cw_stacking2_st6000_s6501.pt",
       "cmd": [
@@ -376,57 +408,127 @@
         "ecc_uncorr_volatile": 0,
         "ecc_uncorr_aggregate": 4,
         "remapped_rows_pending": "No"
-      }
+      },
+      "exit_code": 0
     },
     "WS2_p3_cw_9dof_native": {
       "id": "WS2_p3_cw_9dof_native",
       "workstream": "WS2",
       "kind": "ctrl_p3",
-      "status": "PENDING",
-      "gpu_index": null,
-      "gpu_uuid": null,
-      "pid": null,
-      "started_at": null,
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "pid": 2851991,
+      "started_at": "2026-12-26 23:56:50 +08",
+      "finished_at": "2026-12-27 03:05:00 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws2_p3_cw_9dof_native.log",
-      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws2_p3_cw_9dof_native_b1_nodom_5xphys_20k_full_n32_s6501.json"
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws2_p3_cw_9dof_native_b1_nodom_5xphys_20k_full_n32_s6501.json",
+      "cmd": [
+        "/tmp/whatif-s65-venv/bin/python",
+        "-u",
+        "-m",
+        "whatif.stage65l_abduct_ctrl.cw_p3_schemes_s65l",
+        "eval_p3",
+        "--scheme",
+        "cw_9dof_native",
+        "--n-eval",
+        "32",
+        "--seed",
+        "6501",
+        "--device",
+        "cuda:0",
+        "--gpu-uuid",
+        "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56"
+      ],
+      "gpu_start_ecc": {
+        "ecc_uncorr_volatile": 0,
+        "ecc_uncorr_aggregate": 0,
+        "remapped_rows_pending": "No"
+      },
+      "exit_code": 0
     },
     "WS2_p3_cw_4dof_plus_9dof_res": {
       "id": "WS2_p3_cw_4dof_plus_9dof_res",
       "workstream": "WS2",
       "kind": "ctrl_p3",
-      "status": "PENDING",
-      "gpu_index": null,
-      "gpu_uuid": null,
-      "pid": null,
-      "started_at": null,
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 9,
+      "gpu_uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "pid": 2851992,
+      "started_at": "2026-12-26 23:56:50 +08",
+      "finished_at": "2026-12-27 03:12:18 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws2_p3_cw_4dof_plus_9dof_res.log",
-      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws2_p3_cw_4dof_plus_9dof_res_b1_nodom_5xphys_20k_full_n32_s6501.json"
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws2_p3_cw_4dof_plus_9dof_res_b1_nodom_5xphys_20k_full_n32_s6501.json",
+      "cmd": [
+        "/tmp/whatif-s65-venv/bin/python",
+        "-u",
+        "-m",
+        "whatif.stage65l_abduct_ctrl.cw_p3_schemes_s65l",
+        "eval_p3",
+        "--scheme",
+        "cw_4dof_plus_9dof_res",
+        "--n-eval",
+        "32",
+        "--seed",
+        "6501",
+        "--device",
+        "cuda:0",
+        "--gpu-uuid",
+        "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56"
+      ],
+      "gpu_start_ecc": {
+        "ecc_uncorr_volatile": 0,
+        "ecc_uncorr_aggregate": 0,
+        "remapped_rows_pending": "No"
+      },
+      "exit_code": 0
     },
     "WS2_p3_cw_4dof_fixed": {
       "id": "WS2_p3_cw_4dof_fixed",
       "workstream": "WS2",
       "kind": "ctrl_p3",
-      "status": "PENDING",
-      "gpu_index": null,
-      "gpu_uuid": null,
-      "pid": null,
-      "started_at": null,
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 4,
+      "gpu_uuid": "GPU-af5485c9-763e-2037-8573-8f55f0f47dea",
+      "pid": 2851993,
+      "started_at": "2026-12-26 23:56:50 +08",
+      "finished_at": "2026-12-27 03:41:52 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws2_p3_cw_4dof_fixed.log",
-      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws2_p3_cw_4dof_fixed_b1_nodom_5xphys_20k_full_n32_s6501.json"
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws2_p3_cw_4dof_fixed_b1_nodom_5xphys_20k_full_n32_s6501.json",
+      "cmd": [
+        "/tmp/whatif-s65-venv/bin/python",
+        "-u",
+        "-m",
+        "whatif.stage65l_abduct_ctrl.cw_p3_schemes_s65l",
+        "eval_p3",
+        "--scheme",
+        "cw_4dof_fixed",
+        "--n-eval",
+        "32",
+        "--seed",
+        "6501",
+        "--device",
+        "cuda:0",
+        "--gpu-uuid",
+        "GPU-af5485c9-763e-2037-8573-8f55f0f47dea"
+      ],
+      "gpu_start_ecc": {
+        "ecc_uncorr_volatile": 0,
+        "ecc_uncorr_aggregate": 6,
+        "remapped_rows_pending": "No"
+      },
+      "exit_code": 0
     },
     "WS3_train_nodom_hdrop_20k": {
       "id": "WS3_train_nodom_hdrop_20k",
       "workstream": "WS3",
       "kind": "train",
-      "status": "RUNNING",
-      "gpu_index": 0,
-      "gpu_uuid": "GPU-6df20086-cca1-dced-616d-455161fbe4f3",
-      "pid": 2779099,
-      "started_at": "2026-12-26 23:34:36 +08",
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-231f6ab9-a9c4-3ad0-30a7-d67d6db27ae7",
+      "pid": 1255070,
+      "started_at": "2026-12-28 12:45:15 +08",
+      "finished_at": "2026-12-28 16:44:13 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_train_b1_nodom_hdrop_5xphys_20k.log",
       "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/checkpoints/wm_s65l_b1_nodom_hdrop_5xphys_20k_s6501.pt",
       "cmd": [
@@ -446,24 +548,37 @@
         "--grad-accum",
         "4",
         "--gpu-uuid",
-        "GPU-6df20086-cca1-dced-616d-455161fbe4f3"
+        "GPU-231f6ab9-a9c4-3ad0-30a7-d67d6db27ae7"
       ],
       "gpu_start_ecc": {
         "ecc_uncorr_volatile": 0,
         "ecc_uncorr_aggregate": 0,
         "remapped_rows_pending": "No"
-      }
+      },
+      "exit_code": 0,
+      "previous_attempts": [
+        {
+          "pid": 2779099,
+          "gpu_index": 0,
+          "gpu_uuid": "GPU-6df20086-cca1-dced-616d-455161fbe4f3",
+          "started_at": "2026-12-26 23:34:36 +08",
+          "finished_at": "2026-12-27 00:03:10 +08",
+          "exit_code": 1,
+          "archived_log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_train_b1_nodom_hdrop_5xphys_20k.failed_20261228_124503.log",
+          "reset_at": "2026-12-28 12:45:04 +08"
+        }
+      ]
     },
     "WS3_train_s65h_combo_20k": {
       "id": "WS3_train_s65h_combo_20k",
       "workstream": "WS3",
       "kind": "train",
-      "status": "RUNNING",
-      "gpu_index": 6,
-      "gpu_uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
-      "pid": 2779100,
-      "started_at": "2026-12-26 23:34:36 +08",
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "pid": 1255683,
+      "started_at": "2026-12-28 12:45:19 +08",
+      "finished_at": "2026-12-28 16:29:16 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_train_b1_s65h_combo_5xphys_20k.log",
       "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/checkpoints/wm_s65l_b1_s65h_combo_5xphys_20k_s6501.pt",
       "cmd": [
@@ -483,52 +598,118 @@
         "--grad-accum",
         "4",
         "--gpu-uuid",
-        "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0"
+        "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56"
       ],
       "gpu_start_ecc": {
         "ecc_uncorr_volatile": 0,
         "ecc_uncorr_aggregate": 0,
         "remapped_rows_pending": "No"
-      }
+      },
+      "exit_code": 0,
+      "previous_attempts": [
+        {
+          "pid": 2779100,
+          "gpu_index": 6,
+          "gpu_uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+          "started_at": "2026-12-26 23:34:36 +08",
+          "finished_at": "2026-12-26 23:49:25 +08",
+          "exit_code": 1,
+          "archived_log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_train_b1_s65h_combo_5xphys_20k.failed_20261228_124503.log",
+          "reset_at": "2026-12-28 12:45:05 +08"
+        }
+      ]
     },
     "WS3_eval_abduct_20k": {
       "id": "WS3_eval_abduct_20k",
       "workstream": "WS3",
       "kind": "eval",
-      "status": "PENDING",
-      "gpu_index": null,
-      "gpu_uuid": null,
-      "pid": null,
-      "started_at": null,
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 4,
+      "gpu_uuid": "GPU-af5485c9-763e-2037-8573-8f55f0f47dea",
+      "pid": 1741086,
+      "started_at": "2026-12-28 17:12:54 +08",
+      "finished_at": "2026-12-28 17:21:12 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_eval_b1_nodom_hdrop_5xphys_20k_abduct.log",
-      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_nodom_hdrop_5xphys_20k_abduct_s6501.flag"
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_nodom_hdrop_5xphys_20k_abduct_s6501.flag",
+      "cmd": [
+        "bash",
+        "-c",
+        "/tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.eval_abduct_5x_s65l --arms b1_nodom_hdrop_5xphys_20k_abduct --seed 6501 --device cuda:0 --gpu-uuid GPU-af5485c9-763e-2037-8573-8f55f0f47dea && /tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.eval_expB_preroot_s65l eval --models b1_nodom_hdrop_5xphys_20k_abduct --seed 6501 --device cuda:0 --gpu-uuid GPU-af5485c9-763e-2037-8573-8f55f0f47dea && date > /NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_nodom_hdrop_5xphys_20k_abduct_s6501.flag"
+      ],
+      "gpu_start_ecc": {
+        "ecc_uncorr_volatile": 0,
+        "ecc_uncorr_aggregate": 6,
+        "remapped_rows_pending": "No"
+      },
+      "exit_code": 0
     },
     "WS3_eval_nodom_hdrop_20k": {
       "id": "WS3_eval_nodom_hdrop_20k",
       "workstream": "WS3",
       "kind": "eval",
-      "status": "PENDING",
-      "gpu_index": null,
-      "gpu_uuid": null,
-      "pid": null,
-      "started_at": null,
-      "finished_at": null,
+      "status": "DONE",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "pid": 1715260,
+      "started_at": "2026-12-28 16:44:14 +08",
+      "finished_at": "2026-12-28 16:56:44 +08",
       "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_eval_b1_nodom_hdrop_5xphys_20k.log",
-      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_nodom_hdrop_5xphys_20k_s6501.flag"
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_nodom_hdrop_5xphys_20k_s6501.flag",
+      "cmd": [
+        "bash",
+        "-c",
+        "/tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.eval_abduct_5x_s65l --arms b1_nodom_hdrop_5xphys_20k --seed 6501 --device cuda:0 --gpu-uuid GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56 && /tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.eval_expB_preroot_s65l eval --models b1_nodom_hdrop_5xphys_20k --seed 6501 --device cuda:0 --gpu-uuid GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56 && date > /NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_nodom_hdrop_5xphys_20k_s6501.flag"
+      ],
+      "gpu_start_ecc": {
+        "ecc_uncorr_volatile": 0,
+        "ecc_uncorr_aggregate": 0,
+        "remapped_rows_pending": "No"
+      },
+      "exit_code": 0
     },
     "WS3_eval_s65h_combo_20k": {
       "id": "WS3_eval_s65h_combo_20k",
       "workstream": "WS3",
       "kind": "eval",
-      "status": "PENDING",
+      "status": "DONE",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "pid": 1701454,
+      "started_at": "2026-12-28 16:29:17 +08",
+      "finished_at": "2026-12-28 16:41:59 +08",
+      "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_eval_b1_s65h_combo_5xphys_20k.log",
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_s65h_combo_5xphys_20k_s6501.flag",
+      "cmd": [
+        "bash",
+        "-c",
+        "/tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.eval_abduct_5x_s65l --arms b1_s65h_combo_5xphys_20k --seed 6501 --device cuda:0 --gpu-uuid GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56 && /tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.eval_expB_preroot_s65l eval --models b1_s65h_combo_5xphys_20k --seed 6501 --device cuda:0 --gpu-uuid GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56 && date > /NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_s65h_combo_5xphys_20k_s6501.flag"
+      ],
+      "gpu_start_ecc": {
+        "ecc_uncorr_volatile": 0,
+        "ecc_uncorr_aggregate": 0,
+        "remapped_rows_pending": "No"
+      },
+      "exit_code": 0
+    },
+    "S65L_build_final_report_zh": {
+      "id": "S65L_build_final_report_zh",
+      "workstream": "WS3",
+      "kind": "report",
+      "status": "DONE",
       "gpu_index": null,
       "gpu_uuid": null,
-      "pid": null,
-      "started_at": null,
-      "finished_at": null,
-      "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/ws3_eval_b1_s65h_combo_5xphys_20k.log",
-      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_eval_done_b1_s65h_combo_5xphys_20k_s6501.flag"
+      "pid": 1750772,
+      "started_at": "2026-12-28 17:21:13 +08",
+      "finished_at": "2026-12-28 17:22:03 +08",
+      "log_file": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/logs/s65l_build_final_report_zh.log",
+      "expected_artifact": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_final_report_done_s6501.flag",
+      "cmd": [
+        "bash",
+        "-c",
+        "/tmp/whatif-s65-venv/bin/python -u -m whatif.stage65l_abduct_ctrl.plot_stage65l_zh --final-report --seed 6501 && date > /NFS/T5/kailais/others/WM/whatif-pushing/results/stage65l_abduct_ctrl/ws3_final_report_done_s6501.flag"
+      ],
+      "gpu_start_ecc": null,
+      "exit_code": 0
     }
   }
 }
