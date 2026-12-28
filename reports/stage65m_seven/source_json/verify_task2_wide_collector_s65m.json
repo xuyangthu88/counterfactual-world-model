@@ -1,0 +1,1070 @@
+{
+  "verified_at": "2026-12-29 01:05:22 +08",
+  "source_sha256": {
+    "whatif/stage65m_seven/py310_cw_official_worker_s65m.py": "b7e45cf43ab4146d281be4094e650b74db0cc045a508f0b01eaa5bc3b1da634b",
+    "whatif/stage65m_seven/collect_wide_phys_6hist_s65m.py": "1da33f3de6eb2a299042f613d0286e93705940a5b7847ae8bcf699695052bf63"
+  },
+  "wide_physics_spec": {
+    "cophy_reference": {
+      "paper": "Baradel et al., CoPhy: Counterfactual Learning of Physical Dynamics (ICLR 2020, arXiv:1909.12000)",
+      "cophy_mass_discrete": [
+        1.0,
+        10.0
+      ],
+      "cophy_friction_discrete": [
+        0.5,
+        1.0
+      ],
+      "half_cophy_mass_multiplier_design": "[0.50, 5.00] log-uniform (upper bound 5.0 = 10.0 / 2; matches CW official space_a_b mass upper limit 0.10kg = 5.0x of 0.02kg)"
+    },
+    "train_nominal_prob": 0.2,
+    "mass_scale": {
+      "id": [
+        0.5,
+        5.0
+      ],
+      "ood_low": [
+        0.3,
+        0.45
+      ],
+      "ood_high": [
+        5.5,
+        7.5
+      ],
+      "unit": "multiplier (proportional mass & inertia)"
+    },
+    "friction_scale_standard": {
+      "domains": [
+        "fetch_push",
+        "ogbench_single",
+        "ogbench_double",
+        "cw_pushing",
+        "cw_picking",
+        "cw_stacking2"
+      ],
+      "id": [
+        0.35,
+        2.2
+      ],
+      "ood_low": [
+        0.18,
+        0.3
+      ],
+      "ood_high": [
+        2.5,
+        3.5
+      ],
+      "unit": "multiplier on Coulomb mu"
+    },
+    "friction_scale_fetch_slide": {
+      "domains": [
+        "fetch_slide"
+      ],
+      "nominal_mu": 0.1,
+      "id": [
+        0.35,
+        2.5
+      ],
+      "ood_low": [
+        0.18,
+        0.3
+      ],
+      "ood_high": [
+        2.8,
+        4.0
+      ],
+      "unit": "multiplier on mu_0=0.10"
+    },
+    "pusht_extra": {
+      "moment_ratio_id": [
+        0.5,
+        2.0
+      ],
+      "moment_ratio_ood_low": [
+        0.3,
+        0.45
+      ],
+      "moment_ratio_ood_high": [
+        2.25,
+        3.0
+      ],
+      "pusht_friction_id": [
+        0.02,
+        0.35
+      ],
+      "pusht_friction_ood": [
+        0.4,
+        0.65
+      ],
+      "unit": "moment ratio & Pymunk shape friction"
+    }
+  },
+  "cw_episode_mix": {
+    "cw_pushing": {
+      "official_ppo2_replay": 0.45,
+      "official_grasping": 0.25,
+      "contact_play": 0.3
+    },
+    "cw_picking": {
+      "official_grasping": 0.55,
+      "official_ppo2_replay": 0.15,
+      "contact_play": 0.3
+    },
+    "cw_stacking2": {
+      "official_grasping": 0.55,
+      "official_ppo2_replay": 0.15,
+      "contact_play": 0.3
+    }
+  },
+  "physics_effect_and_persistence": {
+    "fetch_push": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 0.5019980669021606,
+      "rb_lo": {
+        "domain": "fetch_push",
+        "obj_masses": [
+          1.0
+        ],
+        "obj_inertias": [
+          [
+            0.00041666666666666675,
+            0.00041666666666666675,
+            0.00041666666666666675
+          ]
+        ],
+        "fric_vals": [
+          0.35,
+          0.35
+        ]
+      }
+    },
+    "fetch_slide": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 1.096139907836914,
+      "rb_lo": {
+        "domain": "fetch_slide",
+        "obj_masses": [
+          1.0
+        ],
+        "obj_inertias": [
+          [
+            0.00028958333333333337,
+            0.00028958333333333337,
+            0.00031250000000000006
+          ]
+        ],
+        "fric_vals": [
+          0.034999999999999996,
+          0.034999999999999996
+        ]
+      }
+    },
+    "ogbench_single": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 1.6098337173461914,
+      "rb_lo": {
+        "domain": "ogbench_single",
+        "obj_masses": [
+          0.03968000000000001
+        ],
+        "obj_inertias": [
+          [
+            1.0581333333333335e-05,
+            1.0581333333333335e-05,
+            1.0581333333333335e-05
+          ]
+        ],
+        "fric_vals": [
+          0.35,
+          0.35
+        ]
+      }
+    },
+    "ogbench_double": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 0.18478429317474365,
+      "rb_lo": {
+        "domain": "ogbench_double",
+        "obj_masses": [
+          0.03968000000000001,
+          0.03968000000000001
+        ],
+        "obj_inertias": [
+          [
+            1.0581333333333335e-05,
+            1.0581333333333335e-05,
+            1.0581333333333335e-05
+          ],
+          [
+            1.0581333333333335e-05,
+            1.0581333333333335e-05,
+            1.0581333333333335e-05
+          ]
+        ],
+        "fric_vals": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      }
+    },
+    "pusht": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 1.2099454402923584,
+      "rb_lo": {
+        "domain": "pusht",
+        "mass": 0.5,
+        "moment": 750.0,
+        "block_fric": 0.02,
+        "agent_fric": 0.02,
+        "damping": 0.0
+      }
+    },
+    "cw_pushing": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 3.108182668685913,
+      "rb_lo": {
+        "domain": "cw_pushing",
+        "floor_id": 2,
+        "blocks": {
+          "4": {
+            "mass": 0.01,
+            "fric": 0.35,
+            "inertia": [
+              7.041666666666668e-06,
+              7.041666666666668e-06,
+              7.041666666666668e-06
+            ]
+          }
+        },
+        "floor_fric": 0.175
+      }
+    },
+    "cw_picking": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 2.838672637939453,
+      "rb_lo": {
+        "domain": "cw_picking",
+        "floor_id": 2,
+        "blocks": {
+          "4": {
+            "mass": 0.01,
+            "fric": 0.35,
+            "inertia": [
+              7.041666666666668e-06,
+              7.041666666666668e-06,
+              7.041666666666668e-06
+            ]
+          }
+        },
+        "floor_fric": 0.175
+      }
+    },
+    "cw_stacking2": {
+      "readback_persisted_across_fork": true,
+      "live_sim_state_restore_diff": 0.0,
+      "unrestored_vs_restored_obs_diff": 0.0,
+      "unrestored_vs_restored_live_diff": 0.0,
+      "max_obj_pos_diff_lo_vs_hi": 2.623323678970337,
+      "rb_lo": {
+        "domain": "cw_stacking2",
+        "floor_id": 2,
+        "blocks": {
+          "4": {
+            "mass": 0.01,
+            "fric": 0.35,
+            "inertia": [
+              7.041666666666668e-06,
+              7.041666666666668e-06,
+              7.041666666666668e-06
+            ]
+          },
+          "5": {
+            "mass": 0.01,
+            "fric": 0.35,
+            "inertia": [
+              7.041666666666668e-06,
+              7.041666666666668e-06,
+              7.041666666666668e-06
+            ]
+          }
+        },
+        "floor_fric": 0.175
+      }
+    }
+  },
+  "pilot_collection": {
+    "fetch_push": {
+      "train_meta": {
+        "domain": "fetch_push",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/fetch_push_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69000000,
+        "seed_max_used": 69000007,
+        "n_source_episodes_with_roots": 8,
+        "n_episodes_simulated": 8,
+        "total_env_native_steps_executed": 3400,
+        "contact_root_rate": 0.6875,
+        "full_6step_hist_rate": 0.0,
+        "nominal_fraction": 0.5,
+        "phys_min": [
+          0.5433661341667175,
+          0.45458731055259705,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          3.6458394527435303,
+          2.0942389965057373,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 6,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 2
+        },
+        "mode_root_counts": {
+          "contact_play": 24,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 8
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.481391,
+        "wall_sec": 1.2319833980873227
+      },
+      "ood_meta": {
+        "domain": "fetch_push",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/fetch_push_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69005000,
+        "seed_max_used": 69005003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 1700,
+        "contact_root_rate": 1.0,
+        "full_6step_hist_rate": 0.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.31718868017196655,
+          0.19247007369995117,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          6.712946891784668,
+          3.0940613746643066,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 4
+        },
+        "mode_root_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 16
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.939045,
+        "wall_sec": 0.7729846680304036
+      }
+    },
+    "fetch_slide": {
+      "train_meta": {
+        "domain": "fetch_slide",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/fetch_slide_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69010000,
+        "seed_max_used": 69010007,
+        "n_source_episodes_with_roots": 8,
+        "n_episodes_simulated": 8,
+        "total_env_native_steps_executed": 3400,
+        "contact_root_rate": 0.5,
+        "full_6step_hist_rate": 0.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.5909678339958191,
+          0.47209957242012024,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          3.2190780639648438,
+          2.3452138900756836,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 2,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 6
+        },
+        "mode_root_counts": {
+          "contact_play": 8,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 24
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.481413,
+        "wall_sec": 1.3414498229976743
+      },
+      "ood_meta": {
+        "domain": "fetch_slide",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/fetch_slide_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69015000,
+        "seed_max_used": 69015003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 1700,
+        "contact_root_rate": 0.125,
+        "full_6step_hist_rate": 0.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.3201821744441986,
+          0.18511246144771576,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          6.894620418548584,
+          3.798159599304199,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 4
+        },
+        "mode_root_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 16
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.939079,
+        "wall_sec": 0.738773135934025
+      }
+    },
+    "ogbench_single": {
+      "train_meta": {
+        "domain": "ogbench_single",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/ogbench_single_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69020000,
+        "seed_max_used": 69020006,
+        "n_source_episodes_with_roots": 5,
+        "n_episodes_simulated": 6,
+        "total_env_native_steps_executed": 3858,
+        "contact_root_rate": 0.96875,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.5630146265029907,
+          0.6474900841712952,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          4.885461807250977,
+          1.1635128259658813,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 5,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 1
+        },
+        "mode_root_counts": {
+          "contact_play": 32,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.488199,
+        "wall_sec": 3.2287949139717966
+      },
+      "ood_meta": {
+        "domain": "ogbench_single",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/ogbench_single_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69025000,
+        "seed_max_used": 69025008,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 6,
+        "total_env_native_steps_executed": 1996,
+        "contact_root_rate": 1.0,
+        "full_6step_hist_rate": 0.9375,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.38361045718193054,
+          2.749992847442627,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          7.091738224029541,
+          3.44500994682312,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 2,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 4
+        },
+        "mode_root_counts": {
+          "contact_play": 8,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 8
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.939181,
+        "wall_sec": 1.8751549590379
+      }
+    },
+    "ogbench_double": {
+      "train_meta": {
+        "domain": "ogbench_double",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/ogbench_double_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69030000,
+        "seed_max_used": 69030003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 4610,
+        "contact_root_rate": 0.90625,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.5560995936393738,
+          0.39050060510635376,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          3.7168445587158203,
+          1.3373124599456787,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 2,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 2
+        },
+        "mode_root_counts": {
+          "contact_play": 16,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 16
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.488199,
+        "wall_sec": 3.495176106924191
+      },
+      "ood_meta": {
+        "domain": "ogbench_double",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/ogbench_double_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69035000,
+        "seed_max_used": 69035003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 2330,
+        "contact_root_rate": 0.75,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.325099915266037,
+          0.19269093871116638,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          6.518767356872559,
+          2.7353456020355225,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 2,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 2
+        },
+        "mode_root_counts": {
+          "contact_play": 8,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 8
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.939181,
+        "wall_sec": 2.969619802897796
+      }
+    },
+    "pusht": {
+      "train_meta": {
+        "domain": "pusht",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/pusht_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69040000,
+        "seed_max_used": 69040003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 4070,
+        "contact_root_rate": 0.90625,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          1.4132025241851807,
+          1.0,
+          0.6034778952598572,
+          0.04694878309965134
+        ],
+        "phys_max": [
+          4.735520362854004,
+          1.0,
+          1.0369322299957275,
+          0.2865200936794281
+        ],
+        "mode_episode_counts": {
+          "contact_play": 1,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 3
+        },
+        "mode_root_counts": {
+          "contact_play": 8,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 24
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.467841,
+        "wall_sec": 19.29156254895497
+      },
+      "ood_meta": {
+        "domain": "pusht",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/pusht_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69045000,
+        "seed_max_used": 69045003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 2055,
+        "contact_root_rate": 0.875,
+        "full_6step_hist_rate": 0.9375,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.36593714356422424,
+          1.0,
+          0.37746596336364746,
+          0.476949542760849
+        ],
+        "phys_max": [
+          6.793314456939697,
+          1.0,
+          2.671389102935791,
+          0.6418908834457397
+        ],
+        "mode_episode_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 4
+        },
+        "mode_root_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 0,
+          "official_grasping": 0,
+          "expert_non_cw": 16
+        },
+        "cw_expert_coverage": null,
+        "size_mb": 0.938811,
+        "wall_sec": 19.429863000987098
+      }
+    },
+    "cw_pushing": {
+      "train_meta": {
+        "domain": "cw_pushing",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/cw_pushing_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69050000,
+        "seed_max_used": 69050006,
+        "n_source_episodes_with_roots": 5,
+        "n_episodes_simulated": 5,
+        "total_env_native_steps_executed": 4095,
+        "contact_root_rate": 0.84375,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.25,
+        "phys_min": [
+          0.7581238746643066,
+          0.3626493215560913,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          4.391610622406006,
+          1.3800288438796997,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 5,
+          "official_grasping": 0,
+          "expert_non_cw": 0
+        },
+        "mode_root_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 32,
+          "official_grasping": 0,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": {
+          "mean_ep_max_frac": 0.29663313872008024,
+          "ep_succ_gt_0p9_rate": 0.2,
+          "ep_lift_gt_0p08m_rate": 0.0,
+          "mean_ep_max_z_m": 0.03287022337317467
+        },
+        "size_mb": 0.514991,
+        "wall_sec": 19.532311431947164
+      },
+      "ood_meta": {
+        "domain": "cw_pushing",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/cw_pushing_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69055000,
+        "seed_max_used": 69055003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 2045,
+        "contact_root_rate": 1.0,
+        "full_6step_hist_rate": 0.9375,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.36401212215423584,
+          0.24085018038749695,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          7.394733428955078,
+          2.791879892349243,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 1,
+          "official_ppo2_replay": 3,
+          "official_grasping": 0,
+          "expert_non_cw": 0
+        },
+        "mode_root_counts": {
+          "contact_play": 4,
+          "official_ppo2_replay": 12,
+          "official_grasping": 0,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": {
+          "mean_ep_max_frac": 0.5785583055789327,
+          "ep_succ_gt_0p9_rate": 0.0,
+          "ep_lift_gt_0p08m_rate": 0.0,
+          "mean_ep_max_z_m": 0.05228450149297714
+        },
+        "size_mb": 0.939045,
+        "wall_sec": 17.72325725806877
+      }
+    },
+    "cw_picking": {
+      "train_meta": {
+        "domain": "cw_picking",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/cw_picking_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69060000,
+        "seed_max_used": 69060003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 4845,
+        "contact_root_rate": 0.71875,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          1.975951910018921,
+          0.35951536893844604,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          4.548517227172852,
+          1.3621371984481812,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 1,
+          "official_grasping": 3,
+          "expert_non_cw": 0
+        },
+        "mode_root_counts": {
+          "contact_play": 0,
+          "official_ppo2_replay": 8,
+          "official_grasping": 24,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": {
+          "mean_ep_max_frac": 0.39110922489943567,
+          "ep_succ_gt_0p9_rate": 0.0,
+          "ep_lift_gt_0p08m_rate": 0.5,
+          "mean_ep_max_z_m": 0.10000045783817768
+        },
+        "size_mb": 0.514991,
+        "wall_sec": 19.38428064493928
+      },
+      "ood_meta": {
+        "domain": "cw_picking",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/cw_picking_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69065000,
+        "seed_max_used": 69065003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 2370,
+        "contact_root_rate": 0.875,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.35036996006965637,
+          0.20788352191448212,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          7.049775123596191,
+          3.066124200820923,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 1,
+          "official_ppo2_replay": 1,
+          "official_grasping": 2,
+          "expert_non_cw": 0
+        },
+        "mode_root_counts": {
+          "contact_play": 4,
+          "official_ppo2_replay": 4,
+          "official_grasping": 8,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": {
+          "mean_ep_max_frac": 0.26251523524903897,
+          "ep_succ_gt_0p9_rate": 0.0,
+          "ep_lift_gt_0p08m_rate": 0.25,
+          "mean_ep_max_z_m": 0.066056446172297
+        },
+        "size_mb": 0.939045,
+        "wall_sec": 28.827183190966025
+      }
+    },
+    "cw_stacking2": {
+      "train_meta": {
+        "domain": "cw_stacking2",
+        "split_name": "pilot_tr",
+        "split_regime": "train",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/cw_stacking2_pilot_tr.pt",
+        "n_roots": 32,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69070000,
+        "seed_max_used": 69070003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 6035,
+        "contact_root_rate": 0.96875,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.6622747182846069,
+          0.8914985656738281,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          1.1458330154418945,
+          2.068699359893799,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 1,
+          "official_ppo2_replay": 1,
+          "official_grasping": 2,
+          "expert_non_cw": 0
+        },
+        "mode_root_counts": {
+          "contact_play": 8,
+          "official_ppo2_replay": 8,
+          "official_grasping": 16,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": {
+          "mean_ep_max_frac": 0.5200761306367914,
+          "ep_succ_gt_0p9_rate": 0.0,
+          "ep_lift_gt_0p08m_rate": 0.5,
+          "mean_ep_max_z_m": 0.10934596508741379
+        },
+        "size_mb": 0.515035,
+        "wall_sec": 20.178364438936114
+      },
+      "ood_meta": {
+        "domain": "cw_stacking2",
+        "split_name": "pilot_ood",
+        "split_regime": "ood_rand",
+        "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/pilot_verify/cw_stacking2_pilot_ood.pt",
+        "n_roots": 16,
+        "hist_steps": 6,
+        "hist_frames": 7,
+        "seed_start": 69075000,
+        "seed_max_used": 69075003,
+        "n_source_episodes_with_roots": 4,
+        "n_episodes_simulated": 4,
+        "total_env_native_steps_executed": 2805,
+        "contact_root_rate": 0.9375,
+        "full_6step_hist_rate": 1.0,
+        "nominal_fraction": 0.0,
+        "phys_min": [
+          0.34631767868995667,
+          0.1814449578523636,
+          1.0,
+          0.0
+        ],
+        "phys_max": [
+          6.310825824737549,
+          3.0316104888916016,
+          1.0,
+          0.0
+        ],
+        "mode_episode_counts": {
+          "contact_play": 3,
+          "official_ppo2_replay": 0,
+          "official_grasping": 1,
+          "expert_non_cw": 0
+        },
+        "mode_root_counts": {
+          "contact_play": 12,
+          "official_ppo2_replay": 0,
+          "official_grasping": 4,
+          "expert_non_cw": 0
+        },
+        "cw_expert_coverage": {
+          "mean_ep_max_frac": 0.39322513947611326,
+          "ep_succ_gt_0p9_rate": 0.0,
+          "ep_lift_gt_0p08m_rate": 0.25,
+          "mean_ep_max_z_m": 0.07109532877802849
+        },
+        "size_mb": 0.939113,
+        "wall_sec": 18.886657263035886
+      }
+    }
+  },
+  "all_checks_pass": true
+}

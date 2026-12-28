@@ -1200,9 +1200,10 @@ def run_p3_acmpc_s65f(
                 p.requires_grad_(False)
             opt_c = torch.optim.AdamW(critic.parameters(), lr=3e-4, weight_decay=1e-4)
             opt_p = torch.optim.AdamW(prior.parameters(), lr=3e-4, weight_decay=1e-4)
-            buf = CleanEpisodeBufferS65F(dom, max_episodes=8000)
-            for ep in _load_stage65_offline_episodes_s65f(dom, max_roots=1024):
-                buf.add_episode(ep)
+            from whatif.stage65m_seven.ctrl_p3_online_s65m import DualEpisodeBufferS65M
+            buf = DualEpisodeBufferS65M(dom, online_ratio=0.85, max_online_eps=4000, max_offline_eps=4000)
+            for ep in _load_stage65_offline_episodes_s65f(dom, max_roots=256):
+                buf.add_offline_episode(ep)
             rng = np.random.default_rng(int(seed) + 7001 + DOMAIN_TO_ID[dom] * 97)
             env = OfficialEnvS65D(dom, frameskip=BLOCK_STEPS_S59)
             on_seed_base = ONLINE_TRAIN_SEED_BASE_S65D + DOMAIN_TO_ID[dom] * 10000
@@ -1281,7 +1282,7 @@ def run_p3_acmpc_s65f(
                         if term or trunc:
                             break
                     if ep_x:
-                        buf.add_episode(dict(
+                        buf.add_online_episode(dict(
                             x=np.stack(ep_x), pro=np.stack(ep_p),
                             x_next=np.stack(ep_xn), pro_next=np.stack(ep_pn),
                             a_blk=np.stack(ep_a), achieved_next=np.stack(ep_ach),
@@ -1291,7 +1292,7 @@ def run_p3_acmpc_s65f(
                         critic.train()
                         prior.train()
                         for _ in range(len(ep_x)):
-                            b_on = buf.sample_nstep_batch(int(batch_size), codec, rng, dev, n_step=3, her_ratio=0.70)
+                            b_on = buf.sample_mixed_batch(int(batch_size), codec, rng, dev, n_step=3, her_ratio=0.70)
                             _update_critic_and_prior_s65f(critic, critic_targ, prior, opt_c, opt_p, b_on, polyak=0.005)
                             n_online_updates += 1
                         critic.eval()
@@ -1310,6 +1311,9 @@ def run_p3_acmpc_s65f(
         ev_res['online_native_steps'] = int(n_online_steps_exec)
         ev_res['online_episodes'] = int(n_online_eps)
         ev_res['online_updates'] = int(n_online_updates)
+        if mode == 'online_adapted':
+            _tot_s = max(1, buf.total_online_samples_drawn + buf.total_offline_samples_drawn)
+            ev_res['observed_online_sample_fraction'] = float(buf.total_online_samples_drawn / _tot_s)
         ev_res['wall_sec'] = float(time.monotonic() - t0)
         per_dom[dom] = ev_res
         print(

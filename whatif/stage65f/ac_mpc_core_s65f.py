@@ -1092,6 +1092,7 @@ def solve_ac_mpc_s65f(
     n_prior_rollouts: int = 32,
     use_anchors: bool = True,
     kl_lambda: float = 0.0,
+    kl_center_mode: str = 'zero',
     kl_inv_var: torch.Tensor = None,
     kappa_gate: float = 0.0,
     cf_mode: str = None,
@@ -1131,36 +1132,53 @@ def solve_ac_mpc_s65f(
         cur_mean = torch.zeros((h_len, codec.n_knots, codec.knot_dim), device=dev, dtype=torch.float32)
     cur_std = sigma0[None].expand(h_len, -1, -1).clone()
 
-    # Pre-generate closed-loop prior rollouts once at iter 0 (TD-MPC2 style)
+    # Pre-generate closed-loop prior rollouts once at iter 0 (TD-MPC2 style; index 0 is deterministic mu_pi!)
     prior_knots = None
+    prior_mean_knots = None
     if prior_policy is not None and goal_blocks_t is not None and int(n_prior_rollouts) > 0:
         prior_knots = adapter.rollout_closed_loop_prior_knots(
             r_ctx, codec, prior_policy, goal_blocks_t, h_len, tau_blocks,
             n_rollouts=int(n_prior_rollouts), a_anchor_pt=brake_pt,
         )
+        prior_mean_knots = prior_knots[0].detach().clone()
 
     def _kl_pen(k_t: torch.Tensor) -> torch.Tensor:
         if kl_lambda <= 0.0:
             return torch.zeros((k_t.shape[0],), device=dev, dtype=torch.float32)
-        # In raw absolute no-delta mode, center KL on physical brake_pt instead of arena center 0 (fixes N4!)
-        k_ref = (k_t - brake_pt.view(1, 1, 1, -1)) if (codec.is_abs and not codec.use_delta_param) else k_t
+        if str(kl_center_mode) == 'prior_mean' and prior_mean_knots is not None:
+            k_ref = k_t - prior_mean_knots[None].to(k_t.device, dtype=k_t.dtype)
+        elif codec.is_abs and (not codec.use_delta_param):
+            # In raw absolute no-delta mode, center KL on physical brake_pt instead of arena center 0 (fixes N4!)
+            k_ref = k_t - brake_pt.view(1, 1, 1, -1)
+        else:
+            k_ref = k_t
         if kl_inv_var is not None:
             iv = kl_inv_var.to(dev, dtype=torch.float32).view(1, 1, 1, -1)
             return 0.5 * float(kl_lambda) * (k_ref.pow(2) * iv).mean(dim=(1, 2, 3))
         return 0.5 * float(kl_lambda) * k_ref.pow(2).mean(dim=(1, 2, 3))
 
-    # Evaluate Brake & ZOH anchors OUTSIDE the MPPI knot elite/mean pool so ZOH NEVER contaminates
-    # brake-anchored knot coordinates or pulls CW warm-starts toward release! (Fixes P0-5!)
+    # Evaluate Brake & ZOH anchors OUTSIDE the MPPI knot elite/mean pool WITH SYMMETRIC `_kl_pen`!
+    # (Matches fixed `clean_ac_mpc.py`: ZOH anchor knots are encoded in the exact codec frame so both Brake
+    # and ZOH pay the exact same `_kl_pen` as active candidates, eliminating conservative anchor bias!)
     j_brake = -float('inf')
     j_zoh = -float('inf')
     if use_anchors:
         anc_acts = torch.cat([a_brake_seq, a_zoh_seq], dim=0) if has_zoh else a_brake_seq
-        anc_k_dummy = torch.zeros((anc_acts.shape[0], h_len, codec.n_knots, codec.knot_dim), device=dev, dtype=torch.float32)
+        if codec.is_abs and (not codec.use_delta_param):
+            k_brake_anc = brake_pt.view(1, 1, 1, -1).expand(1, h_len, codec.n_knots, codec.knot_dim).clone()
+            k_zoh_anc = zoh_pt.view(1, 1, 1, -1).expand(1, h_len, codec.n_knots, codec.knot_dim).clone() if has_zoh else k_brake_anc
+        else:
+            k_brake_anc = torch.zeros((1, h_len, codec.n_knots, codec.knot_dim), device=dev, dtype=torch.float32)
+            k_zoh_anc = (
+                codec.encode_seq_from_raw(a_zoh_seq[:, :h_len], x0[None], a_anchor_pt=brake_pt[None]).clamp(-1.0, 1.0)
+                if has_zoh else k_brake_anc
+            )
+        anc_knots = torch.cat([k_brake_anc, k_zoh_anc], dim=0) if has_zoh else k_brake_anc
         out_anc = adapter.rollout_candidates(
             r_ctx, anc_acts, cf_mode=cf_mode,
             obs_b0_h1_pad=obs_b0_h1_pad, a_b0_h1_raw=a_b0_h1_raw, custom_u_res_z=custom_u_res_z,
         )
-        j_anc_v = score_rollout_fn(out_anc, anc_acts, anc_k_dummy)
+        j_anc_v = score_rollout_fn(out_anc, anc_acts, anc_knots) - _kl_pen(anc_knots)
         jb = float(j_anc_v[0].item())
         if math.isfinite(jb):
             j_brake = jb

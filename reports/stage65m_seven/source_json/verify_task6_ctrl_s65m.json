@@ -1,0 +1,333 @@
+{
+  "verified_at": "2026-12-29 01:57:48 +08",
+  "addendum_gmm6_20261229_compliant": true,
+  "solver_entrypoint_qualname": "whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l.solve_clean_ac_mpc_v2",
+  "online_collect_solver_entrypoint_qualname": "whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l.solve_clean_ac_mpc_v2",
+  "sampler_mode": "gmm_cem",
+  "gmm_components": 3,
+  "gmm_entropy_mean": 0.6243644058704376,
+  "online_gmm_entropy_mean": 0.6154044568538666,
+  "sampling_center_mode": "warm",
+  "reg_center_mode": "brake",
+  "n_prior_rollouts": 16,
+  "anchor_reg_symmetric": true,
+  "max_anchor_sym_err_observed": 5.9262674767524004e-08,
+  "tail_blocks": 0,
+  "max_rollout_blocks_observed": 4,
+  "offline_prefill_episodes": 0,
+  "online_prior_direct_calls": 0,
+  "online_gmmv2_call_coverage": "100/100",
+  "eval_gmmv2_call_coverage": "50/50",
+  "source_sha256": {
+    "whatif/stage65l_abduct_ctrl/clean_ac_mpc_v2_s65l.py": "6681b9af7122627ef270f307aec1e13227f655e72bf7f7fe7a7952896d79adaf",
+    "whatif/stage65m_seven/ctrl_p3_online_s65m.py": "41e53e7dcabd92e8d8a23333984c6ca8dec8cdea037689d2ba73f10aeee50dd6",
+    "whatif/stage65m_seven/pipeline_queue_s65m.py": "a399a118821112296ccf45e27d4c171f361500214d0f4b2ca3d50ffb97d70cf2",
+    "whatif/stage65i_audit_ctrl/clean_ac_mpc.py": "d35492bb9b66cc55a8213e9d6dc4907efc56654d619558889b55c79955fd2aeb",
+    "whatif/stage65f/ac_mpc_core_s65f.py": "b79f9260c3c75eff7eb67031befd8153cbbc45ff0302c169132a9f2398982ece",
+    "whatif/stage65f/ac_mpc_eval_s65f.py": "2d61973d2bca29f341f6a861faf47cd676476818695c2a5317305fcc94c5d21c"
+  },
+  "ecc_trace": [
+    {
+      "event": "start",
+      "timestamp": "2026-12-29 01:51:12 +08",
+      "index": 6,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+      "mem_used_mib": 16375,
+      "mem_free_mib": 29083,
+      "mem_total_mib": 46068,
+      "util_pct": 49,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "event": "end",
+      "timestamp": "2026-12-29 01:57:48 +08",
+      "index": 6,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+      "mem_used_mib": 25908,
+      "mem_free_mib": 19551,
+      "mem_total_mib": 46068,
+      "util_pct": 99,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    }
+  ],
+  "production_e2e_6d_pure_online_wm_audit": {
+    "domain": "cw_pushing",
+    "online_native_steps": 500,
+    "online_episodes": 2,
+    "online_env_blocks": 100,
+    "online_gmmv2_calls": 100,
+    "online_prior_direct_calls": 0,
+    "eval_env_blocks": 50,
+    "eval_gmmv2_calls": 50,
+    "eval_prior_direct_calls": 0,
+    "online_updates": 100,
+    "observed_online_sample_fraction": 1.0,
+    "offline_prefill_episodes": 0,
+    "online_wm_updates": 16,
+    "online_wm_pure_online_only": true,
+    "joint_online_pure_online_only": true,
+    "online_wm_mean_loss": 3.882041499018669,
+    "gmm_entropy_mean": 0.6243644058704376,
+    "online_gmm_entropy_mean": 0.6154044568538666,
+    "max_anchor_sym_err_observed": 5.9262674767524004e-08
+  },
+  "production_e2e_ep10_dual85_audit": {
+    "domain": "fetch_push",
+    "online_native_steps": 500,
+    "online_episodes": 10,
+    "online_env_blocks": 100,
+    "online_gmmv2_calls": 100,
+    "online_prior_direct_calls": 0,
+    "eval_env_blocks": 10,
+    "eval_gmmv2_calls": 10,
+    "eval_prior_direct_calls": 0,
+    "online_updates": 100,
+    "offline_prefill_episodes": 3072,
+    "observed_online_sample_fraction": 0.8515625,
+    "gmm_entropy_mean": 0.6027341902256012,
+    "online_gmm_entropy_mean": 0.6163916301727295,
+    "max_anchor_sym_err_observed": 5.5995769798755646e-08
+  },
+  "queue_preflight_and_artifact_gate_audit": {
+    "all_6_formal_cmds_pass": true,
+    "adversarial_counterexamples_rejected": {
+      "steps_200000": true,
+      "dup_steps_500": true,
+      "beta_1p0": true,
+      "seed_87": true
+    },
+    "short_verify_json_rejected_by_formal_validator": true
+  },
+  "soft_em_post_refit_audit": {
+    "comp0_warm_start_max_err": 0.0,
+    "pre_norm_weight_floor_note": "clean_ac_mpc_v2_s65l.py:375-377 clamps pre-normalization weight >= gmm_min_weight=0.10 then renormalizes, guaranteeing post-norm effective weight >= 0.10/(1+0.20) ~ 0.0833 and strictly active multimodal entropy > 0.",
+    "per_iter_post_soft_em": [
+      {
+        "iter": 0,
+        "min_pair_linf_sep": 0.06263105571269989,
+        "eff_weights": [
+          0.626747190952301,
+          0.2543172538280487,
+          0.11893557012081146
+        ],
+        "min_eff_weight": 0.11893557012081146,
+        "gmm_entropy": 0.8942625522613525
+      },
+      {
+        "iter": 1,
+        "min_pair_linf_sep": 0.02260567992925644,
+        "eff_weights": [
+          0.8121259808540344,
+          0.0939369797706604,
+          0.0939369797706604
+        ],
+        "min_eff_weight": 0.0939369797706604,
+        "gmm_entropy": 0.6133497953414917
+      },
+      {
+        "iter": 2,
+        "min_pair_linf_sep": 0.005726933479309082,
+        "eff_weights": [
+          0.37145909667015076,
+          0.30901649594306946,
+          0.3195244371891022
+        ],
+        "min_eff_weight": 0.30901649594306946,
+        "gmm_entropy": 1.095311164855957
+      },
+      {
+        "iter": 3,
+        "min_pair_linf_sep": 0.0015317201614379883,
+        "eff_weights": [
+          0.09929154068231583,
+          0.4390774965286255,
+          0.46163102984428406
+        ],
+        "min_eff_weight": 0.09929154068231583,
+        "gmm_entropy": 0.9475647211074829
+      }
+    ],
+    "min_post_em_sep_all_iters": 0.0015317201614379883,
+    "min_post_em_eff_weight_all_iters": 0.0939369797706604
+  },
+  "gmmv2_decoupled_anchor_audit": {
+    "brake": {
+      "j_brake": 1.0,
+      "reg_cost_brake": 0.0,
+      "j_zoh": 0.9937499761581421,
+      "reg_cost_zoh": 0.0062500000931322575,
+      "gmm_entropy": 0.586694598197937,
+      "total_rollout_blocks": 4
+    },
+    "zoh": {
+      "j_brake": 0.9937499761581421,
+      "reg_cost_brake": 0.0062500000931322575,
+      "j_zoh": 1.0,
+      "reg_cost_zoh": 0.0,
+      "gmm_entropy": 0.5866562724113464,
+      "total_rollout_blocks": 4
+    },
+    "warm": {
+      "j_brake": 0.8857495188713074,
+      "reg_cost_brake": 0.11425045877695084,
+      "j_zoh": 0.9282617568969727,
+      "reg_cost_zoh": 0.07173826545476913,
+      "gmm_entropy": 0.5860142111778259,
+      "total_rollout_blocks": 4
+    },
+    "prior_mean": {
+      "j_brake": 0.9960331320762634,
+      "reg_cost_brake": 0.003966878168284893,
+      "j_zoh": 0.9885592460632324,
+      "reg_cost_zoh": 0.011440775357186794,
+      "gmm_entropy": 0.5872962474822998,
+      "total_rollout_blocks": 4
+    }
+  },
+  "horizon_cap_audit": {
+    "fetch_push": {
+      "L0": [
+        3,
+        0,
+        3
+      ],
+      "Ldef": [
+        3,
+        1,
+        4
+      ]
+    },
+    "fetch_slide": {
+      "L0": [
+        2,
+        0,
+        2
+      ],
+      "Ldef": [
+        2,
+        3,
+        5
+      ]
+    },
+    "ogbench_single": {
+      "L0": [
+        4,
+        0,
+        4
+      ],
+      "Ldef": [
+        4,
+        0,
+        4
+      ]
+    },
+    "ogbench_double": {
+      "L0": [
+        4,
+        0,
+        4
+      ],
+      "Ldef": [
+        4,
+        0,
+        4
+      ]
+    },
+    "pusht": {
+      "L0": [
+        4,
+        0,
+        4
+      ],
+      "Ldef": [
+        4,
+        1,
+        5
+      ]
+    },
+    "cw_pushing": {
+      "L0": [
+        4,
+        0,
+        4
+      ],
+      "Ldef": [
+        4,
+        1,
+        5
+      ]
+    },
+    "cw_picking": {
+      "L0": [
+        4,
+        0,
+        4
+      ],
+      "Ldef": [
+        4,
+        1,
+        5
+      ]
+    },
+    "cw_stacking2": {
+      "L0": [
+        4,
+        0,
+        4
+      ],
+      "Ldef": [
+        4,
+        1,
+        5
+      ]
+    }
+  },
+  "single_factor_buffer_audit_bs256": {
+    "n_offline_episodes_3072": 3072,
+    "batch_size": 256,
+    "observed_online_frac_dual85": 0.8515625,
+    "observed_online_frac_diluted3072": 0.0,
+    "observed_online_frac_pure100": 1.0
+  },
+  "legacy_branch_isolated_regression_audit": {
+    "delta_cw4_zero": {
+      "j_brake_clean": 1.0,
+      "j_brake_core": 1.0,
+      "j_zoh_clean": 0.999218761920929,
+      "j_zoh_core": 0.999218761920929,
+      "clean_vs_core_a_diff": 0.0
+    },
+    "delta_cw4_prior_mean": {
+      "j_brake_clean": 0.9909871220588684,
+      "j_brake_core": 0.9909871220588684,
+      "j_zoh_clean": 0.9886122345924377,
+      "j_zoh_core": 0.9886122345924377,
+      "clean_vs_core_a_diff": 0.0
+    }
+  },
+  "all_checks_pass": true
+}

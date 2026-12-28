@@ -441,7 +441,14 @@ def main():
     ap.add_argument('--seed', type=int, default=6501)
     ap.add_argument('--device', default='cuda:0')
     ap.add_argument('--gpu-uuid', default=None)
+    ap.add_argument('--deconfounded', action='store_true',
+                    help='Run Stage 65m Task 1 deconfounded evaluation (Same-Root Physics-Twin + Kin-Matched Donor Decomp).')
     args = ap.parse_args()
+    if args.deconfounded:
+        from whatif.stage65m_seven.eval_abduct_deconfounded_s65m import eval_models_deconfounded_s65m
+        cand = list(ARMS_S65L.keys()) if args.arms is None else list(args.arms)
+        eval_models_deconfounded_s65m(cand, seed=args.seed, device=args.device, gpu_uuid=args.gpu_uuid)
+        return
     eval_workstream3_s65l(arms=args.arms, seed=args.seed, device=args.device, gpu_uuid=args.gpu_uuid)
 
 

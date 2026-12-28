@@ -227,17 +227,27 @@ def solve_clean_ac_mpc(
             k_t, codec, brake_pt, cfg.kl_lambda, cfg.kl_center_mode, prior_mean_knots, kl_inv_var,
         )
 
-    # 3. E2: Evaluate Brake & ZOH anchors strictly outside candidate pool
+    # 3. E2: Evaluate Brake & ZOH anchors strictly outside candidate pool WITH SYMMETRIC `_kl_pen`!
+    #    (Fixes Stage 65i conservative anchor bias where anchors skipped `_kl_pen` while active candidates paid it!)
     j_brake = -float('inf')
     j_zoh = -float('inf')
     if cfg.use_anchors:
         anc_acts = torch.cat([a_brake_seq, a_zoh_seq], dim=0) if has_zoh else a_brake_seq
-        anc_k_dummy = torch.zeros((anc_acts.shape[0], h_len, codec.n_knots, codec.knot_dim), device=dev, dtype=torch.float32)
+        if codec.is_abs and (not codec.use_delta_param):
+            k_brake_anc = brake_pt.view(1, 1, 1, -1).expand(1, h_len, codec.n_knots, codec.knot_dim).clone()
+            k_zoh_anc = zoh_pt.view(1, 1, 1, -1).expand(1, h_len, codec.n_knots, codec.knot_dim).clone() if has_zoh else k_brake_anc
+        else:
+            k_brake_anc = torch.zeros((1, h_len, codec.n_knots, codec.knot_dim), device=dev, dtype=torch.float32)
+            k_zoh_anc = (
+                codec.encode_seq_from_raw(a_zoh_seq[:, :h_len], x0[None], a_anchor_pt=brake_pt[None]).clamp(-1.0, 1.0)
+                if has_zoh else k_brake_anc
+            )
+        anc_knots = torch.cat([k_brake_anc, k_zoh_anc], dim=0) if has_zoh else k_brake_anc
         out_anc = adapter.rollout_candidates(
             r_ctx, anc_acts, cf_mode=cf_mode,
             obs_b0_h1_pad=obs_b0_h1_pad, a_b0_h1_raw=a_b0_h1_raw, custom_u_res_z=custom_u_res_z,
         )
-        j_anc_v = score_rollout_fn(out_anc, anc_acts, anc_k_dummy)
+        j_anc_v = score_rollout_fn(out_anc, anc_acts, anc_knots) - _kl_pen(anc_knots)
         jb = float(j_anc_v[0].item())
         if math.isfinite(jb):
             j_brake = jb
