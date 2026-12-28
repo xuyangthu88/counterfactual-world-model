@@ -295,7 +295,7 @@ def plot_task6_ctrl(seed: int = 6501) -> bool:
                 assert u0 == ud, f'6C L=0 vs L=def policy update budget mismatch on {dm}: {u0} vs {ud}'
                 s0 = int(d_l0['per_domain'][dm]['online_native_steps'])
                 sd = int(d_ld['per_domain'][dm]['online_native_steps'])
-                assert s0 <= 20000 and sd <= 20000 and abs(s0 - sd) < 5, f'6C step mismatch on {dm}: {s0} vs {sd}'
+                assert s0 == 20000 and sd == 20000 and s0 == sd, f'6C step mismatch on {dm}: {s0} vs {sd}'
         xd = np.arange(len(doms))
         v0 = [d_l0['per_domain'][dm]['official_substep_any_success_rate'] * 100 for dm in doms]
         w2 = 0.36

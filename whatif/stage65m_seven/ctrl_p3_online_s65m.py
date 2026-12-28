@@ -533,6 +533,67 @@ def _assert_gmm6_invariants_preflight(
     )
 
 
+def _run_exact_tail_substeps_s65m(env: OfficialEnvS65D, dom: str, ep_s: int, rem_steps: int,
+                                  adapter: UnifiedWMAdapterV2S65M, codec: ActionCodecS65F,
+                                  score_fn_factory, cfg_kwargs: dict, prior, online_solver_fn,
+                                  dev: torch.device, seed_step: int) -> tuple:
+    """Execute an exact `rem_steps` (1..4) native-substep final block planned by `solve_clean_ac_mpc_v2`
+    so `n_online_steps_exec == online_native_steps` holds EXACTLY even on early-terminating domains."""
+    from whatif.stage54.official_envs_s54 import _recv_ipc, _send_ipc
+    from whatif.stage57.official_envs_s57 import ACT_DIM_NODE_S57, MAX_ACT_DIM, MAX_OBS_DIM
+
+    assert 1 <= int(rem_steps) < BLOCK_STEPS_S59
+    if env._proc is not None:
+        _send_ipc(env._proc, ('reset', dom, int(ep_s), int(rem_steps)))
+        res = _recv_ipc(env._proc)
+        flat_o = np.asarray(res['obs'], dtype=np.float32)
+        ent = {
+            k: (int(res[k]) if k == 'n_targets' else np.asarray(res[k], dtype=np.float32))
+            for k in ('x', 'proprio', 'role', 'geom', 'parts', 'part_mask', 'ctrl_mask', 'goal_blocks', 'n_targets', 'goal')
+        }
+        obs_h = np.zeros((3, MAX_OBS_DIM), dtype=np.float32)
+        obs_h[2, :len(flat_o)] = flat_o
+        ent_h = np.zeros((3, N_SLOTS_S57, STATE_DIM_S57), dtype=np.float32)
+        ent_h[2] = ent['x']
+        pro_h = np.zeros((3, PROPRIO_DIM_S57), dtype=np.float32)
+        pro_h[2] = ent['proprio']
+        obs = dict(
+            official_obs=flat_o, obs_hist=obs_h, ent_hist=ent_h, pro_hist=pro_h,
+            act_hist_raw=np.zeros((2, BLOCK_STEPS_S59, MAX_ACT_DIM), dtype=np.float32),
+            act_hist_node=np.zeros((2, BLOCK_STEPS_S59, N_SLOTS_S57, ACT_DIM_NODE_S57), dtype=np.float32),
+            hist_valid=np.array([0.0, 0.0, 1.0], dtype=np.float32), **ent,
+        )
+    else:
+        obs = env.reset(seed=int(ep_s))
+
+    gb_t = torch.as_tensor(obs['goal_blocks'].copy(), device=dev, dtype=torch.float32)
+    r_ctx = adapter.prepare_root(dom, obs)
+    cfg = CleanACMPCConfigV2(**cfg_kwargs)
+    res_s = online_solver_fn(
+        adapter, codec, r_ctx, score_fn_factory(gb_t, 0, 0), cfg,
+        warm_knots=None, prev_action_end=None,
+        prior_policy=prior, prior_codec=codec,
+        goal_blocks_t=gb_t, tau_blocks=1, seed=int(seed_step),
+    )
+    a_np = res_s['a_exec'].cpu().numpy().astype(np.float32)
+    if env._proc is not None:
+        _send_ipc(env._proc, ('step', a_np[:int(rem_steps)]))
+        _, _, _, _, info = _recv_ipc(env._proc)
+        exec_len = int(info.get('exec_len', int(rem_steps)))
+        # Restore standard frameskip=5 inside Py3.10 worker before returning
+        _send_ipc(env._proc, ('reset', dom, int(ep_s), BLOCK_STEPS_S59))
+        _recv_ipc(env._proc)
+    else:
+        old_fs = env.frameskip
+        env.frameskip = int(rem_steps)
+        try:
+            _, _, _, _, _, _, _, exec_len, _, _, _ = env._step_mujoco_once(a_np[:int(rem_steps)])
+        finally:
+            env.frameskip = old_fs
+    assert 1 <= exec_len <= int(rem_steps)
+    return int(exec_len), res_s
+
+
 def _check_step_unified_symmetry(res_s: dict) -> tuple:
     """Measure live objective symmetry `|J - (S - R)|` directly on returned best & anchor entries (non-vacuous!)."""
     errs = []
@@ -603,12 +664,19 @@ def run_p3_task6_s65m(
             max_rollout_blocks=int(max_rollout_blocks),
             solver_fn=fn_chk,
         )
+    if reg_center_mode != 'none':
+        assert float(reg_lambda) > 0.0, f'Unified regularization requires reg_lambda > 0.0, got {reg_lambda}!'
     if online_wm_update:
         # USER_ADDENDUM_GMM6_20261229.md Section 3 (6D): joint online policy + WM updates must be 100% pure online!
         assert float(online_ratio) >= 1.0 and int(offline_prefill_roots) == 0 and (not diluted_legacy_single_buf), (
             f'6D online_wm_update requires 100% pure-online data (online_ratio=1.0, offline_prefill_roots=0), '
             f'got online_ratio={online_ratio}, offline_prefill_roots={offline_prefill_roots}, diluted={diluted_legacy_single_buf}!'
         )
+        assert float(wm_lr) > 0.0 and int(wm_updates_per_ep) > 0, (
+            f'6D online_wm_update requires wm_lr > 0 and wm_updates_per_ep > 0, got wm_lr={wm_lr}, wm_updates_per_ep={wm_updates_per_ep}!'
+        )
+    eff_wm_lr = float(wm_lr) if online_wm_update else 0.0
+    eff_wm_updates_per_ep = int(wm_updates_per_ep) if online_wm_update else 0
 
     dev = torch.device(device)
     RES_S65M.mkdir(parents=True, exist_ok=True)
@@ -847,6 +915,38 @@ def run_p3_task6_s65m(
                         anomaly_save_path=ecc_p, context=f't6_{tag}_{dom}_ep{n_online_eps}',
                     )
 
+            # Complete any exact 1..4 remaining native steps on early-terminating domains via solve_clean_ac_mpc_v2!
+            tail_idx = 0
+            while n_online_steps_exec < int(online_native_steps):
+                rem_sub = int(online_native_steps) - int(n_online_steps_exec)
+                assert 1 <= rem_sub < BLOCK_STEPS_S59
+                ep_s_tail = on_seed_base + n_online_eps + tail_idx
+                assert ep_s_tail not in eval_seeds, f'Seed leakage detected: {ep_s_tail} in eval_seeds!'
+                h_t, l_t = compute_effective_horizon_s65l(h_base, l_base, 1, max_rollout_blocks=int(max_rollout_blocks))
+                cfg_kw = dict(
+                    horizon=h_t, tail_blocks=l_t,
+                    max_rollout_blocks=min(TRAIN_HORIZON_CAP_S65L, int(max_rollout_blocks)),
+                    num_samples=int(num_samples), num_elites=int(num_elites), n_iters=int(n_iters),
+                    beta=float(beta), use_anchors=bool(use_anchors), kappa_gate=0.0,
+                    sampling_center_mode=sampling_center_mode, reg_center_mode=reg_center_mode,
+                    reg_lambda=float(reg_lambda), n_prior_rollouts=int(n_prior_rollouts),
+                    sampler_mode=sampler_mode, gmm_components=int(gmm_components),
+                )
+                ex_tail, res_tail = _run_exact_tail_substeps_s65m(
+                    env, dom, ep_s_tail, rem_sub, adapter, codec, _make_p3_score_fn, cfg_kw,
+                    prior, online_solver_fn, dev, seed_step=65900 + (n_online_eps + tail_idx) * 500,
+                )
+                n_online_gmmv2_calls += 1
+                n_online_env_blocks += 1
+                n_online_steps_exec += ex_tail
+                max_roll_obs = max(max_roll_obs, int(res_tail['total_rollout_blocks']))
+                max_tail_obs = max(max_tail_obs, int(res_tail['l_eff']))
+                s_err_t, s_cnt_t = _check_step_unified_symmetry(res_tail)
+                max_sym_err_obs = max(max_sym_err_obs, s_err_t)
+                n_sym_checks_obs += s_cnt_t
+                online_gmm_ent.append(float(res_tail['gmm_entropy']))
+                tail_idx += 1
+
             # Ensure exact cross-arm policy/critic update budget parity (`online_updates == online_native_steps // 5`)!
             if n_online_updates < target_policy_updates and len(dual_buf.online_buf.episodes) > 0:
                 critic.train()
@@ -860,9 +960,9 @@ def run_p3_task6_s65m(
                 critic.eval()
                 prior.eval()
 
-            # Strict non-exceeding online interaction budget & exact update budget assertions!
-            assert n_online_steps_exec <= int(online_native_steps) and (int(online_native_steps) - n_online_steps_exec) < BLOCK_STEPS_S59, (
-                f'{dom}: online budget violation: executed={n_online_steps_exec}, target={online_native_steps}'
+            # Strict EXACT native interaction budget & exact update budget assertions across ALL 8 domains!
+            assert int(n_online_steps_exec) == int(online_native_steps), (
+                f'{dom}: exact online budget violation: executed={n_online_steps_exec} != target={online_native_steps}'
             )
             assert n_online_updates == target_policy_updates, (
                 f'{dom}: policy update budget mismatch: got={n_online_updates}, target={target_policy_updates}'
@@ -1026,6 +1126,10 @@ def run_p3_task6_s65m(
             max_rollout_blocks_observed=int(max_roll_obs),
             offline_prefill_episodes=int(dual_buf.n_offline_episodes_loaded),
             diluted_legacy_single_buf=bool(diluted_legacy_single_buf),
+            reg_lambda=float(reg_lambda),
+            online_wm_update=bool(online_wm_update),
+            wm_lr=float(eff_wm_lr),
+            wm_updates_per_ep=int(eff_wm_updates_per_ep),
             online_native_steps=int(n_online_steps_exec),
             online_episodes=int(n_online_eps),
             online_env_blocks=int(n_online_env_blocks),
@@ -1136,8 +1240,8 @@ def run_p3_task6_s65m(
             diluted_legacy_single_buf=bool(diluted_legacy_single_buf),
             online_wm_update=bool(online_wm_update),
             online_wm_pure_online_only=bool(online_wm_update),
-            wm_lr=float(wm_lr),
-            wm_updates_per_ep=int(wm_updates_per_ep),
+            wm_lr=float(eff_wm_lr),
+            wm_updates_per_ep=int(eff_wm_updates_per_ep),
             seed=int(seed),
             gpu_ref=gpu_ref,
         ),
@@ -1516,42 +1620,126 @@ def verify_task6_s65m(device: str = 'cuda:0', seed: int = 6501, gpu_uuid: str = 
     frac_100 = dbuf_100.total_online_samples_drawn / (dbuf_100.total_online_samples_drawn + dbuf_100.total_offline_samples_drawn)
     assert abs(frac_85 - (218.0 / 256.0)) < 1e-6 and abs(frac_100 - 1.0) < 1e-6 and frac_dil < 0.05
 
-    # 4. Isolated legacy anchor-fix regression audit + queue preflight & artifact-validator adversarial negative tests!
+    # 4. Isolated legacy anchor-fix regression audit + exact tail-step check (53 steps on ogbench_single -> exact 53!)
+    #    + queue preflight & artifact-validator adversarial negative tests (ALL R4 + R5 Codex counterexamples!)
     legacy_reg_audit = _verify_legacy_branch_anchor_fixes_isolated(dom, r_ctx, gb_t, prior, dev)
+
+    # Exact non-multiple-of-5 budget completion proof (`53` native steps = 10 full blocks + 1 exact 3-step tail!)
+    prod_exact53 = run_p3_task6_s65m(
+        model_name='b1_canon', tag='verify_exact53_ogb', domains=['ogbench_single'],
+        online_native_steps=53, n_eval=1,
+        num_samples=128, num_elites=16, n_iters=4, beta=2.0,
+        sampler_mode='gmm_cem', gmm_components=3, sampling_center_mode='warm', reg_center_mode='brake',
+        n_prior_rollouts=16, use_anchors=True, use_hold_tail=False, max_rollout_blocks=5,
+        any_target_bellman=True, online_ratio=0.85, offline_prefill_roots=64,
+        seed=seed, device=device, gpu_uuid=gpu_ref, save_output=False,
+    )
+    r_ogb53 = prod_exact53['per_domain']['ogbench_single']
+    assert r_ogb53['online_native_steps'] == 53 and r_ogb53['online_updates'] == 10
+    assert r_ogb53['online_gmmv2_calls'] == r_ogb53['online_env_blocks'] and r_ogb53['online_prior_direct_calls'] == 0
+
     from whatif.stage65m_seven.pipeline_queue_s65m import _artifact_is_valid, _build_jobs_s65m, _preflight_assert_t6_gmmv2_cmd
 
     t6_jobs = [j for j in _build_jobs_s65m(seed=seed) if j['task'] == 'T6']
     assert len(t6_jobs) == 6
     for j in t6_jobs:
-        _preflight_assert_t6_gmmv2_cmd(j['cmd_template'] + ['--gpu-uuid', str(gpu_ref)])
-    # Adversarial counterexamples from Codex R4 MUST all raise AssertionError!
-    base_cmd = list(t6_jobs[0]['cmd_template']) + ['--gpu-uuid', str(gpu_ref)]
-    neg_tests = {
-        'steps_200000': [('--online-native-steps', '200000')],
-        'dup_steps_500': [('--online-native-steps', '500')],
-        'beta_1p0': [('--beta', '1.0')],
-        'seed_87': [('--seed', '87')],
-    }
+        _preflight_assert_t6_gmmv2_cmd(j['cmd_template'] + ['--gpu-uuid', str(gpu_ref)], job=j)
+    # Adversarial counterexamples from Codex R4, R5, & R6 MUST all raise AssertionError!
+    j_frozen = next(j for j in t6_jobs if j['id'] == 'T6_cwp_gmmv2_frozen_wm_online_pol')
+    j_joint = next(j for j in t6_jobs if j['id'] == 'T6_cwp_gmmv2_online_wm_plus_pol')
+    j_all8_l0 = next(j for j in t6_jobs if j['id'] == 'T6_p3_all8_gmmv2_any_L0')
+    base_cmd = list(j_frozen['cmd_template']) + ['--gpu-uuid', str(gpu_ref)]
+    joint_cmd = list(j_joint['cmd_template']) + ['--gpu-uuid', str(gpu_ref)]
+    all8_cmd = list(j_all8_l0['cmd_template']) + ['--gpu-uuid', str(gpu_ref)]
+    neg_cases = [
+        ('steps_200000', [t if i != base_cmd.index('--online-native-steps') + 1 else '200000' for i, t in enumerate(base_cmd)], j_frozen),
+        ('dup_steps_500', base_cmd + ['--online-native-steps', '500'], j_frozen),
+        ('beta_1p0', base_cmd + ['--beta', '1.0'], j_frozen),
+        ('seed_87', base_cmd + ['--seed', '87'], j_frozen),
+        ('abbrev_online_native_500', base_cmd + ['--online-native', '500'], j_frozen),
+        ('joint_wm_upd_0', [t if i != joint_cmd.index('--wm-updates-per-ep') + 1 else '0' for i, t in enumerate(joint_cmd)], j_joint),
+        ('joint_missing_wm_flag', [t for t in joint_cmd if t != '--online-wm-update'], j_joint),
+        ('joint_wrong_domain_fetch_push', [t if i != joint_cmd.index('--domains') + 1 else 'fetch_push' for i, t in enumerate(joint_cmd)], j_joint),
+        ('all8_narrowed_to_cwp', all8_cmd + ['--domains', 'cw_pushing'], j_all8_l0),
+        ('joint_wm_lr_0', [t if i != joint_cmd.index('--wm-lr') + 1 else '0' for i, t in enumerate(joint_cmd)], j_joint),
+        ('reg_lambda_0', base_cmd + ['--reg-lambda', '0'], j_frozen),
+        ('missing_contract', base_cmd, {k: v for k, v in j_frozen.items() if k != 'expected_t6_contract'}),
+    ]
     neg_rejected = {}
-    for nk, extra_kv in neg_tests.items():
-        bad_cmd = list(base_cmd)
-        if nk == 'steps_200000':
-            idx_s = bad_cmd.index('--online-native-steps')
-            bad_cmd[idx_s + 1] = '200000'
-        else:
-            for fk, fv in extra_kv:
-                bad_cmd.extend([fk, fv])
+    for nk, bad_cmd, j_ref in neg_cases:
         rejected = False
         try:
-            _preflight_assert_t6_gmmv2_cmd(bad_cmd)
+            _preflight_assert_t6_gmmv2_cmd(bad_cmd, job=j_ref)
         except AssertionError:
             rejected = True
         assert rejected, f'Queue preflight failed to reject adversarial counterexample {nk}!'
         neg_rejected[nk] = True
 
+    # Run ALL formal `_artifact_is_valid` positive & negative checks BEFORE writing `verify_task6_ctrl_s65m.json`!
+    val_audit = {}
+    tmp_neg = RES_S65M / f'_tmp_neg_validator_test_pid{os.getpid()}.json'
+    try:
+        # (0) Short 500-step production E2E JSON must be REJECTED
+        dump_strict_json(tmp_neg, prod_e2e)
+        assert not _artifact_is_valid(dict(j_joint, expected_artifact=str(tmp_neg)), seed), 'Must reject 500-step doc!'
+        val_audit['short_500step_doc_rejected'] = True
+
+        # (1) Clean synthetic 20k joint doc must PASS `_artifact_is_valid` (proves validator is non-vacuous!)
+        clean_20k = copy.deepcopy(prod_e2e)
+        clean_20k['protocol']['tag'] = j_joint['expected_tag']
+        clean_20k['protocol']['online_native_steps'] = 20000
+        clean_20k['protocol']['n_eval'] = 32
+        clean_20k['per_domain']['cw_pushing']['n_episodes'] = 32
+        clean_20k['per_domain']['cw_pushing']['online_native_steps'] = 20000
+        clean_20k['per_domain']['cw_pushing']['online_updates'] = 4000
+        clean_20k['per_domain']['cw_pushing']['online_wm_updates'] = 640
+        dump_strict_json(tmp_neg, clean_20k)
+        assert _artifact_is_valid(dict(j_joint, expected_artifact=str(tmp_neg)), seed), 'Clean synthetic 20k joint doc must PASS!'
+        val_audit['clean_synthetic_20k_joint_passes'] = True
+
+        # (2..9) All 8 adversarial mutations from Codex R5 & R6 MUST be REJECTED!
+        def _mut_and_assert_reject(name: str, mut_fn, job_mut=None):
+            d_m = copy.deepcopy(clean_20k)
+            mut_fn(d_m)
+            dump_strict_json(tmp_neg, d_m)
+            j_use = dict(j_joint if job_mut is None else job_mut, expected_artifact=str(tmp_neg))
+            assert not _artifact_is_valid(j_use, seed), f'Formal T6 validator MUST reject {name}!'
+            val_audit[name] = True
+
+        _mut_and_assert_reject('joint_zero_wm_updates_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('online_wm_updates', 0))
+        _mut_and_assert_reject('partial_19996_steps_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('online_native_steps', 19996))
+        _mut_and_assert_reject('protocol_domains_mismatch_rejected', lambda d: d['protocol'].__setitem__('domains', ['fetch_push']))
+        _mut_and_assert_reject('per_domain_diluted_mismatch_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('diluted_legacy_single_buf', True))
+        _mut_and_assert_reject('protocol_wm_lr_0_rejected', lambda d: d['protocol'].__setitem__('wm_lr', 0.0))
+        _mut_and_assert_reject('protocol_reg_lambda_0_rejected', lambda d: d['protocol'].__setitem__('reg_lambda', 0.0))
+        _mut_and_assert_reject('missing_ecc_uncorr_aggregate_rejected', lambda d: d['ecc_trace'][0].pop('ecc_uncorr_aggregate', None))
+        _mut_and_assert_reject(
+            'missing_expected_t6_contract_rejected',
+            lambda d: None,
+            job_mut={k: v for k, v in j_joint.items() if k != 'expected_t6_contract'},
+        )
+        # All 8 Codex R7 per-domain solver-identity & observed-vs-protocol horizon conflict counterexamples
+        _mut_and_assert_reject(
+            'per_domain_solver_entrypoint_legacy_rejected',
+            lambda d: d['per_domain']['cw_pushing'].__setitem__('solver_entrypoint_qualname', 'whatif.stage65f.ac_mpc_core_s65f.solve_ac_mpc_s65f'),
+        )
+        _mut_and_assert_reject(
+            'per_domain_online_solver_legacy_rejected',
+            lambda d: d['per_domain']['cw_pushing'].__setitem__('online_collect_solver_entrypoint_qualname', 'whatif.stage65f.ac_mpc_core_s65f.solve_ac_mpc_s65f'),
+        )
+        _mut_and_assert_reject('per_domain_sampler_mode_mppi_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('sampler_mode', 'mppi'))
+        _mut_and_assert_reject('per_domain_gmm_components_1_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('gmm_components', 1))
+        _mut_and_assert_reject('per_domain_sampling_center_mismatch_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('sampling_center_mode', 'prior_mean'))
+        _mut_and_assert_reject('per_domain_reg_center_none_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('reg_center_mode', 'none'))
+        _mut_and_assert_reject('per_domain_n_prior_rollouts_0_rejected', lambda d: d['per_domain']['cw_pushing'].__setitem__('n_prior_rollouts', 0))
+        _mut_and_assert_reject('observed_horizon_exceeds_protocol_rejected', lambda d: d['protocol'].__setitem__('max_rollout_blocks', 1))
+    finally:
+        if tmp_neg.exists():
+            tmp_neg.unlink()
+
     resolve_and_assert_cuda_gpu_s65l(
         dev, gpu_uuid=gpu_ref, event='end', ecc_trace=ecc_trace,
-        anomaly_save_path=ecc_p, context='t6_verify_gmmv2_r4_end',
+        anomaly_save_path=ecc_p, context='t6_verify_gmmv2_r8_end',
     )
     src_hashes = {
         rel: _sha256_file_s65m(ROOT / rel)
@@ -1624,10 +1812,19 @@ def verify_task6_s65m(device: str = 'cuda:0', seed: int = 6501, gpu_uuid: str = 
             online_gmm_entropy_mean=r_fp['online_gmm_entropy_mean'],
             max_anchor_sym_err_observed=r_fp['max_anchor_sym_err_observed'],
         ),
+        exact_non_multiple5_tail_audit=dict(
+            domain='ogbench_single',
+            requested_online_native_steps=53,
+            executed_online_native_steps=r_ogb53['online_native_steps'],
+            online_updates=r_ogb53['online_updates'],
+            online_gmmv2_calls=r_ogb53['online_gmmv2_calls'],
+            online_env_blocks=r_ogb53['online_env_blocks'],
+            online_prior_direct_calls=r_ogb53['online_prior_direct_calls'],
+        ),
         queue_preflight_and_artifact_gate_audit=dict(
             all_6_formal_cmds_pass=True,
             adversarial_counterexamples_rejected=neg_rejected,
-            short_verify_json_rejected_by_formal_validator=True,
+            formal_artifact_validator_audit=val_audit,
         ),
         soft_em_post_refit_audit=soft_em_audit,
         gmmv2_decoupled_anchor_audit=gmmv2_anchor_audit,
@@ -1644,15 +1841,13 @@ def verify_task6_s65m(device: str = 'cuda:0', seed: int = 6501, gpu_uuid: str = 
     )
     out_p = RES_S65M / 'verify_task6_ctrl_s65m.json'
     dump_strict_json(out_p, rep)
-    # Prove formally that `_artifact_is_valid` REJECTS this 500-step verify JSON if masquerading as a formal 20k T6 job!
-    fake_job = dict(t6_jobs[0], expected_artifact=str(out_p))
-    assert not _artifact_is_valid(fake_job, seed), 'Formal T6 artifact validator MUST reject 500-step verify JSON!'
-    print(f'[VERIFY-TASK6-GMMv2-R5-S65M] ALL PASS -> {out_p}', flush=True)
+    assert not _artifact_is_valid(dict(j_frozen, expected_artifact=str(out_p)), seed), 'Must reject verify_task6_ctrl_s65m.json!'
+    print(f'[VERIFY-TASK6-GMMv2-R8-S65M] ALL PASS -> {out_p}', flush=True)
     return rep
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('cmd', choices=['verify', 'run_p3'])
     ap.add_argument('--model', default='b1_canon')
     ap.add_argument('--ckpt-override', default=None)

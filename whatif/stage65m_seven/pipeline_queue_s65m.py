@@ -128,37 +128,63 @@ DISQUALIFIED_LEGACY_T6_RUNS = [
 LEGACY_T6_IDS = {r['legacy_job_id'] for r in DISQUALIFIED_LEGACY_T6_RUNS}
 
 
-def _preflight_assert_t6_gmmv2_cmd(cmd: list):
-    """Exact parsed-token Queue Preflight Gate enforcing USER_ADDENDUM_GMM6_20261229.md before launching any Task 6 arm."""
+CANONICAL_ALL8_DOMAINS_S65M = [
+    'fetch_push', 'fetch_slide', 'ogbench_single', 'ogbench_double',
+    'pusht', 'cw_pushing', 'cw_picking', 'cw_stacking2',
+]
+
+ALLOWED_T6_VALUE_FLAGS = {
+    '--model', '--ckpt-override', '--tag', '--domains', '--online-native-steps', '--n-eval',
+    '--num-samples', '--num-elites', '--n-iters', '--beta', '--sampler-mode', '--gmm-components',
+    '--sampling-center-mode', '--reg-center-mode', '--reg-lambda', '--n-prior-rollouts',
+    '--online-ratio', '--offline-prefill-roots', '--wm-lr', '--wm-updates-per-ep',
+    '--seed', '--device', '--gpu-uuid',
+}
+ALLOWED_T6_BOOL_FLAGS = {'--use-hold-tail', '--no-any-bellman', '--diluted-legacy-single-buf', '--online-wm-update'}
+
+
+def _preflight_assert_t6_gmmv2_cmd(cmd: list, job: Optional[dict] = None):
+    """Exact whitelist parsed-token Queue Preflight Gate enforcing USER_ADDENDUM_GMM6_20261229.md."""
     toks = [str(x) for x in cmd]
     assert 'whatif.stage65m_seven.ctrl_p3_online_s65m' in toks and 'run_p3' in toks, f'Invalid Task 6 module/cmd: {toks}'
     assert not any('solve_ac_mpc_s65f' in t or 'clean_ac_mpc.py' in t for t in toks), f'Forbidden legacy entrypoint: {toks}'
-    # Parse `--flag [value]` tokens strictly and reject ANY duplicate flag!
-    bool_flags = {'--use-hold-tail', '--no-any-bellman', '--diluted-legacy-single-buf', '--online-wm-update'}
+    assert isinstance(job, dict) and isinstance(job.get('expected_t6_contract'), dict) and len(job['expected_t6_contract']) > 0, (
+        'Task 6 preflight requires a non-empty per-arm expected_t6_contract!'
+    )
+    ct = job['expected_t6_contract']
+
     parsed = {}
     i = 0
     while i < len(toks):
         t = toks[i]
-        if t.startswith('--'):
+        if t.startswith('-'):
+            if t in ('-u', '-m'):
+                i += 2 if t == '-m' else 1
+                continue
+            assert t in ALLOWED_T6_VALUE_FLAGS or t in ALLOWED_T6_BOOL_FLAGS, (
+                f'Unknown or abbreviated CLI flag {t!r} rejected by strict whitelist preflight: {toks}'
+            )
             assert t not in parsed, f'Duplicate CLI flag {t!r} rejected by preflight: {toks}'
-            if t in bool_flags:
+            if t in ALLOWED_T6_BOOL_FLAGS:
                 parsed[t] = True
                 i += 1
             elif t == '--domains':
                 vals = []
                 i += 1
-                while i < len(toks) and not toks[i].startswith('--'):
+                while i < len(toks) and not toks[i].startswith('-'):
                     vals.append(toks[i])
                     i += 1
+                assert len(vals) >= 1, f'Empty --domains value: {toks}'
                 parsed[t] = vals
             else:
-                assert i + 1 < len(toks) and not toks[i + 1].startswith('--'), f'Missing value for {t!r}: {toks}'
+                assert i + 1 < len(toks) and not toks[i + 1].startswith('-'), f'Missing value for {t!r}: {toks}'
                 parsed[t] = toks[i + 1]
                 i += 2
         else:
             i += 1
 
     exact_req = {
+        '--model': 'b1_canon',
         '--sampler-mode': 'gmm_cem',
         '--gmm-components': '3',
         '--sampling-center-mode': 'warm',
@@ -171,12 +197,52 @@ def _preflight_assert_t6_gmmv2_cmd(cmd: list):
         '--online-native-steps': '20000',
         '--n-eval': '32',
         '--seed': '6501',
+        '--device': 'cuda:0',
     }
     for fk, fv in exact_req.items():
         assert parsed.get(fk) == fv, f'Task 6 exact preflight failed: {fk}={parsed.get(fk)!r} != {fv!r}'
-    if parsed.get('--online-wm-update'):
+    assert '--ckpt-override' not in parsed, f'Task 6 must not override b1_canon checkpoint: {parsed}'
+    assert not parsed.get('--no-any-bellman', False), 'Task 6 must not pass --no-any-bellman!'
+    assert isinstance(parsed.get('--gpu-uuid'), str) and len(parsed['--gpu-uuid']) > 0, 'Missing physical --gpu-uuid!'
+
+    # Lock exact domain list against per-arm contract (default when omitted is canonical all-8 domains)
+    cmd_doms = parsed.get('--domains', list(CANONICAL_ALL8_DOMAINS_S65M))
+    assert list(cmd_doms) == list(ct['domains']), f'Domain list mismatch: {cmd_doms} != {ct["domains"]}'
+
+    # Lock positive unified regularization lambda against contract (default 0.02 in ctrl_p3_online_s65m.py)
+    cmd_reg = float(parsed.get('--reg-lambda', '0.02'))
+    assert cmd_reg > 0.0 and abs(cmd_reg - float(ct['reg_lambda'])) < 1e-9, (
+        f'reg_lambda mismatch or zero: {cmd_reg} != {ct["reg_lambda"]}'
+    )
+
+    # Lock per-arm contract flags and WM learning-rate / update-count parity
+    assert parsed.get('--tag') == ct['tag'], f'Tag mismatch: {parsed.get("--tag")} != {ct["tag"]}'
+    assert bool(parsed.get('--use-hold-tail', False)) == bool(ct['use_hold_tail'])
+    assert bool(parsed.get('--diluted-legacy-single-buf', False)) == bool(ct['diluted_legacy_single_buf'])
+    assert bool(parsed.get('--online-wm-update', False)) == bool(ct['online_wm_update'])
+    assert int(parsed.get('--offline-prefill-roots', '-1')) == int(ct['offline_prefill_roots'])
+    if ct['diluted_legacy_single_buf']:
+        if '--online-ratio' in parsed:
+            assert abs(float(parsed['--online-ratio']) - float(ct['online_ratio'])) < 1e-6
+    else:
+        assert abs(float(parsed.get('--online-ratio', '-1')) - float(ct['online_ratio'])) < 1e-6
+
+    if ct['online_wm_update']:
         assert parsed.get('--online-ratio') == '1.0' and parsed.get('--offline-prefill-roots') == '0', (
             f'6D online_wm_update requires 100% pure-online (--online-ratio 1.0 --offline-prefill-roots 0), got {parsed}'
+        )
+        assert '--wm-lr' in parsed, '6D online_wm_update requires explicit --wm-lr!'
+        wm_lr_v = float(parsed['--wm-lr'])
+        assert wm_lr_v > 0.0 and abs(wm_lr_v - float(ct['wm_lr'])) < 1e-9, (
+            f'6D online_wm_update requires positive matching --wm-lr={ct["wm_lr"]}, got {wm_lr_v}'
+        )
+        wm_upd_v = int(parsed.get('--wm-updates-per-ep', '0'))
+        assert wm_upd_v > 0 and wm_upd_v == int(ct['wm_updates_per_ep']), (
+            f'6D online_wm_update requires --wm-updates-per-ep={ct["wm_updates_per_ep"]}, got {wm_upd_v}'
+        )
+    else:
+        assert '--wm-lr' not in parsed and '--wm-updates-per-ep' not in parsed, (
+            f'Frozen-WM arm must not specify --wm-lr or --wm-updates-per-ep: {parsed}'
         )
 
 
@@ -284,6 +350,11 @@ def _build_jobs_s65m(seed: int = 6501) -> List[dict]:
             id='T6_cwp_gmmv2_frozen_wm_online_pol', task='T6', priority=3, kind='ctrl',
             needs_gpu=True, min_free_mib=2500, depends_on=[], codex_gate='R_C',
             expected_tag='t6_cwp_gmmv2_frozen_wm_L0', expected_domains=['cw_pushing'],
+            expected_t6_contract=dict(
+                tag='t6_cwp_gmmv2_frozen_wm_L0', domains=['cw_pushing'],
+                use_hold_tail=False, reg_lambda=0.02, online_ratio=0.85, offline_prefill_roots=1024,
+                diluted_legacy_single_buf=False, online_wm_update=False, wm_lr=0.0, wm_updates_per_ep=0,
+            ),
             expected_artifact=str(RES_S65M / f'task6_p3_t6_cwp_gmmv2_frozen_wm_L0_b1_canon_n32_d1_s{seed}.json'),
             log_file=str(LOG_DIR_S65M / 't6_cwp_gmmv2_frozen_wm_online_pol.log'),
             cmd_template=[
@@ -300,6 +371,11 @@ def _build_jobs_s65m(seed: int = 6501) -> List[dict]:
             id='T6_cwp_gmmv2_online_wm_plus_pol', task='T6', priority=4, kind='ctrl',
             needs_gpu=True, min_free_mib=3500, depends_on=[], codex_gate='R_C',
             expected_tag='t6_cwp_gmmv2_online_wm_L0', expected_domains=['cw_pushing'],
+            expected_t6_contract=dict(
+                tag='t6_cwp_gmmv2_online_wm_L0', domains=['cw_pushing'],
+                use_hold_tail=False, reg_lambda=0.02, online_ratio=1.0, offline_prefill_roots=0,
+                diluted_legacy_single_buf=False, online_wm_update=True, wm_lr=5e-5, wm_updates_per_ep=8,
+            ),
             expected_artifact=str(RES_S65M / f'task6_p3_t6_cwp_gmmv2_online_wm_L0_b1_canon_n32_d1_s{seed}.json'),
             log_file=str(LOG_DIR_S65M / 't6_cwp_gmmv2_online_wm_plus_pol.log'),
             cmd_template=[
@@ -317,6 +393,11 @@ def _build_jobs_s65m(seed: int = 6501) -> List[dict]:
             id='T6_cwp_gmmv2_diluted3072_ctrl', task='T6', priority=5, kind='ctrl',
             needs_gpu=True, min_free_mib=2500, depends_on=[], codex_gate='R_C',
             expected_tag='t6_cwp_gmmv2_diluted3072_L0', expected_domains=['cw_pushing'],
+            expected_t6_contract=dict(
+                tag='t6_cwp_gmmv2_diluted3072_L0', domains=['cw_pushing'],
+                use_hold_tail=False, reg_lambda=0.02, online_ratio=0.85, offline_prefill_roots=1024,
+                diluted_legacy_single_buf=True, online_wm_update=False, wm_lr=0.0, wm_updates_per_ep=0,
+            ),
             expected_artifact=str(RES_S65M / f'task6_p3_t6_cwp_gmmv2_diluted3072_L0_b1_canon_n32_d1_s{seed}.json'),
             log_file=str(LOG_DIR_S65M / 't6_cwp_gmmv2_diluted3072_ctrl.log'),
             cmd_template=[
@@ -333,6 +414,11 @@ def _build_jobs_s65m(seed: int = 6501) -> List[dict]:
             id='T6_cwp_gmmv2_pure_online_off0', task='T6', priority=6, kind='ctrl',
             needs_gpu=True, min_free_mib=2500, depends_on=[], codex_gate='R_C',
             expected_tag='t6_cwp_gmmv2_pure_online_L0', expected_domains=['cw_pushing'],
+            expected_t6_contract=dict(
+                tag='t6_cwp_gmmv2_pure_online_L0', domains=['cw_pushing'],
+                use_hold_tail=False, reg_lambda=0.02, online_ratio=1.0, offline_prefill_roots=0,
+                diluted_legacy_single_buf=False, online_wm_update=False, wm_lr=0.0, wm_updates_per_ep=0,
+            ),
             expected_artifact=str(RES_S65M / f'task6_p3_t6_cwp_gmmv2_pure_online_L0_b1_canon_n32_d1_s{seed}.json'),
             log_file=str(LOG_DIR_S65M / 't6_cwp_gmmv2_pure_online_off0.log'),
             cmd_template=[
@@ -348,7 +434,12 @@ def _build_jobs_s65m(seed: int = 6501) -> List[dict]:
         dict(
             id='T6_p3_all8_gmmv2_any_L0', task='T6', priority=7, kind='ctrl',
             needs_gpu=True, min_free_mib=2500, depends_on=[], codex_gate='R_C',
-            expected_tag='t6_all8_gmmv2_any_L0', expected_domains=None,
+            expected_tag='t6_all8_gmmv2_any_L0', expected_domains=list(CANONICAL_ALL8_DOMAINS_S65M),
+            expected_t6_contract=dict(
+                tag='t6_all8_gmmv2_any_L0', domains=list(CANONICAL_ALL8_DOMAINS_S65M),
+                use_hold_tail=False, reg_lambda=0.02, online_ratio=0.85, offline_prefill_roots=1024,
+                diluted_legacy_single_buf=False, online_wm_update=False, wm_lr=0.0, wm_updates_per_ep=0,
+            ),
             expected_artifact=str(RES_S65M / f'task6_p3_t6_all8_gmmv2_any_L0_b1_canon_n32_d8_s{seed}.json'),
             log_file=str(LOG_DIR_S65M / 't6_p3_all8_gmmv2_any_L0.log'),
             cmd_template=[
@@ -364,7 +455,12 @@ def _build_jobs_s65m(seed: int = 6501) -> List[dict]:
         dict(
             id='T6_p3_all8_gmmv2_any_Ldef', task='T6', priority=8, kind='ctrl',
             needs_gpu=True, min_free_mib=2500, depends_on=[], codex_gate='R_C',
-            expected_tag='t6_all8_gmmv2_any_Ldef', expected_domains=None,
+            expected_tag='t6_all8_gmmv2_any_Ldef', expected_domains=list(CANONICAL_ALL8_DOMAINS_S65M),
+            expected_t6_contract=dict(
+                tag='t6_all8_gmmv2_any_Ldef', domains=list(CANONICAL_ALL8_DOMAINS_S65M),
+                use_hold_tail=True, reg_lambda=0.02, online_ratio=0.85, offline_prefill_roots=1024,
+                diluted_legacy_single_buf=False, online_wm_update=False, wm_lr=0.0, wm_updates_per_ep=0,
+            ),
             expected_artifact=str(RES_S65M / f'task6_p3_t6_all8_gmmv2_any_Ldef_b1_canon_n32_d8_s{seed}.json'),
             log_file=str(LOG_DIR_S65M / 't6_p3_all8_gmmv2_any_Ldef.log'),
             cmd_template=[
@@ -563,10 +659,35 @@ def _artifact_is_valid(job: dict, seed: int) -> bool:
                 proto = doc.get('protocol')
                 pdom = doc.get('per_domain')
                 ecc = doc.get('ecc_trace')
+                ct = job.get('expected_t6_contract')
+                if not isinstance(ct, dict) or not ct:
+                    return False
                 if not isinstance(proto, dict) or not isinstance(pdom, dict) or not isinstance(ecc, list) or len(ecc) < 2:
                     return False
-                if not all(r.get('usable') is True and int(r.get('ecc_uncorr_volatile', 1)) == 0 for r in ecc):
+                if ecc[0].get('event') != 'start' or ecc[-1].get('event') != 'end':
                     return False
+                uuids = {r.get('uuid') for r in ecc}
+                if len(uuids) != 1 or not next(iter(uuids)):
+                    return False
+                _ecc_int_req = (
+                    'ecc_corr_volatile', 'ecc_uncorr_volatile',
+                    'ecc_corr_aggregate', 'ecc_uncorr_aggregate',
+                    'remapped_rows_correctable', 'remapped_rows_uncorrectable',
+                )
+                for r in ecc:
+                    for ek in _ecc_int_req:
+                        ev = r.get(ek)
+                        if isinstance(ev, bool) or not isinstance(ev, int) or ev < 0:
+                            return False
+                    if not (
+                        r.get('usable') is True
+                        and r.get('ecc_healthy') is True
+                        and r.get('user_forbidden') is False
+                        and int(r['ecc_uncorr_volatile']) == 0
+                        and r.get('remapped_rows_pending') == 'No'
+                        and r.get('remapped_rows_failure') == 'No'
+                    ):
+                        return False
                 if doc.get('addendum_gmm6_20261229_compliant') is not True:
                     return False
                 if doc.get('solver_entrypoint_qualname') != 'whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l.solve_clean_ac_mpc_v2':
@@ -585,7 +706,50 @@ def _artifact_is_valid(job: dict, seed: int) -> bool:
                     return False
                 if int(doc.get('max_rollout_blocks_observed', 99)) > 5 or int(doc.get('online_prior_direct_calls', 1)) != 0:
                     return False
-                if job.get('expected_tag') and proto.get('tag') != job.get('expected_tag'):
+                # Full cross-validation between expected_t6_contract, top-level doc, protocol, and every per_domain record
+                _req_solver = 'whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l.solve_clean_ac_mpc_v2'
+                if proto.get('solver_entrypoint_qualname') != _req_solver:
+                    return False
+                if proto.get('online_collect_solver_entrypoint_qualname') != _req_solver:
+                    return False
+                if proto.get('sampler_mode') != 'gmm_cem' or int(proto.get('gmm_components', 0)) != 3:
+                    return False
+                if proto.get('sampling_center_mode') != 'warm' or proto.get('reg_center_mode') != 'brake':
+                    return False
+                proto_max_h = int(proto.get('max_rollout_blocks', 99))
+                if int(proto.get('n_prior_rollouts', 0)) != 16 or not (1 <= proto_max_h <= 5):
+                    return False
+                if proto.get('gpu_ref') != next(iter(uuids)):
+                    return False
+                if not (isinstance(proto.get('eval_manifest_seeds_sha256'), str) and len(proto['eval_manifest_seeds_sha256']) == 64):
+                    return False
+                if proto.get('model_name') != 'b1_canon' or proto.get('ckpt_override_path') is not None:
+                    return False
+                if proto.get('tag') != ct['tag']:
+                    return False
+                if list(proto.get('domains', [])) != list(ct['domains']) or list(pdom.keys()) != list(ct['domains']):
+                    return False
+                if proto.get('any_target_bellman') is not True or proto.get('use_anchors') is not True or proto.get('anchor_reg_symmetric') is not True:
+                    return False
+                if float(proto.get('reg_lambda', 0.0)) <= 0.0 or abs(float(proto.get('reg_lambda', 0.0)) - float(ct['reg_lambda'])) > 1e-9:
+                    return False
+                if bool(proto.get('use_hold_tail')) != bool(ct['use_hold_tail']):
+                    return False
+                if bool(proto.get('diluted_legacy_single_buf')) != bool(ct['diluted_legacy_single_buf']):
+                    return False
+                if int(proto.get('offline_prefill_roots', -1)) != int(ct['offline_prefill_roots']):
+                    return False
+                if abs(float(proto.get('online_ratio', -1.0)) - float(ct['online_ratio'])) > 1e-6:
+                    return False
+                if bool(proto.get('online_wm_update')) != bool(ct['online_wm_update']):
+                    return False
+                if bool(proto.get('online_wm_pure_online_only')) != bool(ct['online_wm_update']):
+                    return False
+                if int(proto.get('wm_updates_per_ep', -1)) != int(ct['wm_updates_per_ep']):
+                    return False
+                if abs(float(proto.get('wm_lr', -1.0)) - float(ct['wm_lr'])) > 1e-9:
+                    return False
+                if ct['online_wm_update'] and float(proto.get('wm_lr', 0.0)) <= 0.0:
                     return False
                 if int(proto.get('online_native_steps', 0)) != 20000 or int(proto.get('n_eval', 0)) != 32:
                     return False
@@ -593,19 +757,99 @@ def _artifact_is_valid(job: dict, seed: int) -> bool:
                     return False
                 if abs(float(proto.get('beta', 0.0)) - 2.0) > 1e-6 or int(proto.get('seed', -1)) != int(seed):
                     return False
-                exp_doms = job.get('expected_domains')
-                if exp_doms is not None and list(pdom.keys()) != list(exp_doms):
-                    return False
-                if exp_doms is None and len(pdom) != 8:
-                    return False
                 for dr in pdom.values():
+                    if dr.get('addendum_gmm6_20261229_compliant') is not True:
+                        return False
+                    # Cross-check ALL 7 per-domain solver identity fields against top-level & protocol
+                    if dr.get('solver_entrypoint_qualname') != _req_solver:
+                        return False
+                    if dr.get('online_collect_solver_entrypoint_qualname') != _req_solver:
+                        return False
+                    if dr.get('sampler_mode') != 'gmm_cem' or int(dr.get('gmm_components', 0)) != 3:
+                        return False
+                    if dr.get('sampling_center_mode') != 'warm' or dr.get('reg_center_mode') != 'brake':
+                        return False
+                    if int(dr.get('n_prior_rollouts', 0)) != 16:
+                        return False
+                    if dr.get('anchor_reg_symmetric') is not True or float(dr.get('max_anchor_sym_err_observed', 1.0)) >= 1e-5:
+                        return False
+                    dr_h = int(dr.get('max_rollout_blocks_observed', 99))
+                    if not (1 <= dr_h <= proto_max_h <= 5):
+                        return False
+                    if float(dr.get('gmm_entropy_mean', 0.0)) <= 0.0 or float(dr.get('online_gmm_entropy_mean', 0.0)) <= 0.0:
+                        return False
                     if int(dr.get('n_episodes', 0)) != 32 or int(dr.get('online_updates', 0)) != 4000:
+                        return False
+                    if int(dr.get('online_native_steps', 0)) != 20000:
                         return False
                     if int(dr.get('online_gmmv2_calls', -1)) != int(dr.get('online_env_blocks', -2)) or int(dr.get('online_env_blocks', 0)) <= 0:
                         return False
                     if int(dr.get('eval_gmmv2_calls', -1)) != int(dr.get('eval_env_blocks', -2)) or int(dr.get('eval_env_blocks', 0)) <= 0:
                         return False
-                    if proto.get('online_wm_update') and not (dr.get('joint_online_pure_online_only') is True and dr.get('online_wm_pure_online_only') is True):
+                    if int(dr.get('online_prior_direct_calls', 1)) != 0 or int(dr.get('eval_prior_direct_calls', 1)) != 0:
+                        return False
+                    if bool(dr.get('diluted_legacy_single_buf')) != bool(ct['diluted_legacy_single_buf']):
+                        return False
+                    if bool(dr.get('online_wm_update')) != bool(ct['online_wm_update']):
+                        return False
+                    if abs(float(dr.get('reg_lambda', 0.0)) - float(ct['reg_lambda'])) > 1e-9:
+                        return False
+                    if abs(float(dr.get('wm_lr', -1.0)) - float(ct['wm_lr'])) > 1e-9:
+                        return False
+                    if int(dr.get('wm_updates_per_ep', -1)) != int(ct['wm_updates_per_ep']):
+                        return False
+                    if int(ct['offline_prefill_roots']) == 0:
+                        if int(dr.get('offline_prefill_episodes', -1)) != 0:
+                            return False
+                    else:
+                        if int(dr.get('offline_prefill_episodes', 0)) <= 0:
+                            return False
+                    ofrac = float(dr.get('observed_online_sample_fraction', -1.0))
+                    if ct['diluted_legacy_single_buf']:
+                        if not (0.0 < ofrac < 0.35):
+                            return False
+                    elif abs(float(ct['online_ratio']) - 1.0) < 1e-6:
+                        if abs(ofrac - 1.0) > 1e-6:
+                            return False
+                    else:
+                        if not (float(ct['online_ratio']) - 0.05 <= ofrac <= float(ct['online_ratio']) + 0.05):
+                            return False
+                    if not ct['use_hold_tail'] and int(dr.get('tail_blocks', -1)) != 0:
+                        return False
+                    if ct['online_wm_update']:
+                        if not (
+                            int(dr.get('online_wm_updates', 0)) > 0
+                            and dr.get('joint_online_pure_online_only') is True
+                            and dr.get('online_wm_pure_online_only') is True
+                            and int(dr.get('offline_prefill_episodes', -1)) == 0
+                            and abs(ofrac - 1.0) < 1e-6
+                        ):
+                            return False
+                    else:
+                        if int(dr.get('online_wm_updates', -1)) != 0 or dr.get('online_wm_pure_online_only') is not False:
+                            return False
+                # Top-level aggregate vs per_domain exact cross-consistency
+                obs_max_h = max(int(dr['max_rollout_blocks_observed']) for dr in pdom.values())
+                if int(doc.get('max_rollout_blocks_observed', -1)) != obs_max_h or obs_max_h > proto_max_h:
+                    return False
+                tot_on_c = sum(int(dr['online_gmmv2_calls']) for dr in pdom.values())
+                tot_on_b = sum(int(dr['online_env_blocks']) for dr in pdom.values())
+                tot_ev_c = sum(int(dr['eval_gmmv2_calls']) for dr in pdom.values())
+                tot_ev_b = sum(int(dr['eval_env_blocks']) for dr in pdom.values())
+                if doc.get('online_gmmv2_call_coverage') != f'{tot_on_c}/{tot_on_b}':
+                    return False
+                if doc.get('eval_gmmv2_call_coverage') != f'{tot_ev_c}/{tot_ev_b}':
+                    return False
+                exp_tail = ({d: int(pdom[d]['tail_blocks']) for d in ct['domains']} if len(ct['domains']) > 1 else int(pdom[ct['domains'][0]]['tail_blocks']))
+                if doc.get('tail_blocks') != exp_tail:
+                    return False
+                exp_off = ({d: int(pdom[d]['offline_prefill_episodes']) for d in ct['domains']} if len(ct['domains']) > 1 else int(pdom[ct['domains'][0]]['offline_prefill_episodes']))
+                if doc.get('offline_prefill_episodes') != exp_off:
+                    return False
+                if abs(float(doc.get('max_anchor_sym_err_observed', 1.0)) - max(float(dr['max_anchor_sym_err_observed']) for dr in pdom.values())) > 1e-12:
+                    return False
+                if ct['use_hold_tail']:
+                    if not any(int(dr.get('tail_blocks', 0)) >= 1 for dr in pdom.values()):
                         return False
             return True
         except Exception:
@@ -728,7 +972,8 @@ def init_manifest_s65m(seed: int = 6501) -> dict:
         else:
             # Refresh immutable spec fields without losing live status
             for k in ('priority', 'depends_on', 'codex_gate', 'expected_artifact', 'expected_tag', 'expected_domains',
-                      'log_file', 'cmd_template', 'needs_gpu', 'min_free_mib', 'min_free_mib_lo', 'bs_hi', 'ga_hi', 'bs_lo', 'ga_lo'):
+                      'expected_t6_contract', 'log_file', 'cmd_template', 'needs_gpu', 'min_free_mib', 'min_free_mib_lo',
+                      'bs_hi', 'ga_hi', 'bs_lo', 'ga_lo'):
                 if k in spec:
                     m['jobs'][jid][k] = spec[k]
     _save_manifest(m)
@@ -887,7 +1132,7 @@ def run_queue_loop_s65m(seed: int = 6501, poll_sec: float = 15.0):
 
                 cmd = list(jr['cmd_template']) + ['--gpu-uuid', str(chosen_g['uuid'])]
                 if jr.get('task') == 'T6':
-                    _preflight_assert_t6_gmmv2_cmd(cmd)
+                    _preflight_assert_t6_gmmv2_cmd(cmd, job=jr)
                 if jr.get('kind') == 'train':
                     bs_u = jr['bs_lo'] if use_lo_bs else jr['bs_hi']
                     ga_u = jr['ga_lo'] if use_lo_bs else jr['ga_hi']

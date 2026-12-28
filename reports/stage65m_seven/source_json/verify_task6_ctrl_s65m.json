@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-12-29 01:57:48 +08",
+  "verified_at": "2026-12-29 02:54:46 +08",
   "addendum_gmm6_20261229_compliant": true,
   "solver_entrypoint_qualname": "whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l.solve_clean_ac_mpc_v2",
   "online_collect_solver_entrypoint_qualname": "whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l.solve_clean_ac_mpc_v2",
@@ -20,8 +20,8 @@
   "eval_gmmv2_call_coverage": "50/50",
   "source_sha256": {
     "whatif/stage65l_abduct_ctrl/clean_ac_mpc_v2_s65l.py": "6681b9af7122627ef270f307aec1e13227f655e72bf7f7fe7a7952896d79adaf",
-    "whatif/stage65m_seven/ctrl_p3_online_s65m.py": "41e53e7dcabd92e8d8a23333984c6ca8dec8cdea037689d2ba73f10aeee50dd6",
-    "whatif/stage65m_seven/pipeline_queue_s65m.py": "a399a118821112296ccf45e27d4c171f361500214d0f4b2ca3d50ffb97d70cf2",
+    "whatif/stage65m_seven/ctrl_p3_online_s65m.py": "f0bae51b6e743b8f34d38b2c0031fa3f96aefbf71ccd2fe54342cef4a45b4fcf",
+    "whatif/stage65m_seven/pipeline_queue_s65m.py": "013f21a2d1231e5c6944309b2b7fa2e9eb56c7c473bdca426a33104343c91a2c",
     "whatif/stage65i_audit_ctrl/clean_ac_mpc.py": "d35492bb9b66cc55a8213e9d6dc4907efc56654d619558889b55c79955fd2aeb",
     "whatif/stage65f/ac_mpc_core_s65f.py": "b79f9260c3c75eff7eb67031befd8153cbbc45ff0302c169132a9f2398982ece",
     "whatif/stage65f/ac_mpc_eval_s65f.py": "2d61973d2bca29f341f6a861faf47cd676476818695c2a5317305fcc94c5d21c"
@@ -29,14 +29,14 @@
   "ecc_trace": [
     {
       "event": "start",
-      "timestamp": "2026-12-29 01:51:12 +08",
-      "index": 6,
+      "timestamp": "2026-12-29 02:43:37 +08",
+      "index": 9,
       "name": "NVIDIA L40S",
-      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
-      "mem_used_mib": 16375,
-      "mem_free_mib": 29083,
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 26186,
+      "mem_free_mib": 19272,
       "mem_total_mib": 46068,
-      "util_pct": 49,
+      "util_pct": 100,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -52,14 +52,14 @@
     },
     {
       "event": "end",
-      "timestamp": "2026-12-29 01:57:48 +08",
-      "index": 6,
+      "timestamp": "2026-12-29 02:54:45 +08",
+      "index": 9,
       "name": "NVIDIA L40S",
-      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
-      "mem_used_mib": 25908,
-      "mem_free_mib": 19551,
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 27463,
+      "mem_free_mib": 17995,
       "mem_total_mib": 46068,
-      "util_pct": 99,
+      "util_pct": 100,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -112,15 +112,51 @@
     "online_gmm_entropy_mean": 0.6163916301727295,
     "max_anchor_sym_err_observed": 5.5995769798755646e-08
   },
+  "exact_non_multiple5_tail_audit": {
+    "domain": "ogbench_single",
+    "requested_online_native_steps": 53,
+    "executed_online_native_steps": 53,
+    "online_updates": 10,
+    "online_gmmv2_calls": 11,
+    "online_env_blocks": 11,
+    "online_prior_direct_calls": 0
+  },
   "queue_preflight_and_artifact_gate_audit": {
     "all_6_formal_cmds_pass": true,
     "adversarial_counterexamples_rejected": {
       "steps_200000": true,
       "dup_steps_500": true,
       "beta_1p0": true,
-      "seed_87": true
+      "seed_87": true,
+      "abbrev_online_native_500": true,
+      "joint_wm_upd_0": true,
+      "joint_missing_wm_flag": true,
+      "joint_wrong_domain_fetch_push": true,
+      "all8_narrowed_to_cwp": true,
+      "joint_wm_lr_0": true,
+      "reg_lambda_0": true,
+      "missing_contract": true
     },
-    "short_verify_json_rejected_by_formal_validator": true
+    "formal_artifact_validator_audit": {
+      "short_500step_doc_rejected": true,
+      "clean_synthetic_20k_joint_passes": true,
+      "joint_zero_wm_updates_rejected": true,
+      "partial_19996_steps_rejected": true,
+      "protocol_domains_mismatch_rejected": true,
+      "per_domain_diluted_mismatch_rejected": true,
+      "protocol_wm_lr_0_rejected": true,
+      "protocol_reg_lambda_0_rejected": true,
+      "missing_ecc_uncorr_aggregate_rejected": true,
+      "missing_expected_t6_contract_rejected": true,
+      "per_domain_solver_entrypoint_legacy_rejected": true,
+      "per_domain_online_solver_legacy_rejected": true,
+      "per_domain_sampler_mode_mppi_rejected": true,
+      "per_domain_gmm_components_1_rejected": true,
+      "per_domain_sampling_center_mismatch_rejected": true,
+      "per_domain_reg_center_none_rejected": true,
+      "per_domain_n_prior_rollouts_0_rejected": true,
+      "observed_horizon_exceeds_protocol_rejected": true
+    }
   },
   "soft_em_post_refit_audit": {
     "comp0_warm_start_max_err": 0.0,
