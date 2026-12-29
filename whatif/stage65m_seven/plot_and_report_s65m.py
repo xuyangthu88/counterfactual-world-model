@@ -589,17 +589,27 @@ def plot_task5_single_domain(seed: int = 6501) -> bool:
         b1 = ax.bar(xe - w, nom, w, label='单域 Nominal H1 R²', color='#4C78A8')
         b2 = ax.bar(xe, wid, w, label='单域 宽ID H1 R²', color='#54A24B')
         b3 = ax.bar(xe + w, woo, w, label='单域 宽OOD H1 R²', color='#F58518')
-        _bar_annotate(ax, b1, '{:.1f}', dy=0.8)
-        _bar_annotate(ax, b2, '{:.1f}', dy=0.8)
-        _bar_annotate(ax, b3, '{:.1f}', dy=0.8)
+        _bar_annotate(ax, b1, '{:.1f}', dy=1.0)
+        _bar_annotate(ax, b3, '{:.1f}', dy=1.0)
         if ev_m:
             m_wid = [ev_m['wide_phys_id_test']['per_domain'][dm]['H1']['Passive_PosEff_R2'] * 100 for dm in avail_e]
-            ax.plot(xe, m_wid, 'ko--', lw=1.8, label='多域T3主臂 宽ID参考')
+            ax.plot(xe, m_wid, 'ko--', lw=1.8, markersize=5, zorder=5, label='多域T3主臂 宽ID参考')
+            for bar, mh in zip(b2, m_wid):
+                bh = bar.get_height()
+                if abs(bh - mh) < 5.0 and bh >= 12.0:
+                    ax.text(bar.get_x() + bar.get_width() / 2.0, bh - 4.5, f'{bh:.1f}',
+                            ha='center', va='top', fontsize=8, color='white', fontweight='bold', zorder=6)
+                else:
+                    ax.text(bar.get_x() + bar.get_width() / 2.0, bh + 1.0, f'{bh:.1f}',
+                            ha='center', va='bottom', fontsize=8, zorder=6)
+        else:
+            _bar_annotate(ax, b2, '{:.1f}', dy=1.0)
         ax.set_xticks(xe)
         ax.set_xticklabels([DOM_ZH[dm] for dm in avail_e], fontsize=10)
+        ax.set_ylim(0, 114)
         ax.set_ylabel('H1 被动反事实效应 R² (%)')
         ax.set_title('(a) 4单域模型 (65,536根/域) 反事实预测性能')
-        ax.legend(fontsize=8)
+        ax.legend(fontsize=8, loc='upper left')
         ax.grid(axis='y', alpha=0.3)
 
     # Panel B: Single-Domain Control Any Success Rate (P1 vs P2 vs P3)
