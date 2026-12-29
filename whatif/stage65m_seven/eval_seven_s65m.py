@@ -50,7 +50,10 @@ from whatif.stage57.official_envs_s57 import (
 )
 from whatif.stage57.whatif_v8_s57 import extract_attr_s57
 from whatif.stage59.official_envs_s59 import BLOCK_STEPS_S59, GOAL_TOL_PHYS_S59, OFFICIAL_SPEC_S59
-from whatif.stage60.causal_tdmpc_s60 import extract_achieved_goal_blocks_torch
+from whatif.stage60.causal_tdmpc_s60 import (
+    build_goal_state_features_torch,
+    extract_achieved_goal_blocks_torch,
+)
 from whatif.stage62.official_rewards_s62 import dump_strict_json
 from whatif.stage63.train_and_eval_s63 import (
     CW3_DOMAINS,
@@ -84,8 +87,8 @@ from whatif.stage65l_abduct_ctrl.abduct_loss_s65l import (
     PROSPECTIVE_INPUT_WHITELIST_S65L,
     predict_whatif_prospective_strict_s65l,
 )
+from whatif.stage65l_abduct_ctrl.clean_ac_mpc_v2_s65l import CleanACMPCConfigV2, solve_clean_ac_mpc_v2
 from whatif.stage65l_abduct_ctrl.gpu_health_s65l import resolve_and_assert_cuda_gpu_s65l
-from whatif.stage65i_audit_ctrl.clean_ac_mpc import CleanACMPCConfig, solve_clean_ac_mpc
 from whatif.stage65m_seven import (
     DATA_S65M,
     RES_S65M,
@@ -761,13 +764,12 @@ class Stage65mWMAdapter:
             cache = self.raw.abduct_cached(ent_h, pro_h, ah_n, attr, valid, dom_id, hist_valid=hv, prev_pwsb=prev_pwsb)
         return dict(
             domain=domain, dom_id=dom_id, attr=attr, valid=valid,
-            x0=ent_h[:, -1], pro0=pro_h[:, -1], cache=cache,
+            x0=ent_h[:, -1], p0=pro_h[:, -1], pro0=pro_h[:, -1], cache=cache,
         )
 
     @torch.no_grad()
     def rollout_candidates(self, r_ctx: dict, a_cand_raw: torch.Tensor, **_kw) -> dict:
         # a_cand_raw: (P, H_tot, 5, adim)
-        p_cnt = int(a_cand_raw.shape[0])
         a_np = a_cand_raw.detach().cpu().numpy()
         a_node = torch.from_numpy(block_raw_to_pure_graph_node_action(r_ctx['domain'], a_np)).to(self.dev, dtype=torch.float32)
         with torch.amp.autocast('cuda', dtype=torch.bfloat16, enabled=(self.dev.type == 'cuda')):
@@ -779,14 +781,21 @@ class Stage65mWMAdapter:
 
     @torch.no_grad()
     def rollout_closed_loop_prior_knots(
-        self, r_ctx: dict, codec: ActionCodecS65F, prior_policy, goal_blocks_t: torch.Tensor,
-        horizon: int, tau_blocks: int, n_rollouts: int = 16, a_anchor_pt: torch.Tensor = None,
+        self,
+        r_ctx: dict,
+        prior_codec: ActionCodecS65F,
+        target_codec: ActionCodecS65F,
+        prior_policy,
+        goal_blocks_t: torch.Tensor,
+        horizon: int,
+        tau_blocks: int,
+        n_rollouts: int = 16,
+        a_anchor_pt: torch.Tensor = None,
     ) -> torch.Tensor:
         p = int(n_rollouts)
         x_cur = r_ctx['x0'].expand(p, -1, -1).clone()
         pro_cur = r_ctx['pro0'].expand(p, -1).clone()
         gb_p = goal_blocks_t[None].expand(p, -1, -1)
-        kn_list = []
         a_prev_seq = []
         for hi in range(int(horizon)):
             tau_t = torch.full((p,), float(max(1, int(tau_blocks) - hi)), device=self.dev, dtype=torch.float32)
@@ -797,15 +806,17 @@ class Stage65mWMAdapter:
                 kn_flat = (mu + log_std.exp() * eps).clamp(-1.0, 1.0)
             else:
                 kn_flat = mu.clamp(-1.0, 1.0)
-            kn_h = kn_flat.reshape(p, 1, codec.n_knots, codec.knot_dim)
-            kn_list.append(kn_h)
+            kn_h = kn_flat.reshape(p, prior_codec.n_knots, prior_codec.knot_dim)
+            a_anc_cur = prior_codec.anchor_point_from_state(x_cur)
+            a_blk = prior_codec.decode_knots(kn_h[:, None], x_cur, a_anchor_pt=a_anc_cur, tail_blocks=0)
+            a_prev_seq.append(a_blk)
             if hi + 1 < int(horizon):
-                a_blk = codec.decode_knots(kn_h, x_cur, a_anchor_pt=a_anchor_pt, tail_blocks=0)
-                a_prev_seq.append(a_blk)
                 out = self.rollout_candidates(r_ctx, torch.cat(a_prev_seq, dim=1))
                 x_cur = out['pose'][:, -1]
                 pro_cur = out['proprio'][:, -1]
-        return torch.cat(kn_list, dim=1)
+        a_full = torch.cat(a_prev_seq, dim=1)
+        x0_exp = r_ctx['x0'].expand(p, -1, -1)
+        return target_codec.encode_seq_from_raw(a_full, x0_exp, a_anchor_pt=a_anchor_pt).clamp(-1.0, 1.0)
 
 
 def _load_stage65m_single_domain_offline_episodes(dom: str, max_roots: int = 2048) -> List[dict]:
@@ -887,7 +898,13 @@ def run_task5_single_domain_ctrl_s65m(
     # 1. Train offline Critic + Distilled Prior on NEW Stage 65m single-domain data (includes official CW GraspingPolicy!)
     off_ckpt_p = RES_S65M / f't5_offline_wp_{dom}_s{int(seed)}.pt'
     off_eps = _load_stage65m_single_domain_offline_episodes(dom, max_roots=2048)
-    sdim = ResidualTerminalValueS65F.infer_state_dim(dom)
+    s0_t = build_goal_state_features_torch(
+        dom,
+        torch.from_numpy(off_eps[0]['x'][0:1]).to(dev),
+        torch.from_numpy(off_eps[0]['pro'][0:1]).to(dev),
+        torch.from_numpy(off_eps[0]['goal_blocks'][None]).to(dev),
+    )
+    sdim = int(s0_t.shape[-1])
     critic = ResidualTerminalValueS65F(dom, sdim, hid=256).to(dev)
     prior = DistilledPriorPolicyS65F(dom, sdim, codec.blk_param_dim, hid=256).to(dev)
 
@@ -901,7 +918,7 @@ def run_task5_single_domain_ctrl_s65m(
             p.requires_grad_(False)
         opt_c0 = torch.optim.AdamW(critic.parameters(), lr=3e-4, weight_decay=1e-4)
         opt_p0 = torch.optim.AdamW(prior.parameters(), lr=3e-4, weight_decay=1e-4)
-        off_buf = DualEpisodeBufferS65M(dom, online_ratio=0.0)
+        off_buf = DualEpisodeBufferS65M(dom, online_ratio=0.0, max_offline_eps=8000)
         for ep in off_eps:
             off_buf.add_offline_episode(ep)
         rng_off = np.random.default_rng(int(seed) + 55001 + DOMAIN_TO_ID[dom] * 31)
@@ -939,7 +956,7 @@ def run_task5_single_domain_ctrl_s65m(
         return _sc
 
     def _eval_policy(mode: str, cr_net, pr_net) -> dict:
-        fin_s, any_s, nat_s, ret_s, anc_s, ms_s = [], [], [], [], [], []
+        fin_s, any_s, nat_s, ret_s, anc_s, ms_s, ent_s = [], [], [], [], [], [], []
         for ei, ep_spec in enumerate(eval_manifest[dom][:int(n_eval)]):
             obs = restore_env_s65d(env, dom, ep_spec['restore_spec']) if (isinstance(ep_spec, dict) and 'restore_spec' in ep_spec) else env.reset(seed=int(ep_spec))
             gb_t = torch.as_tensor(obs['goal_blocks'].copy(), device=dev, dtype=torch.float32)
@@ -963,18 +980,19 @@ def run_task5_single_domain_ctrl_s65m(
                     h_eff = min(h_base, tau_rem)
                     r_ctx = adapter.prepare_root(dom, obs)
                     tau_end = max(0, tau_rem - h_eff)
-                    cfg = CleanACMPCConfig(
-                        horizon=h_eff, tail_blocks=0, num_samples=128, num_elites=16, n_iters=4,
-                        use_anchors=True, kl_lambda=0.02, kl_center_mode='zero', kappa_gate=0.0,
-                        init_center_mode='zero', n_prior_rollouts=24, sampler_mode='gmm_cem', gmm_components=3,
+                    cfg = CleanACMPCConfigV2(
+                        horizon=h_eff, tail_blocks=0, num_samples=128, num_elites=16, n_iters=4, beta=2.0,
+                        sampler_mode='gmm_cem', gmm_components=3, sampling_center_mode='warm',
+                        reg_center_mode='brake', reg_lambda=0.02, n_prior_rollouts=16, use_anchors=True,
                     )
-                    res_s = solve_clean_ac_mpc(
+                    res_s = solve_clean_ac_mpc_v2(
                         adapter, codec, r_ctx, _make_score_fn(gb_t, tau_end, cr_net), cfg,
                         warm_knots=codec.pad_warm_knots(warm_k, h_eff), prev_action_end=prev_a_end,
-                        prior_policy=pr_net, goal_blocks_t=gb_t, tau_blocks=tau_rem,
+                        prior_policy=pr_net, prior_codec=codec, goal_blocks_t=gb_t, tau_blocks=tau_rem,
                         seed=65700 + ei * 1000 + bi,
                     )
                     ms_s.append((time.perf_counter() - tp0) * 1000.0)
+                    ent_s.append(float(res_s.get('gmm_entropy', 0.0)))
                     a_np = res_s['a_exec'].cpu().numpy().astype(np.float32)
                     prev_a_end = res_s['a_exec_end_undithered'].detach().clone()
                     if res_s['executed_anchor']:
@@ -1003,6 +1021,7 @@ def run_task5_single_domain_ctrl_s65m(
             official_native_primary_score=float(np.mean(nat_s)),
             official_return_mean=float(np.mean(ret_s)),
             anchor_exec_rate=float(np.mean(anc_s)),
+            gmm_entropy_mean=(float(np.mean(ent_s)) if ent_s else 0.0),
             plan_ms_per_block=float(np.mean(ms_s)) if ms_s else 0.0,
         )
 
@@ -1011,7 +1030,7 @@ def run_task5_single_domain_ctrl_s65m(
         res_p1 = _eval_policy('P1_offline_prior', critic, prior)
         res_p2 = _eval_policy('P2_prospective_mpc', critic, prior)
 
-        # P3 Online Adaptation (Task 6 Fixed Dual-Buffer + Symmetric Anchor KL + Any-Bellman + L=0, 20k online native steps!)
+        # P3 Online Adaptation (Fixed GMM-CEM v2 + Dual-Buffer 85% + Any-Bellman + L=0, 20k online native steps!)
         cr_on = copy.deepcopy(critic).to(dev)
         cr_on_t = copy.deepcopy(cr_on).eval()
         for p in cr_on_t.parameters():
@@ -1019,8 +1038,8 @@ def run_task5_single_domain_ctrl_s65m(
         pr_on = copy.deepcopy(prior).to(dev)
         opt_c = torch.optim.AdamW(cr_on.parameters(), lr=3e-4, weight_decay=1e-4)
         opt_p = torch.optim.AdamW(pr_on.parameters(), lr=3e-4, weight_decay=1e-4)
-        dual_buf = DualEpisodeBufferS65M(dom, online_ratio=0.85)
-        for ep in off_eps[:256 * 3]:
+        dual_buf = DualEpisodeBufferS65M(dom, online_ratio=0.85, max_offline_eps=4000)
+        for ep in off_eps[:1024 * 3]:
             dual_buf.add_offline_episode(ep)
 
         eval_seeds = {int(e['seed']) if isinstance(e, dict) and 'seed' in e else int(e)
@@ -1028,6 +1047,7 @@ def run_task5_single_domain_ctrl_s65m(
         on_seed_base = ONLINE_TRAIN_SEED_BASE_S65D + DOMAIN_TO_ID[dom] * 10000
         rng = np.random.default_rng(int(seed) + 75001 + DOMAIN_TO_ID[dom] * 97)
         n_on_steps, n_on_eps, n_on_upd = 0, 0, 0
+        target_on_upd = int(online_native_steps) // int(BLOCK_STEPS_S59)
 
         while n_on_steps < int(online_native_steps):
             ep_s = on_seed_base + n_on_eps
@@ -1035,44 +1055,33 @@ def run_task5_single_domain_ctrl_s65m(
             obs = env.reset(seed=ep_s)
             gb_np = obs['goal_blocks'].copy()
             gb_t = torch.as_tensor(gb_np, device=dev, dtype=torch.float32)
-            use_pr_ep = (n_on_eps % 10 == 9)
             ep_x, ep_p, ep_xn, ep_pn, ep_a, ep_ach = [], [], [], [], [], []
             warm_k, prev_a_end = None, None
             for bi in range(env.max_steps):
                 if n_on_steps >= int(online_native_steps):
                     break
                 tau_rem = env.max_steps - bi
-                if use_pr_ep:
-                    with torch.no_grad():
-                        xt = torch.as_tensor(obs['x'], device=dev, dtype=torch.float32)[None]
-                        pt = torch.as_tensor(obs['proprio'], device=dev, dtype=torch.float32)[None]
-                        tt = torch.tensor([float(tau_rem)], device=dev, dtype=torch.float32)
-                        mu, log_std = pr_on(xt, pt, gb_t[None], tt)
-                        kn = (mu + log_std.exp() * torch.randn_like(mu)).clamp(-1.0, 1.0).reshape(1, 1, codec.n_knots, codec.knot_dim)
-                        a_np = codec.decode_knots(kn, xt, tail_blocks=0)[0, 0].cpu().numpy().astype(np.float32)
-                else:
-                    h_eff = min(h_base, tau_rem)
-                    r_ctx = adapter.prepare_root(dom, obs)
-                    tau_end = max(0, tau_rem - h_eff)
-                    cfg = CleanACMPCConfig(
-                        horizon=h_eff, tail_blocks=0, num_samples=128, num_elites=16, n_iters=4,
-                        use_anchors=True, kl_lambda=0.02, kl_center_mode='zero', kappa_gate=0.0,
-                        init_center_mode='zero', n_prior_rollouts=16, sampler_mode='gmm_cem', gmm_components=3,
-                    )
-                    res_s = solve_clean_ac_mpc(
-                        adapter, codec, r_ctx, _make_score_fn(gb_t, tau_end, cr_on), cfg,
-                        warm_knots=codec.pad_warm_knots(warm_k, h_eff), prev_action_end=prev_a_end,
-                        prior_policy=pr_on, goal_blocks_t=gb_t, tau_blocks=tau_rem,
-                        seed=65900 + n_on_eps * 500 + bi,
-                    )
-                    a_np = res_s['a_exec'].cpu().numpy().astype(np.float32)
-                    prev_a_end = res_s['a_exec_end_undithered'].detach().clone()
-                    x_prev_t = torch.as_tensor(obs['x'], device=dev, dtype=torch.float32)
+                h_eff = min(h_base, tau_rem)
+                r_ctx = adapter.prepare_root(dom, obs)
+                tau_end = max(0, tau_rem - h_eff)
+                cfg = CleanACMPCConfigV2(
+                    horizon=h_eff, tail_blocks=0, num_samples=128, num_elites=16, n_iters=4, beta=2.0,
+                    sampler_mode='gmm_cem', gmm_components=3, sampling_center_mode='warm',
+                    reg_center_mode='brake', reg_lambda=0.02, n_prior_rollouts=16, use_anchors=True,
+                )
+                res_s = solve_clean_ac_mpc_v2(
+                    adapter, codec, r_ctx, _make_score_fn(gb_t, tau_end, cr_on), cfg,
+                    warm_knots=codec.pad_warm_knots(warm_k, h_eff), prev_action_end=prev_a_end,
+                    prior_policy=pr_on, prior_codec=codec, goal_blocks_t=gb_t, tau_blocks=tau_rem,
+                    seed=65900 + n_on_eps * 500 + bi,
+                )
+                a_np = res_s['a_exec'].cpu().numpy().astype(np.float32)
+                prev_a_end = res_s['a_exec_end_undithered'].detach().clone()
+                x_prev_t = torch.as_tensor(obs['x'], device=dev, dtype=torch.float32)
 
                 obs_n, _, term, trunc, info = env.step(a_np)
-                if not use_pr_ep:
-                    x_next_t = torch.as_tensor(obs_n['x'], device=dev, dtype=torch.float32)
-                    warm_k = codec.shift_warm_knots(res_s['best_knots'], bool(res_s['executed_anchor']), x_prev_t, x_next_t)
+                x_next_t = torch.as_tensor(obs_n['x'], device=dev, dtype=torch.float32)
+                warm_k = codec.shift_warm_knots(res_s['best_knots'], bool(res_s['executed_anchor']), x_prev_t, x_next_t)
                 n_on_steps += int(info.get('exec_len', BLOCK_STEPS_S59))
                 ep_x.append(obs['x'].copy())
                 ep_p.append(obs['proprio'].copy())
@@ -1091,13 +1100,22 @@ def run_task5_single_domain_ctrl_s65m(
                 ))
                 cr_on.train()
                 pr_on.train()
-                for _ in range(len(ep_x)):
+                n_want = min(len(ep_x), max(0, target_on_upd - n_on_upd))
+                for _ in range(n_want):
                     b_mix = dual_buf.sample_mixed_batch(256, codec, rng, dev, n_step=3, her_ratio=0.60)
                     update_critic_and_prior_any_s65m(dom, cr_on, cr_on_t, pr_on, opt_c, opt_p, b_mix, any_target=True)
                     n_on_upd += 1
                 cr_on.eval()
                 pr_on.eval()
             n_on_eps += 1
+        while n_on_upd < target_on_upd and len(dual_buf.online_buf.episodes) > 0:
+            cr_on.train()
+            pr_on.train()
+            b_mix = dual_buf.sample_mixed_batch(256, codec, rng, dev, n_step=3, her_ratio=0.60)
+            update_critic_and_prior_any_s65m(dom, cr_on, cr_on_t, pr_on, opt_c, opt_p, b_mix, any_target=True)
+            n_on_upd += 1
+            cr_on.eval()
+            pr_on.eval()
 
         res_p3 = _eval_policy('P3_online_any_L0', cr_on, pr_on)
         res_p3['online_native_steps'] = int(n_on_steps)
