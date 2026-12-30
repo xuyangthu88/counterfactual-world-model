@@ -1,0 +1,58 @@
+{
+  "schema_version": "stage65n_codex_gates_v1",
+  "created_at": "2026-12-30 06:01:06 +08",
+  "agy_model": "gemini-4-neon-xhigh",
+  "codex_required_model": "gpt-6.3-astra",
+  "codex_required_effort": "xhigh",
+  "R_PRED": {
+    "verdict": "PASS",
+    "review_round": 12,
+    "reviewed_at": "2026-12-30 06:01:06 +08",
+    "actual_model": "gpt-6.3-astra",
+    "actual_effort": "xhigh",
+    "thread_id": "01a2c3cd-6f55-7e91-9642-3e0b2dbe0018",
+    "session_file": "/home/kailais/.codex/sessions/2026/12/30/rollout-2026-12-30T05-55-51-01a2c3cd-6f55-7e91-9642-3e0b2dbe0018.jsonl",
+    "report_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/codex_reviews/r_pred_r12_review.md",
+    "report_sha256": "9c131e62b7d6efed4a50270dc4cee30567a272a73d0c13bf6f233b0ae10e705c",
+    "r10_full_pass_report_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/codex_reviews/r_pred_r10_review.md",
+    "scope": "Stage 65n Items 1a/1b/2a/2b prediction, counterfactual abduction, PWSB, CUDA Graph, resume & shared multi-GPU queue",
+    "source_sha256": {
+      "whatif/stage65n_hist6_pwsb_ctrl/__init__.py": "5e9989cea9eb76db69eae89b29eb902c9d2a6a0758abbb4786928b9088ce7522",
+      "whatif/stage65n_hist6_pwsb_ctrl/model_s65n.py": "214c55564695c836d9cc31bd8391683f9e81fe133b13a590cadde9ef5c33d883",
+      "whatif/stage65n_hist6_pwsb_ctrl/train_s65n.py": "27bd3ce1b9ee664d9aede1ae6bfb3d1ab4e66c1dbeadae205ec034ce1ae8ef8e",
+      "whatif/stage65n_hist6_pwsb_ctrl/eval_s65n.py": "21fe90cbadfacb1c559056203e98e57059b09301acaa490597fb3a2097520d44",
+      "whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py": "77294fc2529a7acca575dd4b76796b7e914318f9e0b659c0a87e763e815b43dc",
+      "whatif/stage65n_hist6_pwsb_ctrl/report_and_push_s65n.py": "0b1de8464025ffc9bf45ce52979e3b74bd905b0cf0c98667b397f8d095b28947"
+    },
+    "verify_json_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/verify_models_s65n.json",
+    "verify_json_sha256": "613e265c1fbb66fb16ababb8e78dacf23775d9ca065d9e5ce0ea0e5675ced97c",
+    "verify_queue_json_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/verify_queue_s65n.json",
+    "verify_queue_json_sha256": "0372a57fcc1fc3cc0d09775016ce91b1a8c90225c83190dc14037364eed5758f"
+  },
+  "R_CTRL": {
+    "verdict": "PASS",
+    "review_round": 12,
+    "reviewed_at": "2026-12-30 06:01:07 +08",
+    "actual_model": "gpt-6.3-astra",
+    "actual_effort": "xhigh",
+    "thread_id": "01a2c3cd-6e5f-74e3-8a6e-3a704af79010",
+    "session_file": "/home/kailais/.codex/sessions/2026/12/30/rollout-2026-12-30T05-55-51-01a2c3cd-6e5f-74e3-8a6e-3a704af79010.jsonl",
+    "report_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/codex_reviews/r_ctrl_r12_review.md",
+    "report_sha256": "2a3a160040eed9d7389254a53e9c0143d37bc84231fc9abf248fe6b42d443179",
+    "scope": "Stage 65n Items 3/4 hist6 controller P1/P2/P3, GMM-CEM v2 no-E4 + 6B + default L, 20k/50k, CUDA Graph & shared multi-GPU queue",
+    "source_sha256": {
+      "whatif/stage65n_hist6_pwsb_ctrl/__init__.py": "5e9989cea9eb76db69eae89b29eb902c9d2a6a0758abbb4786928b9088ce7522",
+      "whatif/stage65n_hist6_pwsb_ctrl/ctrl_s65n.py": "aba9ab4fcab4f79fd2ed7e0df74197bfaf7710b816830191571782258d8018bb",
+      "whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py": "77294fc2529a7acca575dd4b76796b7e914318f9e0b659c0a87e763e815b43dc",
+      "whatif/stage65n_hist6_pwsb_ctrl/report_and_push_s65n.py": "0b1de8464025ffc9bf45ce52979e3b74bd905b0cf0c98667b397f8d095b28947"
+    },
+    "verify_json_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/verify_ctrl_s65n.json",
+    "verify_json_sha256": "ae650c0d1c9821f0af93c6e44b117e30d2b953f149443140a1f7182d365a3585",
+    "verify_queue_json_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/verify_queue_s65n.json",
+    "verify_queue_json_sha256": "0372a57fcc1fc3cc0d09775016ce91b1a8c90225c83190dc14037364eed5758f",
+    "calib_cache_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/calib/p2_val_calib_hist6_a91ce306806e_s6501.json",
+    "calib_cache_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+    "calib_cli_check_path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/calib/calib_cli_check_s6501.json",
+    "calib_cli_check_sha256": "7c4c6c7aef5e8a7a6fcbfc52d47d5e1e362f25305a2bef0cb02731abc79f3cc4"
+  }
+}
