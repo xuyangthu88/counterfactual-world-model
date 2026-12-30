@@ -249,15 +249,56 @@ def _scan_live_pgid_procs(pgid: Optional[int]) -> Tuple[Optional[List[int]], boo
     return sorted(live), had_unreadable
 
 
+def _parse_proc_stat_ppid(pid: int) -> Optional[int]:
+    """Return integer `ppid` from `/proc/<pid>/stat`, or None if unparseable."""
+    stat_p = Path(f'/proc/{int(pid)}/stat')
+    txt = stat_p.read_text(encoding='utf-8', errors='ignore')
+    rp = txt.rfind(')')
+    if rp == -1:
+        return None
+    fields = txt[rp + 2:].split()
+    if len(fields) < 20:
+        return None
+    return int(fields[1])
+
+
+def _is_unforgeable_root_privsep_child(
+    pid: int,
+    stat_fn: Callable[[str], os.stat_result] = os.stat,
+    ppid_reader: Callable[[int], Optional[int]] = _parse_proc_stat_ppid,
+    my_uid_override: Optional[int] = None,
+) -> bool:
+    """Return True ONLY when running non-root (`my_uid != 0`) AND `pid` is a direct child of a non-init (`ppid > 1`)
+    root-owned process (`stat(/proc/<ppid>).st_uid == 0`) whose `/proc/<pid>/environ` is ALSO root-owned
+    (`stat(/proc/<pid>/environ).st_uid == 0`, e.g., kernel `PR_SET_DUMPABLE=0` after privilege drop in `sshd: user@pts/N`).
+    No non-root job or `setsid` descendant can ever reparent to a non-init root PID (`ppid > 1`), so this check cannot
+    be forged by any worker spawned under our non-root UID."""
+    my_uid = os.getuid() if my_uid_override is None else int(my_uid_override)
+    if my_uid == 0 or int(pid) <= 1:
+        return False
+    try:
+        env_st = stat_fn(f'/proc/{int(pid)}/environ')
+        if int(env_st.st_uid) != 0:
+            return False
+        ppid = ppid_reader(int(pid))
+        if ppid is None or int(ppid) <= 1:
+            return False
+        p_st = stat_fn(f'/proc/{int(ppid)}')
+        return int(p_st.st_uid) == 0
+    except OSError:
+        return False
+
+
 def _find_live_pids_by_job_token(
     expected_token: Optional[str],
     min_starttime: Optional[int] = None,
     env_reader: Callable[[int], bytes] = _read_proc_environ_bytes,
+    privsep_checker: Callable[[int], bool] = _is_unforgeable_root_privsep_child,
 ) -> Tuple[Optional[List[int]], bool]:
     """Scan `/proc` for ALL live non-zombie processes carrying `S65N_JOB_TOKEN=<expected_token>` (even across `setsid`!).
-    Skips zombies (`Z`) and unrelated pre-existing processes with `starttime < min_starttime` (e.g. `systemd --user`,
-    `gpg-agent`) BEFORE reading `/proc/<pid>/environ`; flags `had_unreadable=True` if ANY eligible own-UID process
-    cannot be read!"""
+    Skips zombies (`Z`), unrelated pre-existing processes with `starttime < min_starttime`, AND unforgeable non-init
+    root-parented privilege-separation children (e.g. `sshd: user@pts/N` with root-owned `/proc/<pid>/environ` and
+    `ppid > 1` owned by root); flags `had_unreadable=True` if ANY eligible own-UID process cannot be read!"""
     if not expected_token:
         return None, True
     try:
@@ -297,6 +338,8 @@ def _find_live_pids_by_job_token(
             continue
         ev_st = _pid_has_job_token_env_state(pid_i, expected_token, env_reader=env_reader)
         if ev_st == 'UNREADABLE':
+            if privsep_checker(pid_i):
+                continue
             had_unreadable = True
             continue
         if ev_st == 'MATCH':
@@ -718,7 +761,140 @@ def _get_p3_eval_manifest() -> dict:
     return _P3_EVAL_MANIFEST_CACHE_S65N
 
 
-def _artifact_valid(job: dict, jobs_by_id: Optional[Dict[str, dict]] = None) -> bool:
+SCHED_GOV_REL_VERIFY_QUEUE = 'results/stage65n_hist6_pwsb_ctrl/verify_queue_s65n.json'
+SCHED_GOV_REL_CODEX_GATES = 'results/stage65n_hist6_pwsb_ctrl/codex_reviews/codex_gates_s65n.json'
+SCHED_GOV_ALLOWED_RELS = (SCHED_GOV_REL_VERIFY_QUEUE, SCHED_GOV_REL_CODEX_GATES)
+
+
+def _validate_report_input_shas_s65n(
+    in_shas: dict,
+    gates: Optional[dict] = None,
+    root_dir: Path = ROOT,
+    res_dir: Path = RES_S65N,
+) -> bool:
+    """Validate every `(rel_in, sha_in)` in a report receipt's `input_artifacts_sha256`.
+
+    - Every scientific/result/model/ctrl/report artifact MUST strictly match its live on-disk SHA-256.
+    - For the two scheduler/gate governance metadata files (`verify_queue_s65n.json` & `codex_gates_s65n.json`),
+      either ALL present entries match live on-disk files, OR ALL present entries jointly match ONE archived
+      `superseded_history` entry in a cryptographically valid live `codex_gates_s65n.json`, whose archived
+      files exist verbatim on disk and prove every non-queue source file (`__init__`, `model`, `train`, `eval`,
+      `ctrl`, `report`) plus `verify_models` & `verify_ctrl` remain byte-identical to live files!
+    """
+    if not isinstance(in_shas, dict) or len(in_shas) == 0:
+        return False
+    gov_present = {}
+    for rel_in, sha_in in in_shas.items():
+        if not isinstance(rel_in, str) or not isinstance(sha_in, str) or len(sha_in) != 64:
+            return False
+        if rel_in in SCHED_GOV_ALLOWED_RELS:
+            gov_present[rel_in] = sha_in
+            continue
+        fp_in = root_dir / rel_in
+        if not fp_in.exists() or _sha256_file(fp_in) != sha_in:
+            return False
+
+    if set(gov_present.keys()) != set(SCHED_GOV_ALLOWED_RELS):
+        return False
+
+    # Fast path: both governance metadata files match live files directly
+    all_live_match = True
+    for rel_g, sha_g in gov_present.items():
+        fp_g = root_dir / rel_g
+        if not fp_g.exists() or _sha256_file(fp_g) != sha_g:
+            all_live_match = False
+            break
+    if all_live_match:
+        return True
+
+    # Historical scheduler-only revision path: require cryptographically valid live gates + verbatim archived pair
+    live_gates = _load_codex_gates() if gates is None else gates
+    if not isinstance(live_gates, dict):
+        return False
+    if not _gate_passed(live_gates, ['R_PRED', 'R_CTRL'], res_dir=res_dir, root_dir=root_dir):
+        return False
+    hist_list = live_gates.get('superseded_history')
+    if not isinstance(hist_list, list) or len(hist_list) == 0:
+        return False
+
+    root_resolved = root_dir.resolve()
+    for ent in hist_list:
+        if not isinstance(ent, dict):
+            continue
+        arch_cg_rel = ent.get('codex_gates_json_path')
+        arch_cg_sha = ent.get('codex_gates_json_sha256')
+        arch_vq_rel = ent.get('verify_queue_json_path')
+        arch_vq_sha = ent.get('verify_queue_json_sha256')
+        if not all(isinstance(x, str) and x for x in (arch_cg_rel, arch_cg_sha, arch_vq_rel, arch_vq_sha)):
+            continue
+        expected_map = {
+            SCHED_GOV_REL_CODEX_GATES: arch_cg_sha,
+            SCHED_GOV_REL_VERIFY_QUEUE: arch_vq_sha,
+        }
+        if any(gov_present[k] != expected_map[k] for k in gov_present):
+            continue
+        arch_cg_p = (root_dir / arch_cg_rel).resolve()
+        arch_vq_p = (root_dir / arch_vq_rel).resolve()
+        try:
+            arch_cg_p.relative_to(root_resolved)
+            arch_vq_p.relative_to(root_resolved)
+        except ValueError:
+            continue
+        if (not arch_cg_p.exists()) or (not arch_vq_p.exists()):
+            continue
+        if _sha256_file(arch_cg_p) != arch_cg_sha or _sha256_file(arch_vq_p) != arch_vq_sha:
+            continue
+        try:
+            arch_g = json.loads(arch_cg_p.read_text(encoding='utf-8'))
+            arch_vq = json.loads(arch_vq_p.read_text(encoding='utf-8'))
+        except Exception:
+            continue
+        if not isinstance(arch_g, dict) or not isinstance(arch_vq, dict):
+            continue
+        if arch_vq.get('all_checks_pass') is not True:
+            continue
+        pair_ok = True
+        for gn in ('R_PRED', 'R_CTRL'):
+            ag = arch_g.get(gn, {})
+            lg = live_gates.get(gn, {})
+            if (
+                str(ag.get('verdict', '')).upper() != 'PASS'
+                or str(ag.get('actual_model', '')) != 'gpt-6.3-astra'
+                or str(ag.get('actual_effort', '')) != 'xhigh'
+                or ag.get('verify_queue_json_sha256') != arch_vq_sha
+                or ag.get('verify_json_sha256') != lg.get('verify_json_sha256')
+            ):
+                pair_ok = False
+                break
+            a_src = ag.get('source_sha256', {})
+            l_src = lg.get('source_sha256', {})
+            if (
+                not isinstance(a_src, dict)
+                or not isinstance(l_src, dict)
+                or arch_vq.get('queue_source_sha256') != a_src.get('whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py')
+                or arch_vq.get('report_source_sha256') != a_src.get('whatif/stage65n_hist6_pwsb_ctrl/report_and_push_s65n.py')
+            ):
+                pair_ok = False
+                break
+            for rel_f in GATE_SOURCE_FILES_S65N[gn]:
+                if rel_f == 'whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py':
+                    continue
+                fp_f = root_dir / rel_f
+                if (
+                    not fp_f.exists()
+                    or a_src.get(rel_f) != l_src.get(rel_f)
+                    or a_src.get(rel_f) != _sha256_file(fp_f)
+                ):
+                    pair_ok = False
+                    break
+            if not pair_ok:
+                break
+        if pair_ok:
+            return True
+    return False
+
+
+def _artifact_valid(job: dict, jobs_by_id: Optional[Dict[str, dict]] = None, gates: Optional[dict] = None) -> bool:
     """Deep structural, provenance, full 8-domain metric, manifest SHA, shard/report input SHA, and ECC validator."""
     p = Path(job['expected_artifact'])
     if not p.exists() or p.stat().st_size == 0:
@@ -945,10 +1121,8 @@ def _artifact_valid(job: dict, jobs_by_id: Optional[Dict[str, dict]] = None) -> 
             rep_p = ROOT / rep_rel
             if not rep_p.exists() or _sha256_file(rep_p) != rep_sha:
                 return False
-            for rel_in, sha_in in in_shas.items():
-                fp_in = ROOT / rel_in
-                if not fp_in.exists() or _sha256_file(fp_in) != sha_in:
-                    return False
+            if not _validate_report_input_shas_s65n(in_shas, gates=gates, root_dir=ROOT, res_dir=RES_S65N):
+                return False
             if jobs_by_id is not None:
                 for dep_id in job.get('depends_on', []):
                     dep_j = jobs_by_id.get(dep_id)
@@ -1813,6 +1987,148 @@ def _prelaunch_quarantine_if_present(j: dict, st: dict, replace_fn: Callable = o
     return True
 
 
+def _select_best_gpu_for_job_s65n(
+    job: dict,
+    gpus: List[dict],
+    our_jobs_per_gpu: Dict[str, int],
+    train_wm_gpus: set,
+    recent_gpu_resv: Dict[str, List[Tuple[float, float]]],
+) -> Optional[dict]:
+    """Select the healthiest, least-contended GPU for `job`.
+    - Strictly excludes GPU 8 (confirmed hardware CUDA_ERROR_ECC_UNCORRECTABLE=214 on live probe) and any ECC-fault GPU
+      (e.g., GPU 2 with volatile_uncorr>0 / pending remapped rows).
+    - Keeps `train_wm` strictly exclusive among Stage 65n jobs (`max_ours_on_card=1`) and prefers lowest `util_pct` then
+      highest free VRAM.
+    - For non-`train_wm` jobs (`eval_wm`, `ctrl`, `calib`), strictly prefers GPUs NOT running `train_wm` first, then
+      fewest our jobs, lowest `util_pct`, and highest free VRAM.
+    """
+    cands = []
+    for g in gpus:
+        if int(g['index']) == 8 or (not bool(g.get('usable', False))) or (not bool(g.get('ecc_healthy', False))):
+            continue
+        u = g['uuid']
+        soft_resv = sum(mb for (_, mb) in recent_gpu_resv.get(u, []))
+        eff_free = float(g['mem_free_mib']) - float(soft_resv)
+        n_ours = our_jobs_per_gpu.get(u, 0)
+        max_ours_on_card = 1 if job['kind'] == 'train_wm' else 2
+        if eff_free >= float(job['min_free_mib']) and n_ours < max_ours_on_card:
+            has_train = 1 if (job['kind'] != 'train_wm' and u in train_wm_gpus) else 0
+            util_i = int(g.get('util_pct', 0))
+            cands.append((has_train, n_ours, util_i, -eff_free, g))
+    if not cands:
+        return None
+    cands.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
+    return cands[0][4]
+
+
+def _read_exit_sentinel_finished_at(exit_sentinel_path: Path, expected_token: Optional[str]) -> Optional[str]:
+    """Read token-verified `finished_at` string from exit sentinel JSON, or None if unavailable."""
+    if not expected_token or not exit_sentinel_path.exists():
+        return None
+    try:
+        d = json.loads(exit_sentinel_path.read_text(encoding='utf-8'))
+        if d.get('token') != str(expected_token):
+            return None
+        fa = d.get('finished_at')
+        return str(fa) if isinstance(fa, str) and fa.strip() else None
+    except Exception:
+        return None
+
+
+def _recover_unconfirmed_failed_jobs(
+    jobs: List[dict],
+    state: dict,
+    gates: dict,
+    jobs_by_id: Dict[str, dict],
+    artifact_validator: Callable = _artifact_valid,
+    gate_validator: Callable = _gate_passed,
+    env_reader: Callable[[int], bytes] = _read_proc_environ_bytes,
+) -> dict:
+    """Re-audit historical `FAILED` + `termination_unconfirmed=True` jobs (excluding ECC aborts) on daemon startup:
+      - Strictly requires full verified identity BEFORE inspection: non-empty `proc_token`, positive int `pid`,
+        positive int `proc_starttime`, AND verified original `pgid` (from persisted positive int `st['pgid']`, or
+        token-bound `_read_launch_pgid(exit_sentinel, tok)` — NEVER falls back `pgid` to detached `pid`!).
+      - If whole-job identity now verifies `ALIVE`: restore `RUNNING` tracking (so active GPUs are counted and never
+        overbooked!) while clearing `termination_unconfirmed`/`last_err`/`finished_at`.
+      - If whole-job identity verifies `EXITED`: check token-bound exit sentinel (`rc == 0`), Codex gate, and deep
+        artifact validator -> adopt `DONE` cleanly (using exit sentinel's real `finished_at`, never stale failed ts!);
+        otherwise retain `FAILED` (never silently re-spawn!).
+      - If identity incomplete or still `UNCONFIRMED`: strictly retain `FAILED` + `termination_unconfirmed=True`!
+    """
+    summary = dict(restored_running=[], adopted_done=[], exited_failed=[], still_unconfirmed=[])
+    for j in jobs:
+        jid = j['id']
+        st = state.get(jid)
+        if not isinstance(st, dict):
+            continue
+        if st.get('status') != 'FAILED' or st.get('termination_unconfirmed') is not True:
+            continue
+        if st.get('aborted_on_ecc') is True:
+            continue
+        tok = st.get('proc_token')
+        pid_v = st.get('pid')
+        pst_v = st.get('proc_starttime')
+        if (
+            not isinstance(tok, str) or not tok
+            or isinstance(pid_v, bool) or not isinstance(pid_v, int) or pid_v <= 0
+            or isinstance(pst_v, bool) or not isinstance(pst_v, int) or pst_v <= 0
+        ):
+            summary['still_unconfirmed'].append(jid)
+            continue
+        pg_v = st.get('pgid')
+        ex_p = Path(j['exit_sentinel'])
+        if (not isinstance(pg_v, bool)) and isinstance(pg_v, int) and pg_v > 0:
+            eff_pgid = int(pg_v)
+        else:
+            eff_pgid = _read_launch_pgid(ex_p, tok)
+            if eff_pgid is None:
+                summary['still_unconfirmed'].append(jid)
+                print(
+                    f'[QUEUE-S65N RECOVER MISSING-PGID] {jid} missing verified original pgid -> keeping FAILED + termination_unconfirmed=True',
+                    flush=True,
+                )
+                continue
+        grp_state, active_pids = _inspect_job_group_state(
+            None, int(pid_v), int(eff_pgid), int(pst_v), tok,
+            env_reader=env_reader, scan_min_starttime=st.get('min_launch_starttime'),
+        )
+        if grp_state == 'ALIVE':
+            st['status'] = 'RUNNING'
+            st['pgid'] = int(eff_pgid)
+            st['termination_unconfirmed'] = False
+            st['last_err'] = None
+            st['finished_at'] = None
+            summary['restored_running'].append(jid)
+            print(
+                f'[QUEUE-S65N RECOVER ALIVE] {jid} pid={pid_v} pgid={eff_pgid} active={active_pids} gpu={st.get("gpu_index")} -> RUNNING',
+                flush=True,
+            )
+        elif grp_state == 'EXITED':
+            rc = _read_exit_sentinel(ex_p, tok)
+            if rc == 0 and gate_validator(gates, j.get('codex_gate')) and artifact_validator(j, jobs_by_id):
+                st['status'] = 'DONE'
+                st['pgid'] = int(eff_pgid)
+                st['last_rc'] = 0
+                st['termination_unconfirmed'] = False
+                st['quarantine_failed'] = False
+                st['invalidated_reason'] = None
+                st['last_err'] = None
+                st['finished_at'] = _read_exit_sentinel_finished_at(ex_p, tok) or time.strftime('%Y-%m-%d %H:%M:%S +08')
+                summary['adopted_done'].append(jid)
+                print(f'[QUEUE-S65N RECOVER DONE] {jid} rc=0 finished_at={st["finished_at"]} artifact_valid=True -> DONE', flush=True)
+            else:
+                st['pgid'] = int(eff_pgid)
+                st['last_rc'] = rc
+                st['termination_unconfirmed'] = False
+                st['last_err'] = f'recovered_exited_invalid_or_nonzero:rc={rc}'
+                summary['exited_failed'].append(jid)
+                print(f'[QUEUE-S65N RECOVER EXITED-FAIL] {jid} rc={rc} -> keeping FAILED', flush=True)
+        else:
+            summary['still_unconfirmed'].append(jid)
+            print(f'[QUEUE-S65N RECOVER STILL-UNCONFIRMED] {jid} -> keeping FAILED + termination_unconfirmed=True', flush=True)
+    return summary
+
+
 def run_queue_loop(seed: int = 6501, poll_sec: int = 15, max_retries: int = 6):
     RES_S65N.mkdir(parents=True, exist_ok=True)
     LOG_DIR_S65N.mkdir(parents=True, exist_ok=True)
@@ -1836,6 +2152,7 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 15, max_retries: int = 6):
         if st.get('status') == 'LAUNCHING':
             _recover_launching_job(j, st, gates0, jobs_by_id, max_retries=max_retries)
 
+    _recover_unconfirmed_failed_jobs(jobs, state, gates0, jobs_by_id)
     _reconcile_downstream_and_adoption(jobs, state, gates0, jobs_by_id)
 
     procs = {}
@@ -1928,10 +2245,13 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 15, max_retries: int = 6):
 
         n_running_cpu = sum(1 for j in jobs if (not j['needs_gpu']) and state[j['id']]['status'] == 'RUNNING')
         our_jobs_per_gpu = {}
+        train_wm_gpus = set()
         for j in jobs:
             st = state[j['id']]
             if st['status'] == 'RUNNING' and st.get('gpu_uuid'):
                 our_jobs_per_gpu[st['gpu_uuid']] = our_jobs_per_gpu.get(st['gpu_uuid'], 0) + 1
+                if j['kind'] == 'train_wm':
+                    train_wm_gpus.add(st['gpu_uuid'])
 
         ready_jobs = []
         for j in sorted(jobs, key=lambda x: x['priority']):
@@ -1973,21 +2293,9 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 15, max_retries: int = 6):
                 print(f'[QUEUE-S65N LAUNCH CPU] {jid} pid={p.pid}', flush=True)
                 continue
 
-            cands = []
-            for g in gpus:
-                if int(g['index']) == 8 or (not bool(g.get('usable', False))) or (not bool(g.get('ecc_healthy', False))):
-                    continue
-                u = g['uuid']
-                soft_resv = sum(mb for (_, mb) in recent_gpu_resv.get(u, []))
-                eff_free = float(g['mem_free_mib']) - float(soft_resv)
-                n_ours = our_jobs_per_gpu.get(u, 0)
-                max_ours_on_card = 1 if j['kind'] == 'train_wm' else 2
-                if eff_free >= float(j['min_free_mib']) and n_ours < max_ours_on_card:
-                    cands.append((n_ours, -eff_free, g))
-            if not cands:
+            chosen = _select_best_gpu_for_job_s65n(j, gpus, our_jobs_per_gpu, train_wm_gpus, recent_gpu_resv)
+            if chosen is None:
                 continue
-            cands.sort(key=lambda x: (x[0], x[1]))
-            chosen = cands[0][2]
             gpu_uuid = chosen['uuid']
             gpu_idx = int(chosen['index'])
 
@@ -2013,6 +2321,8 @@ def run_queue_loop(seed: int = 6501, poll_sec: int = 15, max_retries: int = 6):
             _atomic_write_json(STATE_PATH_S65N, state)
             recent_gpu_resv.setdefault(gpu_uuid, []).append((now_t, float(j['est_vram_mib'])))
             our_jobs_per_gpu[gpu_uuid] = our_jobs_per_gpu.get(gpu_uuid, 0) + 1
+            if j['kind'] == 'train_wm':
+                train_wm_gpus.add(gpu_uuid)
             print(f'[QUEUE-S65N LAUNCH GPU {gpu_idx}] {jid} pid={p.pid} free={chosen["mem_free_mib"]}MiB', flush=True)
 
         _atomic_write_json(STATE_PATH_S65N, state)
@@ -2981,6 +3291,226 @@ def verify_queue_s65n() -> dict:
         torch.save(valid_mid_rk, res_p_v)
         assert _prelaunch_quarantine_if_present(j_tr_v, st_tr_pre) is True and res_p_v.exists(), 'Genuine recoverable mid-training resume checkpoint must be preserved!'
 
+        # Scenario 20: Unforgeable root-parented privsep filter (`sshd: user@pts/N`) & train-priority GPU selection!
+        class _FakeSt:
+            def __init__(self, uid):
+                self.st_uid = uid
+        # Positive: non-root runner, root-owned environ, non-init ppid>1 owned by root -> skipped cleanly
+        assert _is_unforgeable_root_privsep_child(
+            2418001,
+            stat_fn=lambda path: _FakeSt(0) if path in ('/proc/2418001/environ', '/proc/2417901') else _FakeSt(1007),
+            ppid_reader=lambda _p: 2417901,
+            my_uid_override=1007,
+        ) is True
+        # Negative 1: reparented setsid orphan (`ppid == 1`) with root environ -> MUST return False (never skip!)
+        assert _is_unforgeable_root_privsep_child(
+            99901,
+            stat_fn=lambda _path: _FakeSt(0),
+            ppid_reader=lambda _p: 1,
+            my_uid_override=1007,
+        ) is False
+        # Negative 2: own-UID parent (`ppid > 1`, uid=1007) -> MUST return False (never skip!)
+        assert _is_unforgeable_root_privsep_child(
+            99902,
+            stat_fn=lambda path: _FakeSt(0) if path.endswith('/environ') else _FakeSt(1007),
+            ppid_reader=lambda _p: 88802,
+            my_uid_override=1007,
+        ) is False
+        # Negative 3: own-UID environ -> MUST return False!
+        assert _is_unforgeable_root_privsep_child(
+            99903,
+            stat_fn=lambda path: _FakeSt(1007) if path.endswith('/environ') else _FakeSt(0),
+            ppid_reader=lambda _p: 88803,
+            my_uid_override=1007,
+        ) is False
+        # GPU selection: exclude GPU 2 (ECC fault) & GPU 8 (HW ECC error), pick low-util GPU 6 for train_wm,
+        # and keep eval_wm/ctrl off train_wm GPUs when a healthy non-train GPU exists!
+        mock_gpus = [
+            dict(index=2, uuid='GPU-2', mem_free_mib=45000, util_pct=0, usable=False, ecc_healthy=False),
+            dict(index=8, uuid='GPU-8', mem_free_mib=45000, util_pct=0, usable=True, ecc_healthy=True),
+            dict(index=9, uuid='GPU-9', mem_free_mib=30000, util_pct=95, usable=True, ecc_healthy=True),
+            dict(index=6, uuid='GPU-6', mem_free_mib=38000, util_pct=5, usable=True, ecc_healthy=True),
+            dict(index=5, uuid='GPU-5', mem_free_mib=25000, util_pct=10, usable=True, ecc_healthy=True),
+        ]
+        sel_tr = _select_best_gpu_for_job_s65n(dict(kind='train_wm', min_free_mib=5600), mock_gpus, {}, set(), {})
+        assert sel_tr is not None and sel_tr['index'] == 6, f'Expected low-util GPU 6 for train_wm, got {sel_tr}'
+        sel_ev = _select_best_gpu_for_job_s65n(
+            dict(kind='eval_wm', min_free_mib=3800), mock_gpus, {'GPU-6': 1}, {'GPU-6'}, {},
+        )
+        assert sel_ev is not None and sel_ev['index'] == 5, f'Expected non-train GPU 5 for eval_wm, got {sel_ev}'
+
+        # Scenario 21a (B01): Historical scheduler-only governance snapshot validation for already-pushed reports!
+        b01_root = td_p / 'b01_root'
+        b01_res = b01_root / 'results/stage65n_hist6_pwsb_ctrl'
+        b01_hist = b01_res / 'codex_reviews/history_r12'
+        b01_src = b01_root / 'whatif/stage65n_hist6_pwsb_ctrl'
+        b01_hist.mkdir(parents=True, exist_ok=True)
+        b01_src.mkdir(parents=True, exist_ok=True)
+        for rel_b in (
+            'whatif/stage65n_hist6_pwsb_ctrl/__init__.py',
+            'whatif/stage65n_hist6_pwsb_ctrl/model_s65n.py',
+            'whatif/stage65n_hist6_pwsb_ctrl/train_s65n.py',
+            'whatif/stage65n_hist6_pwsb_ctrl/eval_s65n.py',
+            'whatif/stage65n_hist6_pwsb_ctrl/ctrl_s65n.py',
+            'whatif/stage65n_hist6_pwsb_ctrl/report_and_push_s65n.py',
+        ):
+            (b01_root / rel_b).write_text(f'# stub {rel_b}\n', encoding='utf-8')
+        q_v1_sha = hashlib.sha256(b'# queue v1\n').hexdigest()
+        (b01_root / 'whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py').write_text('# queue v2\n', encoding='utf-8')
+        q_v2_sha = _sha256_file(b01_root / 'whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py')
+        r_b01_sha = _sha256_file(b01_root / 'whatif/stage65n_hist6_pwsb_ctrl/report_and_push_s65n.py')
+        b01_src_v1 = {rel_b: _sha256_file(b01_root / rel_b) for rel_b in set(GATE_SOURCE_FILES_S65N['R_PRED'] + GATE_SOURCE_FILES_S65N['R_CTRL'])}
+        b01_src_v1['whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py'] = q_v1_sha
+        b01_src_v2 = dict(b01_src_v1, **{'whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py': q_v2_sha})
+        b01_vm = b01_res / 'verify_models_s65n.json'
+        b01_vm.write_text(json.dumps(dict(
+            all_checks_pass=True,
+            source_sha256={k: b01_src_v2[k] for k in ('whatif/stage65n_hist6_pwsb_ctrl/__init__.py', 'whatif/stage65n_hist6_pwsb_ctrl/model_s65n.py', 'whatif/stage65n_hist6_pwsb_ctrl/train_s65n.py', 'whatif/stage65n_hist6_pwsb_ctrl/eval_s65n.py')},
+            arms={a: dict(cudagraph_audit=dict(captured_ok=True, speedup_x=5.0)) for a in EXPECTED_PRED_ARMS_S65N},
+            protocol_1b_live_audit=dict(ok=True),
+            resume_rng_order_parity=dict(final_ckpt_reuse_binding_verified=True),
+        )), encoding='utf-8')
+        b01_vc = b01_res / 'verify_ctrl_s65n.json'
+        b01_vc.write_text(json.dumps(dict(
+            all_checks_pass=True,
+            source_sha256=b01_src_v2['whatif/stage65n_hist6_pwsb_ctrl/ctrl_s65n.py'],
+            cudagraph_stats=dict(active=True),
+            b05_merger_positive_8dom_verified=True,
+            r34_multidom_cg_dedup_verified=True,
+            formal_p1_p2_smoke=dict(p1_n_episodes=1),
+        )), encoding='utf-8')
+        arch_vq_f = b01_hist / 'verify_queue_s65n_r12.json'
+        arch_vq_f.write_text(json.dumps(dict(all_checks_pass=True, queue_source_sha256=q_v1_sha, report_source_sha256=r_b01_sha)), encoding='utf-8')
+        arch_cg_f = b01_hist / 'codex_gates_s65n_r12.json'
+        arch_cg_obj = dict(
+            R_PRED=dict(verdict='PASS', actual_model='gpt-6.3-astra', actual_effort='xhigh', source_sha256={k: b01_src_v1[k] for k in GATE_SOURCE_FILES_S65N['R_PRED']}, verify_json_sha256=_sha256_file(b01_vm), verify_queue_json_sha256=_sha256_file(arch_vq_f)),
+            R_CTRL=dict(verdict='PASS', actual_model='gpt-6.3-astra', actual_effort='xhigh', source_sha256={k: b01_src_v1[k] for k in GATE_SOURCE_FILES_S65N['R_CTRL']}, verify_json_sha256=_sha256_file(b01_vc), verify_queue_json_sha256=_sha256_file(arch_vq_f)),
+        )
+        arch_cg_f.write_text(json.dumps(arch_cg_obj), encoding='utf-8')
+        live_vq_f = b01_res / 'verify_queue_s65n.json'
+        live_vq_f.write_text(json.dumps(dict(all_checks_pass=True, queue_source_sha256=q_v2_sha, report_source_sha256=r_b01_sha)), encoding='utf-8')
+        live_cg_obj = dict(
+            R_PRED=dict(verdict='PASS', actual_model='gpt-6.3-astra', actual_effort='xhigh', source_sha256={k: b01_src_v2[k] for k in GATE_SOURCE_FILES_S65N['R_PRED']}, verify_json_sha256=_sha256_file(b01_vm), verify_queue_json_sha256=_sha256_file(live_vq_f)),
+            R_CTRL=dict(verdict='PASS', actual_model='gpt-6.3-astra', actual_effort='xhigh', source_sha256={k: b01_src_v2[k] for k in GATE_SOURCE_FILES_S65N['R_CTRL']}, verify_json_sha256=_sha256_file(b01_vc), verify_queue_json_sha256=_sha256_file(live_vq_f)),
+            superseded_history=[dict(
+                codex_gates_json_path='results/stage65n_hist6_pwsb_ctrl/codex_reviews/history_r12/codex_gates_s65n_r12.json',
+                codex_gates_json_sha256=_sha256_file(arch_cg_f),
+                verify_queue_json_path='results/stage65n_hist6_pwsb_ctrl/codex_reviews/history_r12/verify_queue_s65n_r12.json',
+                verify_queue_json_sha256=_sha256_file(arch_vq_f),
+            )],
+        )
+        live_cg_f = b01_res / 'codex_reviews/codex_gates_s65n.json'
+        live_cg_f.write_text(json.dumps(live_cg_obj), encoding='utf-8')
+        b01_ctrl_art = b01_res / 'ctrl_p1.json'; b01_ctrl_art.write_text('{"ok": true}', encoding='utf-8')
+        b01_in_shas_hist = {
+            'results/stage65n_hist6_pwsb_ctrl/ctrl_p1.json': _sha256_file(b01_ctrl_art),
+            SCHED_GOV_REL_CODEX_GATES: _sha256_file(arch_cg_f),
+            SCHED_GOV_REL_VERIFY_QUEUE: _sha256_file(arch_vq_f),
+        }
+        assert _validate_report_input_shas_s65n(b01_in_shas_hist, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is True
+        # Negative 1: mixing live codex_gates + archived verify_queue MUST fail!
+        b01_mixed = dict(b01_in_shas_hist, **{SCHED_GOV_REL_CODEX_GATES: _sha256_file(live_cg_f)})
+        assert _validate_report_input_shas_s65n(b01_mixed, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is False
+        # Negative 2: tampering ctrl artifact MUST fail!
+        b01_bad_art = dict(b01_in_shas_hist, **{'results/stage65n_hist6_pwsb_ctrl/ctrl_p1.json': '0' * 64})
+        assert _validate_report_input_shas_s65n(b01_bad_art, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is False
+        # Negative 3: archived gate with different method file SHA (ctrl_s65n.py changed!) MUST fail!
+        arch_cg_diff_m = json.loads(json.dumps(arch_cg_obj))
+        arch_cg_diff_m['R_CTRL']['source_sha256']['whatif/stage65n_hist6_pwsb_ctrl/ctrl_s65n.py'] = 'f' * 64
+        arch_cg_bad_f = b01_hist / 'codex_gates_bad_method.json'
+        arch_cg_bad_f.write_text(json.dumps(arch_cg_diff_m), encoding='utf-8')
+        live_cg_bad_h = json.loads(json.dumps(live_cg_obj))
+        live_cg_bad_h['superseded_history'][0]['codex_gates_json_path'] = 'results/stage65n_hist6_pwsb_ctrl/codex_reviews/history_r12/codex_gates_bad_method.json'
+        live_cg_bad_h['superseded_history'][0]['codex_gates_json_sha256'] = _sha256_file(arch_cg_bad_f)
+        b01_in_bad_m = dict(b01_in_shas_hist, **{SCHED_GOV_REL_CODEX_GATES: _sha256_file(arch_cg_bad_f)})
+        assert _validate_report_input_shas_s65n(b01_in_bad_m, gates=live_cg_bad_h, root_dir=b01_root, res_dir=b01_res) is False
+        # Negative 4/5/6 (B01-R1): Missing verify_queue, missing codex_gates, or missing BOTH governance SHAs MUST ALL fail!
+        b01_only_cg = {k: v for k, v in b01_in_shas_hist.items() if k != SCHED_GOV_REL_VERIFY_QUEUE}
+        b01_only_vq = {k: v for k, v in b01_in_shas_hist.items() if k != SCHED_GOV_REL_CODEX_GATES}
+        b01_no_gov = {k: v for k, v in b01_in_shas_hist.items() if k not in SCHED_GOV_ALLOWED_RELS}
+        assert _validate_report_input_shas_s65n(b01_only_cg, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is False
+        assert _validate_report_input_shas_s65n(b01_only_vq, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is False
+        assert _validate_report_input_shas_s65n(b01_no_gov, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is False
+        # Positive live pair check: both live governance SHAs match -> True
+        b01_in_live = {
+            'results/stage65n_hist6_pwsb_ctrl/ctrl_p1.json': _sha256_file(b01_ctrl_art),
+            SCHED_GOV_REL_CODEX_GATES: _sha256_file(live_cg_f),
+            SCHED_GOV_REL_VERIFY_QUEUE: _sha256_file(live_vq_f),
+        }
+        assert _validate_report_input_shas_s65n(b01_in_live, gates=live_cg_obj, root_dir=b01_root, res_dir=b01_res) is True
+
+        # Scenario 21b (B02 + B02-R1): Startup recovery of historical `FAILED + termination_unconfirmed=True` jobs,
+        # including detached `setsid` worker with missing original `pgid` + live `NO_MATCH` member in G_0!
+        tok_b02_alive = 'S65N_VERIFY_B02_ALIVE'
+        p_b02_a, st_b02_a = _launch_with_exit_sentinel(['/bin/sleep', '30'], td_p / 'b02a.log', td_p / 'b02a.exit.json', dict(os.environ), tok_b02_alive)
+        tok_b02_done = 'S65N_VERIFY_B02_DONE'
+        p_b02_d, st_b02_d = _launch_with_exit_sentinel(['/bin/true'], td_p / 'b02d.log', td_p / 'b02d.exit.json', dict(os.environ), tok_b02_done)
+        p_b02_d.wait(timeout=5.0)
+        b02d_real_fa = _read_exit_sentinel_finished_at(td_p / 'b02d.exit.json', tok_b02_done)
+        assert b02d_real_fa is not None
+        tok_b02_fail = 'S65N_VERIFY_B02_FAIL'
+        p_b02_f, st_b02_f = _launch_with_exit_sentinel(['/bin/bash', '-c', 'exit 7'], td_p / 'b02f.log', td_p / 'b02f.exit.json', dict(os.environ), tok_b02_fail)
+        p_b02_f.wait(timeout=5.0)
+        # B02-R1 counterexample: wrapper in G_0 spawns NO_MATCH child A in G_0 and detached setsid worker B in G_1 that exits rc=0;
+        # persisted state tracks detached B (`pid=B`, `pgid=None`)!
+        tok_b02_det = 'S65N_VERIFY_B02_R1_DETACHED_NOPGID'
+        ex_b02_det = td_p / 'b02_det.exit.json'
+        p_b02_det, _ = _launch_with_exit_sentinel(
+            [
+                '/bin/bash', '-c',
+                'env -u S65N_JOB_TOKEN /bin/sleep 30 </dev/null >/dev/null 2>&1 & A=$!; '
+                'setsid /bin/sleep 0.2 </dev/null >/dev/null 2>&1 & B=$!; '
+                'echo "$A $B" > ' + shlex.quote(str(td_p / 'b02_det.pids')) + '; exit 0',
+            ],
+            td_p / 'b02_det.log', ex_b02_det, dict(os.environ), tok_b02_det,
+        )
+        p_b02_det.wait(timeout=5.0)
+        time.sleep(0.4)
+        b02_det_a, b02_det_b = [int(x) for x in (td_p / 'b02_det.pids').read_text(encoding='utf-8').strip().split()]
+        try:
+            b02_jobs = [
+                dict(id='B02_ALIVE', kind='train_wm', depends_on=[], codex_gate=None, exit_sentinel=str(td_p / 'b02a.exit.json'), expected_artifact=str(td_p / 'b02a.pt')),
+                dict(id='B02_DONE', kind='ctrl', depends_on=[], codex_gate=None, exit_sentinel=str(td_p / 'b02d.exit.json'), expected_artifact=str(td_p / 'b02d.json')),
+                dict(id='B02_FAIL', kind='ctrl', depends_on=[], codex_gate=None, exit_sentinel=str(td_p / 'b02f.exit.json'), expected_artifact=str(td_p / 'b02f.json')),
+                dict(id='B02_UNCONF', kind='train_wm', depends_on=[], codex_gate=None, exit_sentinel=str(td_p / 'b02a.exit.json'), expected_artifact=str(td_p / 'b02u.pt')),
+                dict(id='B02_ECC', kind='train_wm', depends_on=[], codex_gate=None, exit_sentinel=str(td_p / 'b02a.exit.json'), expected_artifact=str(td_p / 'b02e.pt')),
+                dict(id='B02_DET_PGID_VIA_RECORD', kind='ctrl', depends_on=[], codex_gate=None, exit_sentinel=str(ex_b02_det), expected_artifact=str(td_p / 'b02det1.json')),
+                dict(id='B02_DET_MISSING_ALL_PGID', kind='ctrl', depends_on=[], codex_gate=None, exit_sentinel=str(td_p / 'b02_det_nopg.exit.json'), expected_artifact=str(td_p / 'b02det2.json')),
+            ]
+            # Legacy sentinel without `pgid` and without `.pgid.json`
+            (td_p / 'b02_det_nopg.exit.json').write_text(json.dumps(dict(rc=0, token=tok_b02_det)), encoding='utf-8')
+            b02_by_id = {x['id']: x for x in b02_jobs}
+            b02_state = {
+                'B02_ALIVE': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=False, pid=int(p_b02_a.pid), pgid=int(p_b02_a.pid), proc_starttime=st_b02_a, min_launch_starttime=st_b02_a, proc_token=tok_b02_alive, gpu_index=1, gpu_uuid=u_good),
+                'B02_DONE': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=False, pid=int(p_b02_d.pid), pgid=int(p_b02_d.pid), proc_starttime=st_b02_d, min_launch_starttime=st_b02_d, proc_token=tok_b02_done, gpu_index=5, gpu_uuid=u_other, finished_at='2026-12-30 00:00:00 +08'),
+                'B02_FAIL': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=False, pid=int(p_b02_f.pid), pgid=int(p_b02_f.pid), proc_starttime=st_b02_f, min_launch_starttime=st_b02_f, proc_token=tok_b02_fail, gpu_index=5, gpu_uuid=u_other),
+                'B02_UNCONF': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=False, pid=int(p_b02_a.pid), pgid=int(p_b02_a.pid), proc_starttime=None, min_launch_starttime=st_b02_a, proc_token=tok_b02_alive, gpu_index=3, gpu_uuid=u_good),
+                'B02_ECC': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=True, pid=int(p_b02_a.pid), pgid=int(p_b02_a.pid), proc_starttime=st_b02_a, min_launch_starttime=st_b02_a, proc_token=tok_b02_alive, gpu_index=9, gpu_uuid=u_good),
+                'B02_DET_PGID_VIA_RECORD': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=False, pid=b02_det_b, pgid=None, proc_starttime=st_b02_d, min_launch_starttime=st_b02_d, proc_token=tok_b02_det, gpu_index=5, gpu_uuid=u_other),
+                'B02_DET_MISSING_ALL_PGID': dict(status='FAILED', termination_unconfirmed=True, aborted_on_ecc=False, pid=b02_det_b, pgid=None, proc_starttime=st_b02_d, min_launch_starttime=st_b02_d, proc_token=tok_b02_det, gpu_index=5, gpu_uuid=u_other),
+            }
+            b02_rec = _recover_unconfirmed_failed_jobs(
+                b02_jobs, b02_state, {}, b02_by_id,
+                artifact_validator=lambda _j, _m=None: True, gate_validator=lambda _g, _s: True,
+            )
+            assert b02_state['B02_ALIVE']['status'] == 'RUNNING' and b02_state['B02_ALIVE']['termination_unconfirmed'] is False
+            assert b02_state['B02_DONE']['status'] == 'DONE' and b02_state['B02_DONE']['last_rc'] == 0 and b02_state['B02_DONE']['termination_unconfirmed'] is False
+            assert b02_state['B02_DONE']['finished_at'] == b02d_real_fa and b02_state['B02_DONE']['finished_at'] != '2026-12-30 00:00:00 +08'
+            assert b02_state['B02_FAIL']['status'] == 'FAILED' and b02_state['B02_FAIL']['last_rc'] == 7
+            assert b02_state['B02_UNCONF']['status'] == 'FAILED' and b02_state['B02_UNCONF']['termination_unconfirmed'] is True
+            assert b02_state['B02_ECC']['status'] == 'FAILED' and b02_state['B02_ECC']['termination_unconfirmed'] is True
+            # Both B02-R1 cases MUST stay FAILED + termination_unconfirmed=True (NEVER falsely adopted as DONE!)
+            assert b02_state['B02_DET_PGID_VIA_RECORD']['status'] == 'FAILED' and b02_state['B02_DET_PGID_VIA_RECORD']['termination_unconfirmed'] is True
+            assert b02_state['B02_DET_MISSING_ALL_PGID']['status'] == 'FAILED' and b02_state['B02_DET_MISSING_ALL_PGID']['termination_unconfirmed'] is True
+            assert b02_rec['restored_running'] == ['B02_ALIVE'] and b02_rec['adopted_done'] == ['B02_DONE']
+        finally:
+            try:
+                os.kill(b02_det_a, signal.SIGKILL)
+            except OSError:
+                pass
+            ok_b02_k, _ = _safe_terminate_verified_job(p_b02_a, p_b02_a.pid, p_b02_a.pid, st_b02_a, tok_b02_alive, wait_timeout_sec=10.0, scan_min_starttime=st_b02_a)
+            assert ok_b02_k is True
+
     rep = dict(
         verified_at=time.strftime('%Y-%m-%d %H:%M:%S +08'),
         queue_source_sha256=_sha256_file(ROOT / 'whatif/stage65n_hist6_pwsb_ctrl/pipeline_queue_s65n.py'),
@@ -3002,11 +3532,13 @@ def verify_queue_s65n() -> dict:
         cryptographic_gate_tamper_and_report_sha_binding_verified=True,
         eval_wm_8dom_h1_h5_and_merger_e2e_seed_type_compat_verified=True,
         report_shared_8dom_validator_and_ecc_fault_verified=True,
+        root_privsep_child_filter_and_train_gpu_isolation_verified=True,
+        historical_scheduler_governance_receipt_and_unconfirmed_recovery_verified=True,
         all_checks_pass=True,
     )
     out_p = RES_S65N / 'verify_queue_s65n.json'
     _atomic_write_json(out_p, rep)
-    print(f'[VERIFY-QUEUE-S65N] ALL 19 FAULT-INJECTION & COMPAT SCENARIOS PASS -> {out_p}', flush=True)
+    print(f'[VERIFY-QUEUE-S65N] ALL 21 FAULT-INJECTION & COMPAT SCENARIOS PASS -> {out_p}', flush=True)
     return rep
 
 
