@@ -1,0 +1,1750 @@
+{
+  "all_passed": true,
+  "unit_checks": {
+    "single_domain_ckpt_lock_all4_switches_accept_and_reject": true,
+    "b1_sd_lock_rejection_count": 13,
+    "b1_sd_lock_rejection_cases": {
+      "wrong_domain": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt arm mismatch: 's65o_sd196k_pusht_20k' != 's65o_sd196k_cw_pushing_20k'"
+      },
+      "abduct_weight_zero_both": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch spec.abduct_loss_weight=0.0 must be strictly finite == 1.0"
+      },
+      "spec_missing_abduct_weight": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt spec missing required 4th switch `abduct_loss_weight`!"
+      },
+      "fp_missing_abduct_weight": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt missing `resume_fingerprint.abduct_loss_weight`!"
+      },
+      "fp_abduct_weight_tampered_zero": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch resume_fingerprint.abduct_loss_weight=0.0 must be strictly finite == 1.0"
+      },
+      "spec_abduct_weight_bool_true": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch spec.abduct_loss_weight=True must be non-bool numeric 1.0"
+      },
+      "fp_abduct_weight_bool_true": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch resume_fingerprint.abduct_loss_weight=True must be non-bool numeric 1.0"
+      },
+      "spec_abduct_weight_nan": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch spec.abduct_loss_weight=nan must be strictly finite == 1.0"
+      },
+      "fp_abduct_weight_nan": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch resume_fingerprint.abduct_loss_weight=nan must be strictly finite == 1.0"
+      },
+      "spec_abduct_weight_inf": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch spec.abduct_loss_weight=inf must be strictly finite == 1.0"
+      },
+      "spec_abduct_weight_near_one_plus_eps": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch spec.abduct_loss_weight=1.0000000000001 must be strictly finite == 1.0"
+      },
+      "fp_abduct_weight_near_one_minus_eps": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch resume_fingerprint.abduct_loss_weight=0.9999999999999 must be strictly finite == 1.0"
+      },
+      "spec_abduct_weight_string": {
+        "rejected": true,
+        "error_type": "ValueError",
+        "message": "Single-domain ckpt 4th switch spec.abduct_loss_weight='1.0' must be non-bool numeric 1.0"
+      }
+    },
+    "p3_resume_ecc_and_counter_crosscheck_accept_and_reject": true,
+    "b6_p3_resume_rejection_count": 25,
+    "b6_p3_resume_rejection_cases": {
+      "counter_blocks_vs_updates_mismatch": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume update/block inconsistency: n_online_updates=4000 != min(collected_blocks=250, target_updates=4000)"
+      },
+      "opt_c_step_mismatch": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=10 != r_upd=250"
+      },
+      "opt_c_step_float_nonint": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=None != r_upd=250"
+      },
+      "opt_c_step_tensor_nonint": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=None != r_upd=250"
+      },
+      "opt_c_step_string": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=None != r_upd=250"
+      },
+      "opt_c_step_bool": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=None != r_upd=250"
+      },
+      "opt_c_param_missing_step": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=None != r_upd=250"
+      },
+      "missing_prior_state_when_has_prior": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume missing required prior_state or opt_p_state for arm with prior!"
+      },
+      "missing_opt_p_state_when_has_prior": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume missing required prior_state or opt_p_state for arm with prior!"
+      },
+      "ecc_uncorr_volatile_gt_zero": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_pending_yes": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_segment_uuid_mismatch": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_invalid_uuid_format": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_uuid_trailing_newline": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_trace_not_list_tuple": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_checkpoint_step_nonmonotonic_regression": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "ecc_last_checkpoint_step_mismatch": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "negative_steps_counter": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "Invalid P3 resume bounds: steps=-5/20000, upd=250/4000, eps=5"
+      },
+      "bool_eps_counter": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "Invalid P3 resume non-int counter n_online_eps=True"
+      },
+      "pusht_impossible_step_count_100": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume PushT step/exec_len inconsistency: r_steps=100, exact_sum=232, tight_bound=[230, 250]"
+      },
+      "pusht_mid_episode_partial_block": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume PushT ep[0] mid-episode block[2] has partial exec_len=3 != 5"
+      },
+      "pusht_done_false_partial_final_block": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume PushT ep[0] partial final block exec_len=1 without strict bool done=True!"
+      },
+      "pusht_done_str_false_partial_final_block": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume episode[0] non-bool done entry 'False' (str)"
+      },
+      "pusht_done_int_two_partial_final_block": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume episode[0] non-bool done entry 2 (int)"
+      },
+      "pusht_done_nan_partial_final_block": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume episode[0] invalid ndarray done shape=(10,), dtype=float32"
+      }
+    },
+    "b6_e2e_corrupted_resume_file_rejection_count": 4,
+    "b6_e2e_corrupted_resume_file_cases": {
+      "e2e_file_ecc_uncorr_gt_zero": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "e2e_file_ecc_step_regression": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume ECC trace failed strict segment/field/checkpoint-step validation (expected step=1250)!"
+      },
+      "e2e_file_missing_prior_state": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume missing required prior_state or opt_p_state for arm with prior!"
+      },
+      "e2e_file_opt_nonint_step": {
+        "rejected": true,
+        "error_type": "RuntimeError",
+        "message": "P3 resume critic optimizer step mismatch: opt_c_step=None != r_upd=250"
+      }
+    },
+    "g2_pusht_early_term_tau_next_zero": true,
+    "g2_her_boundary_preserved": true,
+    "g2_budget_truncation_distinguished": true
+  },
+  "arms_verified": [
+    "C0_orig_p3_9d",
+    "G1_L0",
+    "G1_base",
+    "G1_lam0",
+    "G1_zoh",
+    "G2_L0",
+    "G2_base",
+    "G2_lam0",
+    "G2_zoh"
+  ],
+  "smoke": {
+    "C0_orig_p3_9d__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -7.816177033500017,
+        "anchor_exec_rate": 0.08,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 1326.1278107995167,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 87.95672708901111
+      },
+      "protocol_check": {
+        "family": "orig_any_phi",
+        "use_anchors": true,
+        "use_hold_tail": true,
+        "reg_center_mode": "brake",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": true
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 16,
+        "captured_keys": [
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            2,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            2,
+            4,
+            0.25
+          ],
+          [
+            2,
+            5,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            3,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 8.534214984043501,
+        "n_cg_replay_calls": 379,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G1_base__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -10.729142031326921,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 846.8976582493633,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 57.14580023207236
+      },
+      "protocol_check": {
+        "family": "g1_pure_cem_td",
+        "use_anchors": false,
+        "use_hold_tail": true,
+        "reg_center_mode": "brake",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 10,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 4.881646061083302,
+        "n_cg_replay_calls": 165,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G1_L0__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": 10.293400989196964,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 711.1203669616953,
+        "tail_blocks": 0,
+        "max_rollout_blocks_observed": 4,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 1.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 57.9990410549799
+      },
+      "protocol_check": {
+        "family": "g1_pure_cem_td",
+        "use_anchors": false,
+        "use_hold_tail": false,
+        "reg_center_mode": "brake",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 8,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 3.3577920771203935,
+        "n_cg_replay_calls": 165,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G1_zoh__fetch_slide": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -22.286326341298413,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.8,
+        "zoh_ref_active_rate_eval": 0.9,
+        "plan_ms_per_block": 763.5428165900521,
+        "tail_blocks": 3,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 15,
+          "full6_frac": 0.26666666666666666,
+          "mean_valid_trans": 3.2666666507720947,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 12.862573491991498
+      },
+      "protocol_check": {
+        "family": "g1_pure_cem_td",
+        "use_anchors": false,
+        "use_hold_tail": true,
+        "reg_center_mode": "zoh",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 4,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 10,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 4.943975364090875,
+        "n_cg_replay_calls": 45,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G1_zoh__pusht": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.3358513116836548,
+        "official_return_mean": 6.338865018659452,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.8,
+        "zoh_ref_active_rate_eval": 0.9833333333333333,
+        "plan_ms_per_block": 1061.2770134369687,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 65,
+          "full6_frac": 0.8307692307692308,
+          "mean_valid_trans": 5.3692307472229,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 78.95525330293458
+      },
+      "protocol_check": {
+        "family": "g1_pure_cem_td",
+        "use_anchors": false,
+        "use_hold_tail": true,
+        "reg_center_mode": "zoh",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 2,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 10,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 4.874317490961403,
+        "n_cg_replay_calls": 195,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G1_zoh__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -10.729142031326921,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.8,
+        "zoh_ref_active_rate_eval": 0.98,
+        "plan_ms_per_block": 845.429045164492,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 57.5777442289982
+      },
+      "protocol_check": {
+        "family": "g1_pure_cem_td",
+        "use_anchors": false,
+        "use_hold_tail": true,
+        "reg_center_mode": "zoh",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 10,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 4.881547789089382,
+        "n_cg_replay_calls": 165,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G1_lam0__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -10.729142031326921,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 845.6054590968415,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 55.988502004998736
+      },
+      "protocol_check": {
+        "family": "g1_pure_cem_td",
+        "use_anchors": false,
+        "use_hold_tail": true,
+        "reg_center_mode": "none",
+        "reg_lambda": 0.0,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 10,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 4.820914976997301,
+        "n_cg_replay_calls": 165,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G2_base__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.4670655665820681,
+        "official_return_mean": -10.722788694475033,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 1683.5470192832872,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 106.63289025705308
+      },
+      "protocol_check": {
+        "family": "g2_phi_termhold",
+        "use_anchors": true,
+        "use_hold_tail": true,
+        "reg_center_mode": "brake",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 16,
+        "captured_keys": [
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            2,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            2,
+            4,
+            0.25
+          ],
+          [
+            2,
+            5,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            3,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 8.322492133942433,
+        "n_cg_replay_calls": 379,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G2_L0__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 1.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -1.3249069084752962,
+        "anchor_exec_rate": 0.08,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 1505.4380201385356,
+        "tail_blocks": 0,
+        "max_rollout_blocks_observed": 4,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 128.08010096708313
+      },
+      "protocol_check": {
+        "family": "g2_phi_termhold",
+        "use_anchors": true,
+        "use_hold_tail": false,
+        "reg_center_mode": "brake",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 13,
+        "captured_keys": [
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            2,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            2,
+            4,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 5.602094392874278,
+        "n_cg_replay_calls": 379,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G2_zoh__fetch_slide": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.0,
+        "official_return_mean": -14.928990805597941,
+        "anchor_exec_rate": 0.1,
+        "zoh_ref_active_rate_online": 0.8,
+        "zoh_ref_active_rate_eval": 0.9,
+        "plan_ms_per_block": 1262.6969320233911,
+        "tail_blocks": 3,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 15,
+          "full6_frac": 0.26666666666666666,
+          "mean_valid_trans": 3.2666666507720947,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 21.527605982962996
+      },
+      "protocol_check": {
+        "family": "g2_phi_termhold",
+        "use_anchors": true,
+        "use_hold_tail": true,
+        "reg_center_mode": "zoh",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 4,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 15,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            2,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            1,
+            4,
+            0.25
+          ],
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            3,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 7.119846314075403,
+        "n_cg_replay_calls": 74,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G2_zoh__pusht": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.6046996712684631,
+        "official_return_mean": 74.98298049769518,
+        "anchor_exec_rate": 0.016666666666666666,
+        "zoh_ref_active_rate_online": 0.8,
+        "zoh_ref_active_rate_eval": 0.9833333333333333,
+        "plan_ms_per_block": 2070.3755234989026,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 65,
+          "full6_frac": 0.8307692307692308,
+          "mean_valid_trans": 5.3692307472229,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 151.11211939901114
+      },
+      "protocol_check": {
+        "family": "g2_phi_termhold",
+        "use_anchors": true,
+        "use_hold_tail": true,
+        "reg_center_mode": "zoh",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 2,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 16,
+        "captured_keys": [
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            2,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            2,
+            4,
+            0.25
+          ],
+          [
+            2,
+            5,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            3,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 8.511344095342793,
+        "n_cg_replay_calls": 449,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G2_zoh__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.778702022369236,
+        "official_return_mean": 9.66820787427437,
+        "anchor_exec_rate": 0.04,
+        "zoh_ref_active_rate_online": 0.8,
+        "zoh_ref_active_rate_eval": 0.98,
+        "plan_ms_per_block": 1683.1380015425384,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 104.03631403599866
+      },
+      "protocol_check": {
+        "family": "g2_phi_termhold",
+        "use_anchors": true,
+        "use_hold_tail": true,
+        "reg_center_mode": "zoh",
+        "reg_lambda": 0.02,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 16,
+        "captured_keys": [
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            2,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            2,
+            4,
+            0.25
+          ],
+          [
+            2,
+            5,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            3,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 8.039274156326428,
+        "n_cg_replay_calls": 379,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "G2_lam0__cw_pushing": {
+      "metrics": {
+        "n_episodes": 1,
+        "official_substep_any_success_rate": 0.0,
+        "official_final_success_rate": 0.0,
+        "official_native_primary_score": 0.09036479235622452,
+        "official_return_mean": 2.865233571423404,
+        "anchor_exec_rate": 0.0,
+        "zoh_ref_active_rate_online": 0.0,
+        "zoh_ref_active_rate_eval": 0.0,
+        "plan_ms_per_block": 1682.0975451590493,
+        "tail_blocks": 1,
+        "max_rollout_blocks_observed": 5,
+        "online_native_steps": 25,
+        "online_episodes": 1,
+        "online_updates": 5,
+        "online_train_any_rate": 0.0,
+        "hist6_telemetry": {
+          "n_prepare_calls": 55,
+          "full6_frac": 0.8,
+          "mean_valid_trans": 5.25454568862915,
+          "min_valid_trans": 0,
+          "max_valid_trans": 6
+        },
+        "wall_sec": 107.95532902900595
+      },
+      "protocol_check": {
+        "family": "g2_phi_termhold",
+        "use_anchors": true,
+        "use_hold_tail": true,
+        "reg_center_mode": "none",
+        "reg_lambda": 0.0,
+        "cw_centroid_squeeze": false,
+        "codec_knot_dim": 9,
+        "any_target_td": false
+      },
+      "cudagraph": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 16,
+        "captured_keys": [
+          [
+            1,
+            5,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            2,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            2,
+            4,
+            0.25
+          ],
+          [
+            2,
+            5,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            2,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            3,
+            4,
+            0.25
+          ],
+          [
+            3,
+            5,
+            0.25
+          ],
+          [
+            16,
+            1,
+            0.25
+          ],
+          [
+            16,
+            2,
+            0.25
+          ],
+          [
+            16,
+            3,
+            0.25
+          ],
+          [
+            16,
+            4,
+            0.25
+          ],
+          [
+            16,
+            5,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 7.881021908950061,
+        "n_cg_replay_calls": 379,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    }
+  },
+  "source_sha256": {
+    "whatif/stage65o_t4_ablate_sd_ctrl/__init__.py": "f7f9da6317dcd41fc24eea2c615f78404311ffb108131c2c27966d878ec2bbde",
+    "whatif/stage65o_t4_ablate_sd_ctrl/gpu_health_s65o.py": "0e580fafc91fcb316dd6082a5fc3c6b3ea774b4f467e72678ba0d98272f41e64",
+    "whatif/stage65o_t4_ablate_sd_ctrl/ctrl_s65o.py": "f9ec5c0c197b3433016f688388dfee67ce29e74f411936ebc5d04372f667c274"
+  },
+  "gpu_ref": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+  "ecc_trace": [
+    {
+      "event": "start",
+      "timestamp": "2027-01-01 01:19:45 +08",
+      "index": 9,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 30175,
+      "mem_free_mib": 15283,
+      "mem_total_mib": 46068,
+      "util_pct": 100,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "event": "end",
+      "timestamp": "2027-01-01 01:41:50 +08",
+      "index": 9,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 31935,
+      "mem_free_mib": 13524,
+      "mem_total_mib": 46068,
+      "util_pct": 100,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    }
+  ]
+}

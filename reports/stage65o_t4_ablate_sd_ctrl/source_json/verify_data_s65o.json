@@ -1,0 +1,129 @@
+{
+  "all_passed": true,
+  "pusht_pilot": {
+    "n_roots": 128,
+    "n_eps_run": 19,
+    "contact_rate": 0.9765625,
+    "full6_hist_rate": 0.875,
+    "mean_ep_max_cov": 0.4195907533344516,
+    "max_restore_diff": 0.0,
+    "max_phys_restore_diff": 0.0,
+    "n_phys_restore_checks": 19,
+    "n_non_nominal_phys_restore_checks": 16,
+    "max_hist_act_err": 0.0,
+    "max_b0_act_err": 0.0,
+    "max_b1_pool_err": 0.0,
+    "max_b2_pool_err": 0.0,
+    "max_tail_match_err": 0.0,
+    "hist_zeroing_check": {
+      "n_roots_checked": 128,
+      "n_invalid_slots_checked": 40
+    },
+    "phys_min": [
+      0.5312745571136475,
+      1.0,
+      0.5091270208358765,
+      0.0
+    ],
+    "phys_max": [
+      4.793180465698242,
+      1.0,
+      1.888677716255188,
+      0.33224377036094666
+    ],
+    "mode_ep_counts": {
+      "official_demo_full": 13,
+      "official_demo_windowed": 6
+    }
+  },
+  "cw_pilots": {
+    "cw_pushing": {
+      "n_roots": 195,
+      "n_eps_run": 28,
+      "contact_rate": 0.7794871926307678,
+      "full6_hist_rate": 0.9948717951774597,
+      "mean_ep_max_frac": 0.47011564168117,
+      "lift_gt_0p08m_rate": 0.17857142857142858,
+      "mode_ep_counts": {
+        "contact_play": 7,
+        "official_ppo2_replay": 14,
+        "official_grasping": 7,
+        "expert_non_cw": 0
+      },
+      "hist_zeroing_check": {
+        "n_roots_checked": 195,
+        "n_invalid_slots_checked": 4
+      }
+    },
+    "cw_picking": {
+      "n_roots": 302,
+      "n_eps_run": 28,
+      "contact_rate": 0.7682119011878967,
+      "full6_hist_rate": 1.0,
+      "mean_ep_max_frac": 0.4301608177317006,
+      "lift_gt_0p08m_rate": 0.4642857142857143,
+      "mode_ep_counts": {
+        "contact_play": 11,
+        "official_ppo2_replay": 1,
+        "official_grasping": 16,
+        "expert_non_cw": 0
+      },
+      "hist_zeroing_check": {
+        "n_roots_checked": 302,
+        "n_invalid_slots_checked": 0
+      }
+    },
+    "cw_stacking2": {
+      "n_roots": 256,
+      "n_eps_run": 28,
+      "contact_rate": 0.8984375,
+      "full6_hist_rate": 1.0,
+      "mean_ep_max_frac": 0.5160144167067675,
+      "lift_gt_0p08m_rate": 0.42857142857142855,
+      "mode_ep_counts": {
+        "contact_play": 13,
+        "official_ppo2_replay": 3,
+        "official_grasping": 12,
+        "expert_non_cw": 0
+      },
+      "hist_zeroing_check": {
+        "n_roots_checked": 256,
+        "n_invalid_slots_checked": 0
+      }
+    }
+  },
+  "cw_stage65m_symlinks_verified": {
+    "cw_pushing": 8,
+    "cw_picking": 8,
+    "cw_stacking2": 8
+  },
+  "cw_reused_shards_recomputed_verified": {
+    "cw_pushing": {
+      "n_reused_shards_verified": 8,
+      "roots_per_shard": 8192,
+      "all_mode_sums_equal_8192": true,
+      "all_contact_and_hist6_rates_match_tensors": true,
+      "total_invalid_hist_slots_zero_verified": 1253
+    },
+    "cw_picking": {
+      "n_reused_shards_verified": 8,
+      "roots_per_shard": 8192,
+      "all_mode_sums_equal_8192": true,
+      "all_contact_and_hist6_rates_match_tensors": true,
+      "total_invalid_hist_slots_zero_verified": 569
+    },
+    "cw_stacking2": {
+      "n_reused_shards_verified": 8,
+      "roots_per_shard": 8192,
+      "all_mode_sums_equal_8192": true,
+      "all_contact_and_hist6_rates_match_tensors": true,
+      "total_invalid_hist_slots_zero_verified": 285
+    }
+  },
+  "source_sha256": {
+    "whatif/stage65o_t4_ablate_sd_ctrl/__init__.py": "f7f9da6317dcd41fc24eea2c615f78404311ffb108131c2c27966d878ec2bbde",
+    "whatif/stage65o_t4_ablate_sd_ctrl/py310_worker_s65o.py": "bb3d48e8d2c507fbd75b98c0d468ba650ed78fadbfcbfabf99bee5a810a345d0",
+    "whatif/stage65o_t4_ablate_sd_ctrl/collect_sd196k_s65o.py": "1428faccb52bf274016ebfd5f4e1aad103199c3f9c92aef8f91690d8cae6d1e3"
+  },
+  "wall_sec": 290.2104606060311
+}

@@ -1,0 +1,135 @@
+{
+  "all_passed": true,
+  "arm_checks": {
+    "s65o_t4_anchor_all4_20k": {
+      "n_params": 2371724,
+      "use_graph_hist_abd": true,
+      "use_actor_graph_hist": true,
+      "use_substep_act_seq": true,
+      "abduct_loss_weight": 1.0,
+      "cg_loss_diff": 0.0,
+      "cg_max_grad_diff": 0.0,
+      "cg_speedup_x": 1.9009706766310945
+    },
+    "s65o_t4_no_graph_hist_20k": {
+      "n_params": 2332011,
+      "use_graph_hist_abd": false,
+      "use_actor_graph_hist": false,
+      "use_substep_act_seq": true,
+      "abduct_loss_weight": 1.0,
+      "cg_loss_diff": 0.0,
+      "cg_max_grad_diff": 0.0,
+      "cg_speedup_x": 2.0797290378196767
+    },
+    "s65o_t4_no_actor_hist_20k": {
+      "n_params": 2356396,
+      "use_graph_hist_abd": true,
+      "use_actor_graph_hist": false,
+      "use_substep_act_seq": true,
+      "abduct_loss_weight": 1.0,
+      "cg_loss_diff": 0.0,
+      "cg_max_grad_diff": 0.0,
+      "cg_speedup_x": 2.2117564934586538
+    },
+    "s65o_t4_no_substep_seq_20k": {
+      "n_params": 2354540,
+      "use_graph_hist_abd": true,
+      "use_actor_graph_hist": true,
+      "use_substep_act_seq": false,
+      "abduct_loss_weight": 1.0,
+      "cg_loss_diff": 0.0,
+      "cg_max_grad_diff": 0.0,
+      "cg_speedup_x": 1.7827491140375895
+    },
+    "s65o_t4_no_abduct_loss_20k": {
+      "n_params": 2371724,
+      "use_graph_hist_abd": true,
+      "use_actor_graph_hist": true,
+      "use_substep_act_seq": true,
+      "abduct_loss_weight": 0.0,
+      "cg_loss_diff": 0.0,
+      "cg_max_grad_diff": 0.0,
+      "cg_speedup_x": 1.8222609692476026
+    }
+  },
+  "eval_pipeline_smoke_headline": {
+    "H1_ego_disp_r2": -0.00044867894569344813,
+    "H1_ego_eff_rmse": 0.7542848140001297,
+    "H5_ego_eff_rmse": 0.19730758626246825,
+    "H1_full_eff_rmse": 0.5625678449869156,
+    "H1_passive_eff_rmse": 0.24759775400161743,
+    "contact_H1_mean_ap": 0.5851364357773159,
+    "contact_H1_mean_auroc": 0.47323069383455424,
+    "abduction": {
+      "twin_1a_all_H1_delta_eff_r2": 1.179796127570576e-06,
+      "twin_1a_exc_H1_delta_eff_r2": 9.74933417274837e-07,
+      "twin_1a_exc_H5_delta_eff_r2": -8.632763358606965e-07,
+      "p1b_ood_offline_net_phys_delta": -3.5401420953595775e-06,
+      "p1b_ood_offline_n_domains_valid": 2,
+      "p1b_ood_offline_total_pairs": 379,
+      "p1b_ood_causal_past_net_phys_delta": -2.4696959677328323e-07,
+      "p1b_ood_causal_past_n_domains_valid": 2,
+      "p1b_ood_causal_past_total_pairs": 403
+    },
+    "strict_past_only_future_perturbation_invariant": true,
+    "strict_past_only_n_later_roots_corrupted": 2,
+    "abduction_missing_field_rejected": true,
+    "abduction_invalid_cases_rejected_count": 14,
+    "abduction_zero_domain_legal_none_accepted": true
+  },
+  "source_sha256": {
+    "whatif/stage65o_t4_ablate_sd_ctrl/__init__.py": "f7f9da6317dcd41fc24eea2c615f78404311ffb108131c2c27966d878ec2bbde",
+    "whatif/stage65o_t4_ablate_sd_ctrl/gpu_health_s65o.py": "0e580fafc91fcb316dd6082a5fc3c6b3ea774b4f467e72678ba0d98272f41e64",
+    "whatif/stage65o_t4_ablate_sd_ctrl/train_wm_s65o.py": "69d05caa7bbf56893ea9a186b01528d3e2674baa6d06c0daae153f43bc039bfc",
+    "whatif/stage65o_t4_ablate_sd_ctrl/eval_wm_s65o.py": "a0c5becd2d5ba603a10e4889674576e6b8f2face50fd003cdca4d640bf635faa"
+  },
+  "gpu_ref": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+  "ecc_trace": [
+    {
+      "event": "start",
+      "timestamp": "2027-01-01 00:13:05 +08",
+      "index": 9,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 38946,
+      "mem_free_mib": 6513,
+      "mem_total_mib": 46068,
+      "util_pct": 100,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "event": "end",
+      "timestamp": "2027-01-01 00:17:40 +08",
+      "index": 9,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 41365,
+      "mem_free_mib": 4093,
+      "mem_total_mib": 46068,
+      "util_pct": 100,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    }
+  ]
+}
