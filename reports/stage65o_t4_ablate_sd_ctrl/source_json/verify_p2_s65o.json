@@ -1,0 +1,482 @@
+{
+  "all_passed": true,
+  "p1_alignment_check": {
+    "p1_already_identical_to_p3_params": true,
+    "p2_old_matches_historical_stage65n": true,
+    "p1_reused_from": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65n_hist6_pwsb_ctrl/ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json",
+    "p1_json_sha256": "9b625e0417686dc45426215882e4981f3d7e03a7763fad45f52c52ae38f8672c",
+    "p2_old_json_sha256": "6db15dbbd0941278d84dfcc9bc7a7d2d9b9adde07e632fbcae6110a322bd0634",
+    "p1_params": {
+      "kappa_gate": 0.0,
+      "reg_lambda": 0.02
+    },
+    "p3_params": {
+      "kappa_gate": 0.0,
+      "reg_lambda": 0.02
+    },
+    "p2_old_params": {
+      "kappa_gate": 0.05,
+      "reg_lambda": 0.01
+    },
+    "t4_ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+    "t4_ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+    "p1_summary": {
+      "early_stop_subgoal_success": 0.7625,
+      "strict_final_subgoal_success": 0.5725,
+      "best_dist_reduction_pct": 78.31675894770545,
+      "final_dist_reduction_pct": 59.73929520701584,
+      "anchor_exec_rate": 0.001,
+      "gmm_entropy_mean": 0.5877635486125946,
+      "plan_ms_per_block": 1170.526289829635
+    },
+    "p2_old_summary": {
+      "oneshot_complete": 0.6374113475177305,
+      "oneshot_nontrivial_complete": 0.5275565756745315,
+      "t16_any3_all": 0.7239583333333333,
+      "t17_complete": 0.5164175724637682,
+      "oneshot_anchor_rate": 0.2578125,
+      "plan_ms_per_block": 163.9668209481897
+    },
+    "note": "P1 already used kappa_gate=0.0 and reg_lambda=0.02 on the exact same T4_hist6 checkpoint as P2 and P3; reused without fabricating a redundant contrast."
+  },
+  "cross_arm_identity_verified": {
+    "arms_checked": [
+      "p2_old_k005_l001",
+      "p2_aligned_k000_l002",
+      "p2_no_anchor_k000_l002",
+      "p2_no_rolling_k000_l002",
+      "p2_no_anchor_no_rolling_k000_l002",
+      "p2_no_anchor_no_rolling_l001"
+    ],
+    "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+    "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+    "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+    "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf"
+  },
+  "smoke_arms": {
+    "p2_old_k005_l001": {
+      "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+      "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+      "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+      "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf",
+      "summary": {
+        "oneshot_complete": 0.25,
+        "oneshot_all": 0.25,
+        "oneshot_nontrivial_complete": 0.25,
+        "oneshot_anchor_rate": 0.5,
+        "t16_att1_all": 0.25,
+        "t16_att2_all": 0.0,
+        "t16_att3_all": 0.25,
+        "t16_att3_minus_att1": 0.0,
+        "t16_att1_complete": 0.25,
+        "t16_att2_complete": 0.0,
+        "t16_att3_complete": 0.25,
+        "t16_att1_nontrivial_all": 0.25,
+        "t16_att2_nontrivial_all": 0.0,
+        "t16_att3_nontrivial_all": 0.25,
+        "t16_any3_all_cumulative": 0.25,
+        "t16_any3_all": 0.25,
+        "t16_anchor_rate": 0.5833333333333333,
+        "t17_complete": 0.25,
+        "t17_all": 0.25,
+        "t17_anchor_rate": 0.75,
+        "plan_ms_per_block": 1010.2653534850106
+      },
+      "cudagraph_rollout_stats": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 4,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            32,
+            1,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 0.7257335641188547,
+        "n_cg_replay_calls": 112,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "p2_aligned_k000_l002": {
+      "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+      "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+      "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+      "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf",
+      "summary": {
+        "oneshot_complete": 0.25,
+        "oneshot_all": 0.25,
+        "oneshot_nontrivial_complete": 0.25,
+        "oneshot_anchor_rate": 0.0,
+        "t16_att1_all": 0.25,
+        "t16_att2_all": 0.0,
+        "t16_att3_all": 0.25,
+        "t16_att3_minus_att1": 0.0,
+        "t16_att1_complete": 0.25,
+        "t16_att2_complete": 0.0,
+        "t16_att3_complete": 0.25,
+        "t16_att1_nontrivial_all": 0.25,
+        "t16_att2_nontrivial_all": 0.0,
+        "t16_att3_nontrivial_all": 0.25,
+        "t16_any3_all_cumulative": 0.25,
+        "t16_any3_all": 0.25,
+        "t16_anchor_rate": 0.0,
+        "t17_complete": 0.25,
+        "t17_all": 0.25,
+        "t17_anchor_rate": 0.25,
+        "plan_ms_per_block": 714.5149979915004
+      },
+      "cudagraph_rollout_stats": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 4,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            32,
+            1,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 0.8117402830393985,
+        "n_cg_replay_calls": 112,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "p2_no_anchor_k000_l002": {
+      "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+      "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+      "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+      "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf",
+      "summary": {
+        "oneshot_complete": 0.25,
+        "oneshot_all": 0.25,
+        "oneshot_nontrivial_complete": 0.25,
+        "oneshot_anchor_rate": 0.0,
+        "t16_att1_all": 0.25,
+        "t16_att2_all": 0.0,
+        "t16_att3_all": 0.25,
+        "t16_att3_minus_att1": 0.0,
+        "t16_att1_complete": 0.25,
+        "t16_att2_complete": 0.0,
+        "t16_att3_complete": 0.25,
+        "t16_att1_nontrivial_all": 0.25,
+        "t16_att2_nontrivial_all": 0.0,
+        "t16_att3_nontrivial_all": 0.25,
+        "t16_any3_all_cumulative": 0.25,
+        "t16_any3_all": 0.25,
+        "t16_anchor_rate": 0.0,
+        "t17_complete": 0.25,
+        "t17_all": 0.25,
+        "t17_anchor_rate": 0.0,
+        "plan_ms_per_block": 550.9226512222085
+      },
+      "cudagraph_rollout_stats": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 2,
+        "captured_keys": [
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            32,
+            1,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 0.321099232067354,
+        "n_cg_replay_calls": 84,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "p2_no_rolling_k000_l002": {
+      "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+      "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+      "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+      "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf",
+      "summary": {
+        "oneshot_complete": 0.25,
+        "oneshot_all": 0.25,
+        "oneshot_nontrivial_complete": 0.25,
+        "oneshot_anchor_rate": 0.0,
+        "t16_att1_all": 0.25,
+        "t16_att2_all": 0.0,
+        "t16_att3_all": 0.25,
+        "t16_att3_minus_att1": 0.0,
+        "t16_att1_complete": 0.25,
+        "t16_att2_complete": 0.0,
+        "t16_att3_complete": 0.25,
+        "t16_att1_nontrivial_all": 0.25,
+        "t16_att2_nontrivial_all": 0.0,
+        "t16_att3_nontrivial_all": 0.25,
+        "t16_any3_all_cumulative": 0.25,
+        "t16_any3_all": 0.25,
+        "t16_anchor_rate": 0.0,
+        "t17_complete": 0.0,
+        "t17_all": 0.0,
+        "t17_anchor_rate": 0.25,
+        "plan_ms_per_block": 672.4258415051736
+      },
+      "cudagraph_rollout_stats": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 8,
+        "captured_keys": [
+          [
+            1,
+            1,
+            0.25
+          ],
+          [
+            1,
+            3,
+            0.25
+          ],
+          [
+            2,
+            1,
+            0.25
+          ],
+          [
+            2,
+            3,
+            0.25
+          ],
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            32,
+            1,
+            0.25
+          ],
+          [
+            32,
+            3,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 2.4908848281484097,
+        "n_cg_replay_calls": 80,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "p2_no_anchor_no_rolling_k000_l002": {
+      "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+      "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+      "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+      "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf",
+      "summary": {
+        "oneshot_complete": 0.25,
+        "oneshot_all": 0.25,
+        "oneshot_nontrivial_complete": 0.25,
+        "oneshot_anchor_rate": 0.0,
+        "t16_att1_all": 0.25,
+        "t16_att2_all": 0.0,
+        "t16_att3_all": 0.25,
+        "t16_att3_minus_att1": 0.0,
+        "t16_att1_complete": 0.25,
+        "t16_att2_complete": 0.0,
+        "t16_att3_complete": 0.25,
+        "t16_att1_nontrivial_all": 0.25,
+        "t16_att2_nontrivial_all": 0.0,
+        "t16_att3_nontrivial_all": 0.25,
+        "t16_any3_all_cumulative": 0.25,
+        "t16_any3_all": 0.25,
+        "t16_anchor_rate": 0.0,
+        "t17_complete": 0.0,
+        "t17_all": 0.0,
+        "t17_anchor_rate": 0.0,
+        "plan_ms_per_block": 548.2275712420233
+      },
+      "cudagraph_rollout_stats": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 4,
+        "captured_keys": [
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            32,
+            1,
+            0.25
+          ],
+          [
+            32,
+            3,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 1.245210353168659,
+        "n_cg_replay_calls": 60,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    },
+    "p2_no_anchor_no_rolling_l001": {
+      "ckpt_file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+      "ckpt_state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+      "calib_file_sha256": "8f6c75e179512d3bfa701710c776999cef7ab88668673f77d89206239f78859d",
+      "calib_fingerprint_sha256": "fe783c610cca45468ecb8fed80323f90ea8c20048cc91804fe61db7e10f0f0cf",
+      "summary": {
+        "oneshot_complete": 0.25,
+        "oneshot_all": 0.25,
+        "oneshot_nontrivial_complete": 0.25,
+        "oneshot_anchor_rate": 0.0,
+        "t16_att1_all": 0.25,
+        "t16_att2_all": 0.0,
+        "t16_att3_all": 0.25,
+        "t16_att3_minus_att1": 0.0,
+        "t16_att1_complete": 0.25,
+        "t16_att2_complete": 0.0,
+        "t16_att3_complete": 0.25,
+        "t16_att1_nontrivial_all": 0.25,
+        "t16_att2_nontrivial_all": 0.0,
+        "t16_att3_nontrivial_all": 0.25,
+        "t16_any3_all_cumulative": 0.25,
+        "t16_any3_all": 0.25,
+        "t16_anchor_rate": 0.0,
+        "t17_complete": 0.0,
+        "t17_all": 0.0,
+        "t17_anchor_rate": 0.0,
+        "plan_ms_per_block": 577.0004697551485
+      },
+      "cudagraph_rollout_stats": {
+        "requested": true,
+        "active": true,
+        "n_graphs_captured": 4,
+        "captured_keys": [
+          [
+            3,
+            1,
+            0.25
+          ],
+          [
+            3,
+            3,
+            0.25
+          ],
+          [
+            32,
+            1,
+            0.25
+          ],
+          [
+            32,
+            3,
+            0.25
+          ]
+        ],
+        "capture_wall_sec": 1.3843538449145854,
+        "n_cg_replay_calls": 60,
+        "n_eager_fallback_calls": 0,
+        "fallback_reasons": []
+      }
+    }
+  },
+  "source_sha256": {
+    "whatif/stage65o_t4_ablate_sd_ctrl/__init__.py": "f7f9da6317dcd41fc24eea2c615f78404311ffb108131c2c27966d878ec2bbde",
+    "whatif/stage65o_t4_ablate_sd_ctrl/gpu_health_s65o.py": "0e580fafc91fcb316dd6082a5fc3c6b3ea774b4f467e72678ba0d98272f41e64",
+    "whatif/stage65o_t4_ablate_sd_ctrl/p2_ablate_s65o.py": "8a358a7f0f9018bd5437b81058d0725b11143db94b16d631d745f2934d94ccf7"
+  },
+  "gpu_ref": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+  "ecc_trace": [
+    {
+      "event": "start",
+      "timestamp": "2026-12-31 23:43:55 +08",
+      "index": 9,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 37590,
+      "mem_free_mib": 7869,
+      "mem_total_mib": 46068,
+      "util_pct": 100,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "event": "end",
+      "timestamp": "2026-12-31 23:47:27 +08",
+      "index": 9,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+      "mem_used_mib": 38685,
+      "mem_free_mib": 6773,
+      "mem_total_mib": 46068,
+      "util_pct": 100,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    }
+  ]
+}
