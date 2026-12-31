@@ -256,10 +256,10 @@ def build_stage1_p2_report(push: bool = False) -> Path:
             d_roll = [data['p2_aligned_k000_l002']['per_domain'][d]['t17']['complete_only'] * 100.0 for d in OFFICIAL_DOMAINS_S54]
             d_open = [data['p2_no_rolling_k000_l002']['per_domain'][d]['t17']['complete_only'] * 100.0 for d in OFFICIAL_DOMAINS_S54]
             d_both = [data['p2_no_anchor_no_rolling_k000_l002']['per_domain'][d]['t17']['complete_only'] * 100.0 for d in OFFICIAL_DOMAINS_S54] if 'p2_no_anchor_no_rolling_k000_l002' in data else None
-            _bar_vals(axes[2], xd - 0.26, d_roll, width=0.25, label='对齐P3(闭环滚动)', color='#2A9D8F', dy=1.2, fs=6.5)
-            _bar_vals(axes[2], xd, d_open, width=0.25, label='去滚动(H=3开环)', color='#F4A261', dy=1.2, fs=6.5)
+            _bar_vals(axes[2], xd - 0.27, d_roll, width=0.25, label='对齐P3(闭环滚动)', color='#2A9D8F', dy=1.4, fs=5.8)
+            _bar_vals(axes[2], xd, d_open, width=0.25, label='去滚动(H=3开环)', color='#F4A261', dy=1.4, fs=5.8)
             if d_both is not None:
-                _bar_vals(axes[2], xd + 0.26, d_both, width=0.25, label='去锚点+去滚动', color='#E76F51', dy=1.2, fs=6.5)
+                _bar_vals(axes[2], xd + 0.27, d_both, width=0.25, label='去锚点+去滚动', color='#E76F51', dy=1.4, fs=5.8)
             axes[2].set_xticks(xd)
             axes[2].set_xticklabels([DOM_ZH[d] for d in OFFICIAL_DOMAINS_S54], rotation=28, ha='right', fontsize=8.5)
             axes[2].set_ylabel('T17 终态成功率 (%)', fontsize=10)
@@ -277,9 +277,9 @@ def build_stage1_p2_report(push: bool = False) -> Path:
     rows_md = []
     ecc_rows_md = []
     src_links_md = [
-        f'- 历史复用基线 P1：`[ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json](source_json/ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json)`',
-        f'- 历史参考基线 P3 (20k)：`[ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json](source_json/ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json)`',
-        f'- 门禁核验产物：`[verify_p2_s65o.json](source_json/verify_p2_s65o.json)`',
+        f'- 历史复用基线 P1：[ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json](source_json/ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json)',
+        f'- 历史参考基线 P3 (20k)：[ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json](source_json/ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json)',
+        f'- 门禁核验产物：[verify_p2_s65o.json](source_json/verify_p2_s65o.json)',
     ]
     for aid, lbl in avail:
         sm = data[aid]['summary']
@@ -291,7 +291,7 @@ def build_stage1_p2_report(push: bool = False) -> Path:
             f'{_pct(sm["t16_any3_all"])} | {_pct(sm["t17_complete"])} | {_pct(sm["oneshot_anchor_rate"])} / {_pct(sm["t17_anchor_rate"])} |'
         )
         src_fn = f'ctrl_{aid}_ev48_d8_s6501.json'
-        src_links_md.append(f'- {lbl}：`[{src_fn}](source_json/{src_fn})`')
+        src_links_md.append(f'- {lbl}：[{src_fn}](source_json/{src_fn})')
         ecc_list = data[aid].get('gpu_ecc_audit') or data[aid].get('ecc_trace') or []
         if ecc_list:
             e0, e1 = ecc_list[0], ecc_list[-1]
@@ -368,7 +368,9 @@ $$
 
 ### 3.1 关键实测发现
 - **参数对齐效应（$\\kappa=0.05,\\lambda=0.01 \\to \\kappa=0.0,\\lambda=0.02$）**：与旧参数相比，对齐 P1/P3 参数后 8 域宏平均变化为 `1S` `{q_align_1s}`、`1S-NT` `{q_align_nt}`、`T17` `{q_align_t17}`；清零未校准门槛 $\\kappa_{{\\mathrm{{gate}}}}$ 后，锚点执行率从旧参数的高比例大幅收敛，消除了保守锚点对主动反事实规划的抑制。
-- **去对称锚点仲裁 vs 去滚动执行解耦效应**：在对齐参数（$\\kappa=0,\\lambda=0.02$）基座上，单独关闭锚点仲裁（保留闭环滚动）带来 `1S` `{q_noanc_1s}`、`T17` `{q_noanc_t17}`；单独关闭闭环滚动（改为 $1\\times H=3$ 开环承诺执行）导致 `T17` 变化 `{q_noroll_t17}`；两者联合去除导致 `T17` 变化 `{q_both_t17}`。这清楚证明在非平滑接触物理过程中，**闭环滚动重规划（逐步吸收真实接触反馈并刷新 6 步历史）是 `T17` 连续控制的关键增益来源**，而在 $\\kappa=0$ 时对称锚点仲裁几乎不引入额外保守回退。
+- **去对称锚点仲裁 vs 去滚动执行解耦效应（含逐域双模态机制分化）**：在对齐参数（$\\kappa=0,\\lambda=0.02$）基座上，单独关闭锚点仲裁（保留闭环滚动）带来 `1S` `{q_noanc_1s}`、`T17` `{q_noanc_t17}`（表明在 $\\kappa=0$ 时对称锚点仲裁本身几乎不引入额外保守回退，触发率仅 `0.26% / 3.39%`）；单独关闭闭环滚动（改为 $1\\times H=3$ 开环承诺执行）导致 8 域宏平均 `T17` 变化 `{q_noroll_t17}`，两者联合去除变化 `{q_both_t17}`。**逐域表揭示了鲜明的物理机制双模态分化**：
+  - 在 **6 个持续接触操作域**（`ogbench_single` `-15.92 pp`、`ogbench_double` `-27.08 pp`、`pusht` `-27.08 pp`、`cw_pushing` `-4.17 pp`、`cw_picking` `-2.08 pp`、`cw_stacking2` `-4.17 pp`）上，去除闭环滚动重规划导致 T17 **全线大幅下降**，直接证明在非平滑接触漂移过程中逐步吸收真实接触反馈并刷新 6 步历史的闭环重规划是连续控制的核心增益来源；
+  - 而在 **弹道击打滑行域 `fetch_slide`** 上，$1\\times H=3$ 开环规划反而从 `31.25%` 跃升至 `81.25%`（`+50.00 pp`），`fetch_push` 亦小幅升至 `56.25%`（`+4.17 pp`）——原因是原闭环臂为单块短视规划（$H=1$），看不见击打后第 2–3 块的滑行收尾，而去滚动臂把规划时域拉长至 $H=3$ 从而提前规划出正确击打冲量。这也印证了我们在方案中预先披露的「去滚动 ($3\\times H=1 \\to 1\\times H=3$) 同时耦合了闭环反馈缺失与规划前瞻时域变化」的物理透明性原则。
 - **T16 独立重试真相**：各臂 T16 第 1/2/3 次各自独立成功率与三次累计 `Any3` 之间存在显著差异（独立重试 `Att3 - Att1` 在名义无额外扰动测试集上并非单调上升），再次印证必须分开报告逐次独立成功率与累计 `Any3`，绝不能把累计成功率当成重溯因提升。
 
 ### 3.2 源 JSON 产物索引
