@@ -1,0 +1,1434 @@
+{
+  "domain": "cw_pushing",
+  "n_shards": 24,
+  "total_roots": 196608,
+  "mean_contact_root_rate": 0.87005615234375,
+  "mean_full_6step_hist_rate": 0.9923960367838541,
+  "mean_nominal_fraction": 0.194122314453125,
+  "shards": [
+    {
+      "domain": "cw_pushing",
+      "split_name": "wide5x_sh0",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard0.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 45000000,
+      "seed_max_used": 45000948,
+      "n_source_episodes_with_roots": 854,
+      "n_episodes_simulated": 861,
+      "total_env_native_steps_executed": 1164415,
+      "contact_root_rate": 0.8665771484375,
+      "full_6step_hist_rate": 0.9912109375,
+      "nominal_fraction": 0.17822265625,
+      "phys_min": [
+        0.5006598830223083,
+        0.35080787539482117,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.9959306716918945,
+        2.189304828643799,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 251,
+        "official_ppo2_replay": 371,
+        "official_grasping": 239,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1866,
+        "official_ppo2_replay": 2763,
+        "official_grasping": 3563
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.46514413890370393,
+        "ep_succ_gt_0p9_rate": 0.16144018583042974,
+        "ep_lift_gt_0p08m_rate": 0.24390243902439024,
+        "mean_ep_max_z_m": 0.06796563592383532
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 61.13115222705528,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard0.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.8667475728155339,
+        "full_6step_hist_rate": 0.9911407766990291,
+        "mode_root_counts": {
+          "contact_play": 1880,
+          "official_ppo2_replay": 2782,
+          "official_grasping": 3578,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard0.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "wide5x_sh1",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard1.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 45100000,
+      "seed_max_used": 45100947,
+      "n_source_episodes_with_roots": 856,
+      "n_episodes_simulated": 872,
+      "total_env_native_steps_executed": 1159145,
+      "contact_root_rate": 0.86669921875,
+      "full_6step_hist_rate": 0.9940185546875,
+      "nominal_fraction": 0.1917724609375,
+      "phys_min": [
+        0.500275194644928,
+        0.35068950057029724,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.994846820831299,
+        2.1942293643951416,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 272,
+        "official_ppo2_replay": 373,
+        "official_grasping": 227,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2004,
+        "official_ppo2_replay": 2766,
+        "official_grasping": 3422
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.45294148166345527,
+        "ep_succ_gt_0p9_rate": 0.16169724770642202,
+        "ep_lift_gt_0p08m_rate": 0.23394495412844038,
+        "mean_ep_max_z_m": 0.06722108472070289
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 62.74701597599778,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard1.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.8674757281553398,
+        "full_6step_hist_rate": 0.9936893203883496,
+        "mode_root_counts": {
+          "contact_play": 2037,
+          "official_ppo2_replay": 2781,
+          "official_grasping": 3422,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard1.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "wide5x_sh2",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard2.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 45200000,
+      "seed_max_used": 45200946,
+      "n_source_episodes_with_roots": 867,
+      "n_episodes_simulated": 881,
+      "total_env_native_steps_executed": 1154450,
+      "contact_root_rate": 0.867431640625,
+      "full_6step_hist_rate": 0.993408203125,
+      "nominal_fraction": 0.17236328125,
+      "phys_min": [
+        0.5002455711364746,
+        0.35205525159835815,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.998204231262207,
+        2.19991135597229,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 266,
+        "official_ppo2_replay": 391,
+        "official_grasping": 224,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2030,
+        "official_ppo2_replay": 2889,
+        "official_grasping": 3273
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.455512896087918,
+        "ep_succ_gt_0p9_rate": 0.15777525539160045,
+        "ep_lift_gt_0p08m_rate": 0.2213393870601589,
+        "mean_ep_max_z_m": 0.06537715361266483
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 62.155409169965424,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard2.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.8678398058252427,
+        "full_6step_hist_rate": 0.9933252427184466,
+        "mode_root_counts": {
+          "contact_play": 2032,
+          "official_ppo2_replay": 2918,
+          "official_grasping": 3290,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard2.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "wide5x_sh3",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard3.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 45300000,
+      "seed_max_used": 45300921,
+      "n_source_episodes_with_roots": 849,
+      "n_episodes_simulated": 863,
+      "total_env_native_steps_executed": 1161805,
+      "contact_root_rate": 0.870361328125,
+      "full_6step_hist_rate": 0.9931640625,
+      "nominal_fraction": 0.1766357421875,
+      "phys_min": [
+        0.5030879378318787,
+        0.35114234685897827,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.9775238037109375,
+        2.1921725273132324,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 262,
+        "official_ppo2_replay": 364,
+        "official_grasping": 237,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1945,
+        "official_ppo2_replay": 2750,
+        "official_grasping": 3497
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.4567155991613664,
+        "ep_succ_gt_0p9_rate": 0.1633835457705678,
+        "ep_lift_gt_0p08m_rate": 0.24333719582850522,
+        "mean_ep_max_z_m": 0.06839379855579462
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 62.99539762199856,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard3.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.870873786407767,
+        "full_6step_hist_rate": 0.9932038834951457,
+        "mode_root_counts": {
+          "contact_play": 1972,
+          "official_ppo2_replay": 2760,
+          "official_grasping": 3508,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard3.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "wide5x_sh4",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard4.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 45400000,
+      "seed_max_used": 45400947,
+      "n_source_episodes_with_roots": 871,
+      "n_episodes_simulated": 884,
+      "total_env_native_steps_executed": 1155640,
+      "contact_root_rate": 0.8701171875,
+      "full_6step_hist_rate": 0.99169921875,
+      "nominal_fraction": 0.206298828125,
+      "phys_min": [
+        0.501383900642395,
+        0.35023772716522217,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.986263751983643,
+        2.19925594329834,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 262,
+        "official_ppo2_replay": 396,
+        "official_grasping": 226,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1961,
+        "official_ppo2_replay": 2958,
+        "official_grasping": 3273
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.47595214355657167,
+        "ep_succ_gt_0p9_rate": 0.17647058823529413,
+        "ep_lift_gt_0p08m_rate": 0.21945701357466063,
+        "mean_ep_max_z_m": 0.06564450529467196
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 62.844430898083374,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_wide5x/cw_pushing_shard4.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.8702669902912621,
+        "full_6step_hist_rate": 0.991626213592233,
+        "mode_root_counts": {
+          "contact_play": 1966,
+          "official_ppo2_replay": 2986,
+          "official_grasping": 3288,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard4.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "single_sh5",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_single_ext/cw_pushing_shard5.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 55500000,
+      "seed_max_used": 55501061,
+      "n_source_episodes_with_roots": 876,
+      "n_episodes_simulated": 876,
+      "total_env_native_steps_executed": 1148725,
+      "contact_root_rate": 0.867919921875,
+      "full_6step_hist_rate": 0.9925537109375,
+      "nominal_fraction": 0.186279296875,
+      "phys_min": [
+        0.500263512134552,
+        0.3502117693424225,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.9651780128479,
+        2.1870791912078857,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 262,
+        "official_ppo2_replay": 394,
+        "official_grasping": 220,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1942,
+        "official_ppo2_replay": 2954,
+        "official_grasping": 3296
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.4532801271571561,
+        "ep_succ_gt_0p9_rate": 0.15753424657534246,
+        "ep_lift_gt_0p08m_rate": 0.22146118721461186,
+        "mean_ep_max_z_m": 0.06551754185036845
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 67.08593108702917,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_single_ext/cw_pushing_shard5.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.867919921875,
+        "full_6step_hist_rate": 0.9925537109375,
+        "mode_root_counts": {
+          "contact_play": 1942,
+          "official_ppo2_replay": 2954,
+          "official_grasping": 3296,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard5.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "single_sh6",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_single_ext/cw_pushing_shard6.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 55600000,
+      "seed_max_used": 55601009,
+      "n_source_episodes_with_roots": 868,
+      "n_episodes_simulated": 868,
+      "total_env_native_steps_executed": 1151555,
+      "contact_root_rate": 0.8641357421875,
+      "full_6step_hist_rate": 0.9927978515625,
+      "nominal_fraction": 0.209228515625,
+      "phys_min": [
+        0.5009613633155823,
+        0.3501637279987335,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.987076759338379,
+        2.1903536319732666,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 245,
+        "official_ppo2_replay": 394,
+        "official_grasping": 229,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1849,
+        "official_ppo2_replay": 2978,
+        "official_grasping": 3365
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.4664008808047429,
+        "ep_succ_gt_0p9_rate": 0.16359447004608296,
+        "ep_lift_gt_0p08m_rate": 0.22004608294930875,
+        "mean_ep_max_z_m": 0.06563790392319453
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 75.2209140699124,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_single_ext/cw_pushing_shard6.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.8641357421875,
+        "full_6step_hist_rate": 0.9927978515625,
+        "mode_root_counts": {
+          "contact_play": 1849,
+          "official_ppo2_replay": 2978,
+          "official_grasping": 3365,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard6.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "split_name": "single_sh7",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_single_ext/cw_pushing_shard7.pt",
+      "n_roots": 8192,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 55700000,
+      "seed_max_used": 55701027,
+      "n_source_episodes_with_roots": 872,
+      "n_episodes_simulated": 872,
+      "total_env_native_steps_executed": 1148155,
+      "contact_root_rate": 0.8760986328125,
+      "full_6step_hist_rate": 0.9915771484375,
+      "nominal_fraction": 0.194091796875,
+      "phys_min": [
+        0.5009825229644775,
+        0.35072192549705505,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.992488861083984,
+        2.1966910362243652,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 243,
+        "official_ppo2_replay": 410,
+        "official_grasping": 219,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1808,
+        "official_ppo2_replay": 3087,
+        "official_grasping": 3297
+      },
+      "cw_expert_coverage": {
+        "mean_ep_max_frac": 0.47382692503800833,
+        "ep_succ_gt_0p9_rate": 0.15252293577981652,
+        "ep_lift_gt_0p08m_rate": 0.21100917431192662,
+        "mean_ep_max_z_m": 0.0649415410525345
+      },
+      "size_mb": 130.087747,
+      "wall_sec": 74.92997606296558,
+      "stage65m_original_meta_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65m/train_single_ext/cw_pushing_shard7.meta.json",
+      "stage65m_original_pretrunc_stats": {
+        "contact_root_rate": 0.8760986328125,
+        "full_6step_hist_rate": 0.9915771484375,
+        "mode_root_counts": {
+          "contact_play": 1808,
+          "official_ppo2_replay": 3087,
+          "official_grasping": 3297,
+          "expert_non_cw": 0
+        }
+      },
+      "reused_readonly_from_stage65m": true,
+      "recomputed_from_saved_tensors": true,
+      "linked_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard7.pt"
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 8,
+      "split_name": "sd196k_sh8",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard8.pt",
+      "file_sha256": "fdca9bb10e5e726aaa2e9f561796e07dc32c40e2c796490cf5e52dae05b32b7b",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72160000,
+      "seed_max_used": 72160845,
+      "n_source_episodes_with_roots": 845,
+      "n_episodes_simulated": 879,
+      "total_env_native_steps_executed": 1178835,
+      "contact_root_rate": 0.871826171875,
+      "full_6step_hist_rate": 0.9930419921875,
+      "nominal_fraction": 0.191162109375,
+      "phys_min": [
+        0.500957190990448,
+        0.3508639335632324,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.9927167892456055,
+        2.180410385131836,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 248,
+        "official_ppo2_replay": 426,
+        "official_grasping": 205,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1860,
+        "official_ppo2_replay": 3168,
+        "official_grasping": 3164
+      },
+      "size_mb": 124.0613431930542,
+      "wall_sec": 217.72023646906018,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.48277455919814066,
+        "ep_succ_gt_0p9_rate": 0.17406143344709898,
+        "ep_lift_gt_0p08m_rate": 0.21387940841865757,
+        "mean_ep_max_z_m": 0.06483820881758126
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 9,
+      "split_name": "sd196k_sh9",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard9.pt",
+      "file_sha256": "aa14762ad35d2a891d59118f66a07f533da0c42815bc70b81d9b43e277b9f865",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72180000,
+      "seed_max_used": 72180846,
+      "n_source_episodes_with_roots": 841,
+      "n_episodes_simulated": 871,
+      "total_env_native_steps_executed": 1181505,
+      "contact_root_rate": 0.8699951171875,
+      "full_6step_hist_rate": 0.99169921875,
+      "nominal_fraction": 0.17041015625,
+      "phys_min": [
+        0.5014194846153259,
+        0.35030224919319153,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.99367094039917,
+        2.191911458969116,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 263,
+        "official_ppo2_replay": 396,
+        "official_grasping": 212,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1977,
+        "official_ppo2_replay": 2990,
+        "official_grasping": 3225
+      },
+      "size_mb": 124.0613431930542,
+      "wall_sec": 217.37014348595403,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.47010938318044415,
+        "ep_succ_gt_0p9_rate": 0.15614236509758897,
+        "ep_lift_gt_0p08m_rate": 0.21814006888633755,
+        "mean_ep_max_z_m": 0.06563994477916804
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 10,
+      "split_name": "sd196k_sh10",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard10.pt",
+      "file_sha256": "7afd34e3a759a4e9b2ac5714d4e0399480bba7ff004a26b82924c8f26b5be3ee",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72200000,
+      "seed_max_used": 72200843,
+      "n_source_episodes_with_roots": 835,
+      "n_episodes_simulated": 864,
+      "total_env_native_steps_executed": 1186745,
+      "contact_root_rate": 0.8658447265625,
+      "full_6step_hist_rate": 0.9912109375,
+      "nominal_fraction": 0.19873046875,
+      "phys_min": [
+        0.5002586245536804,
+        0.3504023551940918,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.999598026275635,
+        2.196819305419922,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 265,
+        "official_ppo2_replay": 379,
+        "official_grasping": 220,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2011,
+        "official_ppo2_replay": 2818,
+        "official_grasping": 3363
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 213.6701804670738,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4519962504314409,
+        "ep_succ_gt_0p9_rate": 0.16203703703703703,
+        "ep_lift_gt_0p08m_rate": 0.22337962962962962,
+        "mean_ep_max_z_m": 0.06555214230212625
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 11,
+      "split_name": "sd196k_sh11",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard11.pt",
+      "file_sha256": "31dfe4518d64473b4987e1565ec959c10cb80d0734fd276dc5f9e0f2ab0df85b",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72220000,
+      "seed_max_used": 72220847,
+      "n_source_episodes_with_roots": 844,
+      "n_episodes_simulated": 877,
+      "total_env_native_steps_executed": 1179305,
+      "contact_root_rate": 0.8775634765625,
+      "full_6step_hist_rate": 0.991455078125,
+      "nominal_fraction": 0.1793212890625,
+      "phys_min": [
+        0.5020409822463989,
+        0.35027778148651123,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.9984450340271,
+        2.197145700454712,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 265,
+        "official_ppo2_replay": 403,
+        "official_grasping": 209,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1976,
+        "official_ppo2_replay": 3024,
+        "official_grasping": 3192
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 211.49751273402944,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.46434042975677386,
+        "ep_succ_gt_0p9_rate": 0.17559863169897377,
+        "ep_lift_gt_0p08m_rate": 0.21664766248574688,
+        "mean_ep_max_z_m": 0.06553069760379389
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 12,
+      "split_name": "sd196k_sh12",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard12.pt",
+      "file_sha256": "9bd0c9497f2608c71a69cf0b8913168a53e5c8c4de3552aba556051f013899f8",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72240000,
+      "seed_max_used": 72240839,
+      "n_source_episodes_with_roots": 833,
+      "n_episodes_simulated": 863,
+      "total_env_native_steps_executed": 1185410,
+      "contact_root_rate": 0.8699951171875,
+      "full_6step_hist_rate": 0.99365234375,
+      "nominal_fraction": 0.1817626953125,
+      "phys_min": [
+        0.500352680683136,
+        0.35216718912124634,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.979851722717285,
+        2.1947784423828125,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 275,
+        "official_ppo2_replay": 371,
+        "official_grasping": 217,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2076,
+        "official_ppo2_replay": 2781,
+        "official_grasping": 3335
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 215.23658101202454,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4485843469224364,
+        "ep_succ_gt_0p9_rate": 0.1425260718424102,
+        "ep_lift_gt_0p08m_rate": 0.22827346465816917,
+        "mean_ep_max_z_m": 0.06734024090120441
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 13,
+      "split_name": "sd196k_sh13",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard13.pt",
+      "file_sha256": "73eb1c779ab793f14f798acb8e5c99bc19697bd104f43f7a40252efa53d096bc",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72260000,
+      "seed_max_used": 72260857,
+      "n_source_episodes_with_roots": 843,
+      "n_episodes_simulated": 872,
+      "total_env_native_steps_executed": 1180265,
+      "contact_root_rate": 0.870849609375,
+      "full_6step_hist_rate": 0.993408203125,
+      "nominal_fraction": 0.2005615234375,
+      "phys_min": [
+        0.5023001432418823,
+        0.351797491312027,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.967238426208496,
+        2.1999144554138184,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 270,
+        "official_ppo2_replay": 393,
+        "official_grasping": 209,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2034,
+        "official_ppo2_replay": 2955,
+        "official_grasping": 3203
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 214.85730937600601,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4731117742489457,
+        "ep_succ_gt_0p9_rate": 0.15825688073394495,
+        "ep_lift_gt_0p08m_rate": 0.21444954128440366,
+        "mean_ep_max_z_m": 0.06583074135534944
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 14,
+      "split_name": "sd196k_sh14",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard14.pt",
+      "file_sha256": "0aef9929d2290bcdaa536aa4296133497321c9c616ef577a3799f2f06416baf1",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72280000,
+      "seed_max_used": 72280829,
+      "n_source_episodes_with_roots": 827,
+      "n_episodes_simulated": 863,
+      "total_env_native_steps_executed": 1186625,
+      "contact_root_rate": 0.867919921875,
+      "full_6step_hist_rate": 0.9925537109375,
+      "nominal_fraction": 0.1927490234375,
+      "phys_min": [
+        0.5004011988639832,
+        0.35355982184410095,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.9817070960998535,
+        2.198896884918213,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 250,
+        "official_ppo2_replay": 392,
+        "official_grasping": 221,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1873,
+        "official_ppo2_replay": 2905,
+        "official_grasping": 3414
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 215.16548277705442,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4949808253608422,
+        "ep_succ_gt_0p9_rate": 0.18192352259559674,
+        "ep_lift_gt_0p08m_rate": 0.2421784472769409,
+        "mean_ep_max_z_m": 0.06800339949400372
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 15,
+      "split_name": "sd196k_sh15",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard15.pt",
+      "file_sha256": "4dd21c475c77f194c4bb80465546184a0cf3fb38ad1ad5ff0e51cf67ca7633de",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72300000,
+      "seed_max_used": 72300862,
+      "n_source_episodes_with_roots": 856,
+      "n_episodes_simulated": 887,
+      "total_env_native_steps_executed": 1174905,
+      "contact_root_rate": 0.8751220703125,
+      "full_6step_hist_rate": 0.9912109375,
+      "nominal_fraction": 0.215087890625,
+      "phys_min": [
+        0.500684916973114,
+        0.3517250418663025,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.999051094055176,
+        2.1865386962890625,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 268,
+        "official_ppo2_replay": 422,
+        "official_grasping": 197,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2012,
+        "official_ppo2_replay": 3140,
+        "official_grasping": 3040
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 222.78935764695052,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4729209874901466,
+        "ep_succ_gt_0p9_rate": 0.19052987598647125,
+        "ep_lift_gt_0p08m_rate": 0.19616685456595265,
+        "mean_ep_max_z_m": 0.06343781527261992
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 16,
+      "split_name": "sd196k_sh16",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard16.pt",
+      "file_sha256": "aeee576c131a07fcb538b54394bf392b1bc436ed35cee18ce1e9c7ced3ee50c4",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72320000,
+      "seed_max_used": 72320841,
+      "n_source_episodes_with_roots": 836,
+      "n_episodes_simulated": 865,
+      "total_env_native_steps_executed": 1186605,
+      "contact_root_rate": 0.869140625,
+      "full_6step_hist_rate": 0.993408203125,
+      "nominal_fraction": 0.1949462890625,
+      "phys_min": [
+        0.5011639595031738,
+        0.3504503667354584,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.968053340911865,
+        2.1993398666381836,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 276,
+        "official_ppo2_replay": 367,
+        "official_grasping": 222,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2074,
+        "official_ppo2_replay": 2770,
+        "official_grasping": 3348
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 220.44637343497016,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4482627896091021,
+        "ep_succ_gt_0p9_rate": 0.1606936416184971,
+        "ep_lift_gt_0p08m_rate": 0.22658959537572254,
+        "mean_ep_max_z_m": 0.06657327747758414
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 17,
+      "split_name": "sd196k_sh17",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard17.pt",
+      "file_sha256": "e83f1538edca978d36c282897b8e1a2a7292b4b4a504161599e5a1c30a010979",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72340000,
+      "seed_max_used": 72340837,
+      "n_source_episodes_with_roots": 834,
+      "n_episodes_simulated": 867,
+      "total_env_native_steps_executed": 1184900,
+      "contact_root_rate": 0.8685302734375,
+      "full_6step_hist_rate": 0.9920654296875,
+      "nominal_fraction": 0.2142333984375,
+      "phys_min": [
+        0.5002036690711975,
+        0.35074272751808167,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.975394248962402,
+        2.1953232288360596,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 258,
+        "official_ppo2_replay": 390,
+        "official_grasping": 219,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1919,
+        "official_ppo2_replay": 2917,
+        "official_grasping": 3356
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 225.20898324996233,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.45478011641430993,
+        "ep_succ_gt_0p9_rate": 0.16262975778546712,
+        "ep_lift_gt_0p08m_rate": 0.22837370242214533,
+        "mean_ep_max_z_m": 0.06670363413679146
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 18,
+      "split_name": "sd196k_sh18",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard18.pt",
+      "file_sha256": "6700e61101d86084f6c746a8fe4721ff9792211decd4ca4ce920c1be3b33e2e7",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72360000,
+      "seed_max_used": 72360832,
+      "n_source_episodes_with_roots": 830,
+      "n_episodes_simulated": 864,
+      "total_env_native_steps_executed": 1186610,
+      "contact_root_rate": 0.869384765625,
+      "full_6step_hist_rate": 0.9932861328125,
+      "nominal_fraction": 0.181396484375,
+      "phys_min": [
+        0.5067065358161926,
+        0.3506277799606323,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.994255542755127,
+        2.177703619003296,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 264,
+        "official_ppo2_replay": 377,
+        "official_grasping": 223,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1956,
+        "official_ppo2_replay": 2840,
+        "official_grasping": 3396
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 216.23464700696059,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.458044881754154,
+        "ep_succ_gt_0p9_rate": 0.15046296296296297,
+        "ep_lift_gt_0p08m_rate": 0.23032407407407407,
+        "mean_ep_max_z_m": 0.06690621087155132
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 19,
+      "split_name": "sd196k_sh19",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard19.pt",
+      "file_sha256": "159765fa045fc1942b589aec51099eb4314f0ae6bb46509b46563356f95bce1d",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72380000,
+      "seed_max_used": 72380834,
+      "n_source_episodes_with_roots": 832,
+      "n_episodes_simulated": 864,
+      "total_env_native_steps_executed": 1185610,
+      "contact_root_rate": 0.8642578125,
+      "full_6step_hist_rate": 0.992919921875,
+      "nominal_fraction": 0.2152099609375,
+      "phys_min": [
+        0.5012602210044861,
+        0.35028719902038574,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.986557483673096,
+        2.1940927505493164,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 265,
+        "official_ppo2_replay": 379,
+        "official_grasping": 220,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2001,
+        "official_ppo2_replay": 2830,
+        "official_grasping": 3361
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 217.6604054250056,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.44347143865773736,
+        "ep_succ_gt_0p9_rate": 0.15162037037037038,
+        "ep_lift_gt_0p08m_rate": 0.22685185185185186,
+        "mean_ep_max_z_m": 0.06717920138638604
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 20,
+      "split_name": "sd196k_sh20",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard20.pt",
+      "file_sha256": "571040cff8ce8c4fdebdda575b507eebd85856b2bb5e8ee7bb8aad7634650e13",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72400000,
+      "seed_max_used": 72400836,
+      "n_source_episodes_with_roots": 835,
+      "n_episodes_simulated": 863,
+      "total_env_native_steps_executed": 1186070,
+      "contact_root_rate": 0.86767578125,
+      "full_6step_hist_rate": 0.991943359375,
+      "nominal_fraction": 0.2054443359375,
+      "phys_min": [
+        0.5000959038734436,
+        0.35024210810661316,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.975775718688965,
+        2.1941206455230713,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 242,
+        "official_ppo2_replay": 399,
+        "official_grasping": 222,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1858,
+        "official_ppo2_replay": 3006,
+        "official_grasping": 3328
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 217.1560820249142,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.4769504117290022,
+        "ep_succ_gt_0p9_rate": 0.16917728852838934,
+        "ep_lift_gt_0p08m_rate": 0.22363847045191193,
+        "mean_ep_max_z_m": 0.06649585764073829
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 21,
+      "split_name": "sd196k_sh21",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard21.pt",
+      "file_sha256": "b4a7fc78baf9d59b3f615e4eb7a40506a929efd69a968e23a208db6f8aa00039",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72420000,
+      "seed_max_used": 72420856,
+      "n_source_episodes_with_roots": 849,
+      "n_episodes_simulated": 879,
+      "total_env_native_steps_executed": 1179605,
+      "contact_root_rate": 0.87451171875,
+      "full_6step_hist_rate": 0.99169921875,
+      "nominal_fraction": 0.2032470703125,
+      "phys_min": [
+        0.500293493270874,
+        0.3534238338470459,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.986489295959473,
+        2.1956417560577393,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 264,
+        "official_ppo2_replay": 409,
+        "official_grasping": 206,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1989,
+        "official_ppo2_replay": 3065,
+        "official_grasping": 3138
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 215.62827288592234,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.451103010416097,
+        "ep_succ_gt_0p9_rate": 0.1422070534698521,
+        "ep_lift_gt_0p08m_rate": 0.2036405005688282,
+        "mean_ep_max_z_m": 0.06395099796058104
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 22,
+      "split_name": "sd196k_sh22",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard22.pt",
+      "file_sha256": "9b458753cae741dc3c05be8241a0beb10e7fa7c488a2d7fc197829e834f790f5",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72440000,
+      "seed_max_used": 72440844,
+      "n_source_episodes_with_roots": 843,
+      "n_episodes_simulated": 875,
+      "total_env_native_steps_executed": 1179625,
+      "contact_root_rate": 0.878173828125,
+      "full_6step_hist_rate": 0.9912109375,
+      "nominal_fraction": 0.2078857421875,
+      "phys_min": [
+        0.5001025199890137,
+        0.35142868757247925,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.996074199676514,
+        2.1997506618499756,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 287,
+        "official_ppo2_replay": 381,
+        "official_grasping": 207,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 2177,
+        "official_ppo2_replay": 2839,
+        "official_grasping": 3176
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 210.8373829089105,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.47614007592025465,
+        "ep_succ_gt_0p9_rate": 0.15885714285714286,
+        "ep_lift_gt_0p08m_rate": 0.224,
+        "mean_ep_max_z_m": 0.06580583279047693
+      }
+    },
+    {
+      "domain": "cw_pushing",
+      "shard_idx": 23,
+      "split_name": "sd196k_sh23",
+      "split_regime": "train",
+      "out_path": "/NFS/T5/kailais/others/WM/whatif-pushing/data/stage65o_sd196k/cw_pushing/cw_pushing_shard23.pt",
+      "file_sha256": "f147dd9fb15c66bee059f500739e50af47f71c02b3080f93c20a91a937b05aa6",
+      "n_roots": 8192,
+      "n_candidates_collected_before_trunc": 8448,
+      "hist_steps": 6,
+      "hist_frames": 7,
+      "seed_start": 72460000,
+      "seed_max_used": 72460864,
+      "n_source_episodes_with_roots": 855,
+      "n_episodes_simulated": 885,
+      "total_env_native_steps_executed": 1174420,
+      "contact_root_rate": 0.8712158203125,
+      "full_6step_hist_rate": 0.9923095703125,
+      "nominal_fraction": 0.19189453125,
+      "phys_min": [
+        0.5016642808914185,
+        0.3503355383872986,
+        1.0,
+        0.0
+      ],
+      "phys_max": [
+        4.944436550140381,
+        2.1998350620269775,
+        1.0,
+        0.0
+      ],
+      "mode_episode_counts": {
+        "contact_play": 254,
+        "official_ppo2_replay": 434,
+        "official_grasping": 197,
+        "expert_non_cw": 0
+      },
+      "mode_root_counts": {
+        "contact_play": 1926,
+        "official_ppo2_replay": 3236,
+        "official_grasping": 3030
+      },
+      "size_mb": 124.06136417388916,
+      "wall_sec": 217.63468804804143,
+      "reused_readonly_from_stage65m": false,
+      "cw_expert_coverage": {
+        "action_mode": "end_effector_positions (native 9D, skip_frame=10)",
+        "episode_mix": {
+          "official_ppo2_replay": 0.45,
+          "official_grasping": 0.25,
+          "contact_play": 0.3
+        },
+        "mean_ep_max_frac": 0.462504507734758,
+        "ep_succ_gt_0p9_rate": 0.16610169491525423,
+        "ep_lift_gt_0p08m_rate": 0.1977401129943503,
+        "mean_ep_max_z_m": 0.06296695840392409
+      }
+    }
+  ]
+}

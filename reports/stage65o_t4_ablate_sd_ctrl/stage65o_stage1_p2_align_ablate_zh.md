@@ -1,7 +1,15 @@
 # Stage 65o 阶段一中文报告：P1/P2/P3 参数对齐与 P2 去对称锚点仲裁/去滚动执行消融（主题 1 & 2）
 
-> **生成时间**：`2027-01-01 00:37:27 +08` | **世界模型检查点**：冻结 `t4_hist6_actor_abd_20k`（SHA-256 `ef124856c3d4ae4d...`，`hist_steps=6`，`best_step=18000`）| **随机种子**：单种子 `seed = 6501`
+> **生成时间**：`2027-01-01 00:37:27 +08`（公开链接补全更新：`2027-01-01 22:50 +08`，实测数据零修改）| **世界模型检查点**：冻结 `t4_hist6_actor_abd_20k`（SHA-256 `ef124856c3d4ae4d...`，`hist_steps=6`，`best_step=18000`）| **随机种子**：单种子 `seed = 6501`
 > **核心叙事主线**：因果图建立 $\to$ 事实轨迹溯因 $\to$ 根据因果图反事实预测 $\to$ 提升非平滑接触物理过程的反事实预测精度。
+> **公开 GitHub 归档与可核验直链**（仓库 `xuyangthu88/counterfactual-world-model`，分支 `main`）：
+> - 本报告公开页面：[stage65o_stage1_p2_align_ablate_zh.md](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/stage65o_stage1_p2_align_ablate_zh.md)
+> - 图 1 公开直链：[fig1_p2_param_align_and_ablate_zh.png](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/figures/fig1_p2_param_align_and_ablate_zh.png)
+> - 源 JSON 归档目录：[reports/stage65o_t4_ablate_sd_ctrl/source_json/](https://github.com/xuyangthu88/counterfactual-world-model/tree/main/reports/stage65o_t4_ablate_sd_ctrl/source_json)
+> - 核心评测源码：[p2_ablate_s65o.py](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/whatif/stage65o_t4_ablate_sd_ctrl/p2_ablate_s65o.py) · [report_and_push_s65o.py](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/whatif/stage65o_t4_ablate_sd_ctrl/report_and_push_s65o.py)
+> - Codex `G_P2` 只读审查原文：[g_p2_r3_review.md](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/codex_reviews/g_p2_r3_review.md)
+> - 已核验历史提交：阶段一首次推送 [`aff127a2`](https://github.com/xuyangthu88/counterfactual-world-model/commit/aff127a22016cbc617c24399a5913664ccf7d56f) · 4/4 Codex 门禁锁定 [`f216a90d`](https://github.com/xuyangthu88/counterfactual-world-model/commit/f216a90d27ee974c8629845d09426f5ed1c160d6)
+> - 配套已发布控制阶段快照报告（全部 45 项 G1/G2/C0 9D 控制对比 + 四单域数据覆盖追踪）：[stage65o_stage4_ctrl_snapshot_zh.md](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/stage65o_stage4_ctrl_snapshot_zh.md)
 
 ## 1. 主题 1：P1 参数核对复用声明与 P2 参数对齐设计
 
@@ -56,23 +64,23 @@ $$
   - 而在 **弹道击打滑行域 `fetch_slide`** 上，$1\times H=3$ 开环规划反而从 `31.25%` 跃升至 `81.25%`（`+50.00 pp`），`fetch_push` 亦小幅升至 `56.25%`（`+4.17 pp`）——原因是原闭环臂为单块短视规划（$H=1$），看不见击打后第 2–3 块的滑行收尾，而去滚动臂把规划时域拉长至 $H=3$ 从而提前规划出正确击打冲量。这也印证了我们在方案中预先披露的「去滚动 ($3\times H=1 \to 1\times H=3$) 同时耦合了闭环反馈缺失与规划前瞻时域变化」的物理透明性原则。
 - **T16 独立重试真相**：各臂 T16 第 1/2/3 次各自独立成功率与三次累计 `Any3` 之间存在显著差异（独立重试 `Att3 - Att1` 在名义无额外扰动测试集上并非单调上升），再次印证必须分开报告逐次独立成功率与累计 `Any3`，绝不能把累计成功率当成重溯因提升。
 
-### 3.2 源 JSON 产物索引
+### 3.2 源 JSON 产物索引（仓库相对路径与公开 GitHub 直链）
 
-- 历史复用基线 P1：[ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json](source_json/ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json)
-- 历史参考基线 P3 (20k)：[ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json](source_json/ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json)
-- 门禁核验产物：[verify_p2_s65o.json](source_json/verify_p2_s65o.json)
-- 旧参数 (κ=0.05,λ=0.01)：[ctrl_p2_old_k005_l001_ev48_d8_s6501.json](source_json/ctrl_p2_old_k005_l001_ev48_d8_s6501.json)
-- 对齐P3 (κ=0,λ=0.02)：[ctrl_p2_aligned_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_aligned_k000_l002_ev48_d8_s6501.json)
-- 去锚点+保留滚动：[ctrl_p2_no_anchor_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_no_anchor_k000_l002_ev48_d8_s6501.json)
-- 保留锚点+去滚动(H=3开环)：[ctrl_p2_no_rolling_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_no_rolling_k000_l002_ev48_d8_s6501.json)
-- 联合去除(κ=0,λ=0.02)：[ctrl_p2_no_anchor_no_rolling_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_no_anchor_no_rolling_k000_l002_ev48_d8_s6501.json)
-- 联合去除(旧λ=0.01)：[ctrl_p2_no_anchor_no_rolling_l001_ev48_d8_s6501.json](source_json/ctrl_p2_no_anchor_no_rolling_l001_ev48_d8_s6501.json)
+- 历史复用基线 P1：[ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json](source_json/ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p1_hist6_gmmv2_ep50_d8_s6501.json)）
+- 历史参考基线 P3 (20k)：[ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json](source_json/ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p3_hist6_noE4_6B_Ldef_on20k_n32_d8_s6501.json)）
+- 门禁核验产物：[verify_p2_s65o.json](source_json/verify_p2_s65o.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/verify_p2_s65o.json)）
+- 旧参数 (κ=0.05,λ=0.01)：[ctrl_p2_old_k005_l001_ev48_d8_s6501.json](source_json/ctrl_p2_old_k005_l001_ev48_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p2_old_k005_l001_ev48_d8_s6501.json)）
+- 对齐P3 (κ=0,λ=0.02)：[ctrl_p2_aligned_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_aligned_k000_l002_ev48_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p2_aligned_k000_l002_ev48_d8_s6501.json)）
+- 去锚点+保留滚动：[ctrl_p2_no_anchor_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_no_anchor_k000_l002_ev48_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p2_no_anchor_k000_l002_ev48_d8_s6501.json)）
+- 保留锚点+去滚动(H=3开环)：[ctrl_p2_no_rolling_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_no_rolling_k000_l002_ev48_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p2_no_rolling_k000_l002_ev48_d8_s6501.json)）
+- 联合去除(κ=0,λ=0.02)：[ctrl_p2_no_anchor_no_rolling_k000_l002_ev48_d8_s6501.json](source_json/ctrl_p2_no_anchor_no_rolling_k000_l002_ev48_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p2_no_anchor_no_rolling_k000_l002_ev48_d8_s6501.json)）
+- 联合去除(旧λ=0.01)：[ctrl_p2_no_anchor_no_rolling_l001_ev48_d8_s6501.json](source_json/ctrl_p2_no_anchor_no_rolling_l001_ev48_d8_s6501.json)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/source_json/ctrl_p2_no_anchor_no_rolling_l001_ev48_d8_s6501.json)）
 
 ### 3.3 Codex（`gpt-6.3-astra` / `xhigh`）审查门禁记录
 
 | 审查门禁 | 监督模型与档位 | 审查裁决 | 审查时间 | 会话/线程 ID | 原始审查报告（只读原文） |
 |---|---|---|---|---|---|
-| `G_P2` | `gpt-6.3-astra` / `xhigh` | **PASS** | `2026-12-31 23:51:03 +08` | `01a2ccc9-3e8b-7b41-9f0d-0c762f63d229` | [g_p2_r3_review.md](codex_reviews/g_p2_r3_review.md) |
+| `G_P2` | `gpt-6.3-astra` / `xhigh` | **PASS** | `2026-12-31 23:51:03 +08` | `01a2ccc9-3e8b-7b41-9f0d-0c762f63d229` | [g_p2_r3_review.md](codex_reviews/g_p2_r3_review.md)（[GitHub 直链](https://github.com/xuyangthu88/counterfactual-world-model/blob/main/reports/stage65o_t4_ablate_sd_ctrl/codex_reviews/g_p2_r3_review.md)） |
 
 ### 3.4 硬件物理 UUID 与实时 ECC 健康审计（单种子 `6501`）
 

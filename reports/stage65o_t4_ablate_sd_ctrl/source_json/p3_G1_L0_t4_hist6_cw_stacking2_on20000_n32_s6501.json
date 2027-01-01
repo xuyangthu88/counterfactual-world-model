@@ -1,0 +1,287 @@
+{
+  "arm_name": "G1_L0",
+  "wm_label": "t4_hist6",
+  "domain": "cw_stacking2",
+  "protocol": {
+    "protocol": "P3_online_closed_loop",
+    "group": "Group1_pure_cem_td",
+    "family": "g1_pure_cem_td",
+    "description": "Group 1 Single-Factor L=0 ONLY (no hold tail, reg=brake 0.02)",
+    "seed": 6501,
+    "online_native_steps": 20000,
+    "online_updates": 4000,
+    "n_eval": 32,
+    "num_samples": 128,
+    "num_elites": 16,
+    "n_iters": 4,
+    "sampler_mode": "cem",
+    "use_anchors": false,
+    "kappa_gate": 0.0,
+    "use_hold_tail": false,
+    "reg_center_mode": "brake",
+    "reg_lambda": 0.02,
+    "cw_centroid_squeeze": false,
+    "cw_action_space": "end_effector_positions_native_9D",
+    "codec_knot_dim": 9,
+    "any_target_td": false,
+    "gamma_g1": 0.95,
+    "n_heads_g1": 5,
+    "g2_term_win_alpha": null,
+    "pusht_metric_disclosure": "PushT Native score is target area coverage clip(|B cap G|/|G|/0.95, 0, 1), NOT polygon IoU.",
+    "eval_manifest_seeds_sha256": "5ba4c9794383e3d5be4404f08fe65e1cc8df67f536d1347348ab6e9cee7adf79",
+    "gpu_ref": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56"
+  },
+  "ckpt_provenance": {
+    "arm_name": "t4_hist6_actor_abd_20k",
+    "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65m_seven/checkpoints/wm_s65m_t4_hist6_actor_abd_20k_s6501.pt",
+    "file_sha256": "ef124856c3d4ae4db1ea72e632a3773a33262cddadcdb69c20c7e0e36c4275a1",
+    "state_dict_sha256": "a91ce306806e89641610f02e22d88a1348225193fd66ccca74383e4f14657ce3",
+    "model_class": "whatif.stage65m_seven.model_abduct_pwsb_s65m.WhatIfS65M",
+    "n_params": 2371724,
+    "steps": 20000,
+    "actual_optimizer_updates": 20000,
+    "best_step": 18000,
+    "seed": 6501,
+    "best_src": "ema",
+    "best_score": 0.597862765110545,
+    "hist_steps": 6,
+    "identity_lock_verified": true,
+    "model_cfg": {
+      "use_dom_emb": false,
+      "single_abduct_gru": false,
+      "use_prior_graph": true,
+      "fixed_kin_graph": false,
+      "simple_gate": false,
+      "simple_gate_thresh": 0.05,
+      "contact_dropout": 0.03,
+      "use_static_parts": false,
+      "use_imp_geom_shortcut": false,
+      "use_dual_clamp_symlog": false,
+      "use_v_carry_ema": false,
+      "use_vel_damp_heads": false,
+      "use_action_triplet": false,
+      "use_graph_hist_abd": true,
+      "use_hist_res_abd": false,
+      "loss_mode": "b1_legacy",
+      "train_gain_aug_prob": 0.0,
+      "train_hist_drop_prob": 0.1,
+      "hist_steps": 6,
+      "use_actor_graph_hist": true,
+      "use_substep_act_seq": true,
+      "use_pwsb": false,
+      "z_con_dim": 24,
+      "pwsb_prec_max": 10.0
+    },
+    "lock_kind": "approved_t4_hist6_multi_domain"
+  },
+  "cudagraph_rollout_stats": {
+    "requested": true,
+    "active": true,
+    "n_graphs_captured": 8,
+    "captured_keys": [
+      [
+        1,
+        1,
+        0.25
+      ],
+      [
+        1,
+        2,
+        0.25
+      ],
+      [
+        1,
+        3,
+        0.25
+      ],
+      [
+        1,
+        4,
+        0.25
+      ],
+      [
+        128,
+        1,
+        0.25
+      ],
+      [
+        128,
+        2,
+        0.25
+      ],
+      [
+        128,
+        3,
+        0.25
+      ],
+      [
+        128,
+        4,
+        0.25
+      ]
+    ],
+    "capture_wall_sec": 3.0929316219408065,
+    "n_cg_replay_calls": 36000,
+    "n_eager_fallback_calls": 0,
+    "fallback_reasons": []
+  },
+  "cudagraph_segments": [
+    {
+      "requested": true,
+      "active": true,
+      "n_graphs_captured": 8,
+      "captured_keys": [
+        [
+          1,
+          1,
+          0.25
+        ],
+        [
+          1,
+          2,
+          0.25
+        ],
+        [
+          1,
+          3,
+          0.25
+        ],
+        [
+          1,
+          4,
+          0.25
+        ],
+        [
+          128,
+          1,
+          0.25
+        ],
+        [
+          128,
+          2,
+          0.25
+        ],
+        [
+          128,
+          3,
+          0.25
+        ],
+        [
+          128,
+          4,
+          0.25
+        ]
+      ],
+      "capture_wall_sec": 3.0929316219408065,
+      "n_cg_replay_calls": 36000,
+      "n_eager_fallback_calls": 0,
+      "fallback_reasons": []
+    }
+  ],
+  "hist6_telemetry_segments": [
+    {
+      "n_prepare_calls": 7200,
+      "full6_frac": 0.94,
+      "mean_valid_trans": 5.789999961853027,
+      "min_valid_trans": 0,
+      "max_valid_trans": 6
+    }
+  ],
+  "ecc_trace": [
+    {
+      "event": "start",
+      "timestamp": "2027-01-01 16:01:35 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 25514,
+      "mem_free_mib": 19944,
+      "mem_total_mib": 46068,
+      "util_pct": 24,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "event": "checkpoint",
+      "timestamp": "2027-01-01 16:15:47 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 26708,
+      "mem_free_mib": 18751,
+      "mem_total_mib": 46068,
+      "util_pct": 41,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null,
+      "step": 12500
+    },
+    {
+      "event": "end",
+      "timestamp": "2027-01-01 16:40:14 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 26708,
+      "mem_free_mib": 18751,
+      "mem_total_mib": 46068,
+      "util_pct": 18,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    }
+  ],
+  "metrics": {
+    "n_episodes": 32,
+    "official_substep_any_success_rate": 0.03125,
+    "official_final_success_rate": 0.0,
+    "official_native_primary_score": 0.00035246864540671656,
+    "official_return_mean": 4.64589182559016,
+    "anchor_exec_rate": 0.0,
+    "zoh_ref_active_rate_online": 0.0,
+    "zoh_ref_active_rate_eval": 0.0,
+    "plan_ms_per_block": 266.94771356451383,
+    "tail_blocks": 0,
+    "max_rollout_blocks_observed": 4,
+    "online_native_steps": 20000,
+    "online_episodes": 40,
+    "online_updates": 4000,
+    "online_train_any_rate": 0.0,
+    "hist6_telemetry": {
+      "n_prepare_calls": 7200,
+      "full6_frac": 0.94,
+      "mean_valid_trans": 5.789999961853027,
+      "min_valid_trans": 0,
+      "max_valid_trans": 6
+    },
+    "wall_sec": 2294.009164710995
+  }
+}
