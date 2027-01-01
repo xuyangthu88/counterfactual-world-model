@@ -53,7 +53,11 @@ import torch.nn.functional as F
 
 from whatif.effects.collect import ROOT
 from whatif.stage54.official_envs_s54 import DOMAIN_TO_ID, OFFICIAL_DOMAINS_S54
-from whatif.stage57.official_envs_s57 import N_SLOTS_S57, STATE_DIM_S57
+from whatif.stage57.official_envs_s57 import (
+    N_SLOTS_S57,
+    STATE_DIM_S57,
+    block_raw_to_pure_graph_node_action,
+)
 from whatif.stage59.official_envs_s59 import BLOCK_STEPS_S59, OFFICIAL_SPEC_S59
 from whatif.stage60.causal_mppi_diff_s60 import sample_beta_colored_noise
 from whatif.stage60.causal_tdmpc_s60 import _domain_obj_ee_slots, build_goal_state_features_torch, extract_achieved_goal_blocks_torch
@@ -112,16 +116,28 @@ from whatif.stage65o_t4_ablate_sd_ctrl import (
     CTRL_SHARD_DIR_S65O,
     CTRL_TARGET_DOMAINS_S65O,
     CW_DOMAINS_S65O,
+    HIST_FRAMES_6_S65O,
     HIST_STEPS_6_S65O,
     RES_S65O,
     SINGLE_DOMAINS_S65O,
     T4_HIST6_CKPT_S65M,
     TOTAL_SD196K_ROOTS_PER_DOM,
 )
+from whatif.stage65o_t4_ablate_sd_ctrl.cuda_graph_s65o import (
+    CUDAGRAPH_BOUNDARY_DISCLOSURE_S65O,
+    CUDAGraphAbductEngineS65O,
+    CUDAGraphG1CriticUpdaterS65O,
+    CUDAGraphG2CriticPriorUpdaterS65O,
+    CUDAGraphRolloutEngineS65O,
+    export_portable_opt_state_s65o,
+)
 from whatif.stage65o_t4_ablate_sd_ctrl.gpu_health_s65o import (
     ecc_trace_valid_s65o,
     resolve_and_assert_cuda_gpu_s65o,
 )
+
+# Frozen Codex G_CTRL R5 approved `ctrl_s65o.py` SHA-256 (for lossless resume compatibility)
+LEGACY_APPROVED_CTRL_SHA256_S65O = 'f9ec5c0c197b3433016f688388dfee67ce29e74f411936ebc5d04372f667c274'
 
 
 def _file_sha256(p: Path) -> str:
@@ -416,6 +432,100 @@ def _validate_p3_resume_state_s65o(
     return int(r_steps), int(r_eps), int(r_upd), list(r_ecc_raw)
 
 
+class Hist6WMAdapterS65O(Hist6WMAdapterS65N):
+    """Stage 65o upgraded Hist6 WM adapter with FULL genuine `torch.cuda.CUDAGraph` acceleration on:
+      1. Batched counterfactual rollouts (`CUDAGraphRolloutEngineS65O`, outside-pool outputs, strict zero silent fallback)
+      2. Root factual abduction (`CUDAGraphAbductEngineS65O.abduct` -> `abduct_cached`)
+      3. P2 T16 `F1'` retry posthoc re-abduction (`CUDAGraphAbductEngineS65O.abduct_posthoc`)
+    Leaves historical `stage65n_hist6_pwsb_ctrl/ctrl_s65n.py` strictly untouched!"""
+
+    def __init__(
+        self,
+        ckpt_path: Path = T4_HIST6_CKPT_S65M,
+        device: str = 'cuda:0',
+        use_cudagraph: bool = True,
+        expected_lock: Optional[dict] = APPROVED_T4_HIST6_LOCK_S65N,
+        strict_cudagraph: bool = True,
+        cg_error_save_path: Optional[Path] = None,
+    ):
+        super().__init__(
+            ckpt_path=ckpt_path,
+            device=device,
+            use_cudagraph=False,
+            expected_lock=expected_lock,
+        )
+        self.cg_engine = CUDAGraphRolloutEngineS65O(
+            self.raw, self.dev, enabled=use_cudagraph, max_cached_graphs=64,
+            strict_cudagraph=strict_cudagraph, max_capture_retries=3,
+            error_save_path=cg_error_save_path,
+        )
+        self.abduct_cg_engine = CUDAGraphAbductEngineS65O(
+            self.raw, self.dev, enabled=use_cudagraph,
+            strict_cudagraph=strict_cudagraph, error_save_path=cg_error_save_path,
+        )
+
+    @torch.no_grad()
+    def prepare_root(self, dom: str, obs_d: dict) -> dict:
+        attr, valid, dom_t = self._get_static(dom, obs_d)
+        ent_h = torch.as_tensor(obs_d['ent_hist'], device=self.dev, dtype=torch.float32)[None]
+        pro_h = torch.as_tensor(obs_d['pro_hist'], device=self.dev, dtype=torch.float32)[None]
+        act_hn = torch.as_tensor(obs_d['act_hist_node'], device=self.dev, dtype=torch.float32)[None]
+        hv = torch.as_tensor(obs_d['hist_valid'], device=self.dev, dtype=torch.float32)[None]
+        assert int(ent_h.shape[1]) == HIST_FRAMES_6_S65O and int(act_hn.shape[1]) == HIST_STEPS_6_S65O, (
+            f'Hist6WMAdapterS65O requires genuine 7-frame/6-step rolling history! got ent={tuple(ent_h.shape)}, act={tuple(act_hn.shape)}'
+        )
+        n_vtr = int(((hv[0, :-1] > 0.5) & (hv[0, 1:] > 0.5)).sum().item())
+        self._valid_trans_counts.append(n_vtr)
+
+        cache = self.abduct_cg_engine.abduct(ent_h, pro_h, act_hn, attr, valid, dom_t, hv)
+        return dict(
+            dom=dom, attr=attr, valid=valid, dom_t=dom_t,
+            x0=ent_h[:, -1], p0=pro_h[:, -1],
+            ent_hist=ent_h, pro_hist=pro_h, act_hist_node=act_hn, hist_valid=hv,
+            cache=cache,
+        )
+
+    @torch.no_grad()
+    def apply_f1_prime_retry_reabduction_s65n(
+        self, r_ctx: dict, a_attempt_raw: np.ndarray, obs_attempt_next: dict,
+    ) -> dict:
+        dom = r_ctx['dom']
+        x_next = torch.as_tensor(obs_attempt_next['x'], device=self.dev, dtype=torch.float32)[None]
+        p_next = torch.as_tensor(obs_attempt_next['proprio'], device=self.dev, dtype=torch.float32)[None]
+        a_att_node = torch.from_numpy(
+            block_raw_to_pure_graph_node_action(dom, np.asarray(a_attempt_raw, dtype=np.float32))
+        ).to(self.dev, dtype=torch.float32)[None]
+        fv = torch.ones((1,), device=self.dev, dtype=torch.float32)
+
+        new_cache = self.abduct_cg_engine.abduct_posthoc(
+            x_root=r_ctx['x0'], pro_root=r_ctx['p0'],
+            x_next=x_next, p_next=p_next,
+            a_blk0=a_att_node, fv=fv,
+            attr=r_ctx['attr'], valid=r_ctx['valid'], dom_t=r_ctx['dom_t'],
+            cache_pre=r_ctx['cache'],
+        )
+        out_ctx = dict(r_ctx)
+        out_ctx['cache'] = new_cache
+        return out_ctx
+
+
+def _p3_fingerprint_compatible_s65o(saved_fp: Optional[dict], cur_fp: dict) -> tuple:
+    """Strict P3 resume fingerprint validator accepting exact match OR approved Codex-R5 legacy SHA upgrade."""
+    if not isinstance(saved_fp, dict):
+        return False, 'not_a_dict'
+    if saved_fp == cur_fp:
+        return True, 'exact'
+    legacy_keys = set(cur_fp.keys()) - {'cuda_graph_source_sha256'}
+    if set(saved_fp.keys()) != legacy_keys:
+        return False, 'key_set_mismatch'
+    if saved_fp.get('source_sha256') != LEGACY_APPROVED_CTRL_SHA256_S65O:
+        return False, 'unapproved_source_sha256'
+    for k in legacy_keys - {'source_sha256'}:
+        if saved_fp.get(k) != cur_fp.get(k):
+            return False, f'protocol_field_mismatch:{k}'
+    return True, 'legacy_r5_cudagraph_upgrade'
+
+
 def load_wm_adapter_s65o(
     ckpt_path: Path,
     wm_label: str,
@@ -423,14 +533,18 @@ def load_wm_adapter_s65o(
     seed: int,
     device: str,
     use_cudagraph: bool = True,
-) -> Hist6WMAdapterS65N:
-    """Load WM adapter with strict identity lock:
+    strict_cudagraph: bool = True,
+    cg_error_save_path: Optional[Path] = None,
+) -> Hist6WMAdapterS65O:
+    """Load WM adapter with strict identity lock + FULL Stage 65o CUDA Graph (abduct + posthoc + rollout):
       - `wm_label == 't4_hist6'`: enforces exact Stage 65n `APPROVED_T4_HIST6_LOCK_S65N`!
       - `wm_label == f'sd196k_{expected_dom}'`: enforces `_assert_single_domain_ckpt_lock_s65o`!"""
     ckpt_p = Path(ckpt_path).resolve()
     if wm_label == 't4_hist6':
-        adapter = Hist6WMAdapterS65N(
-            ckpt_p, device=device, use_cudagraph=use_cudagraph, expected_lock=APPROVED_T4_HIST6_LOCK_S65N,
+        adapter = Hist6WMAdapterS65O(
+            ckpt_p, device=device, use_cudagraph=use_cudagraph,
+            expected_lock=APPROVED_T4_HIST6_LOCK_S65N,
+            strict_cudagraph=strict_cudagraph, cg_error_save_path=cg_error_save_path,
         )
         adapter.ckpt_provenance['lock_kind'] = 'approved_t4_hist6_multi_domain'
         return adapter
@@ -439,7 +553,11 @@ def load_wm_adapter_s65o(
     if wm_label != expected_label:
         raise ValueError(f'Unsupported wm_label={wm_label!r} for domain={expected_dom!r} (expected t4_hist6 or {expected_label})')
     ck = torch.load(ckpt_p, map_location='cpu', weights_only=False)
-    adapter = Hist6WMAdapterS65N(ckpt_p, device=device, use_cudagraph=use_cudagraph, expected_lock=None)
+    adapter = Hist6WMAdapterS65O(
+        ckpt_p, device=device, use_cudagraph=use_cudagraph,
+        expected_lock=None,
+        strict_cudagraph=strict_cudagraph, cg_error_save_path=cg_error_save_path,
+    )
     sd_lock_info = _assert_single_domain_ckpt_lock_s65o(
         ck, expected_dom=expected_dom, expected_seed=int(seed), n_params=int(adapter.ckpt_provenance['n_params']),
     )
@@ -1158,13 +1276,22 @@ def _ensure_offline_p3_init_s65o(
         for p in critic_targ.parameters():
             p.requires_grad_(False)
         prior = DistilledPriorPolicyS65F(dom, state_dim, codec.blk_param_dim, hid=256).to(dev)
-        opt_c = torch.optim.AdamW(critic.parameters(), lr=3e-4, weight_decay=1e-4)
-        opt_p = torch.optim.AdamW(prior.parameters(), lr=3e-4, weight_decay=1e-4)
+        use_cg_init = (dev.type == 'cuda')
+        opt_c = torch.optim.AdamW(critic.parameters(), lr=3e-4, weight_decay=1e-4, capturable=use_cg_init, foreach=use_cg_init)
+        opt_p = torch.optim.AdamW(prior.parameters(), lr=3e-4, weight_decay=1e-4, capturable=use_cg_init, foreach=use_cg_init)
         critic.train()
         prior.train()
+        init_cg_upd = None
         for _ in range(int(offline_steps)):
             b = buf.sample_mixed_batch(256, codec, rng, dev, n_step=3, her_ratio=0.60)
-            update_critic_and_prior_any_s65m(dom, critic, critic_targ, prior, opt_c, opt_p, b, any_target=False)
+            if use_cg_init:
+                if init_cg_upd is None:
+                    init_cg_upd = CUDAGraphG2CriticPriorUpdaterS65O(
+                        dom, critic, critic_targ, prior, opt_c, opt_p, b, any_target=False, lr=3e-4,
+                    )
+                init_cg_upd.update(b)
+            else:
+                update_critic_and_prior_any_s65m(dom, critic, critic_targ, prior, opt_c, opt_p, b, any_target=False)
 
         resolve_and_assert_cuda_gpu_s65o(
             dev, gpu_uuid=init_gpu_ref, event='end', ecc_trace=init_ecc,
@@ -1295,8 +1422,11 @@ def run_p3_one_domain_s65o(
 
         eval_manifest = torch.load(DATA_S65 / 'manifest_official_task_s65.pt', map_location='cpu', weights_only=False)
         eval_manifest_sha = _manifest_seeds_sha256_s65d({dom: eval_manifest[dom]}, int(n_eval))
+        cg_err_p = RES_S65O / f'cudagraph_error_p3_{run_tag}_s{int(seed)}_pid{os.getpid()}.json'
+        use_cg_cuda = bool(use_cudagraph and dev.type == 'cuda')
         adapter = load_wm_adapter_s65o(
-            ckpt_path, wm_label=wm_label, expected_dom=dom, seed=seed, device=device, use_cudagraph=use_cudagraph,
+            ckpt_path, wm_label=wm_label, expected_dom=dom, seed=seed, device=device,
+            use_cudagraph=use_cudagraph, strict_cudagraph=use_cg_cuda, cg_error_save_path=cg_err_p,
         )
         codec = ActionCodecS65F(dom, use_delta_param=True, cw_centroid_squeeze=cw_cs)
         if dom.startswith('cw_'):
@@ -1310,6 +1440,8 @@ def run_p3_one_domain_s65o(
         dual_buf = None
         g1_buf = None
         shared_init_sha = None
+        g1_cg_upd: Optional[CUDAGraphG1CriticUpdaterS65O] = None
+        g2_cg_upd: Optional[CUDAGraphG2CriticPriorUpdaterS65O] = None
 
         if family == 'g1_pure_cem_td':
             # Group 1: ZERO Phi, ZERO offline Phi-critic, ZERO AWR prior, pure M=5 multi-head TD critic!
@@ -1326,7 +1458,9 @@ def run_p3_one_domain_s65o(
             critic_targ = copy.deepcopy(critic).eval()
             for p in critic_targ.parameters():
                 p.requires_grad_(False)
-            opt_c = torch.optim.AdamW(critic.parameters(), lr=3e-4, weight_decay=1e-4)
+            opt_c = torch.optim.AdamW(
+                critic.parameters(), lr=3e-4, weight_decay=1e-4, capturable=use_cg_cuda, foreach=use_cg_cuda,
+            )
             g1_buf = OnlineTDReplayBufferS65O(dom)
         else:
             # Group 2 (`g2_phi_termhold`) or Reference (`orig_any_phi`):
@@ -1340,8 +1474,12 @@ def run_p3_one_domain_s65o(
                 p.requires_grad_(False)
             prior = DistilledPriorPolicyS65F(dom, int(ck_i['state_dim']), int(ck_i['blk_param_dim']), hid=256).to(dev)
             prior.load_state_dict(ck_i['prior_state'], strict=True)
-            opt_c = torch.optim.AdamW(critic.parameters(), lr=3e-4, weight_decay=1e-4)
-            opt_p = torch.optim.AdamW(prior.parameters(), lr=3e-4, weight_decay=1e-4)
+            opt_c = torch.optim.AdamW(
+                critic.parameters(), lr=3e-4, weight_decay=1e-4, capturable=use_cg_cuda, foreach=use_cg_cuda,
+            )
+            opt_p = torch.optim.AdamW(
+                prior.parameters(), lr=3e-4, weight_decay=1e-4, capturable=use_cg_cuda, foreach=use_cg_cuda,
+            )
             dual_buf = (
                 TermHoldDualBufferS65O(dom, online_ratio=0.85, diluted_single_buf=False)
                 if family == 'g2_phi_termhold'
@@ -1486,6 +1624,7 @@ def run_p3_one_domain_s65o(
             num_samples=int(num_samples), num_elites=int(num_elites), n_iters=int(n_iters),
             gamma_g1=float(gamma_g1), n_heads_g1=int(n_heads_g1), g2_term_win_alpha=float(g2_term_win_alpha),
             source_sha256=_file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/ctrl_s65o.py'),
+            cuda_graph_source_sha256=_file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/cuda_graph_s65o.py'),
         )
         res_p = resume_dir / f'{run_tag}_on{int(online_native_steps)}_s{int(seed)}.resume.pt'
 
@@ -1502,8 +1641,9 @@ def run_p3_one_domain_s65o(
 
         if res_p.exists():
             rk = torch.load(res_p, map_location='cpu', weights_only=False)
-            if rk.get('resume_fingerprint') != p3_fp:
-                raise RuntimeError(f'Incompatible P3 resume checkpoint {res_p}: fingerprint mismatch!')
+            p3_fp_ok, p3_fp_mode = _p3_fingerprint_compatible_s65o(rk.get('resume_fingerprint'), p3_fp)
+            if not p3_fp_ok:
+                raise RuntimeError(f'Incompatible P3 resume checkpoint {res_p}: fingerprint mismatch ({p3_fp_mode})!')
             r_steps, r_eps, r_upd, r_ecc = _validate_p3_resume_state_s65o(
                 rk, dom=dom, online_native_steps=int(online_native_steps),
                 target_updates=int(target_updates), has_prior=(prior is not None),
@@ -1625,7 +1765,14 @@ def run_p3_one_domain_s65o(
                         n_u_ep = min(len(ep_x), max(0, target_updates - n_online_updates))
                         for _ in range(n_u_ep):
                             b_td = g1_buf.sample_nstep_batch(256, rng_pol, dev, n_step=3, gamma=gamma_g1)
-                            update_multihead_td_critic_s65o(critic, critic_targ, opt_c, b_td, rng_pol)
+                            if use_cg_cuda:
+                                if g1_cg_upd is None:
+                                    g1_cg_upd = CUDAGraphG1CriticUpdaterS65O(
+                                        critic, critic_targ, opt_c, b_td, lr=3e-4, error_save_path=cg_err_p,
+                                    )
+                                g1_cg_upd.update(b_td, rng_pol)
+                            else:
+                                update_multihead_td_critic_s65o(critic, critic_targ, opt_c, b_td, rng_pol)
                             n_online_updates += 1
                         critic.eval()
                     else:
@@ -1642,9 +1789,17 @@ def run_p3_one_domain_s65o(
                         n_u_ep = min(len(ep_x), max(0, target_updates - n_online_updates))
                         for _ in range(n_u_ep):
                             b_mix = dual_buf.sample_mixed_batch(256, codec, rng_pol, dev, n_step=3, her_ratio=0.60)
-                            update_critic_and_prior_any_s65m(
-                                dom, critic, critic_targ, prior, opt_c, opt_p, b_mix, any_target=any_target_td,
-                            )
+                            if use_cg_cuda:
+                                if g2_cg_upd is None:
+                                    g2_cg_upd = CUDAGraphG2CriticPriorUpdaterS65O(
+                                        dom, critic, critic_targ, prior, opt_c, opt_p, b_mix,
+                                        any_target=any_target_td, lr=3e-4, error_save_path=cg_err_p,
+                                    )
+                                g2_cg_upd.update(b_mix)
+                            else:
+                                update_critic_and_prior_any_s65m(
+                                    dom, critic, critic_targ, prior, opt_c, opt_p, b_mix, any_target=any_target_td,
+                                )
                             n_online_updates += 1
                         critic.eval()
                         prior.eval()
@@ -1661,8 +1816,8 @@ def run_p3_one_domain_s65o(
                         critic_state={k: v.detach().cpu() for k, v in critic.state_dict().items()},
                         critic_targ_state={k: v.detach().cpu() for k, v in critic_targ.state_dict().items()},
                         prior_state=({k: v.detach().cpu() for k, v in prior.state_dict().items()} if prior is not None else None),
-                        opt_c_state=opt_c.state_dict(),
-                        opt_p_state=(opt_p.state_dict() if opt_p is not None else None),
+                        opt_c_state=export_portable_opt_state_s65o(opt_c),
+                        opt_p_state=(export_portable_opt_state_s65o(opt_p) if opt_p is not None else None),
                         rng_pol_state=rng_pol.bit_generator.state,
                         torch_cpu_rng_state=torch.get_rng_state(),
                         torch_cuda_rng_state=(torch.cuda.get_rng_state(dev) if dev.type == 'cuda' else None),
@@ -1712,12 +1867,27 @@ def run_p3_one_domain_s65o(
                 while n_online_updates < target_updates:
                     if is_g1:
                         b_td = g1_buf.sample_nstep_batch(256, rng_pol, dev, n_step=3, gamma=gamma_g1)
-                        update_multihead_td_critic_s65o(critic, critic_targ, opt_c, b_td, rng_pol)
+                        if use_cg_cuda:
+                            if g1_cg_upd is None:
+                                g1_cg_upd = CUDAGraphG1CriticUpdaterS65O(
+                                    critic, critic_targ, opt_c, b_td, lr=3e-4, error_save_path=cg_err_p,
+                                )
+                            g1_cg_upd.update(b_td, rng_pol)
+                        else:
+                            update_multihead_td_critic_s65o(critic, critic_targ, opt_c, b_td, rng_pol)
                     else:
                         b_mix = dual_buf.sample_mixed_batch(256, codec, rng_pol, dev, n_step=3, her_ratio=0.60)
-                        update_critic_and_prior_any_s65m(
-                            dom, critic, critic_targ, prior, opt_c, opt_p, b_mix, any_target=any_target_td,
-                        )
+                        if use_cg_cuda:
+                            if g2_cg_upd is None:
+                                g2_cg_upd = CUDAGraphG2CriticPriorUpdaterS65O(
+                                    dom, critic, critic_targ, prior, opt_c, opt_p, b_mix,
+                                    any_target=any_target_td, lr=3e-4, error_save_path=cg_err_p,
+                                )
+                            g2_cg_upd.update(b_mix)
+                        else:
+                            update_critic_and_prior_any_s65m(
+                                dom, critic, critic_targ, prior, opt_c, opt_p, b_mix, any_target=any_target_td,
+                            )
                     n_online_updates += 1
                 critic.eval()
                 if prior is not None:
@@ -1858,6 +2028,11 @@ def run_p3_one_domain_s65o(
             ),
             ckpt_provenance=adapter.ckpt_provenance,
             cudagraph_rollout_stats=adapter.cg_engine.stats(),
+            cudagraph_abduct_stats=adapter.abduct_cg_engine.stats(),
+            cudagraph_critic_opt_stats=(
+                g1_cg_upd.stats() if g1_cg_upd is not None else (g2_cg_upd.stats() if g2_cg_upd is not None else None)
+            ),
+            cudagraph_boundaries=CUDAGRAPH_BOUNDARY_DISCLOSURE_S65O,
             cudagraph_segments=prior_cg_segments + [adapter.cg_engine.stats()],
             hist6_telemetry_segments=prior_hist6_segments + [adapter.hist_telemetry_summary()],
             ecc_trace=ecc_trace,
@@ -1869,11 +2044,18 @@ def run_p3_one_domain_s65o(
         os.replace(tmp_o, out_p)
         if res_p.exists():
             res_p.unlink(missing_ok=True)
+        cg_r = out['cudagraph_rollout_stats']
+        cg_a = out['cudagraph_abduct_stats']
+        cg_o = out['cudagraph_critic_opt_stats'] or {}
         print(
             f'[DONE-P3-S65O {run_tag}] Any={dom_res["official_substep_any_success_rate"]*100:5.1f}% '
             f'Fin={dom_res["official_final_success_rate"]*100:5.1f}% Nat={dom_res["official_native_primary_score"]*100:5.1f}% '
             f'Ret={dom_res["official_return_mean"]:+6.2f} Anc={dom_res["anchor_exec_rate"]*100:4.1f}% '
-            f'ZOH_act={dom_res["zoh_ref_active_rate_eval"]*100:4.1f}% ({dom_res["wall_sec"]/60:.1f}m)',
+            f'ZOH_act={dom_res["zoh_ref_active_rate_eval"]*100:4.1f}% plan={dom_res["plan_ms_per_block"]:.1f}ms/blk '
+            f'CG(roll={cg_r["n_captures"]}/{cg_r["n_replays"]}/fb={cg_r["n_fallbacks"]}, '
+            f'abd={cg_a["abduct_captures"]}/{cg_a["abduct_replays"]}/fb={cg_a["abduct_fallbacks"]}, '
+            f'opt={cg_o.get("n_captures",0)}/{cg_o.get("n_replays",0)}/fb={cg_o.get("n_fallbacks",0)}) '
+            f'({dom_res["wall_sec"]/60:.1f}m)',
             flush=True,
         )
         return out
@@ -1908,8 +2090,11 @@ def run_sd_p1_s65o(
     gpu_ref = ecc_s['uuid'] if ecc_s is not None else gpu_uuid
 
     manifest = torch.load(DATA_S65E / 'manifest_fork25_50ep_s65e.pt', map_location='cpu', weights_only=False)
+    cg_err_p = RES_S65O / f'cudagraph_error_p1_{wm_label}_{dom}_s{int(seed)}_pid{os.getpid()}.json'
+    use_cg_cuda = bool(use_cudagraph and dev.type == 'cuda')
     adapter = load_wm_adapter_s65o(
-        ckpt_path, wm_label=wm_label, expected_dom=dom, seed=seed, device=device, use_cudagraph=use_cudagraph,
+        ckpt_path, wm_label=wm_label, expected_dom=dom, seed=seed, device=device,
+        use_cudagraph=use_cudagraph, strict_cudagraph=use_cg_cuda, cg_error_save_path=cg_err_p,
     )
     codec = ActionCodecS65F(dom, use_delta_param=True, cw_centroid_squeeze=True)
     env = OfficialEnvS65D(dom, frameskip=BLOCK_STEPS_S59)
@@ -1996,6 +2181,8 @@ def run_sd_p1_s65o(
         ),
         ckpt_provenance=adapter.ckpt_provenance,
         cudagraph_rollout_stats=adapter.cg_engine.stats(),
+        cudagraph_abduct_stats=adapter.abduct_cg_engine.stats(),
+        cudagraph_boundaries=CUDAGRAPH_BOUNDARY_DISCLOSURE_S65O,
         ecc_trace=ecc_trace,
         metrics=dict(
             n_episodes=len(early_s),
@@ -2013,7 +2200,14 @@ def run_sd_p1_s65o(
     tmp_p = out_p.with_name(f'{out_p.name}.pid{os.getpid()}.tmp')
     dump_strict_json(tmp_p, out)
     os.replace(tmp_p, out_p)
-    print(f'[DONE-P1-SD-S65O {wm_label}/{dom}] Early={out["metrics"]["early_stop_subgoal_success"]*100:.1f}% Strict={out["metrics"]["strict_final_subgoal_success"]*100:.1f}%', flush=True)
+    cg_r, cg_a = out['cudagraph_rollout_stats'], out['cudagraph_abduct_stats']
+    print(
+        f'[DONE-P1-SD-S65O {wm_label}/{dom}] Early={out["metrics"]["early_stop_subgoal_success"]*100:.1f}% '
+        f'Strict={out["metrics"]["strict_final_subgoal_success"]*100:.1f}% plan={out["metrics"]["plan_ms_per_block"]:.1f}ms/blk '
+        f'CG(roll={cg_r["n_captures"]}/{cg_r["n_replays"]}/fb={cg_r["n_fallbacks"]}, '
+        f'abd={cg_a["abduct_captures"]}/{cg_a["abduct_replays"]}/fb={cg_a["abduct_fallbacks"]})',
+        flush=True,
+    )
     return out
 
 
@@ -2165,8 +2359,11 @@ def run_sd_p2_s65o(
     gpu_ref = ecc_s['uuid'] if ecc_s is not None else gpu_uuid
 
     manifest = torch.load(DATA_S65 / 'manifest_cf_rewind_s65.pt', map_location='cpu', weights_only=False)
+    cg_err_p = RES_S65O / f'cudagraph_error_p2_{wm_label}_{dom}_s{int(seed)}_pid{os.getpid()}.json'
+    use_cg_cuda = bool(use_cudagraph and dev.type == 'cuda')
     adapter = load_wm_adapter_s65o(
-        ckpt_path, wm_label=wm_label, expected_dom=dom, seed=seed, device=device, use_cudagraph=use_cudagraph,
+        ckpt_path, wm_label=wm_label, expected_dom=dom, seed=seed, device=device,
+        use_cudagraph=use_cudagraph, strict_cudagraph=use_cg_cuda, cg_error_save_path=cg_err_p,
     )
     calib, calib_src, calib_sha = fit_or_load_sd_p2_calib_s65o(adapter, dom, seed=seed, gpu_uuid=gpu_ref)
 
@@ -2312,6 +2509,8 @@ def run_sd_p2_s65o(
         ),
         ckpt_provenance=adapter.ckpt_provenance,
         cudagraph_rollout_stats=adapter.cg_engine.stats(),
+        cudagraph_abduct_stats=adapter.abduct_cg_engine.stats(),
+        cudagraph_boundaries=CUDAGRAPH_BOUNDARY_DISCLOSURE_S65O,
         ecc_trace=ecc_trace,
         summary=dict(
             oneshot_complete=dom_rec['oneshot']['complete_only'],
@@ -2327,10 +2526,14 @@ def run_sd_p2_s65o(
     tmp_p = out_p.with_name(f'{out_p.name}.pid{os.getpid()}.tmp')
     dump_strict_json(tmp_p, out)
     os.replace(tmp_p, out_p)
+    cg_r, cg_a = out['cudagraph_rollout_stats'], out['cudagraph_abduct_stats']
     print(
         f'[DONE-P2-SD-S65O {wm_label}/{dom}] 1S={dom_rec["oneshot"]["complete_only"]*100:.1f}% '
         f'T16(a1/a2/a3)={dom_rec["t16_att1_all"]*100:.1f}/{dom_rec["t16_att2_all"]*100:.1f}/{dom_rec["t16_att3_all"]*100:.1f}% '
-        f'T17={dom_rec["t17"]["complete_only"]*100:.1f}%',
+        f'T17={dom_rec["t17"]["complete_only"]*100:.1f}% plan={dom_rec["plan_ms_per_block"]:.1f}ms/blk '
+        f'CG(roll={cg_r["n_captures"]}/{cg_r["n_replays"]}/fb={cg_r["n_fallbacks"]}, '
+        f'abd={cg_a["abduct_captures"]}/{cg_a["abduct_replays"]}/fb={cg_a["abduct_fallbacks"]}, '
+        f'posthoc={cg_a["posthoc_captures"]}/{cg_a["posthoc_replays"]}/fb={cg_a["posthoc_fallbacks"]})',
         flush=True,
     )
     return out
@@ -2520,6 +2723,7 @@ def verify_ctrl_s65o(device: str = 'cuda:0', gpu_uuid: Optional[str] = None, see
         num_samples=16, num_elites=4, n_iters=2,
         gamma_g1=0.95, n_heads_g1=5, g2_term_win_alpha=0.25,
         source_sha256=_file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/ctrl_s65o.py'),
+        cuda_graph_source_sha256=_file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/cuda_graph_s65o.py'),
     )
     e2e_res_p = RES_S65O / 'p3_resume' / f'G2_base_t4_hist6_fetch_slide_on2500_s{int(seed)}.resume.pt'
     e2e_res_p.parent.mkdir(parents=True, exist_ok=True)
@@ -2584,6 +2788,188 @@ def verify_ctrl_s65o(device: str = 'cuda:0', gpu_uuid: Optional[str] = None, see
     assert float(b_cut['hit_real_term'].max().item()) == 0.0
     assert float(b_cut['tau_n'].min().item()) >= 49.0, 'Budget-truncated episode must continue bootstrapping!'
 
+    # Unit check 3: Controller CUDA Graph full-path numerical parity, strict zero-silent-fallback,
+    # legacy R5 fingerprint compatibility, and eager vs graph per-block planning & critic speedup!
+    assert _p3_fingerprint_compatible_s65o(e2e_fp, e2e_fp) == (True, 'exact')
+    legacy_p3_fp_ok = {k: v for k, v in e2e_fp.items() if k != 'cuda_graph_source_sha256'}
+    legacy_p3_fp_ok['source_sha256'] = LEGACY_APPROVED_CTRL_SHA256_S65O
+    assert _p3_fingerprint_compatible_s65o(legacy_p3_fp_ok, e2e_fp) == (True, 'legacy_r5_cudagraph_upgrade')
+    assert _p3_fingerprint_compatible_s65o(dict(legacy_p3_fp_ok, seed=9999), e2e_fp)[0] is False
+    assert _p3_fingerprint_compatible_s65o(dict(legacy_p3_fp_ok, source_sha256='0' * 64), e2e_fp)[0] is False
+
+    adapter_cg_v = load_wm_adapter_s65o(
+        T4_HIST6_CKPT_S65M, wm_label='t4_hist6', expected_dom='cw_pushing', seed=int(seed),
+        device=device, use_cudagraph=True, strict_cudagraph=True,
+    )
+    adapter_eg_v = load_wm_adapter_s65o(
+        T4_HIST6_CKPT_S65M, wm_label='t4_hist6', expected_dom='cw_pushing', seed=int(seed),
+        device=device, use_cudagraph=False, strict_cudagraph=False,
+    )
+    env_v = OfficialEnvS65D('cw_pushing', frameskip=BLOCK_STEPS_S59)
+    try:
+        o_v0 = env_v.reset(seed=ONLINE_TRAIN_SEED_BASE_S65D + 4242)
+        hb_v = RollingHist6BufferS65N('cw_pushing', hist_steps=HIST_STEPS_6_S65O)
+        hb_v.reset_from_obs(o_v0)
+        a_step0 = np.zeros((BLOCK_STEPS_S59, 9), dtype=np.float32)
+        o_v1, _, _, _, _ = env_v.step(a_step0)
+        hb_v.push(o_v1, a_step0)
+        obs_v = hb_v.inject_into_obs(o_v1)
+    finally:
+        env_v.close()
+
+    # (3a) Root abduction + posthoc F1' re-abduction parity
+    rctx_eg = adapter_eg_v.prepare_root('cw_pushing', obs_v)
+    rctx_cg = adapter_cg_v.prepare_root('cw_pushing', obs_v)
+    abd_max_diff = max(
+        float((rctx_eg['cache'][k] - rctx_cg['cache'][k]).abs().max().item())
+        for k in ('h_kin0', 'h_con0', 'z_kin', 'z_con', 'prior_g')
+    )
+    assert abd_max_diff < 1e-5, f'Controller abduct CG parity failed: {abd_max_diff}'
+
+    rctx_ph_eg = adapter_eg_v.apply_f1_prime_retry_reabduction_s65n(rctx_eg, a_step0, o_v1)
+    rctx_ph_cg = adapter_cg_v.apply_f1_prime_retry_reabduction_s65n(rctx_cg, a_step0, o_v1)
+    posthoc_max_diff = max(
+        float((rctx_ph_eg['cache'][k] - rctx_ph_cg['cache'][k]).abs().max().item())
+        for k in ('z_kin', 'z_con', 'prior_g')
+    )
+    assert posthoc_max_diff < 1e-5, f'Controller posthoc F1-prime CG parity failed: {posthoc_max_diff}'
+
+    # (3b) Multi-shape rollout parity (P=2, H=5 and P=128, H=5) & speedup
+    rollout_shape_checks = {}
+    for p_test in (2, 128):
+        a_cand = torch.zeros((p_test, 5, BLOCK_STEPS_S59, 9), device=dev, dtype=torch.float32)
+        out_r_eg = adapter_eg_v.rollout_candidates(rctx_eg, a_cand)
+        out_r_cg = adapter_cg_v.rollout_candidates(rctx_cg, a_cand)
+        r_diff = max(float((out_r_eg[k] - out_r_cg[k]).abs().max().item()) for k in ('pose', 'proprio', 'e_prob_max'))
+        assert r_diff < 1e-5, f'Controller rollout P={p_test} CG parity failed: {r_diff}'
+        torch.cuda.synchronize(dev)
+        t0_r = time.perf_counter()
+        for _ in range(5):
+            adapter_eg_v.rollout_candidates(rctx_eg, a_cand)
+        torch.cuda.synchronize(dev)
+        ms_r_eg = (time.perf_counter() - t0_r) / 5.0 * 1000.0
+        t0_r = time.perf_counter()
+        for _ in range(5):
+            adapter_cg_v.rollout_candidates(rctx_cg, a_cand)
+        torch.cuda.synchronize(dev)
+        ms_r_cg = (time.perf_counter() - t0_r) / 5.0 * 1000.0
+        rollout_shape_checks[f'P{p_test}_H5'] = dict(
+            max_diff=r_diff, eager_ms=ms_r_eg, graph_ms=ms_r_cg, speedup_x=float(ms_r_eg / max(1e-6, ms_r_cg)),
+        )
+    assert rollout_shape_checks['P128_H5']['speedup_x'] > 1.0
+
+    # (3c) Full single-block MPC planning benchmark (eager vs CUDA Graph `plan_ms_per_block`)
+    codec_v = ActionCodecS65F('cw_pushing', use_delta_param=True, cw_centroid_squeeze=False)
+    gb_v_t = torch.as_tensor(obs_v['goal_blocks'].copy(), device=dev, dtype=torch.float32)
+    cfg_v = SolverConfigS65O(
+        horizon=4, tail_blocks=1, max_rollout_blocks=5, num_samples=128, num_elites=16, n_iters=4,
+        beta=2.0, use_anchors=True, kappa_gate=0.0, sampling_center_mode='warm',
+        reg_center_mode='brake', reg_lambda=0.02, n_prior_rollouts=0, sampler_mode='gmm_cem', gmm_components=3,
+    )
+    def _v_scorer(out_r, _ac, _kn):
+        poses = out_r['pose']
+        gb_e = gb_v_t[None].expand(poses.shape[0], -1, -1)
+        return native_score_s65f('cw_pushing', poses[:, -1], gb_e)
+    # Warmup capture of all planner shapes first
+    _rc_w = adapter_cg_v.prepare_root('cw_pushing', obs_v)
+    solve_mpc_s65o(adapter_cg_v, codec_v, _rc_w, _v_scorer, cfg_v, seed=99)
+    torch.cuda.synchronize(dev)
+    t0_b = time.perf_counter()
+    for bi_v in range(2):
+        _rc = adapter_eg_v.prepare_root('cw_pushing', obs_v)
+        solve_mpc_s65o(adapter_eg_v, codec_v, _rc, _v_scorer, cfg_v, seed=100 + bi_v)
+    torch.cuda.synchronize(dev)
+    eager_ms_per_block = (time.perf_counter() - t0_b) / 2.0 * 1000.0
+    t0_b = time.perf_counter()
+    for bi_v in range(2):
+        _rc = adapter_cg_v.prepare_root('cw_pushing', obs_v)
+        solve_mpc_s65o(adapter_cg_v, codec_v, _rc, _v_scorer, cfg_v, seed=100 + bi_v)
+    torch.cuda.synchronize(dev)
+    graph_ms_per_block = (time.perf_counter() - t0_b) / 2.0 * 1000.0
+    plan_block_speedup_x = float(eager_ms_per_block / max(1e-6, graph_ms_per_block))
+    assert plan_block_speedup_x > 1.0, f'MPC plan block speedup {plan_block_speedup_x:.2f}x <= 1.0!'
+
+    # (3d) Strict zero-silent-fallback enforcement check (cache_cap_exceeded MUST raise RuntimeError!)
+    strict_eng = CUDAGraphRolloutEngineS65O(adapter_cg_v.raw, dev, enabled=True, max_cached_graphs=1, strict_cudagraph=True)
+    a_c1 = torch.zeros((1, 2, 1, BLOCK_STEPS_S59, N_SLOTS_S57, 10), device=dev)
+    a_c2 = torch.zeros((1, 3, 1, BLOCK_STEPS_S59, N_SLOTS_S57, 10), device=dev)
+    strict_eng.rollout(rctx_cg, a_c1, 0.25)
+    strict_raised = False
+    try:
+        strict_eng.rollout(rctx_cg, a_c2, 0.25)
+    except RuntimeError:
+        strict_raised = True
+    assert strict_raised, 'strict_cudagraph=True failed to raise on cache_cap_exceeded!'
+
+    # (3e) P3 online G1 & G2/C0 critic/prior CUDA Graph numerical parity + speedup (B=256)
+    B_v = 256
+    x_v = torch.randn(B_v, N_SLOTS_S57, STATE_DIM_S57, device=dev)
+    p_v = torch.randn(B_v, 24, device=dev)
+    g_v = torch.randn(B_v, 2, 9, device=dev)
+    sdim_v = int(build_goal_state_features_torch('cw_pushing', x_v[:1], p_v[:1], g_v[:1]).shape[-1])
+    torch.manual_seed(77)
+    c1_eg = MultiHeadTerminalValueS65O('cw_pushing', state_dim=sdim_v, n_heads=5, hid=256).to(dev)
+    c1_cg = copy.deepcopy(c1_eg)
+    ct1_eg, ct1_cg = copy.deepcopy(c1_eg).eval(), copy.deepcopy(c1_eg).eval()
+    oc1_eg = torch.optim.AdamW(c1_eg.parameters(), lr=3e-4, weight_decay=1e-4)
+    oc1_cg = torch.optim.AdamW(c1_cg.parameters(), lr=3e-4, weight_decay=1e-4, capturable=True, foreach=True)
+    b_g1_v = dict(
+        x=x_v, pro=p_v, x_n=torch.randn_like(x_v), pro_n=torch.randn_like(p_v),
+        g=g_v, tau=torch.full((B_v,), 10.0, device=dev), tau_n=torch.full((B_v,), 7.0, device=dev),
+        ret_n=torch.randn(B_v, device=dev), boot_w=torch.full((B_v,), 0.85, device=dev),
+    )
+    g1_u = CUDAGraphG1CriticUpdaterS65O(c1_cg, ct1_cg, oc1_cg, b_g1_v, lr=3e-4)
+    l1_eg = update_multihead_td_critic_s65o(c1_eg, ct1_eg, oc1_eg, b_g1_v, np.random.default_rng(42))
+    l1_cg = g1_u.update(b_g1_v, np.random.default_rng(42))
+    g1_pdiff = max(float((p1 - p2).abs().max().item()) for p1, p2 in zip(c1_eg.parameters(), c1_cg.parameters()))
+    assert abs(l1_eg - l1_cg) < 1e-5 and g1_pdiff < 1e-5
+
+    g2_parity_checks = {}
+    for any_t_v in (False, True):
+        torch.manual_seed(88)
+        c2_eg = ResidualTerminalValueS65F('cw_pushing', sdim_v, hid=256).to(dev)
+        p2_eg = DistilledPriorPolicyS65F('cw_pushing', sdim_v, codec_v.blk_param_dim, hid=256).to(dev)
+        c2_cg, p2_cg = copy.deepcopy(c2_eg), copy.deepcopy(p2_eg)
+        ct2_eg, ct2_cg = copy.deepcopy(c2_eg).eval(), copy.deepcopy(c2_eg).eval()
+        oc2_eg = torch.optim.AdamW(c2_eg.parameters(), lr=3e-4, weight_decay=1e-4)
+        op2_eg = torch.optim.AdamW(p2_eg.parameters(), lr=3e-4, weight_decay=1e-4)
+        oc2_cg = torch.optim.AdamW(c2_cg.parameters(), lr=3e-4, weight_decay=1e-4, capturable=True, foreach=True)
+        op2_cg = torch.optim.AdamW(p2_cg.parameters(), lr=3e-4, weight_decay=1e-4, capturable=True, foreach=True)
+        b_g2_v = dict(
+            x=x_v, pro=p_v, x_n=torch.randn_like(x_v), pro_n=torch.randn_like(p_v),
+            g=g_v, tau=torch.full((B_v,), 10.0, device=dev), tau_n=torch.full((B_v,), 7.0, device=dev),
+            knots_tgt=torch.randn(B_v, codec_v.blk_param_dim, device=dev).clamp(-1, 1),
+            x_mid=torch.randn(B_v, 3, N_SLOTS_S57, STATE_DIM_S57, device=dev), mid_mask=torch.ones(B_v, 3, device=dev),
+        )
+        g2_u = CUDAGraphG2CriticPriorUpdaterS65O('cw_pushing', c2_cg, ct2_cg, p2_cg, oc2_cg, op2_cg, b_g2_v, any_target=any_t_v, lr=3e-4)
+        lc_eg, lp_eg = update_critic_and_prior_any_s65m('cw_pushing', c2_eg, ct2_eg, p2_eg, oc2_eg, op2_eg, b_g2_v, any_target=any_t_v)
+        lc_cg, lp_cg = g2_u.update(b_g2_v)
+        c2_diff = max(float((p1 - p2).abs().max().item()) for p1, p2 in zip(c2_eg.parameters(), c2_cg.parameters()))
+        p2_diff = max(float((p1 - p2).abs().max().item()) for p1, p2 in zip(p2_eg.parameters(), p2_cg.parameters()))
+        assert abs(lc_eg - lc_cg) < 1e-5 and abs(lp_eg - lp_cg) < 1e-5 and c2_diff < 1e-5 and p2_diff < 1e-5
+        port_oc = export_portable_opt_state_s65o(oc2_cg)
+        assert _extract_opt_step_s65o(port_oc) == 1
+        g2_parity_checks[f'any_target_{any_t_v}'] = dict(
+            lc_diff=abs(lc_eg - lc_cg), lp_diff=abs(lp_eg - lp_cg), c_param_diff=c2_diff, p_param_diff=p2_diff,
+        )
+
+    cudagraph_ctrl_checks = dict(
+        abduct_max_diff=abd_max_diff,
+        posthoc_f1_prime_max_diff=posthoc_max_diff,
+        rollout_shape_checks=rollout_shape_checks,
+        mpc_plan_block_eager_ms=eager_ms_per_block,
+        mpc_plan_block_graph_ms=graph_ms_per_block,
+        mpc_plan_block_speedup_x=plan_block_speedup_x,
+        strict_zero_silent_fallback_verified=strict_raised,
+        g1_critic_loss_diff=abs(l1_eg - l1_cg),
+        g1_critic_param_diff=g1_pdiff,
+        g2_c0_critic_prior_parity=g2_parity_checks,
+        legacy_r5_fingerprint_migration_verified=True,
+        boundary_disclosure=CUDAGRAPH_BOUNDARY_DISCLOSURE_S65O,
+    )
+    del adapter_cg_v, adapter_eg_v, strict_eng, g1_u
+    torch.cuda.empty_cache()
+
     # Smoke tests covering ALL 9 arms (`C0`, `G1_base/L0/zoh/lam0`, `G2_base/L0/zoh/lam0`) + FetchSlide/PushT/CW ZOH!
     smoke = {}
     smoke_plan = [
@@ -2619,10 +3005,16 @@ def verify_ctrl_s65o(device: str = 'cuda:0', gpu_uuid: Optional[str] = None, see
             assert res['metrics']['zoh_ref_active_rate_eval'] > 0.5, f'ZOH was no-op on {arm}/{dm}!'
         if not CTRL_ARMS_S65O[arm]['use_hold_tail']:
             assert res['metrics']['tail_blocks'] == 0
+        # Enforce genuine CUDA Graph capture with ZERO eager fallback across rollout, abduction, AND online critic/prior!
+        assert res['cudagraph_rollout_stats']['active'] is True and res['cudagraph_rollout_stats']['n_eager_fallback_calls'] == 0
+        assert res['cudagraph_abduct_stats']['active'] is True and res['cudagraph_abduct_stats']['abduct_fallbacks'] == 0
+        assert res['cudagraph_critic_opt_stats']['captured_ok'] is True and res['cudagraph_critic_opt_stats']['n_fallbacks'] == 0
         smoke[f'{arm}__{dm}'] = dict(
             metrics=res['metrics'],
             protocol_check={k: res['protocol'][k] for k in ('family', 'use_anchors', 'use_hold_tail', 'reg_center_mode', 'reg_lambda', 'cw_centroid_squeeze', 'codec_knot_dim', 'any_target_td')},
             cudagraph=res['cudagraph_rollout_stats'],
+            cudagraph_abduct=res['cudagraph_abduct_stats'],
+            cudagraph_critic_opt=res['cudagraph_critic_opt_stats'],
         )
         tmp_p.unlink(missing_ok=True)
 
@@ -2645,18 +3037,20 @@ def verify_ctrl_s65o(device: str = 'cuda:0', gpu_uuid: Optional[str] = None, see
             g2_her_boundary_preserved=True,
             g2_budget_truncation_distinguished=True,
         ),
+        cudagraph_ctrl_checks=cudagraph_ctrl_checks,
         arms_verified=sorted({a for a, _ in smoke_plan}),
         smoke=smoke,
         source_sha256={
             'whatif/stage65o_t4_ablate_sd_ctrl/__init__.py': _file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/__init__.py'),
             'whatif/stage65o_t4_ablate_sd_ctrl/gpu_health_s65o.py': _file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/gpu_health_s65o.py'),
+            'whatif/stage65o_t4_ablate_sd_ctrl/cuda_graph_s65o.py': _file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/cuda_graph_s65o.py'),
             'whatif/stage65o_t4_ablate_sd_ctrl/ctrl_s65o.py': _file_sha256(ROOT / 'whatif/stage65o_t4_ablate_sd_ctrl/ctrl_s65o.py'),
         },
         gpu_ref=gpu_ref,
         ecc_trace=ecc_trace,
     )
     dump_strict_json(RES_S65O / 'verify_ctrl_s65o.json', ver)
-    print('[VERIFY-CTRL-S65O] ALL 9 ARMS + SD-LOCK + PUSHT-TERM-BELLMAN + 9D/ZOH/L0/CUDAGRAPH PASSED!', flush=True)
+    print('[VERIFY-CTRL-S65O] ALL 9 ARMS + SD-LOCK + PUSHT-TERM-BELLMAN + FULL ABDUCT/ROLLOUT/CRITIC CUDA GRAPH PASSED!', flush=True)
     return ver
 
 

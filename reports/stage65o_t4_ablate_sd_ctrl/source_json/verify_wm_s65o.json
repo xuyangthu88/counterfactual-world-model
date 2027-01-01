@@ -3,53 +3,332 @@
   "arm_checks": {
     "s65o_t4_anchor_all4_20k": {
       "n_params": 2371724,
+      "data_mode": "wide5x_all8",
       "use_graph_hist_abd": true,
       "use_actor_graph_hist": true,
       "use_substep_act_seq": true,
       "abduct_loss_weight": 1.0,
-      "cg_loss_diff": 0.0,
+      "cg_loss_diff": 9.5367431640625e-07,
       "cg_max_grad_diff": 0.0,
-      "cg_speedup_x": 1.9009706766310945
+      "cg_opt_max_param_diff": 1.1920928955078125e-07,
+      "cg_opt_max_ema_diff": 1.4901161193847656e-08,
+      "pointer_invariance_after_eval_restore": true,
+      "eager_min_per_500_steps": 76.03274264159457,
+      "graph_min_per_500_steps": 10.366279771066425,
+      "timing_scope": "2-step GPU compute benchmark linearly extrapolated to 500 steps (live continuous 500-step wall times reported separately in training logs)",
+      "cg_speedup_x": 7.334621901080791,
+      "backward_stats": {
+        "captured_ok": true,
+        "outside_pool_outputs": true,
+        "n_captures": 3,
+        "n_replays": 16,
+        "n_fallbacks": 0,
+        "capture_attempts": 1,
+        "capture_wall_sec": 15.420400768052787,
+        "capture_error": null
+      },
+      "optimizer_stats": {
+        "captured_ok": true,
+        "n_captures": 1,
+        "n_replays": 2,
+        "n_fallbacks": 0,
+        "capture_wall_sec": 0.2097327889641747,
+        "capture_error": null
+      }
     },
     "s65o_t4_no_graph_hist_20k": {
       "n_params": 2332011,
+      "data_mode": "wide5x_all8",
       "use_graph_hist_abd": false,
       "use_actor_graph_hist": false,
       "use_substep_act_seq": true,
       "abduct_loss_weight": 1.0,
-      "cg_loss_diff": 0.0,
+      "cg_loss_diff": 2.1457672119140625e-06,
       "cg_max_grad_diff": 0.0,
-      "cg_speedup_x": 2.0797290378196767
+      "cg_opt_max_param_diff": 1.1920928955078125e-07,
+      "cg_opt_max_ema_diff": 5.960464477539063e-08,
+      "pointer_invariance_after_eval_restore": true,
+      "eager_min_per_500_steps": 73.75761991667484,
+      "graph_min_per_500_steps": 10.09621655830415,
+      "timing_scope": "2-step GPU compute benchmark linearly extrapolated to 500 steps (live continuous 500-step wall times reported separately in training logs)",
+      "cg_speedup_x": 7.305471261510244,
+      "backward_stats": {
+        "captured_ok": true,
+        "outside_pool_outputs": true,
+        "n_captures": 3,
+        "n_replays": 16,
+        "n_fallbacks": 0,
+        "capture_attempts": 1,
+        "capture_wall_sec": 14.751763160922565,
+        "capture_error": null
+      },
+      "optimizer_stats": {
+        "captured_ok": true,
+        "n_captures": 1,
+        "n_replays": 2,
+        "n_fallbacks": 0,
+        "capture_wall_sec": 0.17813064204528928,
+        "capture_error": null
+      }
     },
     "s65o_t4_no_actor_hist_20k": {
       "n_params": 2356396,
+      "data_mode": "wide5x_all8",
       "use_graph_hist_abd": true,
       "use_actor_graph_hist": false,
       "use_substep_act_seq": true,
       "abduct_loss_weight": 1.0,
-      "cg_loss_diff": 0.0,
+      "cg_loss_diff": 9.5367431640625e-07,
       "cg_max_grad_diff": 0.0,
-      "cg_speedup_x": 2.2117564934586538
+      "cg_opt_max_param_diff": 1.1920928955078125e-07,
+      "cg_opt_max_ema_diff": 5.960464477539063e-08,
+      "pointer_invariance_after_eval_restore": true,
+      "eager_min_per_500_steps": 75.50544882493948,
+      "graph_min_per_500_steps": 10.275466687259419,
+      "timing_scope": "2-step GPU compute benchmark linearly extrapolated to 500 steps (live continuous 500-step wall times reported separately in training logs)",
+      "cg_speedup_x": 7.348128423068014,
+      "backward_stats": {
+        "captured_ok": true,
+        "outside_pool_outputs": true,
+        "n_captures": 3,
+        "n_replays": 16,
+        "n_fallbacks": 0,
+        "capture_attempts": 1,
+        "capture_wall_sec": 15.48456539097242,
+        "capture_error": null
+      },
+      "optimizer_stats": {
+        "captured_ok": true,
+        "n_captures": 1,
+        "n_replays": 2,
+        "n_fallbacks": 0,
+        "capture_wall_sec": 0.17997374199330807,
+        "capture_error": null
+      }
     },
     "s65o_t4_no_substep_seq_20k": {
       "n_params": 2354540,
+      "data_mode": "wide5x_all8",
       "use_graph_hist_abd": true,
       "use_actor_graph_hist": true,
       "use_substep_act_seq": false,
       "abduct_loss_weight": 1.0,
-      "cg_loss_diff": 0.0,
+      "cg_loss_diff": 9.5367431640625e-07,
       "cg_max_grad_diff": 0.0,
-      "cg_speedup_x": 1.7827491140375895
+      "cg_opt_max_param_diff": 1.1920928955078125e-07,
+      "cg_opt_max_ema_diff": 1.4901161193847656e-08,
+      "pointer_invariance_after_eval_restore": true,
+      "eager_min_per_500_steps": 75.31461706627549,
+      "graph_min_per_500_steps": 10.25397295403915,
+      "timing_scope": "2-step GPU compute benchmark linearly extrapolated to 500 steps (live continuous 500-step wall times reported separately in training logs)",
+      "cg_speedup_x": 7.3449205887175895,
+      "backward_stats": {
+        "captured_ok": true,
+        "outside_pool_outputs": true,
+        "n_captures": 3,
+        "n_replays": 16,
+        "n_fallbacks": 0,
+        "capture_attempts": 1,
+        "capture_wall_sec": 14.954466372961178,
+        "capture_error": null
+      },
+      "optimizer_stats": {
+        "captured_ok": true,
+        "n_captures": 1,
+        "n_replays": 2,
+        "n_fallbacks": 0,
+        "capture_wall_sec": 0.1794968870235607,
+        "capture_error": null
+      }
     },
     "s65o_t4_no_abduct_loss_20k": {
       "n_params": 2371724,
+      "data_mode": "wide5x_all8",
       "use_graph_hist_abd": true,
       "use_actor_graph_hist": true,
       "use_substep_act_seq": true,
       "abduct_loss_weight": 0.0,
+      "cg_loss_diff": 5.960464477539062e-07,
+      "cg_max_grad_diff": 0.0,
+      "cg_opt_max_param_diff": 1.1920928955078125e-07,
+      "cg_opt_max_ema_diff": 1.4901161193847656e-08,
+      "pointer_invariance_after_eval_restore": true,
+      "eager_min_per_500_steps": 66.4875069958119,
+      "graph_min_per_500_steps": 8.963246187583232,
+      "timing_scope": "2-step GPU compute benchmark linearly extrapolated to 500 steps (live continuous 500-step wall times reported separately in training logs)",
+      "cg_speedup_x": 7.417793241907928,
+      "backward_stats": {
+        "captured_ok": true,
+        "outside_pool_outputs": true,
+        "n_captures": 3,
+        "n_replays": 16,
+        "n_fallbacks": 0,
+        "capture_attempts": 1,
+        "capture_wall_sec": 13.375881373067386,
+        "capture_error": null
+      },
+      "optimizer_stats": {
+        "captured_ok": true,
+        "n_captures": 1,
+        "n_replays": 2,
+        "n_fallbacks": 0,
+        "capture_wall_sec": 0.18026173510588706,
+        "capture_error": null
+      }
+    },
+    "s65o_sd196k_pusht_20k": {
+      "n_params": 2371724,
+      "data_mode": "sd196k_single",
+      "use_graph_hist_abd": true,
+      "use_actor_graph_hist": true,
+      "use_substep_act_seq": true,
+      "abduct_loss_weight": 1.0,
       "cg_loss_diff": 0.0,
       "cg_max_grad_diff": 0.0,
-      "cg_speedup_x": 1.8222609692476026
+      "cg_opt_max_param_diff": 1.1920928955078125e-07,
+      "cg_opt_max_ema_diff": 1.4901161193847656e-08,
+      "pointer_invariance_after_eval_restore": true,
+      "eager_min_per_500_steps": 76.39058956265217,
+      "graph_min_per_500_steps": 10.374414774802668,
+      "timing_scope": "2-step GPU compute benchmark linearly extrapolated to 500 steps (live continuous 500-step wall times reported separately in training logs)",
+      "cg_speedup_x": 7.363363738664979,
+      "backward_stats": {
+        "captured_ok": true,
+        "outside_pool_outputs": true,
+        "n_captures": 3,
+        "n_replays": 16,
+        "n_fallbacks": 0,
+        "capture_attempts": 1,
+        "capture_wall_sec": 15.211925103911199,
+        "capture_error": null
+      },
+      "optimizer_stats": {
+        "captured_ok": true,
+        "n_captures": 1,
+        "n_replays": 2,
+        "n_fallbacks": 0,
+        "capture_wall_sec": 0.18468922399915755,
+        "capture_error": null
+      }
+    }
+  },
+  "cudagraph_upgrade_checks": {
+    "legacy_r4_fingerprint_accepted": true,
+    "legacy_r4_tampered_cases_rejected": 5,
+    "legacy_r4_tampered_cases": {
+      "unknown_source_sha": {
+        "rejected": true,
+        "reason": "unapproved_source_sha256"
+      },
+      "tampered_seed": {
+        "rejected": true,
+        "reason": "scientific_field_mismatch:seed"
+      },
+      "tampered_abduct_weight": {
+        "rejected": true,
+        "reason": "scientific_field_mismatch:abduct_loss_weight"
+      },
+      "tampered_shards": {
+        "rejected": true,
+        "reason": "scientific_field_mismatch:train_shards_sha256"
+      },
+      "extra_unexpected_key": {
+        "rejected": true,
+        "reason": "key_set_mismatch"
+      }
+    },
+    "b1_opt_state_tampered_cases_rejected": 9,
+    "b1_opt_state_tampered_cases": {
+      "tampered_weight_decay": {
+        "rejected": true,
+        "message": "Resume opt_state group[0] weight_decay=0.05 != 0.001"
+      },
+      "tampered_betas": {
+        "rejected": true,
+        "message": "Resume opt_state group[0] betas[0]=0.5 != 0.9"
+      },
+      "tampered_eps": {
+        "rejected": true,
+        "message": "Resume opt_state group[0] eps=1e-05 != 1e-08"
+      },
+      "mismatched_step_val": {
+        "rejected": true,
+        "message": "Resume opt_state param[0] step=tensor(99.) != expected_step=1"
+      },
+      "non_integer_step": {
+        "rejected": true,
+        "message": "Resume opt_state param[0] step=tensor(1.5000) != expected_step=1"
+      },
+      "bool_step": {
+        "rejected": true,
+        "message": "Resume opt_state param[0] bool step=True"
+      },
+      "missing_single_param_state": {
+        "rejected": true,
+        "message": "Resume opt_state.state key set mismatch: missing=[0] (1), extra=[] (0)"
+      },
+      "extra_stray_param_state": {
+        "rejected": true,
+        "message": "Resume opt_state.state key set mismatch: missing=[] (0), extra=[999999] (1)"
+      },
+      "duplicate_param_id_in_groups": {
+        "rejected": true,
+        "message": "Resume opt_state duplicate param ids across param_groups (155 unique vs 156 total)"
+      }
+    },
+    "b1_completed_ckpt_skip_tampered_cases_rejected": 7,
+    "b1_completed_ckpt_skip_tampered_cases": {
+      "tampered_top_seed": {
+        "rejected": true,
+        "reason": "seed_mismatch"
+      },
+      "tampered_top_model_cfg": {
+        "rejected": true,
+        "reason": "model_cfg_mismatch"
+      },
+      "tampered_top_spec_abduct": {
+        "rejected": true,
+        "reason": "spec_mismatch:abduct_loss_weight"
+      },
+      "tampered_top_spec_steps": {
+        "rejected": true,
+        "reason": "spec_mismatch:steps"
+      },
+      "tampered_top_spec_init_mode": {
+        "rejected": true,
+        "reason": "spec_mismatch:init_mode"
+      },
+      "tampered_state_dict_weights": {
+        "rejected": true,
+        "reason": "state_dict_sha256_mismatch"
+      },
+      "invalid_ecc_trace": {
+        "rejected": true,
+        "reason": "ecc_trace_invalid"
+      }
+    },
+    "legacy_capturable_adamw_upgrade_param_diff": 1.4901161193847656e-08,
+    "legacy_capturable_adamw_upgrade_ema_diff": 1.4901161193847656e-08,
+    "portable_opt_state_disk_reload_step3_param_diff": 1.4901161193847656e-08,
+    "portable_opt_state_disk_reload_step3_ema_diff": 1.4901161193847656e-08,
+    "deferred_rng_bit_exact_after_recapture": true,
+    "portable_opt_state_roundtrip_ok": true,
+    "boundary_disclosure": {
+      "captured_gpu_regions": [
+        "wm_train_forward_backward_micro_steps (tf_h in {1, 2, 3}, static micro-batch B=16, outside-pool static batch/grads/losses)",
+        "wm_train_optimizer_clip_ema_zero_grad (clip_grad_norm_ + capturable AdamW.step + EMA update + foreach grad zero, dynamic 0-D GPU lr_t)",
+        "ctrl_wm_root_abduction (WhatIfS65M.abduct_cached, static per-shape cache, outside-pool static cache outputs)",
+        "ctrl_wm_posthoc_reabduction (WhatIfS65M.abduct_posthoc_factual_cache_s65m for P2 F1-prime retry, outside-pool static outputs)",
+        "ctrl_wm_counterfactual_rollout (WhatIfS65M.rollout_from_cache, per-(P, H_tot, gate_soft) static-shape cache, outside-pool static outputs)",
+        "ctrl_p3_online_critic_prior_update (fixed B=256 GPU TD/AWR forward+backward+clip+capturable AdamW+Polyak for G1/G2/C0)"
+      ],
+      "explicitly_non_captured_cpu_or_dynamic_regions": [
+        "physical_simulators (OfficialEnvS65D MuJoCo / PyBullet / PushT pymunk / py310 IPC worker: CPU physics)",
+        "history_and_replay_buffers (RollingHist6BufferS65N NumPy shift, DualEpisodeBufferS65M / TermHoldDualBufferS65O / OnlineTDReplayBufferS65O Python/NumPy sampling & HER relabeling)",
+        "cem_gmm_outer_dynamic_control_flow (beta noise / iteration loop / finite-elite count screening / GMM degeneracy guard / anchor arbitration if-branches)",
+        "parameter_free_geometry_scoring_helpers (task_potential_s65f / native_score_s65f using NumPy cube corners or PushT coverage geometry, computed immediately prior to captured G2/C0 neural-network+optimizer CUDA Graph)",
+        "periodic_eval_and_checkpoint_io (validation split sweep, P2 val residual calibration, atomic torch.save, nvidia-smi ECC health telemetry)"
+      ]
     }
   },
   "eval_pipeline_smoke_headline": {
@@ -80,21 +359,22 @@
   "source_sha256": {
     "whatif/stage65o_t4_ablate_sd_ctrl/__init__.py": "f7f9da6317dcd41fc24eea2c615f78404311ffb108131c2c27966d878ec2bbde",
     "whatif/stage65o_t4_ablate_sd_ctrl/gpu_health_s65o.py": "0e580fafc91fcb316dd6082a5fc3c6b3ea774b4f467e72678ba0d98272f41e64",
-    "whatif/stage65o_t4_ablate_sd_ctrl/train_wm_s65o.py": "69d05caa7bbf56893ea9a186b01528d3e2674baa6d06c0daae153f43bc039bfc",
+    "whatif/stage65o_t4_ablate_sd_ctrl/cuda_graph_s65o.py": "4169640f7893792fda587901a3da7cfb6371af49a0be56a1707015046649d55b",
+    "whatif/stage65o_t4_ablate_sd_ctrl/train_wm_s65o.py": "e3a256da742fce34e96831aec6338c39562be63d549cf2c78743739096546fdf",
     "whatif/stage65o_t4_ablate_sd_ctrl/eval_wm_s65o.py": "a0c5becd2d5ba603a10e4889674576e6b8f2face50fd003cdca4d640bf635faa"
   },
-  "gpu_ref": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
+  "gpu_ref": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
   "ecc_trace": [
     {
       "event": "start",
-      "timestamp": "2027-01-01 00:13:05 +08",
-      "index": 9,
+      "timestamp": "2027-01-01 23:49:10 +08",
+      "index": 6,
       "name": "NVIDIA L40S",
-      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
-      "mem_used_mib": 38946,
-      "mem_free_mib": 6513,
+      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+      "mem_used_mib": 24395,
+      "mem_free_mib": 21063,
       "mem_total_mib": 46068,
-      "util_pct": 100,
+      "util_pct": 1,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
@@ -110,14 +390,14 @@
     },
     {
       "event": "end",
-      "timestamp": "2027-01-01 00:17:40 +08",
-      "index": 9,
+      "timestamp": "2027-01-01 23:55:57 +08",
+      "index": 6,
       "name": "NVIDIA L40S",
-      "uuid": "GPU-471a9e47-e21f-d5a7-65f7-3947f65c0a56",
-      "mem_used_mib": 41365,
-      "mem_free_mib": 4093,
+      "uuid": "GPU-ba67fc32-b2d5-504b-7df3-db1bae99d3a0",
+      "mem_used_mib": 27325,
+      "mem_free_mib": 18134,
       "mem_total_mib": 46068,
-      "util_pct": 100,
+      "util_pct": 1,
       "ecc_corr_volatile": 0,
       "ecc_uncorr_volatile": 0,
       "ecc_corr_aggregate": 0,
