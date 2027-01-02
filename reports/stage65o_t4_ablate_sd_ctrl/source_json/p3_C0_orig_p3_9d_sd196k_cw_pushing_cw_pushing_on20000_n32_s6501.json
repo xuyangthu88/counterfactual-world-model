@@ -1,0 +1,505 @@
+{
+  "arm_name": "C0_orig_p3_9d",
+  "wm_label": "sd196k_cw_pushing",
+  "domain": "cw_pushing",
+  "protocol": {
+    "protocol": "P3_online_closed_loop",
+    "group": "Ref_orig_9d",
+    "family": "orig_any_phi",
+    "description": "Original Stage 65n P3 (Phi + Any-max + GMM-CEM v2 + L=def + brake 0.02) with CW TRUE 9D",
+    "seed": 6501,
+    "online_native_steps": 20000,
+    "online_updates": 4000,
+    "n_eval": 32,
+    "num_samples": 128,
+    "num_elites": 16,
+    "n_iters": 4,
+    "sampler_mode": "gmm_cem",
+    "use_anchors": true,
+    "kappa_gate": 0.0,
+    "use_hold_tail": true,
+    "reg_center_mode": "brake",
+    "reg_lambda": 0.02,
+    "cw_centroid_squeeze": false,
+    "cw_action_space": "end_effector_positions_native_9D",
+    "codec_knot_dim": 9,
+    "any_target_td": true,
+    "gamma_g1": null,
+    "n_heads_g1": null,
+    "g2_term_win_alpha": null,
+    "pusht_metric_disclosure": "PushT Native score is target area coverage clip(|B cap G|/|G|/0.95, 0, 1), NOT polygon IoU.",
+    "eval_manifest_seeds_sha256": "70ccecd764fc6ee81bca5a5cca8f522cd0741f6bba9cf88363fe4c939438871d",
+    "gpu_ref": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56"
+  },
+  "ckpt_provenance": {
+    "arm_name": "s65o_sd196k_cw_pushing_20k",
+    "path": "/NFS/T5/kailais/others/WM/whatif-pushing/results/stage65o_t4_ablate_sd_ctrl/checkpoints/wm_s65o_s65o_sd196k_cw_pushing_20k_s6501.pt",
+    "file_sha256": "fa717308f35907ee9b5574e32451b248edb749de87b2d3cd14e5dcbc6bf73cb8",
+    "state_dict_sha256": "26b76202f7a4a7734705215314107a3ba5dd5a1601a2d6f38b1143707af145fe",
+    "model_class": "whatif.stage65m_seven.model_abduct_pwsb_s65m.WhatIfS65M",
+    "n_params": 2371724,
+    "steps": 20000,
+    "actual_optimizer_updates": 20000,
+    "best_step": 16000,
+    "seed": 6501,
+    "best_src": "raw",
+    "best_score": 0.5022949927213997,
+    "hist_steps": 6,
+    "identity_lock_verified": true,
+    "model_cfg": {
+      "use_dom_emb": false,
+      "single_abduct_gru": false,
+      "use_prior_graph": true,
+      "fixed_kin_graph": false,
+      "simple_gate": false,
+      "simple_gate_thresh": 0.05,
+      "contact_dropout": 0.03,
+      "use_static_parts": false,
+      "use_imp_geom_shortcut": false,
+      "use_dual_clamp_symlog": false,
+      "use_v_carry_ema": false,
+      "use_vel_damp_heads": false,
+      "use_action_triplet": false,
+      "use_graph_hist_abd": true,
+      "use_hist_res_abd": false,
+      "loss_mode": "b1_legacy",
+      "train_gain_aug_prob": 0.0,
+      "train_hist_drop_prob": 0.1,
+      "hist_steps": 6,
+      "use_actor_graph_hist": true,
+      "use_substep_act_seq": true,
+      "use_pwsb": false,
+      "z_kin_dim": 24,
+      "z_con_dim": 24,
+      "pwsb_prec_max": 10.0,
+      "allow_kin_to_passive": false,
+      "z_phys_dim": 24
+    },
+    "lock_kind": "single_domain_196k_s65o",
+    "single_domain_lock": {
+      "lock_kind": "single_domain_196k_s65o",
+      "expected_arm": "s65o_sd196k_cw_pushing_20k",
+      "expected_domain": "cw_pushing",
+      "n_train_roots": 196608,
+      "abduct_loss_weight": 1.0,
+      "verified": true
+    }
+  },
+  "cudagraph_rollout_stats": {
+    "requested": true,
+    "active": true,
+    "outside_pool_outputs": true,
+    "strict_cudagraph": true,
+    "n_captures": 19,
+    "n_replays": 49728,
+    "n_fallbacks": 0,
+    "n_graphs_captured": 19,
+    "captured_keys": [
+      [
+        1,
+        5,
+        0.25
+      ],
+      [
+        2,
+        1,
+        0.25
+      ],
+      [
+        2,
+        2,
+        0.25
+      ],
+      [
+        2,
+        3,
+        0.25
+      ],
+      [
+        2,
+        4,
+        0.25
+      ],
+      [
+        2,
+        5,
+        0.25
+      ],
+      [
+        3,
+        1,
+        0.25
+      ],
+      [
+        3,
+        2,
+        0.25
+      ],
+      [
+        3,
+        3,
+        0.25
+      ],
+      [
+        3,
+        4,
+        0.25
+      ],
+      [
+        3,
+        5,
+        0.25
+      ],
+      [
+        16,
+        1,
+        0.25
+      ],
+      [
+        16,
+        2,
+        0.25
+      ],
+      [
+        16,
+        3,
+        0.25
+      ],
+      [
+        128,
+        1,
+        0.25
+      ],
+      [
+        128,
+        2,
+        0.25
+      ],
+      [
+        128,
+        3,
+        0.25
+      ],
+      [
+        128,
+        4,
+        0.25
+      ],
+      [
+        128,
+        5,
+        0.25
+      ]
+    ],
+    "capture_wall_sec": 11.169864148134366,
+    "n_cg_replay_calls": 49728,
+    "n_eager_fallback_calls": 0,
+    "fallback_reasons": []
+  },
+  "cudagraph_abduct_stats": {
+    "requested": true,
+    "active": true,
+    "outside_pool_outputs": true,
+    "strict_cudagraph": true,
+    "abduct_captures": 1,
+    "abduct_replays": 5600,
+    "abduct_fallbacks": 0,
+    "posthoc_captures": 0,
+    "posthoc_replays": 0,
+    "posthoc_fallbacks": 0,
+    "capture_wall_sec": 0.6044043629663065,
+    "fallback_reasons": []
+  },
+  "cudagraph_critic_opt_stats": {
+    "family": "orig_any_phi",
+    "captured_ok": true,
+    "n_captures": 1,
+    "n_replays": 4000,
+    "n_fallbacks": 0,
+    "capture_wall_sec": 0.39349950198084116
+  },
+  "cudagraph_boundaries": {
+    "captured_gpu_regions": [
+      "wm_train_forward_backward_micro_steps (tf_h in {1, 2, 3}, static micro-batch B=16, outside-pool static batch/grads/losses)",
+      "wm_train_optimizer_clip_ema_zero_grad (clip_grad_norm_ + capturable AdamW.step + EMA update + foreach grad zero, dynamic 0-D GPU lr_t)",
+      "ctrl_wm_root_abduction (WhatIfS65M.abduct_cached, static per-shape cache, outside-pool static cache outputs)",
+      "ctrl_wm_posthoc_reabduction (WhatIfS65M.abduct_posthoc_factual_cache_s65m for P2 F1-prime retry, outside-pool static outputs)",
+      "ctrl_wm_counterfactual_rollout (WhatIfS65M.rollout_from_cache, per-(P, H_tot, gate_soft) static-shape cache, outside-pool static outputs)",
+      "ctrl_p3_online_critic_prior_update (fixed B=256 GPU TD/AWR forward+backward+clip+capturable AdamW+Polyak for G1/G2/C0)"
+    ],
+    "explicitly_non_captured_cpu_or_dynamic_regions": [
+      "physical_simulators (OfficialEnvS65D MuJoCo / PyBullet / PushT pymunk / py310 IPC worker: CPU physics)",
+      "history_and_replay_buffers (RollingHist6BufferS65N NumPy shift, DualEpisodeBufferS65M / TermHoldDualBufferS65O / OnlineTDReplayBufferS65O Python/NumPy sampling & HER relabeling)",
+      "cem_gmm_outer_dynamic_control_flow (beta noise / iteration loop / finite-elite count screening / GMM degeneracy guard / anchor arbitration if-branches)",
+      "parameter_free_geometry_scoring_helpers (task_potential_s65f / native_score_s65f using NumPy cube corners or PushT coverage geometry, computed immediately prior to captured G2/C0 neural-network+optimizer CUDA Graph)",
+      "periodic_eval_and_checkpoint_io (validation split sweep, P2 val residual calibration, atomic torch.save, nvidia-smi ECC health telemetry)"
+    ]
+  },
+  "cudagraph_segments": [
+    {
+      "requested": true,
+      "active": true,
+      "outside_pool_outputs": true,
+      "strict_cudagraph": true,
+      "n_captures": 19,
+      "n_replays": 49728,
+      "n_fallbacks": 0,
+      "n_graphs_captured": 19,
+      "captured_keys": [
+        [
+          1,
+          5,
+          0.25
+        ],
+        [
+          2,
+          1,
+          0.25
+        ],
+        [
+          2,
+          2,
+          0.25
+        ],
+        [
+          2,
+          3,
+          0.25
+        ],
+        [
+          2,
+          4,
+          0.25
+        ],
+        [
+          2,
+          5,
+          0.25
+        ],
+        [
+          3,
+          1,
+          0.25
+        ],
+        [
+          3,
+          2,
+          0.25
+        ],
+        [
+          3,
+          3,
+          0.25
+        ],
+        [
+          3,
+          4,
+          0.25
+        ],
+        [
+          3,
+          5,
+          0.25
+        ],
+        [
+          16,
+          1,
+          0.25
+        ],
+        [
+          16,
+          2,
+          0.25
+        ],
+        [
+          16,
+          3,
+          0.25
+        ],
+        [
+          128,
+          1,
+          0.25
+        ],
+        [
+          128,
+          2,
+          0.25
+        ],
+        [
+          128,
+          3,
+          0.25
+        ],
+        [
+          128,
+          4,
+          0.25
+        ],
+        [
+          128,
+          5,
+          0.25
+        ]
+      ],
+      "capture_wall_sec": 11.169864148134366,
+      "n_cg_replay_calls": 49728,
+      "n_eager_fallback_calls": 0,
+      "fallback_reasons": []
+    }
+  ],
+  "hist6_telemetry_segments": [
+    {
+      "n_prepare_calls": 5600,
+      "full6_frac": 0.88,
+      "mean_valid_trans": 5.579999923706055,
+      "min_valid_trans": 0,
+      "max_valid_trans": 6
+    }
+  ],
+  "ecc_trace": [
+    {
+      "event": "start",
+      "timestamp": "2027-01-01 23:57:19 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 25514,
+      "mem_free_mib": 19944,
+      "mem_total_mib": 46068,
+      "util_pct": 24,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    },
+    {
+      "event": "checkpoint",
+      "timestamp": "2027-01-02 00:04:19 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 22994,
+      "mem_free_mib": 22464,
+      "mem_total_mib": 46068,
+      "util_pct": 20,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null,
+      "step": 6250
+    },
+    {
+      "event": "checkpoint",
+      "timestamp": "2027-01-02 00:10:02 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 22994,
+      "mem_free_mib": 22464,
+      "mem_total_mib": 46068,
+      "util_pct": 21,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null,
+      "step": 12500
+    },
+    {
+      "event": "checkpoint",
+      "timestamp": "2027-01-02 00:15:47 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 22994,
+      "mem_free_mib": 22464,
+      "mem_total_mib": 46068,
+      "util_pct": 10,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null,
+      "step": 18750
+    },
+    {
+      "event": "end",
+      "timestamp": "2027-01-02 00:23:56 +08",
+      "index": 7,
+      "name": "NVIDIA L40S",
+      "uuid": "GPU-fb28a576-d21f-030d-e0c4-d398bdc59d56",
+      "mem_used_mib": 22994,
+      "mem_free_mib": 22464,
+      "mem_total_mib": 46068,
+      "util_pct": 0,
+      "ecc_corr_volatile": 0,
+      "ecc_uncorr_volatile": 0,
+      "ecc_corr_aggregate": 0,
+      "ecc_uncorr_aggregate": 0,
+      "remapped_rows_correctable": 0,
+      "remapped_rows_uncorrectable": 0,
+      "remapped_rows_pending": "No",
+      "remapped_rows_failure": "No",
+      "user_forbidden": false,
+      "ecc_healthy": true,
+      "usable": true,
+      "skip_reason": null
+    }
+  ],
+  "metrics": {
+    "n_episodes": 32,
+    "official_substep_any_success_rate": 0.625,
+    "official_final_success_rate": 0.15625,
+    "official_native_primary_score": 0.2992681487139366,
+    "official_return_mean": 2.0142883607325457,
+    "anchor_exec_rate": 0.069375,
+    "zoh_ref_active_rate_online": 0.0,
+    "zoh_ref_active_rate_eval": 0.0,
+    "plan_ms_per_block": 230.35950731733465,
+    "tail_blocks": 1,
+    "max_rollout_blocks_observed": 5,
+    "online_native_steps": 20000,
+    "online_episodes": 80,
+    "online_updates": 4000,
+    "online_train_any_rate": 0.6125,
+    "hist6_telemetry": {
+      "n_prepare_calls": 5600,
+      "full6_frac": 0.88,
+      "mean_valid_trans": 5.579999923706055,
+      "min_valid_trans": 0,
+      "max_valid_trans": 6
+    },
+    "wall_sec": 1583.7988856559386
+  }
+}
